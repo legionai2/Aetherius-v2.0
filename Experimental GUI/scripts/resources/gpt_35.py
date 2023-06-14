@@ -66,6 +66,32 @@ def chatgpt250_completion(messages, model="gpt-3.5-turbo", temp=0.45):
             print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
             sleep(2 ** (retry - 1) * 5)
             
+            
+def chatgpt_tasklist_completion(messages, model="gpt-3.5-turbo", temp=0.3):
+    max_retry = 7
+    retry = 0
+    while True:
+        try:
+            response = openai.ChatCompletion.create(model=model, messages=messages)
+            text = response['choices'][0]['message']['content']
+            temperature = temp
+            return text
+        except Exception as oops:
+            while True:
+                try:
+                    response = openai.ChatCompletion.create(model="gpt-3.5-turbo", messages=messages, max_tokens=500)
+                    text = response['choices'][0]['message']['content']
+                    temperature = temp
+                    return text
+                except Exception as oops:
+                    retry += 1
+                    if retry >= max_retry:
+                        print(f"Exiting due to an error in ChatGPT: {oops}")
+                        exit(1)
+                    print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
+                    sleep(2 ** (retry - 1) * 5)
+                    
+            
                 
 def chatgptyesno_completion(messages, model="gpt-3.5-turbo", temp=0.0):
     max_retry = 7
@@ -87,6 +113,38 @@ def chatgptyesno_completion(messages, model="gpt-3.5-turbo", temp=0.0):
                 exit(1)
             print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
             sleep(2 ** (retry - 1) * 5)
+            
+            
+def chatgptselector_completion(messages, model="gpt-3.5-turbo", temp=0.1):
+    max_retry = 7
+    retry = 0
+    m = multiprocessing.Manager()
+    lock = m.Lock()
+    with lock:
+        try:
+            response = openai.ChatCompletion.create(model=model, messages=messages, max_tokens=4)
+            text = response['choices'][0]['message']['content']
+            temperature = temp
+        #    filename = '%s_chat.txt' % time()
+        #    if not os.path.exists('chat_logs'):
+        #        os.makedirs('chat_logs')
+        #    save_file('chat_logs/%s' % filename, str(messages) + '\n\n==========\n\n' + text)
+            return text
+        except Exception as oops:
+            while True:
+                try:
+                    response = openai.ChatCompletion.create(model="gpt-3.5-turbo", messages=messages, max_tokens=4)
+                    text = response['choices'][0]['message']['content']
+                    temperature = temp
+                    return text
+                except Exception as oops:
+                    retry += 1
+                    if retry >= max_retry:
+                        print(f"Exiting due to an error in ChatGPT: {oops}")
+                        exit(1)
+                    print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
+                    sleep(2 ** (retry - 1) * 5)
+            
                     
                     
 def chatgptresponse_completion(messages, model="gpt-3.5-turbo", temp=0.5):
@@ -123,6 +181,24 @@ def chatgptsummary_completion(messages, model="gpt-3.5-turbo", temp=0.1):
                 exit(1)
             print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
             sleep(2 ** (retry - 1) * 5)
+            
+            
+def chatgptauto_completion(messages, model="gpt-3.5-turbo", temp=0.35):
+    max_retry = 7
+    retry = 0
+    while  True:
+        try:
+            response = openai.ChatCompletion.create(model=model, messages=messages)
+            text = response['choices'][0]['message']['content']
+            temperature = temp
+            return text
+        except Exception as oops:
+            retry += 1
+            if retry >= max_retry:
+                print(f"Exiting due to an error in ChatGPT: {oops}")
+                exit(1)
+            print(f'Error communicating with OpenAI: "{oops}" - Retrying in {2 ** (retry - 1) * 5} seconds...')
+            sleep(2 ** (retry - 1) * 5) 
             
             
 def chatgptconsolidation_completion(messages, model="gpt-3.5-turbo", temp=0.1):
