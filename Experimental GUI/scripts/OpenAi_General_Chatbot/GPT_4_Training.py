@@ -355,7 +355,7 @@ class ChatBotApplication(tk.Frame):
         
     def open_heuristics_window(self):
         heuristics_window = tk.Toplevel(self)
-        heuristics_window.title("Cadence DB Upload")
+        heuristics_window.title("Heuristics DB Upload")
 
         query_label = tk.Label(heuristics_window, text="Enter Heuristic:")
         query_label.pack()
@@ -363,7 +363,7 @@ class ChatBotApplication(tk.Frame):
         query_entry = tk.Entry(heuristics_window)
         query_entry.pack()
 
-        results_label = tk.Label(heuristics_window, text="Entered Heuristics: (Not Working Yet, Results in Terminal)")
+        results_label = tk.Label(heuristics_window, text="Entered Heuristics: ")
         results_label.pack()
 
         results_text = tk.Text(heuristics_window)
@@ -372,13 +372,15 @@ class ChatBotApplication(tk.Frame):
         def perform_search():
             query = query_entry.get()
 
-            def update_results():
+            def update_results(results):
                 # Update the GUI with the new paragraph
-                self.update_results(query)
+                self.results_text.insert(tk.END, f"{query}\n\n{search_results}")
+                self.results_text.yview(tk.END)
 
             def search_task():
-                # Call the modified GPT_4_Tasklist_Web_Search function with the callback
-                DB_Upload_Heuristics(query)
+                # Call the modified DB_Upload_Heuristics function with the callback
+                search_results = DB_Upload_Heuristics(query)
+                self.update_results(query, search_results)
 
             t = threading.Thread(target=search_task)
             t.start()
@@ -1467,7 +1469,7 @@ def DB_Upload_Heuristics(query):
         payload.append((unique_id, vector, {"memory_type": "heuristics", "user": username}))
         vdb.upsert(payload, namespace=f'{bot_name}')
         print('\n\nSYSTEM: Upload Successful!')
-        return
+        return query
      
 
 def ask_upload_implicit_memories(memories):
