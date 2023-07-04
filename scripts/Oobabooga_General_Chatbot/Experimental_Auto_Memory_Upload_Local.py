@@ -70,7 +70,7 @@ def oobabooga_250(prompt):
 
         'seed': -1,
         'add_bos_token': True,
-        'truncation_length': 4096,
+        'truncation_length': 2048,
         'ban_eos_token': False,
         'skip_special_tokens': True,
         'stopping_strings': []
@@ -114,7 +114,7 @@ def oobabooga_500(prompt):
 
         'seed': -1,
         'add_bos_token': True,
-        'truncation_length': 4096,
+        'truncation_length': 2048,
         'ban_eos_token': False,
         'skip_special_tokens': True,
         'stopping_strings': []
@@ -1123,7 +1123,7 @@ class ChatBotApplication(tk.Frame):
                             conversation.append({'role': 'assistant', 'content': f"%LONG TERM CHATBOT MEMORIES%\n{db_term_result[_index]}\n"}),
                             conversation.append({'role': 'assistant', 'content': f"%LONG TERM CHATBOT MEMORIES%\n{db_term_result2[_index]}\n"}),
                             (
-                                int_conversation.append({'role': 'assistant', 'content': f"%LONG TERM CHATBOT MEMORIES%\n{db_term_result[_index]}\n" % db_term_result[_index]}),
+                                int_conversation.append({'role': 'assistant', 'content': f"%LONG TERM CHATBOT MEMORIES%\n{db_term_result[_index]}\n"}),
                                 int_conversation.append({'role': 'assistant', 'content': f"%LONG TERM CHATBOT MEMORIES%\n{db_term_result2[_index]}\n"})
                             ) if _index < 3 else None,
                         ),
@@ -1365,7 +1365,7 @@ class ChatBotApplication(tk.Frame):
             auto.append({'role': 'assistant', 'content': "SUB-MODULE: 1\n"})
             auto.append({'role': 'user', 'content': f"USER INPUT: {a}\n"})
             auto.append({'role': 'assistant', 'content': "Inner Monologue: %s\nIntuition: %s\n" % (output_one, output_two)})
-            auto.append({'role': 'assistant', 'content': "Thoughts on input: I will now review the user's message and my reply, rating if whether my thoughts are both pertinent to the user's inquiry and my growth with a number on a scale of 1-10. I will now give my response in digit form for an integer only input.\nSUB-MODULE: "})
+            auto.append({'role': 'assistant', 'content': "Thoughts on input: I will now review the user's message and my reply, rating if whether my thoughts are both pertinent to the user's inquiry with a number on a scale of 1-10. I will now give my response in digit form for an integer only input.\nSUB-MODULE: "})
             auto_int = None
             while auto_int is None:
                 prompt = ''.join([message_dict['content'] for message_dict in auto])
@@ -1615,7 +1615,7 @@ class ChatBotApplication(tk.Frame):
             auto.append({'role': 'assistant', 'content': "SUB-MODULE: 1\n"})
             auto.append({'role': 'user', 'content': f"USER INPUT: {a}\n"}) 
             auto.append({'role': 'assistant', 'content': "Inner Monologue: %s\n\nResponse: %s\n" % (output_one, response_two)})
-            auto.append({'role': 'assistant', 'content': "Thoughts on input: I will now review the user's message and my reply, rating if whether my response is both pertinent to the user's inquiry and my growth with a number on a scale of 1-10. I will now give my response in digit form for an integer only input.\nSUB-MODULE: "})
+            auto.append({'role': 'assistant', 'content': "Thoughts on input: I will now review the user's message and my reply, rating if whether my response is pertinent to the user's inquiry with a number on a scale of 1-10. I will now give my response in digit form for an integer only input.\nSUB-MODULE: "})
             auto_int = None
             while auto_int is None:
                 prompt = ''.join([message_dict['content'] for message_dict in auto])
@@ -1702,7 +1702,7 @@ class ChatBotApplication(tk.Frame):
     #        print(output_one)
             conversation.append({'role': 'user', 'content': f"%{bot_name}'s FINAL RESPONSE%\n{response_two}\n\n"})
     #        print(response_two)
-            conversation.append({'role': 'assistant', 'content': f"%RESPONSE%\nI will now extract a concise episodic memory based on the given conversation\n AUTOBIOGRAPHICAL MEMORY: "})
+            conversation.append({'role': 'assistant', 'content': f"%RESPONSE%\nI will now extract a concise episodic memory based on the the user's Inquiry and {bot_name}'s final response.\n AUTOBIOGRAPHICAL MEMORY: "})
             prompt = ''.join([message_dict['content'] for message_dict in conversation])
             conv_summary = oobabooga_250(prompt)
             print(conv_summary)
