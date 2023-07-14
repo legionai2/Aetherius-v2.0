@@ -833,9 +833,11 @@ def ask_upload_memories(memories, memories2):
         print('\n\nSYSTEM: Upload Successful!')
                 
         print('\n\nSYSTEM: Upload Successful!')
+        return 'yes'
     else:
         # User clicked "No"
         print('\n\nSYSTEM: Memories have been Deleted.')
+        return 'no'
         
         
         
@@ -1175,7 +1177,7 @@ class ChatBotApplication(tk.Frame):
         query_entry = tk.Entry(websearch_window)
         query_entry.pack()
 
-        results_label = tk.Label(websearch_window, text="Search results: (Not Working Yet, Results in Terminal)")
+        results_label = tk.Label(websearch_window, text="I recommend using OpenAi for the webscrape.\nSmaller models still struggle with summarization and don't do that well of a job.\n\nSearch results: (Not Working Yet, Results in Terminal)")
         results_label.pack()
 
         results_text = tk.Text(websearch_window)
@@ -1214,7 +1216,7 @@ class ChatBotApplication(tk.Frame):
         query_entry = tk.Entry(webscrape_window)
         query_entry.pack()
 
-        results_label = tk.Label(webscrape_window, text="Scrape results: (Not Working Yet, Results in Terminal)")
+        results_label = tk.Label(webscrape_window, text="I recommend using OpenAi for the webscrape.\nSmaller models still struggle with summarization and don't do that well of a job.\n\nScrape results: (Not Working Yet, Results in Terminal)")
         results_label.pack()
 
         results_text = tk.Text(webscrape_window)
@@ -1506,12 +1508,12 @@ class ChatBotApplication(tk.Frame):
                 ] + [
                     executor.submit(lambda: (
                         vdb.query(vector=vector_input, filter={
-            "memory_type": "episodic", "user": username}, top_k=3, namespace=f'{bot_name}'),
+            "memory_type": "episodic", "user": username}, top_k=5, namespace=f'{bot_name}'),
                         load_conversation_episodic_memory)
                     ),
                     executor.submit(lambda: (
                         vdb.query(vector=vector_input, filter={
-            "memory_type": "web_scrape"}, top_k=9, namespace=f'Tools_User_{username}_Bot_{bot_name}'),
+            "memory_type": "web_scrape"}, top_k=8, namespace=f'Tools_User_{username}_Bot_{bot_name}'),
                         load_conversation_web_scrape_memory)
                     ),
                     executor.submit(lambda: (
@@ -1538,7 +1540,7 @@ class ChatBotApplication(tk.Frame):
                 except Exception as e:
                     print(f"Caught an exception: {e}")
             # # Inner Monologue Generation
-            conversation.append({'role': 'assistant', 'content': f"\n%FLASHBULB MEMORIES%\n{db_search_3}\n\n%EPISODIC MEMORIES%\n{db_search_1}\n\n%WEBSCRAPE%\n{db_search_2}\n\n%{bot_name}'s HEURISTICS%\n{db_search_14}\n\n%USER MESSAGE%\n{a}\n\n%CHATBOT TASK%\nBased on {bot_name}'s memories, the webscrape, and the user, {username}'s message, compose a short and concise silent soliloquy as {bot_name}'s inner monologue that reflects on {bot_name}'s deepest contemplations in relation to how the user's message relates to the webscrape.\n\n%RESPONSE%\n{bot_name}: "})
+            conversation.append({'role': 'assistant', 'content': f"\n%INFLUENTIAL MEMORIES%\n{db_search_3}\n\n%PAST CONVERSATION HISTORY%\n{db_search_1}\n\n%WEBSCRAPE%\n{db_search_2}\n\n%{bot_name}'s HEURISTICS%\n{db_search_14}\n\n%USER MESSAGE%\n{a}\n\n%CHATBOT TASK%\nBased on {bot_name}'s memories, the webscrape, and the user, {username}'s message, compose a short and concise silent soliloquy as {bot_name}'s inner monologue that reflects on {bot_name}'s deepest contemplations in relation to how the user's message relates to the webscrape.\n\n%RESPONSE%\n{bot_name}: "})
             
             prompt = ''.join([message_dict['content'] for message_dict in conversation])
             output_one = oobabooga_500(prompt)
@@ -1601,9 +1603,9 @@ class ChatBotApplication(tk.Frame):
             # # Memory DB Search
             with concurrent.futures.ThreadPoolExecutor() as executor:
                 future1 = executor.submit(vdb.query, vector=vector_monologue, filter={
-            "memory_type": "episodic", "user": username}, top_k=4, namespace=f'{bot_name}')
+            "memory_type": "episodic", "user": username}, top_k=5, namespace=f'{bot_name}')
                 future2 = executor.submit(vdb.query, vector=vector_input, filter={
-            "memory_type": "explicit_short_term"}, top_k=7, namespace=f'short_term_memory_User_{username}_Bot_{bot_name}')
+            "memory_type": "explicit_short_term"}, top_k=4, namespace=f'short_term_memory_User_{username}_Bot_{bot_name}')
                 future3 = executor.submit(vdb.query, vector=vector_monologue, filter={
             "memory_type": "flashbulb", "user": username}, top_k=2, namespace=f'{bot_name}')
                 future4 = executor.submit(vdb.query, vector=vector_monologue, filter={
@@ -1627,7 +1629,7 @@ class ChatBotApplication(tk.Frame):
             print(int_scrape)
             
             int_conversation.append({'role': 'user', 'content': f"%USER INPUT%\n{a}\n\n"})
-            int_conversation.append({'role': 'assistant', 'content': f"%FLASHBULB MEMORIES%\n{db_search_12}\n\n%EPISODIC MEMORIES%\n{db_search_4}\n\n%EXPLICIT MEMORIES%\n{db_search_5}\n\n%{bot_name}'s HEURISTICS%\n{db_search_15}\n\n%{bot_name}'S INNER THOUGHTS%\n{output_one}\n\n%WEBSCRAPE SAMPLE%\n{int_scrape}\n\n%USER'S INPUT%\n{a}\n\n%INSTRUCTIONS%\nIn a single paragraph, interpret the user, {username}'s message as {bot_name} in third person by creating an intuitive action plan on what information is needed using using the Socratic method.  The only external resources you have access to is a Webscrape database and {bot_name}'s memories.\nEnsure the plan is congruent to the user, {username}'s inquiry sent to {bot_name}: {a}.\n\n%RESPONSE%\nI will now respond with an action plan in third person as {bot_name}.\n{bot_name}: "})
+            int_conversation.append({'role': 'assistant', 'content': f"%INFLUENTIAL MEMORIES%\n{db_search_12}\n\n%EXPLICIT MEMORIES%\n{db_search_5}\n\n%PAST CONVERSATION HISTORY%\n{db_search_4}\n\n%{bot_name}'s HEURISTICS%\n{db_search_15}\n\n%{bot_name}'S INNER THOUGHTS%\n{output_one}\n\n%WEBSCRAPE SAMPLE%\n{int_scrape}\n\n%USER'S INPUT%\n{a}\n\n%INSTRUCTIONS%\nIn a single paragraph, interpret the user, {username}'s message as {bot_name} in third person by creating an intuitive action plan on what information is needed using using the Socratic method.  The only external resources you have access to is a Webscrape database and {bot_name}'s memories.\nEnsure the plan is congruent to the user, {username}'s inquiry sent to {bot_name}: {a}.\n\n%RESPONSE%\nI will now respond with an action plan in third person as {bot_name}.\n{bot_name}: "})
              
             
             prompt = ''.join([message_dict['content'] for message_dict in int_conversation])
@@ -1639,7 +1641,7 @@ class ChatBotApplication(tk.Frame):
             conversation.append({'role': 'system', 'content': '%s' % main_prompt})
             conversation.append({'role': 'user', 'content': a})
             implicit_short_term_memory = f'\nUSER: {a} \n\n INNER_MONOLOGUE: {output_one} \n\n INTUITION: {output_two}'
-            conversation.append({'role': 'assistant', 'content': f"%LOG%\n{implicit_short_term_memory}\n\n%MAIN SYSTEM PROMPT%\nAfter reviewing the log, craft brief executive summaries in bullet-point style, which will form the basis of {bot_name}'s 'implicit memories.' Implicit memories, in this context, refer to a concise, context-filled summary of past experiences that influence {bot_name}'s present decisions and behaviors, even if they're not actively recalled. These memories should be written from {bot_name}'s viewpoint and summarize its Inner Monologue and Intuition. Each bullet point will be seen as a distinct memory, packed with enough context to understand its relevance without referencing the original experience.\n%RESPONSE%\nMemories:\n"})
+            conversation.append({'role': 'assistant', 'content': f"%MAIN SYSTEM PROMPT%\nPlease review the log and create succinct executive summaries in bullet point format, which will serve as {bot_name}'s 'implicit memories.' These 'implicit memories' are brief, contextual recollections that provide a summary of the activities, thoughts, and experiences from {bot_name}'s Inner Monologue and Intuition, written from the perspective of {bot_name}. They function to help {bot_name} recall information without explicit details, much like subconscious memory works in humans. Each bullet point will represent a separate 'implicit memory' and should contain enough context for {bot_name} to understand and draw upon when needed.%LOG%\n{implicit_short_term_memory}\n\n%RESPONSE PLANNING%\nYou will now generate 'implicit memories' for the chatbot {bot_name}.\n\n%RESPONSE%\nMemories:\n"})
             prompt = ''.join([message_dict['content'] for message_dict in conversation])
             inner_loop_response = oobabooga_500(prompt)
             inner_loop_db = inner_loop_response
@@ -1735,18 +1737,18 @@ class ChatBotApplication(tk.Frame):
             timestamp = time()
             timestring = timestamp_to_datetime(timestamp)
             # # Test for basic Autonomous Tasklist Generation and Task Completion
-            master_tasklist.append({'role': 'system', 'content': f"%MAIN SYSTEM PROMPT%\nYou are a stateless task list coordinator for {bot_name} an autonomous Ai chatbot. Your job is to combine the user's input and the user facing chatbots intuitive action plan, then transform it into a list of independent research queries for {bot_name}'s response that can be executed by separate AI agents in a cluster computing environment. The other asynchronous Ai agents are stateless and cannot communicate with each other or the user during task execution, however the agents do have access to {bot_name}'s memories. Exclude tasks involving final product production, user communication, using external sources, or checking work with other agents. Respond using bullet point format following: '-[task]\n-[task]\n-[task]'\n\n"})
+            master_tasklist.append({'role': 'system', 'content': f"%MAIN SYSTEM PROMPT%\nYou are a stateless task list coordinator for {bot_name} an autonomous Ai chatbot. Your job is to combine the user's input and the user facing chatbots intuitive action plan, then transform it into a list of independent research queries for {bot_name}'s response that can be executed by separate AI agents in a cluster computing environment. The other asynchronous Ai agents are stateless and cannot communicate with each other or the user during task execution, however the agents do have access to {bot_name}'s memories. Exclude tasks involving final product production, user communication, using external resources, or checking work with other entities. Respond using bullet point format following: '-[task]\n-[task]\n-[task]'\n\n"})
             master_tasklist.append({'role': 'user', 'content': f"%USER FACING CHATBOT'S INTUITIVE ACTION PLAN%\n{output_two}\n\n"})
             master_tasklist.append({'role': 'user', 'content': f"%USER INQUIRY%\n{a}\n\n"})
-            master_tasklist.append({'role': 'assistant', 'content': f"%RESPONSE FORMAT%\nYou may only print the list in bullet point format. Use the format: '-[task]\n-[task]\n-[task]'\n\n"})
-            master_tasklist.append({'role': 'assistant', 'content': f"%RESPONSE%\nRESEARCH TASKLIST:"})
+            master_tasklist.append({'role': 'assistant', 'content': f"%RESPONSE FORMAT%\nYou may only print the list in hyphenated bullet point format. Use the format: '-[task]\n-[task]\n-[task]'\n\n"})
+            master_tasklist.append({'role': 'assistant', 'content': f"%RESPONSE%\nHYPHENATED BULLET POINT RESEARCH TASKLIST:"})
             
             prompt = ''.join([message_dict['content'] for message_dict in master_tasklist])
             master_tasklist_output = oobabooga_500(prompt)
             print('-------\nMaster Tasklist:')
             print(master_tasklist_output)
             tasklist_completion.append({'role': 'system', 'content': f"%MAIN SYSTEM PROMPT%\n{main_prompt}\n"})
-            tasklist_completion.append({'role': 'assistant', 'content': f"You are the final response module for the cluster compute Ai-Chatbot {bot_name}. Your job is to take the completed task list, and then give a verbose response to the end user in accordance with their initial request."})
+            tasklist_completion.append({'role': 'assistant', 'content': f"You are the final response module for the cluster compute Ai-Chatbot {bot_name}. Your job is to take the completed task list, and then give a verbose response to the end user in accordance with their initial request.\n\n"})
             tasklist_completion.append({'role': 'user', 'content': f"%FULL TASKLIST%\n{master_tasklist_output}\n\n"})
             task = {}
             task_result = {}
@@ -1855,7 +1857,7 @@ class ChatBotApplication(tk.Frame):
                     ]  
                 tasklist_completion.append({'role': 'assistant', 'content': f"%{bot_name}'s INNER_MONOLOGUE%\n{output_one}\n\n"})
         #        tasklist_completion.append({'role': 'user', 'content': f"%{bot_name}'s INTUITION%\n{output_two}\n\n"})
-                tasklist_completion.append({'role': 'user', 'content': f"%INSTRUCTION%\nRead the given set of tasks and completed responses and transmute them into a verbose response for {username}, the end user in accordance with their request. {username} is both unaware and unable to see any of your research so any nessisary context or information must be relayed.\n\n%USER'S INITIAL REQUEST%\n{a}.\n%RESPONSE FORMAT%\nYour planning and research is now done. You will now give a natural sounding response ensuring the user's request is finished to completion. Follow the format: [{bot_name}: <RESPONSE TO USER>]\n\n%RESPONSE%\n[{bot_name}:"})
+                tasklist_completion.append({'role': 'user', 'content': f"%INSTRUCTION%\nRead the given set of tasks and completed responses and convert them into a verbose response for {username}, the end user in accordance with their request. {username} is both unaware and unable to see any of your research so any nessisary context or information must be relayed.\n\n%USER'S INITIAL INPUT%\n{a}.\n\n%RESPONSE FORMAT%\nYour planning and research is now done. You will now give a verbose and natural sounding response ensuring the user's request is fully completed in entirety. Follow the format: [{bot_name}: <FULL RESPONSE TO USER>]\n\n%RESPONSE%\nI will now give a natural sounding response to the users inquiry of: {a}.\n[{bot_name}:"})
                 print('\n\nGenerating Final Output...')
                 prompt = ''.join([message_dict['content'] for message_dict in tasklist_completion])
                 response_two = oobabooga_response(prompt)
@@ -1886,7 +1888,7 @@ class ChatBotApplication(tk.Frame):
         #    play(mod_sound)
         #    os.remove(filename)              
             db_msg = f'\nUSER: {a} \n\n INNER_MONOLOGUE: {output_one} \n\n {bot_name}: {response_two}'
-            summary.append({'role': 'user', 'content': f"%LOG%\n{db_msg}\n\n%MAIN SYSTEM PROMPT%\nBased on the log, create concise summaries in bullet point format that will function as {bot_name}'s explicit memories. Explicit memories are detailed, conscious recollections of specific events, facts, or experiences. These summaries should be written from {bot_name}'s perspective, representing distilled versions of {bot_name}'s Inner Monologue and Intuition. Each bullet point should stand as an individual memory, providing complete context for future reference.\n%RESPONSE%\nMemories:\n"})
+            summary.append({'role': 'user', 'content': f"%LOG%\n{db_msg}\n\n%MAIN SYSTEM PROMPT%\nBased on the log, create concise summaries in bullet point format that will function as {bot_name}'s explicit memories. Explicit memories are detailed, conscious recollections of specific events, facts, or experiences. These summaries should be written from {bot_name}'s perspective, representing distilled versions of {bot_name}'s Inner Monologue and Intuition. Each bullet point should stand as an individual memory, providing complete context for future reference.\n%RESPONSE%\nHYPHENATED BULLET POINT MEMORIES:\n"})
             prompt = ''.join([message_dict['content'] for message_dict in summary])
             db_upload = oobabooga_500(prompt)
             db_upsert = db_upload
@@ -1938,30 +1940,31 @@ class ChatBotApplication(tk.Frame):
             vdb = timeout_check()
             counter += 1
             conversation.clear()
-            self.conversation_text.insert(tk.END, f"Upload Memories?\n----------\nIMPLICIT\n----------\n{inner_loop_response}\n----------\nEXPLICIT\n----------\n{db_upload}\n")
+            self.conversation_text.insert(tk.END, f"Upload Memories?\n-------------\nIMPLICIT\n-------------\n{inner_loop_response}\n-------------\nEXPLICIT\n-------------\n{db_upload}\n")
             ask_upload_memories(inner_loop_response, db_upsert)
             print('Generating Episodic Memories')
-            conversation.append({'role': 'system', 'content': f"%MAIN SYSTEM PROMPT%\nYou are a sub-module of {bot_name}, an autonomous AI entity. Your function is to process the user, {username}'s message, comprehend {bot_name}'s internal monologue, and decode {bot_name}'s final response to construct a short and concise third-person autobiographical narrative memory of the conversation in a single sentence. This autobiographical memory should portray an accurate account of {bot_name}'s interactions with {username}, focusing on the most significant and experiential details related to {bot_name} or {username}, without omitting any crucial context or emotions.\n\n"})
+            conversation.append({'role': 'system', 'content': f"%MAIN SYSTEM PROMPT%\nYou are a sub-module of {bot_name}, an autonomous AI entity. Your function is to process the user, {username}'s message, then decode {bot_name}'s final response to construct a short and concise third-person autobiographical narrative memory of the conversation in a single sentence. This autobiographical memory should portray an accurate account of {bot_name}'s interactions with {username}, focusing on the most significant and experiential details related to {bot_name} or {username}, without omitting any crucial context or emotions.\n\n"})
             conversation.append({'role': 'user', 'content': f"%USER'S INQUIRY%\n{a}\n\n"})
             conversation.append({'role': 'user', 'content': f"%{bot_name}'s INNER MONOLOGUE%\n{output_one}\n\n"})
     #        print(output_one)
             conversation.append({'role': 'user', 'content': f"%{bot_name}'s FINAL RESPONSE%\n{response_two}\n\n"})
     #        print(response_two)
-            conversation.append({'role': 'assistant', 'content': f"%RESPONSE%\nI will now extract a concise episodic memory based on the the user's Inquiry and {bot_name}'s final response.\n AUTOBIOGRAPHICAL MEMORY: "})
-            prompt = ''.join([message_dict['content'] for message_dict in conversation])
-            conv_summary = oobabooga_250(prompt)
-            print(conv_summary)
-            vector = model.encode([timestring + '-' + conv_summary]).tolist()
-            unique_id = str(uuid4())
-            metadata = {'speaker': bot_name, 'time': timestamp, 'message': (timestring + '-' + conv_summary),
-                        'timestring': timestring, 'uuid': unique_id, "memory_type": "episodic", "user": username}
-            save_json(f'nexus/{bot_name}/{username}/episodic_memory_nexus/%s.json' % unique_id, metadata)
-            payload.append((unique_id, vector, {"memory_type": "episodic", "user": username}))
-            vdb.upsert(payload, namespace=f'{bot_name}')
-            payload.clear()
-            payload.append((unique_id, vector_input))
-            vdb.upsert(payload, namespace=f'{bot_name}_flash_counter')
-            payload.clear()
+            conversation.append({'role': 'assistant', 'content': f"%RESPONSE%\nI will now extract a single, short and concise third-person episodic memory based on {bot_name}'s final response.\nTHIRD-PERSON AUTOBIOGRAPHICAL MEMORY: "})
+            if ask_upload_memories == "yes":
+                prompt = ''.join([message_dict['content'] for message_dict in conversation])
+                conv_summary = oobabooga_250(prompt)
+                print(conv_summary)
+                vector = model.encode([timestring + '-' + conv_summary]).tolist()
+                unique_id = str(uuid4())
+                metadata = {'speaker': bot_name, 'time': timestamp, 'message': (timestring + '-' + conv_summary),
+                            'timestring': timestring, 'uuid': unique_id, "memory_type": "episodic", "user": username}
+                save_json(f'nexus/{bot_name}/{username}/episodic_memory_nexus/%s.json' % unique_id, metadata)
+                payload.append((unique_id, vector, {"memory_type": "episodic", "user": username}))
+                vdb.upsert(payload, namespace=f'{bot_name}')
+                payload.clear()
+                payload.append((unique_id, vector_input))
+                vdb.upsert(payload, namespace=f'{bot_name}_flash_counter')
+                payload.clear()
     
             self.conversation_text.yview(tk.END)
             self.user_input.delete(0, tk.END)
