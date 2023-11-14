@@ -115,7 +115,7 @@ async def summarized_chunk_from_url(host, chunk, collection_name, bot_name, user
         websum.append({'role': 'user', 'content': f"SCRAPED ARTICLE: {chunk}\n\nINSTRUCTIONS: Summarize the article without losing any factual data or semantic meaning.  Ensure to maintain full context and information. Only print the truncated article, do not include any additional text or comments. [/INST] SUMMARIZER BOT: Sure! Here is the summarized article based on the scraped text: "})
         prompt = ''.join([message_dict['content'] for message_dict in websum])
             
-        text = await scrape_oobabooga_scrape(host, prompt, username, bot_name)
+        text = await Webscrape_Call(host, prompt, username, bot_name)
         if text.startswith("Sure! Here is the summarized article based on the scraped text:"):
                 # Remove the specified text from the variable
             text = text[len("Sure! Here is the summarized article based on the scraped text:"):]
@@ -167,7 +167,7 @@ async def summarized_chunk_from_url(host, chunk, collection_name, bot_name, user
                 semanticterm.append({'role': 'user', 'content': f"ARTICLE: {text}\n\n"})
                 semanticterm.append({'role': 'user', 'content': f"SYSTEM: Create a short, single question that encapsulates the semantic meaning of the Article.  Use the format: [<QUESTION TITLE>].  Please only print the title, it will be directly input in front of the article.[/INST]\n\nASSISTANT: Sure! Here's the summary of the webscrape: "})
                 prompt = ''.join([message_dict['content'] for message_dict in semanticterm])
-                semantic_db_term = await scrape_oobabooga_scrape(host, prompt, username, bot_name)
+                semantic_db_term = await Webscrape_Call(host, prompt, username, bot_name)
                 if 'cannot provide a summary of' in semantic_db_term.lower():
                     semantic_db_term = 'Tag Censored by Model'
                 print('---------')
