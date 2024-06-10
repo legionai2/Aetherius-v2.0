@@ -472,7 +472,7 @@ async def External_Resource_DB_Search(host, bot_name, username, user_id, line, t
         print(table)
         conversation.append({'role': 'assistant', 'content': f"{user_input_start} INITIAL USER REQUEST: {user_input}\n Now please provide relevant external resources to answer the query. {user_input_end} "})
         conversation.append({'role': 'user', 'content': f"Bot {task_counter}: EXTERNAL RESOURCES: {table}"})
-        conversation.append({'role': 'user', 'content': f"{user_input_start} SYSTEM: Summarize the pertinent information from the given external sources related to the given task. Present the summarized data in a single, easy-to-understand paragraph. Do not generalize, expand upon, or use any latent knowledge in your summary, only return a truncated version of previously given information. {user_input_end} "})
+        conversation.append({'role': 'user', 'content': f"{user_input_start} SYSTEM: Summarize the pertinent information from the given external sources related to the given task. Present the summarized data in a single, easy-to-understand paragraph. Do not generalize, expand upon, or use any latent knowledge in your summary, only return a summarized version of previously given information. {user_input_end} "})
         conversation.append({'role': 'assistant', 'content': f"Bot {task_counter}: Sure, here is a short summary combining the relevant information needed to complete the given task: "})
         prompt = ''.join([message_dict['content'] for message_dict in conversation])
         task_completion = await Agent_Process_Line_Response_Call(host, prompt, username, bot_name)
