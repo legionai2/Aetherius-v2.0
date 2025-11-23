@@ -1,0 +1,46 @@
+Implement the following high and medium priority features into my Aetherius project (a Python/Flask PWA AI app in Replit). Build on the existing structure: modular classes in /jarvis/classes/, CLI in main.py, web in app.py/index.html, encrypted storage in utils.py. Use the provided code sims as templates—add new/extended classes/files as needed, hook to handlers.py for CLI commands and app.py for API endpoints/UI. Test each step with python app.py or python main.py before moving on. Ensure no conflicts with existing features like philosophy.py or analytics.py. Prioritize: Start with high-impact ones.
+1.  Prioritization Framework (MoSCoW): New prioritize.py with add_feature/report. Sim code: class Prioritization: def init(self): self.features = {‘must’: [], ‘should’: [], ‘could’: [], ‘wont’: []} def add_feature(self, feature, category): if category in self.features: self.features[category].append(feature) else: print(“Invalid category”) def report(self): return {cat: feats for cat, feats in self.features.items() if feats}
+CLI: “dev add <feature> <category>”; “dev roadmap”. Integrate with dashboard.py for admin view.
+2.  Retention Quick Wins (Gamified Onboarding & Daily Challenges): Extend habits.py with log_challenge/get_streak/daily_challenge. Sim code: from datetime import date, timedelta import random
+class RetentionWins: def init(self): self.streaks = {} self.challenges = [“Complete a ritual”, “Log a habit”] 
+
+def log_challenge(self, challenge):
+    today = str(date.today())
+    if today not in self.streaks:
+        self.streaks[today] = []
+    self.streaks[today].append(challenge)
+
+def get_streak(self):
+    today = date.today()
+    streak = 0
+    while str(today - timedelta(days=streak)) in self.streaks:
+        streak += 1
+    return streak - 1
+
+def daily_challenge(self):
+    return random.choice(self.challenges)
+
+Onboarding: Add JS modal in index.html for tour steps. CLI: “challenge daily”; “streak check”. Web: Dashboard badge.
+3.  Monetization Tests (A/B Tests, Feature Gating): Extend monetize.py with assign_variant/log_metric/analyze_test. Sim code: import random
+class MonetizeTests(Monetize): def init(self, *args, **kwargs): super().init(*args, **kwargs) self.ab_tests = {}
+
+def assign_variant(self, test_id):
+    variant = random.choice(['A', 'B'])
+    self.ab_tests[test_id] = {'variant': variant, 'metrics': {}}
+    return variant
+
+def log_metric(self, test_id, metric, value):
+    if test_id in self.ab_tests:
+        self.ab_tests[test_id]['metrics'][metric] = value
+
+def analyze_test(self, test_id):
+    return f"Test {test_id} variant: {self.ab_tests.get(test_id, {}).get('variant')} metrics: {self.ab_tests.get(test_id, {}).get('metrics')}"
+
+
+Integration: Random CTA variants; track in analytics.py. CLI: “test assign <id>”; “test analyze <id>”.
+4.  AI-Driven Insights Dashboard: Extend analytics.py with generate_insights using ask_grok. Sim code: from jarvis.utils import ask_grok
+class Insights(Analytics): def generate_insights(self): report = self.report() prompt = f”Generate 3 insights from usage: {report}” insights = ask_grok(prompt) return insights
+UI: Dashboard tab with /api/insights. CLI: “insights generate”.
+5.  Full Monetization Dashboard: Extend monetize.py with dashboard method. Sim code: class MonetizeDashboard(MonetizeTests): def dashboard(self): return { ‘usage_today’: self.usage_today, ‘limit’: self.free_limit, ‘tests’: self.ab_tests, ‘billing’: ‘Annual: $48 (20% off)’ }
+Web: New tab in index.html fetching /api/monetize/dashboard; add upgrade button. CLI: “monetize dashboard”.
+After implementation, update README with new features and test full app. Ensure encryption/privacy throughout.
