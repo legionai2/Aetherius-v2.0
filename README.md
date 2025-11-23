@@ -97,20 +97,25 @@
 
 ---
 
-### 🚧 **In Active Development** (Coming in v1.4-2.0)
+### ✅ **New in v1.4** (November 2025)
+
+- ✅ **Local LLM Support** – Full Ollama integration with LLM abstraction layer (switch between Grok/Ollama via single env var)
+- ✅ **Docker Deployment** – Production-ready Dockerfile with multi-stage builds and docker-compose.yml for one-command deployment
+- ✅ **Vector Search** – ChromaDB semantic search for conversation history (find past conversations by meaning, not keywords)
+- ✅ **GitHub Integration** – Real GitHub REST API for repos, issues, PRs (requires GITHUB_TOKEN setup)
+
+### 🚧 **In Active Development** (Coming in v1.5-2.0)
 
 The following features are partially implemented or under active development:
 
-- 🔄 **Local LLM Support** – Ollama integration for offline AI (in progress)
-- 🔄 **Docker Deployment** – One-command containerized deployment (in progress)
-- 🔄 **GitHub Integration** – Real GitHub API for repos, issues, PRs (in progress)
-- 🔄 **Vector Search** – Semantic conversation history search with ChromaDB (in progress)
+- 🔄 **Voice Recognition** – CLI microphone input works but SpeechRecognition fails on cloud (needs local deployment)
+- 🔄 **Vision System** – x.ai Vision API integration for image analysis and OCR
 - 📋 **Analytics Dashboard** – Usage insights and AI-powered pattern detection (planned v2.0)
 - 📋 **Email Digest** – OAuth-based email integration (planned v2.0)
-- 📋 **2FA Enforcement** – TOTP hooks exist but not required in UI (planned v1.4)
+- 📋 **2FA Enforcement** – TOTP hooks exist but not required in UI (planned v1.5)
 - 📋 **Plugin Marketplace** – Community-driven extensions (planned v2.0)
 
-**Note:** Features marked 📋 are roadmap items with no current implementation. Features marked 🔄 are actively being built.
+**Note:** Features marked 📋 are roadmap items with no current implementation. Features marked 🔄 are partially built.
 
 ---
 
@@ -405,34 +410,43 @@ python -c "from jarvis.utils import check_permissions; check_permissions()"
 
 ## Roadmap
 
-### ✅ Completed (v1.3 – November 2025)
+### ✅ Completed (v1.4 – November 2025)
 
+**v1.4 Release:**
+- ✅ Docker deployment with multi-stage builds and docker-compose support
+- ✅ Ollama integration for local LLM (zero API costs, 100% offline AI)
+- ✅ ChromaDB vector search for semantic conversation history
+- ✅ GitHub REST API integration (repos, issues, PRs)
+- ✅ LLM abstraction layer (switch between Grok/Ollama via env var)
+- ✅ Production-ready containerization with healthchecks
+
+**v1.3 Release:**
 - ✅ 141 automated tests with comprehensive coverage across all modules
 - ✅ Production security hardening (bcrypt, 2FA/TOTP, rate limiting, XSS/CSRF protection)
 - ✅ Progressive Web App with offline support and service worker caching
 - ✅ Structured logging system with rotation (10MB files, 5 backups)
 - ✅ Complete API documentation (OpenAPI 3.0 specification)
 - ✅ Encrypted local storage for all sensitive data (Fernet AES-128)
-- ✅ 27 modular productivity and AI feature classes
+- ✅ 9 production-ready productivity tools
 - ✅ British butler AI personality with conversational memory
 
-### 🔄 In Progress (v1.4 – Q4 2025)
+### 🔄 In Progress (v1.5 – Q1 2026)
 
 - 🔄 Enhanced test coverage to 50%+ (currently 35%)
 - 🔄 Performance optimization for large conversation histories (>10k messages)
-- 🔄 Mobile app native features (push notifications, biometric auth)
-- 🔄 Advanced analytics dashboard with visualization
+- 🔄 Vision system with x.ai Vision API integration
+- 🔄 Voice command improvements for local deployments
 
-### 📋 Planned (v2.0 – Q1 2026)
+### 📋 Planned (v2.0 – Q2 2026)
 
-- 📋 **Local LLM Support** – Ollama, llama.cpp integration for fully offline AI (estimated 95% cost reduction)
-- 📋 **Plugin Marketplace** – Community-driven extensions with sandboxed execution
-- 📋 **Multi-User RBAC** – Role-based access control with admin/user/guest tiers
-- 📋 **Docker & Kubernetes** – Containerization with orchestration support for enterprise deployment
-- 📋 **React Native Apps** – Native iOS/Android applications with platform-specific features
-- 📋 **Enhanced Coverage** – 60%+ test coverage across all modules
-- 📋 **Vector Database** – Semantic search for conversation history and notes (Chroma/FAISS)
+- 📋 **Plugin Marketplace** – Community-driven extensions with sandboxed execution and npm-style package distribution
+- 📋 **Multi-User RBAC** – Role-based access control with admin/user/guest tiers and team workspaces
+- 📋 **Kubernetes Deployment** – Helm charts and k8s manifests for enterprise orchestration (Docker ✅ completed)
+- 📋 **React Native Apps** – Native iOS/Android applications with platform-specific features (PWA ✅ exists)
+- 📋 **Enhanced Coverage** – 60%+ test coverage across all modules (currently 35%)
 - 📋 **WebRTC Voice** – Real-time voice chat with STT/TTS for accessibility
+- 📋 **Email Integration** – OAuth-based Gmail/Outlook integration for email digest and notifications
+- 📋 **Analytics Dashboard** – Usage insights, conversation patterns, and AI-powered productivity recommendations
 
 ### 🔮 Future Vision (v3.0+ – 2026+)
 
