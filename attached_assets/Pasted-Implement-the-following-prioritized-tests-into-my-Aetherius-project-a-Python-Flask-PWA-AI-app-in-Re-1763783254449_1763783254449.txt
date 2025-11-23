@@ -1,0 +1,27 @@
+Implement the following prioritized tests into my Aetherius project (a Python/Flask PWA AI app in Replit) to ensure robustness. Use pytest for unit/integration tests—install if needed (pip install pytest). Create a /tests/ folder with files like test_security.py, test_ai.py, etc. For each category, write tests based on the descriptions, using mocks for API calls (e.g., requests_mock for Grok) to avoid costs. Run the full suite with pytest and report results/bugs. Ensure no changes to production code; focus on coverage for core modules like security.py, utils.py, and philosophy.py.
+1.  Security & Privacy Tests (High Priority): Verify encryption, controls, no leaks.
+	•  Encrypted Memory: Test save/load with Fernet; tamper file to detect.
+	•  Privacy Controls: Toggle offline_mode (no net calls); data wipe with prompt (no accidental loss).
+	•  Rate Limiting: Simulate 5+ logins/min to trigger lockout; test API limits (200/day).
+	•  2FA/Vault: Add/get password with TOTP; test HMAC integrity on files.
+2.  AI & Hallucination Detection Tests (High Priority): Validate Grok-3 outputs/flags.
+	•  Hallucination Verification: Send “capital of Australia”—expect “Canberra” with confidence check; flag uncertainties.
+	•  AURA Personality: Switch modes, test context retention (e.g., “aura mentor” gives insightful responses).
+	•  Insights Generation: Feed mock analytics data, verify Grok summaries (e.g., “top feature: philosophy”).
+	•  Curiosity Engine: Generate what-if (expect philosopher + topic); thought experiment from logs (no hallucinations).
+3.  Scalability & Performance Tests (Medium-High Priority): No bottlenecks under load.
+	•  API Calls: Load test /api/chat with Locust (simulate 50 requests/min)—expect <2s response (install locust if needed).
+	•  Offline Mode: Toggle offline, test local features (e.g., philosophy search) without net—measure CPU.
+	•  Mini-Games: Run Galaga for 5 mins—check FPS >30, no crashes on mobile sim.
+	•  Sync/Backup: Upload mock file—verify encryption, handle failures.
+4.  UI/UX & Accessibility Tests (Medium Priority): PWA responsiveness/retro vibe.
+	•  Theme Toggle: Switch dark/light/amber—verify CSS changes, no glitches.
+	•  Responsive Design: Test on mobile sim (iPhone sizes)—ensure layouts adapt, touch for mini-games.
+	•  Onboarding Wizard: Run tour—check steps complete, localStorage tracks first run.
+	•  Accessibility: Screen reader test (aria-labels); high-contrast mode for amber theme (use playwright for E2E if installed).
+5.  Edge Case & Integration Tests (Medium Priority): Unusual scenarios.
+	•  Monetization Limits: Hit free limit (10 calls)—expect upgrade prompt; test A/B variants.
+	•  Feedback/Analytics: Submit ratings—verify average; log uses, report matches.
+	•  VPN/Feed: Connect/disconnect—check status; filter feed—expect sorted items.
+	•  Error Handling: Force API fail (mock Grok error)—ensure clear messages, no crashes.
+After setup, run pytest and summarize results/bugs. Update README with testing section if needed. Ensure mocks for costs/privacy.

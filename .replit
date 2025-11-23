@@ -1,0 +1,68 @@
+modules = ["python-3.11", "nodejs-20"]
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+packages = ["alsa-lib", "cargo", "freetype", "lcms2", "libiconv", "libimagequant", "libjpeg", "libtiff", "libwebp", "libxcrypt", "openjpeg", "openssl", "pkg-config", "portaudio", "rustc", "tcl", "tesseract", "tk", "zlib"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Aetherius"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Aetherius Web"
+
+[[workflows.workflow]]
+name = "Aetherius"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main.py"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow]]
+name = "Aetherius Web"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd /home/runner/workspace && python app.py"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 42439
+externalPort = 3000
+
+[[ports]]
+localPort = 43513
+externalPort = 3001
+
+[[ports]]
+localPort = 46227
+externalPort = 3002
+
+[userenv]
+
+[userenv.shared]
+JARVIS_USERNAME = "admin"
+JARVIS_PASSWORD = "&r*WhR1fef?RBM|y@7SBsHYH"

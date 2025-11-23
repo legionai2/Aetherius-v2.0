@@ -1,0 +1,33 @@
+Implement the following 3 missing simulated features into my Aetherius project (a Python/Flask PWA AI app in Replit). Build on the existing structure: modular classes in /jarvis/classes/, CLI in main.py, web in app.py/index.html, encrypted storage in utils.py. Use the provided code sims as templates—add new classes/files as needed, hook to handlers.py for CLI commands and app.py for API endpoints/UI. Verify they match the sim logic and run correctly. Test each with python app.py or python main.py before moving on; ensure no conflicts with existing features and maintain privacy/retro vibe. Update README with new additions under “🆕 What’s New” and command reference.
+1.  Privacy Controls (Offline mode, data wipe toggles): Extend security.py with toggle for offline_mode/data_wipe. Sim code: class PrivacyControls: def init(self): self.settings = {“offline_mode”: False, “data_wipe”: False} def toggle(self, feature): if feature in self.settings: self.settings[feature] = not self.settings[feature] print(f”Toggled {feature}: {‘On’ if self.settings[feature] else ‘Off’}”)
+CLI: “privacy offline on”; “privacy wipe”. Web: Switches in settings tab (/api/privacy/toggle). Tie to offline mode in PWA.
+2.  Curiosity Engine (What-if generators, thought experiments): New curiosity.py pulling from books/logs. Sim code: import random from datetime import date
+class CuriosityEngine: def init(self, books=[], logs=[]): self.books = books self.logs = logs
+
+def generate_what_if(self):
+    if not self.books:
+        return "No philosophy data—add books to spark curiosity!"
+    philosopher = random.choice([b.split(' by ')[1] for b in self.books if ' by ' in b])
+    topic = random.choice(['VPN company', 'mini-game', 'music gen', 'AI hub', 'retro terminal'])
+    return f"What if {philosopher} ran a {topic}?"
+
+def thought_experiment(self):
+    if not self.logs:
+        return "No logs—start a ritual for inspiration!"
+    log = random.choice(self.logs)
+    return f"Based on your log '{log[:50]}...': How would Stoicism apply to this in a cyber world?"
+
+CLI: “curiosity whatif”; “curiosity experiment”. Web: Dashboard button (/api/curiosity/whatif). Tie to AURA (aura.py) for proactive calls; pull data from philosophy.py/habits.py.
+3.  Auto-Backup & Sync (Cloud file upload): Extend security.py with sync method. Sim code: import requests
+class BackupSync: def init(self, cloud_url=‘https://mock-cloud.com/upload’): self.cloud_url = cloud_url
+
+def sync(self, file='memory.json'):
+    with open(file, 'rb') as f:
+        data = f.read()
+    response = requests.post(self.cloud_url, files={'file': data})
+    if response.status_code == 200:
+        print("Sync successful!")
+    else:
+        print("Sync failed—check connection.")
+CLI: “sync now”; trigger on shutdown. Use real URL (e.g., Dropbox API) for production; encrypt before upload. Web: Button in settings (/api/sync).
+After implementation, update README with new features and test full app. Ensure encryption/privacy throughout. If bugs, refine and retest.

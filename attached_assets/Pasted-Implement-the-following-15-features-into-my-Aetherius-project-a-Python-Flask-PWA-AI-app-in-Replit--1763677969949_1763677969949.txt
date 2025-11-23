@@ -1,0 +1,38 @@
+Implement the following 15 features into my Aetherius project (a Python/Flask PWA AI app in Replit). Build on the existing structure: modular classes in /jarvis/classes/, CLI in main.py, web in app.py/index.html, encrypted storage in utils.py. Use the provided code sims as templates—add new classes/files as needed, hook to handlers.py for CLI commands and app.py for API endpoints/UI. Test each step with `python app.py` or `python main.py` before moving on. Prioritize: Start with core enhancements, then UI, then new modules. Ensure no conflicts with existing features like philosophy.py or accounting.py.
+
+1. **Philosophy Corner Enhancements**: In philosophy.py, add 50-book list array and search/filter functions. Add UI search bar in index.html with JS for real-time results via /api/philosophy/search endpoint.
+
+Sim code for philosophy.py:
+self.books = ["The Republic by Plato", ... "Daybreak by Friedrich Nietzsche"]  # Full 50 list
+def search_books(self, query): return [book for book in self.books if query.lower() in book.lower()]
+def filter_by_author(self, author): return [book for book in self.books if author.lower() in book.lower()]
+
+2. **UI Previews/Pop-ups for Books**: In index.html, add hover/tap pop-ups for book results with blurbs/quotes. Use CSS for amber glow.
+
+3. **Dashboard Overhaul**: In dashboard.py, add modular widgets, theme_switch method, notifications. UI: Draggable divs in index.html with dragula.js (add via script tag if needed).
+
+4. **Responsive Layouts/Dark Mode/Accessibility**: Update index.html CSS for responsive grids, dark mode toggle button/JS, high-contrast/aria-labels.
+
+5. **AURA Co-Pilot Interface**: In aura.py, add add_message, set_personality, quick_action. UI: Threaded chat in index.html with avatar glitch CSS.
+
+6. **Accounting Upgrades**: In accounting.py, add ledger tabs logic, multi-currency convert/gauge (use Pandas if dep added).
+
+7. **VPN Module**: New vpn.py class with connect/disconnect/link_to_accounting. Hook to accounting.py for savings.
+
+8. **Unified Feed Aggregator**: New unified_feed.py with add_item/filter_feed. UI: Timeline in index.html fetching from /api/feed.
+
+9. **Profile Sync**: New profile.py with sync method. Tie to UI for editing banners/sigs.
+
+10. **Privacy Controls**: Extend security.py with toggle for offline_mode/data_wipe. UI: Switches in settings tab.
+
+11. **Loading Mini-Games (Void Pup, Fishing, Galaga)**: New /static/js/loading-games/ folder with JS canvas code for each. Add manager.js for random pick on >10s loads.
+
+12. **Hallucination Tests/Fact-Check**: In utils.py, add prompt engineering for verification; UI warnings in chat responses.
+
+13. **Music Module**: New music.py with MIDI riff gen using mido/midiutil. Hook to AURA for mood-based recs.
+
+14. **User Feedback Loop**: New feedback.py with add_feedback/analyze. Hook after responses.
+
+15. **Basic Analytics, Monetization, Auto-Backup, Quick-Share**: New classes for each (analytics.py for logging, monetize.py for limits, backup in security.py, share.py for image gen). Integrate as per sims.
+
+After all, update README.md with new features and test full app. Ensure encryption/privacy throughout.
