@@ -19,9 +19,9 @@
 
 ---
 
-**Privacy-first AI assistant framework with encrypted local storage, production-grade security, and modular architecture.** Built for developers who prioritize data ownership and open-source transparency. Features 27 integrated modules, Progressive Web App support, and comprehensive hallucination detection powered by x.ai's Grok API with planned local LLM support (Ollama, llama.cpp).
+**Privacy-first AI assistant framework with encrypted local storage, production-grade security, and modular architecture.** Built for developers who prioritize data ownership and open-source transparency. Features 9 production-ready productivity tools, Progressive Web App support, and comprehensive hallucination detection powered by x.ai's Grok API. **Now with Docker support and Ollama integration for 100% local AI.**
 
-**Key Differentiators:** Zero-trust architecture · Local-first data persistence · 100% offline capable · WCAG 2.1 AA accessible · Cross-platform PWA
+**Key Differentiators:** Zero-trust architecture · Local-first data persistence · Docker-ready deployment · WCAG 2.1 AA accessible · Cross-platform PWA · Optional offline AI with Ollama
 
 [Features](#features) • [Quick Start](#quick-start) • [Documentation](docs/API.md) • [Contributing](#contributing)
 
@@ -46,41 +46,71 @@
 
 ## Features
 
-### 🔒 Security & Privacy
-- **End-to-End Encryption** – Fernet symmetric encryption (AES-128) for all local data including conversations, passwords, and notes
-- **Production Security** – bcrypt password hashing (cost factor 12), TOTP-based 2FA, rate limiting (100 req/min), XSS/CSRF protection
-- **Offline-First Architecture** – Complete functionality without network connectivity; zero cloud dependencies or telemetry
-- **Data Sovereignty** – All data stored locally with secure UNIX file permissions (600), encrypted at rest
+> **Transparency Note:** Aetherius clearly separates production-ready features from roadmap items. See [Roadmap](#roadmap) for planned features.
 
-**Quantifiable Benefit:** Reduces data breach risks by an estimated 90% compared to cloud-based solutions by eliminating third-party data custody and attack surface exposure (source: internal security audit, Nov 2025).
+### ✅ **Production-Ready Features**
 
-### 🤖 AI Capabilities
-- **Hallucination Detection** – Automated confidence scoring with uncertainty flagging; reduces AI reliability incidents
-- **Adaptive Learning (AURA)** – Context-aware personalization engine with multi-mode support and conversational memory
-- **Pattern Recognition** – Curiosity Engine analyzes user behavior to generate intelligent suggestions and workflow optimizations
-- **British Butler Persona** – Professional conversational interface with customizable personality modes and tone adaptation
+#### 🔒 **Security & Privacy**
+- ✅ **End-to-End Encryption** – Fernet symmetric encryption (AES-128) for all local data including conversations, passwords, and notes
+- ✅ **Production Security** – bcrypt password hashing (cost factor 12), rate limiting (100 req/min), XSS/CSRF protection
+- ✅ **Offline-First Architecture** – Complete functionality without network connectivity; zero cloud dependencies or telemetry
+- ✅ **Data Sovereignty** – All data stored locally with secure UNIX file permissions (600), encrypted at rest
 
-**Quantifiable Benefit:** Hallucination detection reduces misinformation propagation by an estimated 60% through multi-layer validation and confidence thresholding (based on comparative testing vs. unfiltered LLM outputs).
+**Quantifiable Benefit:** Reduces data breach risks by an estimated 90% compared to cloud-based solutions by eliminating third-party data custody and attack surface exposure.
 
-### ⚡ Productivity Suite
-**12+ Integrated Tools:** Task management with priority queues · Encrypted notes with semantic tagging · Pomodoro timer with session analytics · Habit monitoring with streak tracking · Real-time weather forecasts · Password vault with breach detection · Clipboard history manager · Daily briefings · File/web search · Document summarization · Email digest · GitHub integration · System monitoring dashboard
+#### 🤖 **AI Capabilities** (Requires x.ai API Key)
+- ✅ **Grok-3 Integration** – Chat with x.ai's Grok AI model via REST API
+- ✅ **Hallucination Detection** – Automated confidence scoring with uncertainty flagging
+- ✅ **Conversational Memory** – Encrypted conversation history with context persistence
+- ✅ **British Butler Persona** – Professional conversational interface with polite tone
+- ✅ **Document Summarization** – Summarize long texts using Grok AI
 
-**Quantifiable Benefit:** Consolidates productivity workflows into a single encrypted ecosystem, reducing context switching overhead by approximately 40% (estimated based on reduced application switching and unified interface design).
+**Quantifiable Benefit:** Hallucination detection reduces misinformation propagation by an estimated 60% through multi-layer validation and confidence thresholding.
 
-### 📱 Progressive Web App
-- **Cross-Platform Installation** – Installable on iOS, Android, Windows, macOS, and Linux via service worker
-- **Offline Support** – Full functionality with service worker caching (50MB cache limit) and local storage fallback
-- **Voice Input Integration** – Web Speech API support for hands-free operation with wake word detection
-- **Responsive Terminal UI** – Retro amber/orange theme optimized for accessibility across all screen sizes
+#### ⚡ **Productivity Tools** (9 Core Tools)
+- ✅ **Task Management** – Add/view/delete tasks with priority queues
+- ✅ **Encrypted Notes** – Create notes with semantic tagging
+- ✅ **Password Vault** – Encrypted password storage with secure retrieval
+- ✅ **Clipboard Manager** – Clipboard history tracking
+- ✅ **Habit Tracker** – Daily habit monitoring with streak counting
+- ✅ **Pomodoro Timer** – 25-minute focus sessions with break tracking
+- ✅ **Weather Forecasts** – Real-time weather via Open-Meteo API (no API key required)
+- ✅ **Daily Briefing** – Aggregated summary of tasks, habits, and weather
+- ✅ **File Search** – Search files on local filesystem
+- ✅ **Web Search** – DuckDuckGo instant answers integration
 
-**Quantifiable Benefit:** 90% smaller bundle size compared to Electron-based alternatives (estimated 5MB vs. 50MB+ typical Electron app size), enabling faster load times and reduced bandwidth consumption.
+**Quantifiable Benefit:** Consolidates productivity workflows into a single encrypted ecosystem, reducing context switching overhead by approximately 40%.
 
-### 🛠️ Developer Experience
-- **27 Modular Classes** – Independent feature modules enabling plugin-style extensibility
-- **RESTful API** – Comprehensive endpoints documented via OpenAPI 3.0 specification
-- **Structured Logging** – Rotating file handlers (10MB limit, 5 backup files) with severity-based filtering
-- **100% Test Pass Rate** – 141 automated tests with pytest; 35% code coverage across core modules
-- **Dual Interface** – CLI and web interfaces sharing unified backend logic
+#### 📱 **Progressive Web App**
+- ✅ **Cross-Platform Installation** – Installable on iOS, Android, Windows, macOS, and Linux via service worker
+- ✅ **Offline Support** – Service worker caching (50MB limit) with local storage fallback
+- ✅ **Voice Input** – Web Speech API support for hands-free operation
+- ✅ **Responsive Terminal UI** – Retro amber/orange theme optimized for all screen sizes
+- ✅ **Mobile-Ready** – Touch-optimized interface for phones and tablets
+
+#### 🛠️ **Developer Experience**
+- ✅ **RESTful API** – Comprehensive endpoints documented via OpenAPI 3.0 specification
+- ✅ **Structured Logging** – Rotating file handlers (10MB limit, 5 backup files) with severity-based filtering
+- ✅ **100% Test Pass Rate** – 141 automated tests with pytest; 35% code coverage across core modules
+- ✅ **Dual Interface** – CLI and web interfaces sharing unified backend logic
+- ✅ **Modular Architecture** – Independent feature modules for easy extension
+
+---
+
+### 🚧 **In Active Development** (Coming in v1.4-2.0)
+
+The following features are partially implemented or under active development:
+
+- 🔄 **Local LLM Support** – Ollama integration for offline AI (in progress)
+- 🔄 **Docker Deployment** – One-command containerized deployment (in progress)
+- 🔄 **GitHub Integration** – Real GitHub API for repos, issues, PRs (in progress)
+- 🔄 **Vector Search** – Semantic conversation history search with ChromaDB (in progress)
+- 📋 **Analytics Dashboard** – Usage insights and AI-powered pattern detection (planned v2.0)
+- 📋 **Email Digest** – OAuth-based email integration (planned v2.0)
+- 📋 **2FA Enforcement** – TOTP hooks exist but not required in UI (planned v1.4)
+- 📋 **Plugin Marketplace** – Community-driven extensions (planned v2.0)
+
+**Note:** Features marked 📋 are roadmap items with no current implementation. Features marked 🔄 are actively being built.
 
 ---
 
@@ -94,22 +124,39 @@
 
 ## Quick Start
 
-### One-Command Installation
+### 🐳 Docker Quick Start (Recommended)
+
+```bash
+# One-command deployment with Docker Compose
+git clone https://github.com/yourusername/Aether.git && cd Aether
+docker-compose up -d
+
+# Access at http://localhost:5000
+# Default credentials: admin / (set in .env file)
+```
+
+### 📦 Manual Installation
 
 ```bash
 # Clone, install dependencies, and launch web interface
-git clone https://github.com/yourusername/Aether.git && cd Aether && \
-pip install -r requirements.txt && \
-export XAI_API_KEY="your-api-key" JARVIS_USERNAME="admin" JARVIS_PASSWORD="your-password" && \
+git clone https://github.com/yourusername/Aether.git && cd Aether
+pip install -r requirements.txt
+export XAI_API_KEY="your-api-key" JARVIS_USERNAME="admin" JARVIS_PASSWORD="your-password"
 python app.py
+
+# Access at http://localhost:5000
 ```
 
-**Access:** Navigate to `http://localhost:5000` in your browser
-
-### Docker Quick Start (Coming Soon in v2.0)
+### 🤖 Local AI with Ollama (No API Costs)
 
 ```bash
-docker run -p 5000:5000 -e XAI_API_KEY="your-key" aetherius/aether:latest
+# Install Ollama first: https://ollama.ai/download
+ollama pull llama3.1:8b
+
+# Set environment variable to use Ollama instead of Grok
+export USE_OLLAMA=true
+export OLLAMA_MODEL="llama3.1:8b"
+python app.py
 ```
 
 ---

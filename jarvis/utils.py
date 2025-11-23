@@ -8,9 +8,11 @@ import requests
 from datetime import datetime
 from cryptography.fernet import Fernet
 
-
 # Configuration constants
 XAI_API_KEY = os.getenv("XAI_API_KEY", "")
+USE_OLLAMA = os.getenv("USE_OLLAMA", "false").lower() == "true"
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 MEMORY_FILE = "jarvis_memory.enc"
 
 
@@ -88,12 +90,88 @@ def save_memory(data):
     os.chmod(MEMORY_FILE, 0o600)
 
 
+def call_llm(system_prompt, user_message):
+    """
+    LLM abstraction layer - routes to Grok API or Ollama based on configuration.
+    
+    Args:
+        system_prompt (str): System context/personality instructions
+        user_message (str): User's query
+        
+    Returns:
+        str: AI response or error message
+    """
+    if USE_OLLAMA:
+        # Use local Ollama (official Python API)
+        try:
+            from ollama import Client
+            
+            # Use configured host (important for Docker deployments)
+            client = Client(host=OLLAMA_HOST)
+            
+            response = client.chat(
+                model=OLLAMA_MODEL,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message}
+                ]
+            )
+            # Access response content
+            return response['message']['content']
+        
+        except ImportError:
+            return "Error: Ollama not installed. Run: pip install ollama"
+        except ConnectionError:
+            return "Ollama Error: Cannot connect to Ollama service.\nMake sure Ollama is running: ollama serve"
+        except Exception as e:
+            # Helpful error messages
+            error_msg = str(e).lower()
+            if "model" in error_msg and "not found" in error_msg:
+                return f"Ollama Error: Model '{OLLAMA_MODEL}' not found.\nPull it first: ollama pull {OLLAMA_MODEL}"
+            return f"Ollama Error: {str(e)}\nCheck Ollama status with: ollama list"
+    
+    else:
+        # Use Grok API
+        if not XAI_API_KEY:
+            return "Error: XAI_API_KEY not set. Set USE_OLLAMA=true to use local LLM instead."
+        
+        try:
+            response = requests.post(
+                "https://api.x.ai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {XAI_API_KEY}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "model": "grok-3",
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_message}
+                    ],
+                    "temperature": 0.7
+                },
+                timeout=30
+            )
+            
+            if response.status_code != 200:
+                return f"API Error {response.status_code}: {response.text}"
+            
+            return response.json()["choices"][0]["message"]["content"]
+        
+        except requests.exceptions.Timeout:
+            return "Error: API request timed out. Please try again."
+        except Exception as e:
+            return f"Grok API Error: {str(e)}"
+
+
 def ask_grok(message, offline_mode=False):
     """
-    Send message to Grok API with personalized context.
+    Send message to LLM (Grok or Ollama) with personalized context.
     
-    Loads user profile, sends message to Grok-3 model, saves conversation
+    Loads user profile, sends message to configured LLM, saves conversation
     to encrypted memory, and returns AI response.
+    
+    Supports both x.ai Grok API and local Ollama based on USE_OLLAMA env var.
     
     Args:
         message (str): User's question/message
@@ -104,11 +182,11 @@ def ask_grok(message, offline_mode=False):
     """
     # Check offline mode
     if offline_mode:
-        return "Offline Mode: Grok API disabled. Use local commands (quote, prompt, help, etc.)"
+        return "Offline Mode: AI disabled. Use local commands (quote, prompt, help, etc.)"
     
-    # Verify API key is configured
-    if not XAI_API_KEY:
-        return "Error: XAI_API_KEY not set. Please set your x.ai API key."
+    # Verify configuration (API key for Grok, or Ollama setup)
+    if not USE_OLLAMA and not XAI_API_KEY:
+        return "Error: No LLM configured. Set XAI_API_KEY or USE_OLLAMA=true."
     
     # Load memory and build personalized JARVIS context
     memory = load_memory()
@@ -135,44 +213,33 @@ CONTEXT:
 STYLE: Blend helpfulness with personality. Be efficient yet charming."""
 
     try:
-        # Call Grok API
-        response = requests.post(
-            "https://api.x.ai/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {XAI_API_KEY}",
-                "Content-Type": "application/json"
-            },
-            json={
-                "model": "grok-3",  # Current model (was grok-beta)
-                "messages": [
-                    {"role": "system", "content": context},
-                    {"role": "user", "content": message}
-                ],
-                "temperature": 0.7  # Balance creativity and consistency
-            },
-            timeout=30  # Prevent hanging requests
-        )
+        # Use LLM abstraction layer (Grok or Ollama)
+        reply = call_llm(context, message)
         
-        # Validate response
-        if response.status_code != 200:
-            return f"API Error {response.status_code}: {response.text}"
+        # Check if call_llm returned an error message
+        if reply.startswith("Error:") or reply.startswith("Ollama Error:") or reply.startswith("Grok API Error:"):
+            return reply
         
-        # Extract and save conversation
-        reply = response.json()["choices"][0]["message"]["content"]
+        # Save conversation to encrypted memory
+        timestamp = str(datetime.now())
         memory["history"].append({
-            "time": str(datetime.now()),
+            "time": timestamp,
             "query": message,
             "reply": reply
         })
         save_memory(memory)
+        
+        # Also add to vector database for semantic search (optional)
+        try:
+            from jarvis.classes.vector_search import VectorSearch
+            vs = VectorSearch()
+            vs.add_conversation(message, reply, conversation_id=timestamp)
+        except:
+            # Vector search is optional - silently fail if not available
+            pass
+        
         return reply
         
-    except requests.exceptions.Timeout:
-        return "Error: API request timed out. Please try again."
-    except requests.exceptions.RequestException as e:
-        return f"Network Error: {e}"
-    except KeyError as e:
-        return f"Error parsing response: {e}"
     except Exception as e:
         return f"Error: {e}"
 
