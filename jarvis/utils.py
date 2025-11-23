@@ -44,14 +44,11 @@ def retry_with_exponential_backoff(
         @wraps(func)
         def wrapper(*args, **kwargs):
             delay = initial_delay
-            last_exception = None
             
             for attempt in range(max_retries + 1):
                 try:
                     return func(*args, **kwargs)
                 except exceptions as e:
-                    last_exception = e
-                    
                     if attempt < max_retries:
                         logger.warning(
                             f"{func.__name__} failed (attempt {attempt + 1}/{max_retries}): {str(e)}. "
@@ -63,8 +60,7 @@ def retry_with_exponential_backoff(
                         logger.error(
                             f"{func.__name__} failed after {max_retries} retries: {str(e)}"
                         )
-            
-            raise last_exception
+                        raise
         
         return wrapper
     return decorator
