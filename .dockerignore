@@ -1,0 +1,74 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Project specific
+logs/*.log
+data/encrypted_data/*
+data/backups/*
+tests/
+*.md
+!README.md
+CONTRIBUTING.md
+LICENSE
+.env
+.env.*
+
+# Documentation
+docs/
+assets/
+*.jpg
+*.png
+*.gif
+
+# Replit specific
+.replit
+replit.nix
+.config/
+.cache/
+.upm/
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Temporary files
+tmp/
+temp/
+*.tmp

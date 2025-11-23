@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  aetherius:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aetherius-app
+    ports:
+      - "5000:5000"
+    environment:
+      # AI Configuration (choose one)
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - USE_OLLAMA=${USE_OLLAMA:-false}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.1:8b}
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+      
+      # Authentication
+      - JARVIS_USERNAME=${JARVIS_USERNAME:-admin}
+      - JARVIS_PASSWORD=${JARVIS_PASSWORD:-changeme}
+      
+      # Application Settings
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - SECRET_KEY=${SECRET_KEY:-change-this-to-random-secret-key}
+      - OFFLINE_MODE=${OFFLINE_MODE:-false}
+    
+    volumes:
+      # Persist encrypted data
+      - ./data:/app/data
+      # Persist logs
+      - ./logs:/app/logs
+    
+    restart: unless-stopped
+    
+    networks:
+      - aetherius-network
+    
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # Optional: Ollama service for local LLM
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aetherius-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - aetherius-network
+    restart: unless-stopped
+    profiles:
+      - ollama
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+
+networks:
+  aetherius-network:
+    driver: bridge
+
+volumes:
+  ollama-data:
+    driver: local

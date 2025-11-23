@@ -1,7 +1,7 @@
-# Aetherius v1.3 — Secure Grok Copilot
+# Aetherius v1.4 — Privacy-First AI Assistant with Local LLM Support
 
 ## Overview
-Aetherius is a personal AI assistant chatbot leveraging the Grok API from x.ai. It features an interactive command-line interface, encrypted memory storage, and a retro terminal theme. The project aims to provide a secure, personalized, and feature-rich AI companion for productivity and information management. Key capabilities include encrypted data management, personalized context adaptation, and a wide array of productivity and advanced AI features.
+Aetherius is a privacy-first AI assistant framework with encrypted local storage, production-grade security, and modular architecture. Built for developers who prioritize data ownership and open-source transparency. Features 9 production-ready productivity tools, Progressive Web App support, and comprehensive hallucination detection. **Now supports both x.ai Grok API and local Ollama models for 100% offline AI with zero API costs.**
 
 ## User Preferences
 - Presentation-ready: Code and documentation prepared for developer pitches
@@ -39,7 +39,31 @@ Aetherius is built with a modular Python architecture, separating concerns into 
 - **Open-Meteo**: Weather forecasts.
 - **DuckDuckGo**: Web search instant answers.
 - **Frankfurter/ExchangeRate-API**: Currency conversion.
+## External Dependencies (v1.4)
+- **ollama**: Local LLM support for cost-free AI (optional)
+- **PyGithub**: GitHub API integration for repository management
+- **chromadb**: Vector database for semantic conversation search
+- **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub)
+- **cryptography**: Fernet encryption for all sensitive data
+- **flask**: Web server with CORS and rate limiting support
+- **bcrypt & pyotp**: Password hashing and 2FA/TOTP support
+- **rich & textual**: Enhanced terminal UI and TUI capabilities
+- **psutil**: Real-time system monitoring (CPU, RAM, disk)
+- **pillow & pytesseract**: Image processing and OCR text extraction
+- **SpeechRecognition & PyAudio**: Voice command processing
+
 ## Recent Changes
+- 2025-11-23: **V1.4 FOUNDATION COMPLETE** 🚀
+  - 🐳 **Docker Deployment** - Production-ready Dockerfile and docker-compose.yml with multi-stage builds
+  - 🤖 **Ollama Integration** - LLM abstraction layer supporting both Grok API and local Ollama models
+  - 🔍 **Vector Search** - ChromaDB semantic search for conversation history (find past conversations by meaning)
+  - 🐙 **GitHub Integration Verified** - Confirmed real GitHub REST API integration (not simulated)
+  - 📝 **Honest Documentation** - README restructured with clear "Production Ready" vs "Coming Soon" sections
+  - ⚙️ **Environment Configuration** - Updated .env.example with Ollama, GitHub token, and all new options
+  - 🗂️ **Vector Database** - Automatic conversation indexing for semantic search capabilities
+  - 📦 **Dependency Updates** - Added ollama, PyGithub, chromadb to requirements.txt
+  - 🔧 **LLM Provider Switching** - Single environment variable (USE_OLLAMA) toggles between Grok and local models
+  - 📚 **Technical Accuracy** - Removed claims of "27 modules" and updated to "9 production-ready tools"
 - 2025-11-23: **PROFESSIONAL README ENHANCEMENT** 📚
   - ✨ **Mission Statement Added** - Clear value proposition and privacy-first philosophy
   - 🚀 **Quick Start Section** - One-command installation for rapid deployment
