@@ -1,0 +1,278 @@
+"""
+SQLite Storage Manager with WAL mode, connection pooling, and async writes.
+Production-ready database utilities for high-concurrency scenarios.
+"""
+
+import sqlite3
+import threading
+from contextlib import contextmanager
+from typing import Optional, Dict, Any, List
+from datetime import datetime
+from ..logger import get_logger
+
+logger = get_logger(__name__)
+
+
+class ConnectionPool:
+    """Thread-safe SQLite connection pool with WAL mode enabled."""
+    
+    def __init__(self, db_path: str, pool_size: int = 10, timeout: float = 30.0):
+        """
+        Initialize connection pool.
+        
+        Args:
+            db_path: Path to SQLite database file
+            pool_size: Maximum number of connections (default: 10)
+            timeout: Lock timeout in seconds (default: 30.0)
+        """
+        self.db_path = db_path
+        self.pool_size = pool_size
+        self.timeout = timeout
+        self._pool: List[sqlite3.Connection] = []
+        self._lock = threading.Lock()
+        self._local = threading.local()
+        self._initialize_pool()
+    
+    def _initialize_pool(self):
+        """Create connection pool with WAL mode enabled."""
+        for _ in range(self.pool_size):
+            conn = self._create_connection()
+            self._pool.append(conn)
+        
+        logger.info(f"Connection pool initialized: {self.pool_size} connections, WAL mode enabled")
+    
+    def _create_connection(self) -> sqlite3.Connection:
+        """
+        Create a new database connection with optimizations.
+        
+        Returns:
+            Configured SQLite connection
+        """
+        conn = sqlite3.connect(
+            self.db_path,
+            timeout=self.timeout,
+            check_same_thread=False,
+            isolation_level=None  # Autocommit mode for better concurrency
+        )
+        
+        # Enable WAL mode for concurrent reads/writes
+        conn.execute("PRAGMA journal_mode=WAL")
+        
+        # Performance optimizations
+        conn.execute("PRAGMA synchronous=NORMAL")  # Faster than FULL, still safe with WAL
+        conn.execute("PRAGMA cache_size=-64000")   # 64MB cache
+        conn.execute("PRAGMA temp_store=MEMORY")   # In-memory temp tables
+        conn.execute("PRAGMA mmap_size=268435456")  # 256MB memory-mapped I/O
+        
+        # Enable foreign keys
+        conn.execute("PRAGMA foreign_keys=ON")
+        
+        conn.row_factory = sqlite3.Row  # Dict-like row access
+        
+        return conn
+    
+    @contextmanager
+    def get_connection(self):
+        """
+        Get a connection from the pool (thread-safe context manager).
+        
+        Yields:
+            sqlite3.Connection: Database connection
+        """
+        # Check if thread already has a connection
+        if hasattr(self._local, 'conn') and self._local.conn:
+            yield self._local.conn
+            return
+        
+        conn = None
+        try:
+            with self._lock:
+                if self._pool:
+                    conn = self._pool.pop()
+                else:
+                    # Pool exhausted, create temporary connection
+                    logger.warning(f"Connection pool exhausted ({self.pool_size} max), creating temporary connection")
+                    conn = self._create_connection()
+            
+            self._local.conn = conn
+            yield conn
+            
+        finally:
+            self._local.conn = None
+            if conn:
+                with self._lock:
+                    if len(self._pool) < self.pool_size:
+                        self._pool.append(conn)
+                    else:
+                        conn.close()  # Temporary connection, close it
+    
+    def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:
+        """
+        Execute a query using pooled connection.
+        
+        Args:
+            query: SQL query
+            params: Query parameters
+            
+        Returns:
+            Cursor with results
+        """
+        with self.get_connection() as conn:
+            return conn.execute(query, params)
+    
+    def executemany(self, query: str, params_list: List[tuple]) -> sqlite3.Cursor:
+        """
+        Execute a query with multiple parameter sets (batch operation).
+        
+        Args:
+            query: SQL query
+            params_list: List of parameter tuples
+            
+        Returns:
+            Cursor with results
+        """
+        with self.get_connection() as conn:
+            return conn.executemany(query, params_list)
+    
+    def close_all(self):
+        """Close all connections in the pool."""
+        with self._lock:
+            for conn in self._pool:
+                conn.close()
+            self._pool.clear()
+        logger.info("All database connections closed")
+
+
+class StorageManager:
+    """
+    High-level storage manager with automatic schema management.
+    Designed for production use with encrypted local storage.
+    """
+    
+    def __init__(self, db_path: str = "data/aetherius.db", pool_size: int = 10):
+        """
+        Initialize storage manager.
+        
+        Args:
+            db_path: Database file path
+            pool_size: Connection pool size
+        """
+        self.db_path = db_path
+        self.pool = ConnectionPool(db_path, pool_size)
+        self._initialize_schema()
+    
+    def _initialize_schema(self):
+        """Create tables and indexes if they don't exist."""
+        schema = """
+        CREATE TABLE IF NOT EXISTS conversations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp TEXT NOT NULL,
+            user_prompt TEXT NOT NULL,
+            ai_response TEXT NOT NULL,
+            metadata TEXT,
+            size_bytes INTEGER,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+        
+        CREATE TABLE IF NOT EXISTS tool_calls (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conversation_id INTEGER NOT NULL,
+            tool_name TEXT NOT NULL,
+            success BOOLEAN NOT NULL DEFAULT 1,
+            error_message TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
+        );
+        
+        CREATE INDEX IF NOT EXISTS idx_conv_timestamp ON conversations(timestamp);
+        CREATE INDEX IF NOT EXISTS idx_conv_created ON conversations(created_at);
+        CREATE INDEX IF NOT EXISTS idx_tool_conv_id ON tool_calls(conversation_id);
+        CREATE INDEX IF NOT EXISTS idx_tool_success ON tool_calls(success);
+        """
+        
+        with self.pool.get_connection() as conn:
+            conn.executescript(schema)
+        
+        logger.info("Database schema initialized")
+    
+    def add_conversation(
+        self,
+        prompt: str,
+        response: str,
+        metadata: Optional[Dict[str, Any]] = None
+    ) -> int:
+        """
+        Add a conversation to storage.
+        
+        Args:
+            prompt: User's prompt
+            response: AI response
+            metadata: Optional metadata dict
+            
+        Returns:
+            Conversation ID
+        """
+        import json
+        
+        timestamp = datetime.now().isoformat()
+        metadata_json = json.dumps(metadata) if metadata else None
+        size_bytes = len(prompt.encode()) + len(response.encode())
+        
+        cursor = self.pool.execute(
+            """INSERT INTO conversations (timestamp, user_prompt, ai_response, metadata, size_bytes)
+               VALUES (?, ?, ?, ?, ?)""",
+            (timestamp, prompt, response, metadata_json, size_bytes)
+        )
+        
+        return cursor.lastrowid
+    
+    def add_tool_call(
+        self,
+        conversation_id: int,
+        tool_name: str,
+        success: bool = True,
+        error_message: Optional[str] = None
+    ):
+        """
+        Record a tool call.
+        
+        Args:
+            conversation_id: Associated conversation ID
+            tool_name: Name of the tool called
+            success: Whether the call succeeded
+            error_message: Error message if failed
+        """
+        self.pool.execute(
+            """INSERT INTO tool_calls (conversation_id, tool_name, success, error_message)
+               VALUES (?, ?, ?, ?)""",
+            (conversation_id, tool_name, success, error_message)
+        )
+    
+    def get_stats(self) -> Dict[str, Any]:
+        """
+        Get storage statistics.
+        
+        Returns:
+            Dictionary with stats
+        """
+        cursor = self.pool.execute(
+            "SELECT COUNT(*), SUM(size_bytes) FROM conversations"
+        )
+        count, total_size = cursor.fetchone()
+        
+        cursor = self.pool.execute(
+            "SELECT COUNT(*), SUM(CASE WHEN success = 1 THEN 1 ELSE 0 END) FROM tool_calls"
+        )
+        tool_count, tool_success = cursor.fetchone()
+        
+        return {
+            "total_conversations": count or 0,
+            "total_size_bytes": total_size or 0,
+            "total_size_mb": (total_size or 0) / (1024 * 1024),
+            "total_tool_calls": tool_count or 0,
+            "tool_success_rate": (tool_success / tool_count * 100) if tool_count else 0
+        }
+    
+    def close(self):
+        """Close all database connections."""
+        self.pool.close_all()

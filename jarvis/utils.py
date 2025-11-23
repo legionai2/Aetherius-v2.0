@@ -5,8 +5,14 @@ Utility functions for JARVIS: encryption, memory management, and Grok API integr
 import json
 import os
 import requests
+import time
 from datetime import datetime
 from cryptography.fernet import Fernet
+from functools import wraps
+from .logger import get_logger
+
+# Initialize logger
+logger = get_logger(__name__)
 
 # Configuration constants
 XAI_API_KEY = os.getenv("XAI_API_KEY", "")
@@ -14,6 +20,54 @@ USE_OLLAMA = os.getenv("USE_OLLAMA", "false").lower() == "true"
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 MEMORY_FILE = "jarvis_memory.enc"
+
+
+def retry_with_exponential_backoff(
+    max_retries=3,
+    initial_delay=1.0,
+    backoff_factor=2.0,
+    exceptions=(Exception,)
+):
+    """
+    Decorator for exponential backoff retry logic.
+    
+    Args:
+        max_retries: Maximum number of retry attempts
+        initial_delay: Initial delay in seconds
+        backoff_factor: Multiplicative factor for delay
+        exceptions: Tuple of exception types to catch
+        
+    Returns:
+        Decorated function with retry logic
+    """
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            delay = initial_delay
+            last_exception = None
+            
+            for attempt in range(max_retries + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    last_exception = e
+                    
+                    if attempt < max_retries:
+                        logger.warning(
+                            f"{func.__name__} failed (attempt {attempt + 1}/{max_retries}): {str(e)}. "
+                            f"Retrying in {delay:.1f}s..."
+                        )
+                        time.sleep(delay)
+                        delay *= backoff_factor
+                    else:
+                        logger.error(
+                            f"{func.__name__} failed after {max_retries} retries: {str(e)}"
+                        )
+            
+            raise last_exception
+        
+        return wrapper
+    return decorator
 
 
 def get_key():
@@ -90,9 +144,19 @@ def save_memory(data):
     os.chmod(MEMORY_FILE, 0o600)
 
 
+@retry_with_exponential_backoff(
+    max_retries=3,
+    initial_delay=1.0,
+    backoff_factor=2.0,
+    exceptions=(requests.exceptions.RequestException, ConnectionError, TimeoutError)
+)
 def call_llm(system_prompt, user_message):
     """
-    LLM abstraction layer - routes to Grok API or Ollama based on configuration.
+    LLM abstraction layer with exponential backoff retry - routes to Grok API or Ollama.
+    
+    Automatically retries on:
+    - Network errors (connection failures, timeouts)
+    - Transient API errors (rate limits, temporary unavailability)
     
     Args:
         system_prompt (str): System context/personality instructions
@@ -120,19 +184,24 @@ def call_llm(system_prompt, user_message):
             return response['message']['content']
         
         except ImportError:
+            logger.error("Ollama package not installed")
             return "Error: Ollama not installed. Run: pip install ollama"
-        except ConnectionError:
-            return "Ollama Error: Cannot connect to Ollama service.\nMake sure Ollama is running: ollama serve"
+        except ConnectionError as e:
+            logger.error(f"Ollama connection failed: {e}")
+            raise  # Let retry decorator handle it
         except Exception as e:
             # Helpful error messages
             error_msg = str(e).lower()
             if "model" in error_msg and "not found" in error_msg:
+                logger.error(f"Ollama model not found: {OLLAMA_MODEL}")
                 return f"Ollama Error: Model '{OLLAMA_MODEL}' not found.\nPull it first: ollama pull {OLLAMA_MODEL}"
+            logger.error(f"Ollama error: {e}")
             return f"Ollama Error: {str(e)}\nCheck Ollama status with: ollama list"
     
     else:
         # Use Grok API
         if not XAI_API_KEY:
+            logger.error("XAI_API_KEY not configured")
             return "Error: XAI_API_KEY not set. Set USE_OLLAMA=true to use local LLM instead."
         
         try:
@@ -153,14 +222,27 @@ def call_llm(system_prompt, user_message):
                 timeout=30
             )
             
-            if response.status_code != 200:
+            # Handle rate limiting and transient errors
+            if response.status_code == 429:
+                logger.warning("Grok API rate limit hit")
+                raise requests.exceptions.RequestException("Rate limit exceeded")
+            elif response.status_code >= 500:
+                logger.warning(f"Grok API server error: {response.status_code}")
+                raise requests.exceptions.RequestException(f"Server error: {response.status_code}")
+            elif response.status_code != 200:
+                logger.error(f"Grok API error {response.status_code}: {response.text}")
                 return f"API Error {response.status_code}: {response.text}"
             
             return response.json()["choices"][0]["message"]["content"]
         
-        except requests.exceptions.Timeout:
-            return "Error: API request timed out. Please try again."
+        except requests.exceptions.Timeout as e:
+            logger.warning(f"Grok API timeout: {e}")
+            raise  # Let retry decorator handle it
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Grok API request error: {e}")
+            raise  # Let retry decorator handle it
         except Exception as e:
+            logger.error(f"Grok API unexpected error: {e}")
             return f"Grok API Error: {str(e)}"
 
 
