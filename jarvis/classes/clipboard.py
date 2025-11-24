@@ -1,15 +1,29 @@
 """
 Clipboard Manager - Encrypted clipboard history with auto-expiration.
+Phase 1 enhancements: Sensitivity detection for secure data protection.
 """
 
 import json
 import os
+import re
 from datetime import datetime, timedelta
 from cryptography.fernet import Fernet
 
 
 CLIPBOARD_FILE = "clipboard.enc"
 EXPIRY_HOURS = 24
+
+# Sensitivity detection patterns (Phase 1 quick win)
+SENSITIVITY_PATTERNS = {
+    'credit_card': r'\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b',
+    'ssn': r'\b\d{3}[\s\-]?\d{2}[\s\-]?\d{4}\b',
+    'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+    'api_key': r'\b[A-Za-z0-9]{32,}\b',  # Generic API key pattern
+    'private_key': r'-----BEGIN (RSA |EC |DSA )?PRIVATE KEY-----',
+    'bearer_token': r'\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b',
+    'password': r'(?i)(password|passwd|pwd)\s*[:=]\s*\S+',
+    'phone': r'\b\d{3}[\s\-]?\d{3}[\s\-]?\d{4}\b'
+}
 
 
 class ClipboardManager:
@@ -152,3 +166,75 @@ class ClipboardManager:
         self.clips = []
         self._save_clips()
         return f"🗑️ Cleared {count} clipboard entry(ies)"
+    
+    def detect_sensitivity(self, content):
+        """
+        Detect sensitive data in clipboard content (Phase 1 quick win).
+        Uses regex patterns to identify PII and credentials.
+        
+        Args:
+            content (str): Content to analyze
+            
+        Returns:
+            dict: {"sensitive": bool, "types": list, "warning": str}
+        """
+        detected_types = []
+        
+        for data_type, pattern in SENSITIVITY_PATTERNS.items():
+            if re.search(pattern, content):
+                detected_types.append(data_type)
+        
+        is_sensitive = len(detected_types) > 0
+        
+        result = {
+            "sensitive": is_sensitive,
+            "types": detected_types,
+            "warning": ""
+        }
+        
+        if is_sensitive:
+            types_str = ", ".join(detected_types)
+            result["warning"] = f"⚠️ SENSITIVE DATA DETECTED: {types_str.upper()}. Auto-expires in {EXPIRY_HOURS}h."
+        
+        return result
+    
+    def audit_clipboard(self):
+        """
+        Audit clipboard history for sensitive data (Phase 1 quick win).
+        
+        Returns:
+            str: Audit report with sensitivity warnings
+        """
+        self._cleanup_expired()
+        
+        if not self.clips:
+            return "📋 Clipboard history is empty"
+        
+        sensitive_count = 0
+        audit_results = []
+        
+        for clip in self.clips:
+            detection = self.detect_sensitivity(clip['content'])
+            
+            if detection['sensitive']:
+                sensitive_count += 1
+                types = ", ".join(detection['types'])
+                preview = clip['content'][:50] + "..." if len(clip['content']) > 50 else clip['content']
+                audit_results.append(f"🔴 Clip #{clip['id']}: {types.upper()}\n   Preview: {preview}")
+            else:
+                preview = clip['content'][:50] + "..." if len(clip['content']) > 50 else clip['content']
+                audit_results.append(f"🟢 Clip #{clip['id']}: No sensitive data detected\n   Preview: {preview}")
+        
+        # Build report
+        result = "📋 **Clipboard Sensitivity Audit**\n" + "=" * 50 + "\n"
+        result += f"Total clips: {len(self.clips)}\n"
+        result += f"Sensitive: {sensitive_count} ⚠️\n"
+        result += f"Safe: {len(self.clips) - sensitive_count} ✅\n"
+        result += f"Auto-expiry: {EXPIRY_HOURS} hours\n"
+        result += "\n" + "=" * 50 + "\n"
+        result += "\n".join(audit_results)
+        
+        if sensitive_count > 0:
+            result += f"\n\n⚠️ {sensitive_count} clip(s) contain sensitive data (encrypted & auto-expire in {EXPIRY_HOURS}h)"
+        
+        return result

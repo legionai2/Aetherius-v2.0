@@ -1,11 +1,15 @@
 """
 Notes Manager - Encrypted quick notes with search and tagging.
+Phase 1 enhancements: TF-IDF semantic search for smarter note retrieval.
 """
 
 import json
 import os
 from datetime import datetime
 from cryptography.fernet import Fernet
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
 
 
 NOTES_FILE = "notes.enc"
@@ -134,3 +138,53 @@ class NotesManager:
     def get_note_count(self):
         """Get total note count."""
         return len(self.notes)
+    
+    def semantic_search(self, query, top_k=5):
+        """
+        TF-IDF semantic search for notes (Phase 1 quick win).
+        Finds notes by meaning, not just keyword matching.
+        
+        Args:
+            query (str): Search query
+            top_k (int): Number of top results to return
+            
+        Returns:
+            str: Ranked search results
+        """
+        if not self.notes:
+            return "📝 No notes to search"
+        
+        if len(self.notes) < 2:
+            # Fall back to keyword search for single note
+            return self.search_notes(query)
+        
+        # Extract note contents
+        contents = [n['content'] for n in self.notes]
+        
+        # Build TF-IDF vectors
+        try:
+            vectorizer = TfidfVectorizer(stop_words='english', max_features=100)
+            tfidf_matrix = vectorizer.fit_transform(contents + [query])
+            
+            # Compute cosine similarity between query and all notes
+            query_vector = tfidf_matrix[-1]
+            note_vectors = tfidf_matrix[:-1]
+            similarities = cosine_similarity(query_vector, note_vectors).flatten()
+            
+            # Get top-k most similar notes
+            top_indices = np.argsort(similarities)[::-1][:top_k]
+            top_notes = [(self.notes[i], similarities[i]) for i in top_indices if similarities[i] > 0]
+            
+            if not top_notes:
+                return f"🔍 No semantically similar notes found for '{query}'"
+            
+            result = f"🔍 **Semantic Search Results** for '{query}':\n" + "=" * 50 + "\n"
+            for note, score in top_notes:
+                tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get('tags') else ""
+                preview = note['content'][:100] + "..." if len(note['content']) > 100 else note['content']
+                result += f"\n#{note['id']} (relevance: {score:.2%}) ({note['created']}){tags}\n{preview}\n"
+            
+            return result
+        except Exception as e:
+            # Fall back to keyword search on error
+            return self.search_notes(query)
