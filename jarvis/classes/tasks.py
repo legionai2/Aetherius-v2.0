@@ -1,11 +1,13 @@
 """
 Task Manager - Encrypted todo list with CRUD operations and priority tracking.
+Phase 1 enhancements: rrule recurrence + AURA priority suggestions.
 """
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from cryptography.fernet import Fernet
+from dateutil.rrule import rrule, DAILY, WEEKLY, MONTHLY
 from ..logger import get_logger
 
 # Initialize logger
@@ -45,13 +47,14 @@ class TaskManager:
             f.write(encrypted)
         os.chmod(TASKS_FILE, 0o600)  # Secure permissions
     
-    def add_task(self, description, priority="medium"):
+    def add_task(self, description, priority="medium", recurrence=None):
         """
-        Add new task to the list.
+        Add new task to the list with optional recurrence.
         
         Args:
             description (str): Task description
             priority (str): Priority level (low/medium/high)
+            recurrence (dict): Optional recurrence rule (e.g., {"freq": "daily", "count": 7})
             
         Returns:
             str: Confirmation message
@@ -61,13 +64,16 @@ class TaskManager:
             "description": description,
             "priority": priority.lower(),
             "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "completed": False
+            "completed": False,
+            "recurrence": recurrence  # Store recurrence rule
         }
         self.tasks.append(task)
         self.next_id += 1  # Increment counter for next task
         self._save_tasks()
-        logger.info(f"Task added: #{task['id']} - {description[:30]}... [{priority}]")
-        return f"✅ Task #{task['id']} added: {description} [{priority}]"
+        
+        recur_msg = f" [Recurs: {recurrence['freq']}]" if recurrence else ""
+        logger.info(f"Task added: #{task['id']} - {description[:30]}... [{priority}]{recur_msg}")
+        return f"✅ Task #{task['id']} added: {description} [{priority}]{recur_msg}"
     
     def list_tasks(self, show_completed=False):
         """
@@ -152,3 +158,83 @@ class TaskManager:
     def get_high_priority_count(self):
         """Get count of high-priority pending tasks."""
         return len([t for t in self.tasks if not t['completed'] and t['priority'] == 'high'])
+    
+    def suggest_priority(self, description):
+        """
+        AURA priority suggestion based on task history (Phase 1 quick win).
+        Uses simple keyword matching from completed tasks.
+        
+        Args:
+            description (str): Task description
+            
+        Returns:
+            str: Suggested priority (low/medium/high)
+        """
+        # Analyze completed tasks for patterns
+        desc_lower = description.lower()
+        priority_scores = {"high": 0, "medium": 0, "low": 0}
+        
+        for task in self.tasks:
+            if task.get('completed'):
+                # Simple keyword matching
+                task_words = set(task['description'].lower().split())
+                desc_words = set(desc_lower.split())
+                overlap = len(task_words & desc_words)
+                
+                if overlap > 0:
+                    priority_scores[task['priority']] += overlap
+        
+        # Keyword-based heuristics (weighted heavily for Phase 1)
+        high_priority_keywords = ['urgent', 'asap', 'critical', 'deadline', 'important', 'emergency']
+        low_priority_keywords = ['someday', 'maybe', 'optional', 'nice to have', 'consider']
+        
+        if any(kw in desc_lower for kw in high_priority_keywords):
+            priority_scores['high'] += 10  # Increased weight for keywords
+        if any(kw in desc_lower for kw in low_priority_keywords):
+            priority_scores['low'] += 10  # Increased weight for keywords
+        
+        # Return highest scoring priority (or medium if tie)
+        if all(score == 0 for score in priority_scores.values()):
+            return "medium"
+        suggested = max(priority_scores.items(), key=lambda x: x[1])[0]
+        return suggested
+    
+    def check_recurring_tasks(self):
+        """
+        Check and regenerate recurring tasks (Phase 1 quick win).
+        Generates next occurrence when a recurring task is completed.
+        
+        Returns:
+            int: Number of tasks regenerated
+        """
+        regenerated = 0
+        
+        for task in self.tasks[:]:  # Iterate over copy
+            if task.get('completed') and task.get('recurrence'):
+                recur = task['recurrence']
+                freq_map = {
+                    'daily': DAILY,
+                    'weekly': WEEKLY,
+                    'monthly': MONTHLY
+                }
+                
+                freq = freq_map.get(recur.get('freq', '').lower())
+                if freq:
+                    # Generate next occurrence
+                    next_task = {
+                        "id": self.next_id,
+                        "description": task['description'],
+                        "priority": task['priority'],
+                        "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        "completed": False,
+                        "recurrence": recur
+                    }
+                    self.tasks.append(next_task)
+                    self.next_id += 1
+                    regenerated += 1
+                    logger.info(f"Recurring task regenerated: #{next_task['id']}")
+        
+        if regenerated > 0:
+            self._save_tasks()
+        
+        return regenerated

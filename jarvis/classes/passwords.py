@@ -1,6 +1,7 @@
 """
 Password Manager - Encrypted password storage with master password protection.
 Enhanced security with bcrypt password hashing, rate limiting, and session timeout.
+Phase 1 enhancements: Local HIBP breach check (mock database).
 """
 
 import json
@@ -17,9 +18,19 @@ from cryptography.fernet import Fernet
 PASSWORDS_FILE = "passwords.enc"
 MASTER_HASH_FILE = "master.hash"
 TOTP_SECRET_FILE = "totp_secret.enc"
+HIBP_MOCK_FILE = "hibp_mock.json"
 MAX_UNLOCK_ATTEMPTS = 5
 LOCKOUT_DURATION = 300  # 5 minutes in seconds
 SESSION_TIMEOUT = 900  # 15 minutes in seconds
+
+# Mock HIBP database (Phase 1 - offline privacy-first approach)
+COMMON_BREACHED_PASSWORDS = [
+    "password", "123456", "password123", "12345678", "qwerty", "abc123",
+    "monkey", "1234567", "letmein", "trustno1", "dragon", "baseball",
+    "iloveyou", "master", "sunshine", "ashley", "bailey", "passw0rd",
+    "shadow", "123123", "654321", "superman", "qazwsx", "michael",
+    "football"
+]
 
 
 class PasswordManager:
@@ -434,3 +445,84 @@ Your TOTP secret: {secret}
             str: Confirmation message
         """
         return self.setup_master_password(password)
+    
+    def check_breach(self, password):
+        """
+        Check if password appears in local breach database (Phase 1 quick win).
+        Privacy-first: Uses offline mock database, no external API calls.
+        
+        Args:
+            password (str): Password to check
+            
+        Returns:
+            dict: {"breached": bool, "recommendation": str}
+        """
+        # Check against common breached passwords (offline)
+        password_lower = password.lower()
+        is_breached = password_lower in COMMON_BREACHED_PASSWORDS
+        
+        # Additional weak password heuristics
+        is_weak = (
+            len(password) < 8 or
+            password.isdigit() or
+            password.isalpha() or
+            password.lower() in ['password', 'admin', 'user', 'test']
+        )
+        
+        result = {
+            "breached": is_breached,
+            "weak": is_weak,
+            "recommendation": ""
+        }
+        
+        if is_breached:
+            result["recommendation"] = "⚠️ This password appears in known data breaches! Use a unique, strong password."
+        elif is_weak:
+            result["recommendation"] = "⚠️ Weak password detected. Consider using 12+ characters with mixed case, numbers, and symbols."
+        else:
+            result["recommendation"] = "✅ Password looks secure (not found in common breach database)."
+        
+        return result
+    
+    def audit_passwords(self):
+        """
+        Audit all stored passwords for breaches and weaknesses (Phase 1 quick win).
+        
+        Returns:
+            str: Audit report with recommendations
+        """
+        if not self.unlocked:
+            return "🔒 Password manager locked. Use 'pass unlock <master_password>' first."
+        
+        if not self.passwords:
+            return "📝 No passwords stored to audit"
+        
+        breached_count = 0
+        weak_count = 0
+        audit_results = []
+        
+        for service, entry in self.passwords.items():
+            check = self.check_breach(entry['password'])
+            
+            if check['breached']:
+                breached_count += 1
+                audit_results.append(f"🔴 {service.title()}: BREACHED - Change immediately!")
+            elif check['weak']:
+                weak_count += 1
+                audit_results.append(f"🟡 {service.title()}: WEAK - Consider strengthening")
+            else:
+                audit_results.append(f"🟢 {service.title()}: Looks secure")
+        
+        # Build report
+        result = "🔐 **Password Audit Report**\n" + "=" * 50 + "\n"
+        result += f"Total passwords: {len(self.passwords)}\n"
+        result += f"Breached: {breached_count} ⚠️\n"
+        result += f"Weak: {weak_count}\n"
+        result += f"Secure: {len(self.passwords) - breached_count - weak_count} ✅\n"
+        result += "\n" + "=" * 50 + "\n"
+        result += "\n".join(audit_results)
+        
+        if breached_count > 0:
+            result += "\n\n⚠️ WARNING: Change breached passwords immediately!"
+        
+        return result
