@@ -31,7 +31,7 @@ class DailyBriefing:
     
     def generate_morning_briefing(self):
         """
-        Generate comprehensive morning briefing.
+        Generate comprehensive morning briefing (Phase 2: enhanced).
         
         Returns:
             str: Full morning report
@@ -45,13 +45,20 @@ class DailyBriefing:
 {'=' * 60}
 """
         
-        # 1. Weather
+        # 1. Weather (Phase 2: with alerts)
         briefing += "\n🌤️ **WEATHER:**\n"
         try:
             weather_report = self.weather.get_weather()
             # Extract just current conditions (first part)
             weather_lines = weather_report.split('\n')
             briefing += '\n'.join(weather_lines[:5]) + "\n"
+            
+            # Phase 2: Check for severe weather alerts
+            alerts = self.weather.get_alerts()
+            if alerts.get("has_alerts"):
+                briefing += "\n⚠️ **WEATHER ALERTS:**\n"
+                for alert in alerts["alerts"]:
+                    briefing += f"  {alert['message']}\n"
         except Exception:
             briefing += "Weather unavailable\n"
         
@@ -70,15 +77,18 @@ class DailyBriefing:
         except Exception:
             briefing += "• Tasks module unavailable\n"
         
-        # 3. Habits
+        # 3. Habits (Phase 2: with motivational messaging)
         briefing += "\n🔥 **HABIT STREAKS:**\n"
         try:
-            habit_stats = self.habits.get_stats()
-            if habit_stats["total_habits"] > 0:
-                briefing += f"• {habit_stats['active_streaks']} active streak(s)\n"
-                briefing += f"• Best streak: {habit_stats['best_streak']} days\n"
-            else:
-                briefing += "• No habits tracked yet\n"
+            habit_summary = self.habits.get_briefing_summary()
+            briefing += f"• {habit_summary['motivation']}\n"
+            
+            if habit_summary['pending_count'] > 0:
+                pending_list = ", ".join(habit_summary['pending_habits'][:3])
+                briefing += f"• Pending today: {pending_list}\n"
+            
+            if habit_summary['top_streak'] > 0:
+                briefing += f"• Top streak: {habit_summary['top_streak']} days 🔥\n"
         except Exception:
             briefing += "• Habits unavailable\n"
         
@@ -110,6 +120,12 @@ class DailyBriefing:
             briefing += f"{prompt}\n"
         except Exception:
             briefing += "• Reflection unavailable\n"
+        
+        # Phase 2: Quick Actions
+        briefing += "\n🎯 **QUICK ACTIONS:**\n"
+        briefing += "• Type 'task add' to create a task\n"
+        briefing += "• Type 'habit check' to log a habit\n"
+        briefing += "• Type 'pomodoro' to start a focus session\n"
         
         briefing += "\n" + "=" * 60 + "\n"
         briefing += "💡 Have a productive day! Type 'help' for commands.\n"
@@ -149,3 +165,126 @@ class DailyBriefing:
             pass
         
         return briefing
+    
+    # === PHASE 2: CENTRAL HUB & QUICK ACTIONS ===
+    
+    def get_quick_actions(self):
+        """
+        Get quick action buttons/links for web UI (Phase 2).
+        
+        Returns:
+            list: Quick action items for UI rendering
+        """
+        actions = []
+        
+        # Task actions
+        try:
+            pending_count = self.tasks.get_pending_count()
+            actions.append({
+                "id": "add_task",
+                "label": f"➕ Add Task ({pending_count} pending)",
+                "icon": "📋",
+                "endpoint": "/api/tasks/add",
+                "method": "POST"
+            })
+        except Exception:
+            pass
+        
+        # Habit actions
+        try:
+            habit_summary = self.habits.get_briefing_summary()
+            if habit_summary['pending_count'] > 0:
+                actions.append({
+                    "id": "check_habit",
+                    "label": f"✅ Check Habit ({habit_summary['pending_count']} pending)",
+                    "icon": "🔥",
+                    "endpoint": "/api/habits/check",
+                    "method": "POST"
+                })
+        except Exception:
+            pass
+        
+        # Timer actions
+        try:
+            timer_stats = self.timer.get_stats()
+            if not timer_stats.get("active_task"):
+                actions.append({
+                    "id": "start_pomodoro",
+                    "label": "🍅 Start Pomodoro",
+                    "icon": "⏱️",
+                    "endpoint": "/api/timer/pomodoro",
+                    "method": "POST"
+                })
+        except Exception:
+            pass
+        
+        # Weather refresh
+        actions.append({
+            "id": "refresh_weather",
+            "label": "🌤️ Refresh Weather",
+            "icon": "🔄",
+            "endpoint": "/api/weather/current",
+            "method": "GET"
+        })
+        
+        return actions
+    
+    def get_dashboard_data(self):
+        """
+        Get all dashboard data for web UI central hub (Phase 2).
+        
+        Returns:
+            dict: Complete dashboard data with nested structures
+        """
+        # Build structured data (dict with nested dicts/lists for JSON API)
+        dashboard = {}
+        
+        dashboard["timestamp"] = datetime.now().isoformat()
+        dashboard["greeting"] = self._get_greeting()
+        
+        # Tasks data
+        try:
+            dashboard["tasks"] = {
+                "pending": self.tasks.get_pending_count(),
+                "high_priority": self.tasks.get_high_priority_count()
+            }
+        except Exception:
+            dashboard["tasks"] = {"pending": 0, "high_priority": 0}
+        
+        # Habits data
+        try:
+            dashboard["habits"] = self.habits.get_briefing_summary()
+        except Exception:
+            dashboard["habits"] = {"message": "Unavailable", "pending_count": 0}
+        
+        # Weather data
+        try:
+            alerts = self.weather.get_alerts()
+            dashboard["weather"] = {
+                "has_alerts": alerts.get("has_alerts", False),
+                "alert_count": alerts.get("count", 0),
+                "alerts": alerts.get("alerts", [])
+            }
+        except Exception:
+            dashboard["weather"] = {"has_alerts": False, "alert_count": 0, "alerts": []}
+        
+        # Timer data
+        try:
+            dashboard["timer"] = self.timer.get_stats()
+        except Exception:
+            dashboard["timer"] = {"sessions": 0, "minutes": 0, "active_task": None}
+        
+        # Quick actions list
+        dashboard["quick_actions"] = self.get_quick_actions()
+        
+        return dashboard
+    
+    def _get_greeting(self):
+        """Get time-based greeting."""
+        now = datetime.now()
+        if now.hour < 12:
+            return "Good morning"
+        elif now.hour < 18:
+            return "Good afternoon"
+        else:
+            return "Good evening"
