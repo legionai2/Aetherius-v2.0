@@ -377,3 +377,77 @@ Longest streak: {habit['longest_streak']} day(s)"""
         self.challenge_log = self.challenge_log[-30:]
         
         return f"🎉 Challenge completed! Great work!"
+    
+    # === PHASE 2: BRIEFING INTEGRATION ===
+    
+    def get_briefing_summary(self):
+        """
+        Get motivational habit summary for Daily Briefing (Phase 2).
+        
+        Returns:
+            dict: Summary with streaks, motivation, and pending habits
+        """
+        if not self.habits:
+            return {
+                "message": "💪 Start building habits today!",
+                "pending_count": 0,
+                "top_streak": 0,
+                "motivation": "Create your first habit to begin your journey."
+            }
+        
+        today = datetime.now().strftime("%Y-%m-%d")
+        
+        # Find habits not completed today
+        pending_habits = []
+        completed_today = []
+        top_streak = 0
+        
+        for habit in self.habits.values():
+            streak = habit.get("current_streak", 0)
+            top_streak = max(top_streak, streak)
+            
+            is_done = habit["completions"] and habit["completions"][-1] == today
+            
+            if is_done:
+                completed_today.append(habit["name"])
+            else:
+                pending_habits.append((habit["name"], streak))
+        
+        # Generate motivational message based on streaks
+        motivation = self._get_motivation_message(top_streak, len(completed_today), len(pending_habits))
+        
+        return {
+            "message": motivation,
+            "pending_count": len(pending_habits),
+            "pending_habits": [name for name, _ in sorted(pending_habits, key=lambda x: x[1], reverse=True)[:3]],
+            "completed_count": len(completed_today),
+            "top_streak": top_streak,
+            "motivation": motivation
+        }
+    
+    def _get_motivation_message(self, top_streak, completed_count, pending_count):
+        """
+        Generate motivational message based on habit performance.
+        
+        Args:
+            top_streak (int): Longest current streak
+            completed_count (int): Habits completed today
+            pending_count (int): Habits pending today
+            
+        Returns:
+            str: Motivational message
+        """
+        if completed_count == 0 and pending_count > 0:
+            if top_streak >= 7:
+                return f"🔥 Don't break your {top_streak}-day streak! Complete your habits today."
+            else:
+                return f"💪 {pending_count} habit{'s' if pending_count > 1 else ''} waiting - start now!"
+        
+        elif completed_count > 0 and pending_count > 0:
+            return f"⭐ Great start! {completed_count} done, {pending_count} to go. Keep it up!"
+        
+        elif completed_count > 0 and pending_count == 0:
+            return f"🎉 All habits completed! {top_streak}-day streak maintained. Excellent work!"
+        
+        else:
+            return "✨ Ready to build some positive habits?"

@@ -166,3 +166,97 @@ Time: {current['time']}
             
         except Exception as e:
             return f"❌ Error fetching forecast: {str(e)}"
+    
+    # === PHASE 2: SEVERE WEATHER ALERTS ===
+    
+    def get_alerts(self, latitude=35.128, longitude=-79.228):
+        """
+        Check for severe weather alerts (Phase 2).
+        Uses weathercode to detect severe conditions.
+        
+        Args:
+            latitude (float): Location latitude
+            longitude (float): Location longitude
+            
+        Returns:
+            dict: Alert information
+        """
+        if self.offline_mode:
+            return {"has_alerts": False, "alerts": []}
+        
+        try:
+            params = {
+                "latitude": latitude,
+                "longitude": longitude,
+                "current_weather": True,
+                "daily": "weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum",
+                "timezone": "America/New_York",
+                "forecast_days": 1
+            }
+            
+            response = requests.get(self.api_url, params=params, timeout=10)
+            if response.status_code != 200:
+                return {"has_alerts": False, "alerts": []}
+            
+            data = response.json()
+            alerts = []
+            
+            # Check current weather for severe conditions
+            current = data.get("current_weather", {})
+            current_code = current.get("weathercode", 0)
+            current_wind = current.get("windspeed", 0)
+            
+            # Severe weather codes (WMO)
+            if current_code in [95, 96, 99]:  # Thunderstorms
+                alerts.append({
+                    "type": "thunderstorm",
+                    "severity": "high",
+                    "message": "⛈️ Thunderstorm warning - seek shelter"
+                })
+            
+            elif current_code in [71, 73, 75, 85, 86]:  # Heavy snow
+                alerts.append({
+                    "type": "snow",
+                    "severity": "medium",
+                    "message": "❄️ Heavy snow expected - travel with caution"
+                })
+            
+            elif current_code in [65, 67, 82]:  # Heavy rain
+                alerts.append({
+                    "type": "rain",
+                    "severity": "medium",
+                    "message": "🌧️ Heavy rain alert - flooding possible"
+                })
+            
+            # Wind alerts
+            if current_wind > 25:
+                alerts.append({
+                    "type": "wind",
+                    "severity": "medium",
+                    "message": f"💨 High winds ({current_wind} mph) - secure outdoor items"
+                })
+            
+            # Temperature extremes
+            if "daily" in data:
+                daily = data["daily"]
+                if daily["temperature_2m_max"][0] > 95:
+                    alerts.append({
+                        "type": "heat",
+                        "severity": "medium",
+                        "message": f"🌡️ Extreme heat ({daily['temperature_2m_max'][0]}°F) - stay hydrated"
+                    })
+                elif daily["temperature_2m_min"][0] < 20:
+                    alerts.append({
+                        "type": "cold",
+                        "severity": "medium",
+                        "message": f"🥶 Extreme cold ({daily['temperature_2m_min'][0]}°F) - dress warmly"
+                    })
+            
+            return {
+                "has_alerts": len(alerts) > 0,
+                "alerts": alerts,
+                "count": len(alerts)
+            }
+            
+        except Exception:
+            return {"has_alerts": False, "alerts": []}
