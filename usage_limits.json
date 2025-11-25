@@ -1,0 +1,16 @@
+{
+  "tier": "free",
+  "api_calls_today": 0,
+  "last_reset": "2025-11-25T20:02:43.819836",
+  "total_api_calls": 0,
+  "ab_tests": {
+    "test_1": {
+      "variant": "B",
+      "metrics": {
+        "clicks": 5,
+        "conversion": 1
+      },
+      "assigned_at": "2025-11-25T20:02:43.819872"
+    }
+  }
+}
