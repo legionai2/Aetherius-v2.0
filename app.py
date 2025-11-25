@@ -4,6 +4,7 @@ Mobile-responsive web interface with enterprise-grade security.
 """
 
 from flask import Flask, request, jsonify, session, send_from_directory, send_file, redirect, url_for
+from datetime import datetime
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -44,6 +45,7 @@ from jarvis.classes.curiosity import CuriosityEngine
 from jarvis.classes.samples import SamplesManager
 from jarvis.classes.config import ConfigManager
 from jarvis.classes.privacy import PrivacyControls
+from jarvis.classes.shell_handler import AetherShell
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', secrets.token_hex(32))
@@ -94,6 +96,7 @@ curiosity = CuriosityEngine(philosophy_corner=philosophy, habit_tracker=habits)
 samples = SamplesManager()
 config_mgr = ConfigManager()
 privacy_controls = PrivacyControls()
+aether_shell = AetherShell(encryption_key=utils.get_key())
 
 # Simple authentication credentials (MUST be set via environment variables)
 # Support both legacy JARVIS_* and new AETHERIUS_* env vars for backwards compatibility
@@ -998,6 +1001,137 @@ def config_export():
     """Export full configuration."""
     export = config_mgr.export_config()
     return jsonify({"config": sanitize_output(export)})
+
+
+# === AETHER SHELL ENDPOINTS ===
+
+pending_confirmations = {}
+
+@app.route('/api/shell/execute', methods=['POST'])
+@login_required
+@limiter.limit("30 per minute")
+def shell_execute():
+    """Execute a sandboxed shell command with 2-step confirmation for sensitive ops."""
+    data = request.get_json()
+    raw_command = data.get('command', '').strip()
+    confirmation_token = data.get('confirmation_token')
+    
+    if 'confirm' in data:
+        return jsonify({"error": "Legacy 'confirm' parameter not accepted. Use confirmation_token flow."}), 400
+    
+    if not raw_command:
+        return jsonify({"error": "Command required"}), 400
+    
+    if aether_shell.requires_confirmation(raw_command):
+        user_key = session.get('user_id', session.get('_id', 'default'))
+        if confirmation_token:
+            expected = pending_confirmations.get(user_key)
+            if expected and expected.get('token') == confirmation_token and expected.get('command') == raw_command:
+                del pending_confirmations[user_key]
+            else:
+                return jsonify({"error": "Invalid or expired confirmation token"}), 403
+        else:
+            token = secrets.token_urlsafe(32)
+            pending_confirmations[user_key] = {
+                'token': token,
+                'command': raw_command,
+                'timestamp': datetime.now().isoformat()
+            }
+            return jsonify({
+                "requires_confirmation": True,
+                "confirmation_token": token,
+                "command": raw_command,
+                "message": "Sensitive command. Send confirmation_token to confirm execution."
+            }), 200
+    
+    sanitized_command = bleach.clean(raw_command)
+    
+    result = aether_shell.execute(sanitized_command)
+    
+    analysis = aether_shell.analyze_output(result)
+    result['analysis'] = analysis
+    
+    analytics.log_event('shell_execute', {'command': raw_command[:50], 'success': result['success']})
+    
+    return jsonify(result)
+
+
+@app.route('/api/shell/validate', methods=['POST'])
+@login_required
+def shell_validate():
+    """Validate if a command is safe to execute."""
+    data = request.get_json()
+    command = data.get('command', '').strip()
+    
+    if not command:
+        return jsonify({"error": "Command required"}), 400
+    
+    is_safe, reason = aether_shell.is_command_safe(command)
+    requires_confirm = aether_shell.requires_confirmation(command)
+    
+    return jsonify({
+        "command": command,
+        "is_safe": is_safe,
+        "reason": reason,
+        "requires_confirmation": requires_confirm
+    })
+
+
+@app.route('/api/shell/history', methods=['GET'])
+@login_required
+def shell_history():
+    """Get shell command history."""
+    limit = int(request.args.get('limit', 50))
+    history = aether_shell.get_history(limit)
+    return jsonify({"history": history})
+
+
+@app.route('/api/shell/history/clear', methods=['DELETE'])
+@login_required
+def shell_history_clear():
+    """Clear shell command history."""
+    success = aether_shell.clear_history()
+    return jsonify({"success": success, "message": "History cleared" if success else "Failed to clear"})
+
+
+@app.route('/api/shell/whitelist', methods=['GET'])
+@login_required
+def shell_whitelist():
+    """Get list of whitelisted commands."""
+    whitelist = aether_shell.get_whitelist()
+    return jsonify({"whitelist": whitelist, "count": len(whitelist)})
+
+
+@app.route('/api/shell/cwd', methods=['GET'])
+@login_required
+def shell_cwd():
+    """Get current working directory."""
+    cwd = aether_shell.get_working_dir()
+    prompt = aether_shell.get_prompt()
+    return jsonify({"cwd": cwd, "prompt": prompt})
+
+
+@app.route('/api/shell/cwd', methods=['POST'])
+@login_required
+def shell_set_cwd():
+    """Set current working directory."""
+    data = request.get_json()
+    path = data.get('path', '').strip()
+    
+    if not path:
+        return jsonify({"error": "Path required"}), 400
+    
+    success, result = aether_shell.set_working_dir(path)
+    return jsonify({"success": success, "cwd": result if success else None, "error": None if success else result})
+
+
+@app.route('/api/shell/audit', methods=['GET'])
+@login_required
+def shell_audit():
+    """Get shell audit log."""
+    limit = int(request.args.get('limit', 100))
+    audit = aether_shell.get_audit_log(limit)
+    return jsonify({"audit": audit, "count": len(audit)})
 
 
 # === HEALTH CHECK & RELIABILITY ===

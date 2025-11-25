@@ -53,6 +53,18 @@ Aetherius is built with a modular Python architecture, separating concerns into 
 - **SpeechRecognition & PyAudio**: Voice command processing
 
 ## Recent Changes
+- 2025-11-25: **AETHER SHELL v1.4.4 COMPLETE** 🖥️
+  - 🔐 **Secure Terminal Emulator** - Sandboxed subprocess execution with command whitelisting
+  - 📝 **50+ Whitelisted Commands** - ls, git, python, pip, npm, curl, grep, find, etc.
+  - 🛡️ **Security Blocks** - Blocked patterns for sudo, rm -rf /, passwd, shutdown, etc.
+  - ⚠️ **Confirmation Prompts** - Sensitive commands (rm, git push, pip install) require confirmation
+  - 📊 **AI Output Analysis** - Automatic command output summarization for AI integration
+  - 🔒 **Encrypted History** - Command history with Fernet encryption and audit logging
+  - 🌐 **Web API Endpoints** - /api/shell/execute, /api/shell/validate, /api/shell/history, etc.
+  - 🎨 **JS Terminal Client** - AetheriusUI.shell module for web UI integration
+  - 📁 **New Files** - jarvis/classes/shell_handler.py (406 lines), tests/test_aether_shell.py (45 tests)
+  - 📊 **Test Results** - 126/126 tests passing (81 previous + 45 shell tests)
+
 - 2025-11-25: **UI UPGRADES v1.4.3 COMPLETE** 🎨
   - 🟣 **Neon Purple (Amethyst) Theme** - New theme with violet #a020f0 hues, purple haze effects, amethyst glows
   - 🔵 **Cyber Theme** - Renamed from Tron for IP clarity, neon cyan/blue aesthetics preserved
