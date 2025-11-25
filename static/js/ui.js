@@ -272,6 +272,130 @@ const AetheriusUI = {
     }
   },
   
+  // Aether Shell Terminal Emulator
+  shell: {
+    history: [],
+    historyIndex: -1,
+    
+    async execute(command) {
+      if (!command.trim()) return null;
+      
+      try {
+        const response = await fetch('/api/shell/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command })
+        });
+        
+        const result = await response.json();
+        
+        if (result.requires_confirmation) {
+          return { 
+            needsConfirm: true, 
+            command: result.command,
+            confirmationToken: result.confirmation_token
+          };
+        }
+        
+        this.history.push(command);
+        this.historyIndex = this.history.length;
+        
+        return result;
+      } catch (error) {
+        return { error: error.message, success: false };
+      }
+    },
+    
+    async executeConfirmed(command, confirmationToken) {
+      if (!confirmationToken) {
+        return { error: 'Confirmation token required', success: false };
+      }
+      
+      try {
+        const response = await fetch('/api/shell/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command, confirmation_token: confirmationToken })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          this.history.push(command);
+          this.historyIndex = this.history.length;
+        }
+        
+        return result;
+      } catch (error) {
+        return { error: error.message, success: false };
+      }
+    },
+    
+    async validate(command) {
+      try {
+        const response = await fetch('/api/shell/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command })
+        });
+        return await response.json();
+      } catch (error) {
+        return { is_safe: false, reason: error.message };
+      }
+    },
+    
+    async getPrompt() {
+      try {
+        const response = await fetch('/api/shell/cwd');
+        if (!response.ok) return 'aether:~$ ';
+        const data = await response.json();
+        return data.prompt || 'aether:~$ ';
+      } catch (error) {
+        return 'aether:~$ ';
+      }
+    },
+    
+    async getWhitelist() {
+      try {
+        const response = await fetch('/api/shell/whitelist');
+        if (!response.ok) return [];
+        const data = await response.json();
+        return data.whitelist || [];
+      } catch (error) {
+        return [];
+      }
+    },
+    
+    historyUp() {
+      if (this.historyIndex > 0) {
+        this.historyIndex--;
+        return this.history[this.historyIndex];
+      }
+      return null;
+    },
+    
+    historyDown() {
+      if (this.historyIndex < this.history.length - 1) {
+        this.historyIndex++;
+        return this.history[this.historyIndex];
+      }
+      this.historyIndex = this.history.length;
+      return '';
+    },
+    
+    formatOutput(result) {
+      if (result.error) {
+        return `\x1b[31mError: ${result.error}\x1b[0m`;
+      }
+      
+      let output = '';
+      if (result.stdout) output += result.stdout;
+      if (result.stderr) output += `\x1b[33m${result.stderr}\x1b[0m`;
+      
+      return output || '(no output)';
+    }
+  },
+  
   // AURA Layout Suggestions (fetched from API)
   aura: {
     async fetchLayoutSuggestions() {
