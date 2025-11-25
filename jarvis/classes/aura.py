@@ -173,3 +173,91 @@ class AURA:
             "The best revenge is not to be like your enemy. — Marcus Aurelius"
         ]
         return "💭 " + random.choice(fallback_quotes)
+    
+    def get_layout_suggestions(self, tasks=None, habits=None, user_history=None):
+        """
+        Suggest UI layout based on user behavior patterns (Phase 3: UI Enhancement).
+        
+        Analyzes task priorities, habit streaks, and usage patterns to suggest
+        which UI elements should be pinned or highlighted.
+        
+        Args:
+            tasks: List of task dicts with priority/completion data
+            habits: List of habit dicts with streak data
+            user_history: List of recent user actions
+            
+        Returns:
+            list: Layout suggestions for frontend
+        """
+        suggestions = []
+        
+        # Analyze tasks - pin high priority incomplete tasks
+        if tasks:
+            high_priority = [t for t in tasks if t.get('priority') == 'high' and not t.get('completed')]
+            if high_priority:
+                suggestions.append({
+                    'selector': '.task-list, #tasks',
+                    'action': 'pin',
+                    'priority': 1,
+                    'reason': f'{len(high_priority)} high-priority tasks need attention'
+                })
+        
+        # Analyze habits - highlight habits with active streaks
+        if habits:
+            active_streaks = [h for h in habits if h.get('streak', 0) > 3]
+            if active_streaks:
+                suggestions.append({
+                    'selector': '.habits-panel, #habits',
+                    'action': 'highlight',
+                    'priority': 2,
+                    'reason': 'Keep your streaks going!'
+                })
+        
+        # Analyze context history for patterns
+        if self.context_history:
+            recent = ' '.join(self.context_history[-5:]).lower()
+            
+            # If user frequently asks about weather
+            if recent.count('weather') > 1:
+                suggestions.append({
+                    'selector': '.weather-widget, #weather',
+                    'action': 'pin',
+                    'priority': 3,
+                    'reason': 'Weather seems important to you'
+                })
+            
+            # If user focuses on productivity
+            if any(word in recent for word in ['task', 'todo', 'work', 'deadline']):
+                suggestions.append({
+                    'selector': '.timer-widget, #pomodoro',
+                    'action': 'pin',
+                    'priority': 4,
+                    'reason': 'Stay focused with Pomodoro'
+                })
+            
+            # If user is philosophical
+            if any(word in recent for word in ['stoic', 'philosophy', 'quote', 'wisdom']):
+                suggestions.append({
+                    'selector': '.philosophy-widget, #quotes',
+                    'action': 'highlight',
+                    'priority': 5,
+                    'reason': 'Daily wisdom awaits'
+                })
+        
+        # Default suggestion if none triggered
+        if not suggestions:
+            suggestions.append({
+                'selector': '.dashboard-main',
+                'action': 'none',
+                'priority': 0,
+                'reason': 'Explore Aetherius features!'
+            })
+        
+        # Sort by priority
+        suggestions.sort(key=lambda x: x.get('priority', 99))
+        
+        return suggestions
+
+
+# Aether is the shorthand alias for AURA
+Aether = AURA

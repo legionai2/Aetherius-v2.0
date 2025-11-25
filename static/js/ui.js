@@ -1,0 +1,302 @@
+/**
+ * Aetherius UI Controller
+ * Theme Toggle, Onboarding, and Accessibility Features
+ */
+
+const AetheriusUI = {
+  // Theme Management
+  theme: {
+    current: localStorage.getItem('aetherius-theme') || 'tron',
+    
+    init() {
+      document.body.classList.add(`theme-${this.current}`);
+      this.createToggleButton();
+    },
+    
+    toggle() {
+      const themes = ['tron', 'amber', 'dark'];
+      const currentIndex = themes.indexOf(this.current);
+      this.current = themes[(currentIndex + 1) % themes.length];
+      
+      // Remove all theme classes
+      themes.forEach(t => document.body.classList.remove(`theme-${t}`));
+      document.body.classList.add(`theme-${this.current}`);
+      
+      // Persist to localStorage
+      localStorage.setItem('aetherius-theme', this.current);
+      
+      console.log(`Theme switched to: ${this.current}`);
+    },
+    
+    createToggleButton() {
+      const btn = document.createElement('button');
+      btn.className = 'theme-toggle';
+      btn.innerHTML = '🎨 Theme';
+      btn.onclick = () => this.toggle();
+      document.body.appendChild(btn);
+    }
+  },
+  
+  // Accessibility Features
+  accessibility: {
+    dyslexiaMode: localStorage.getItem('aetherius-dyslexia') === 'true',
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    
+    init() {
+      if (this.dyslexiaMode) {
+        document.body.classList.add('dyslexia-friendly');
+      }
+      this.createToggleButton();
+    },
+    
+    toggleDyslexiaMode() {
+      this.dyslexiaMode = !this.dyslexiaMode;
+      document.body.classList.toggle('dyslexia-friendly', this.dyslexiaMode);
+      localStorage.setItem('aetherius-dyslexia', this.dyslexiaMode);
+      console.log(`Dyslexia mode: ${this.dyslexiaMode ? 'enabled' : 'disabled'}`);
+    },
+    
+    createToggleButton() {
+      const btn = document.createElement('button');
+      btn.className = 'accessibility-toggle';
+      btn.innerHTML = '♿ A11y';
+      btn.onclick = () => this.toggleDyslexiaMode();
+      document.body.appendChild(btn);
+    }
+  },
+  
+  // AI-Guided Onboarding Tour
+  onboarding: {
+    steps: [
+      {
+        title: 'Welcome to Aetherius',
+        message: 'Your privacy-first AI assistant is ready. Let me show you around!',
+        target: null,
+        position: 'center'
+      },
+      {
+        title: 'Chat with Aether',
+        message: 'Type your questions here. Aether uses Grok 4 AI to provide thoughtful responses.',
+        target: '.chat-input, #message-input, input[type="text"]',
+        position: 'bottom'
+      },
+      {
+        title: 'Manage Tasks',
+        message: 'Add, complete, and prioritize your tasks. AURA learns your patterns to suggest priorities.',
+        target: '.tasks-panel, #tasks, .task-list',
+        position: 'right'
+      },
+      {
+        title: 'Explore Features',
+        message: 'Notes, habits, weather, philosophy quotes, and more. All encrypted locally!',
+        target: '.nav, .sidebar, .menu',
+        position: 'left'
+      },
+      {
+        title: 'You\'re All Set!',
+        message: 'Enjoy Aetherius! Remember: your data stays private, encrypted on your device.',
+        target: null,
+        position: 'center'
+      }
+    ],
+    
+    currentStep: 0,
+    
+    init() {
+      const completed = localStorage.getItem('aetherius-onboarding-complete') === 'true';
+      if (!completed) {
+        // Delay to let page load
+        setTimeout(() => this.start(), 1000);
+      }
+    },
+    
+    start() {
+      this.currentStep = 0;
+      this.showStep();
+    },
+    
+    showStep() {
+      const step = this.steps[this.currentStep];
+      if (!step) {
+        this.complete();
+        return;
+      }
+      
+      // Create modal overlay
+      this.removeModal();
+      
+      const overlay = document.createElement('div');
+      overlay.id = 'onboarding-overlay';
+      overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      `;
+      
+      const modal = document.createElement('div');
+      modal.id = 'onboarding-modal';
+      modal.style.cssText = `
+        background: #0d1520;
+        border: 2px solid #00d4ff;
+        border-radius: 8px;
+        padding: 30px;
+        max-width: 400px;
+        text-align: center;
+        color: #e0f7ff;
+        font-family: 'Orbitron', monospace;
+        box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+      `;
+      
+      modal.innerHTML = `
+        <h2 style="color: #00d4ff; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);">
+          ${step.title}
+        </h2>
+        <p style="margin-bottom: 25px; line-height: 1.6; color: #8ab4c4;">
+          ${step.message}
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button id="onboarding-skip" style="
+            background: transparent;
+            border: 1px solid #666;
+            color: #666;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: inherit;
+          ">Skip Tour</button>
+          <button id="onboarding-next" style="
+            background: #00d4ff;
+            border: none;
+            color: #0a0e17;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+          ">${this.currentStep === this.steps.length - 1 ? 'Get Started' : 'Next'}</button>
+        </div>
+        <p style="margin-top: 15px; font-size: 12px; color: #555;">
+          Step ${this.currentStep + 1} of ${this.steps.length}
+        </p>
+      `;
+      
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+      
+      // Highlight target element if exists
+      if (step.target) {
+        const targetEl = document.querySelector(step.target);
+        if (targetEl) {
+          targetEl.style.position = 'relative';
+          targetEl.style.zIndex = '10001';
+          targetEl.style.boxShadow = '0 0 20px #00d4ff';
+        }
+      }
+      
+      // Event listeners
+      document.getElementById('onboarding-next').onclick = () => this.next();
+      document.getElementById('onboarding-skip').onclick = () => this.complete();
+    },
+    
+    next() {
+      this.currentStep++;
+      this.showStep();
+    },
+    
+    removeModal() {
+      const existing = document.getElementById('onboarding-overlay');
+      if (existing) existing.remove();
+      
+      // Remove highlight from any elements
+      document.querySelectorAll('[style*="z-index: 10001"]').forEach(el => {
+        el.style.zIndex = '';
+        el.style.boxShadow = '';
+      });
+    },
+    
+    complete() {
+      this.removeModal();
+      localStorage.setItem('aetherius-onboarding-complete', 'true');
+      console.log('Onboarding complete!');
+      
+      // Notify backend
+      fetch('/api/onboarding/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'complete' })
+      }).catch(() => {});
+    },
+    
+    reset() {
+      localStorage.removeItem('aetherius-onboarding-complete');
+      this.start();
+    }
+  },
+  
+  // AURA Layout Suggestions (fetched from API)
+  aura: {
+    async fetchLayoutSuggestions() {
+      try {
+        const response = await fetch('/api/aura/layout-suggestions');
+        if (!response.ok) return null;
+        
+        const data = await response.json();
+        return data.suggestions || [];
+      } catch (error) {
+        console.log('AURA layout suggestions not available');
+        return null;
+      }
+    },
+    
+    async applyLayoutSuggestions() {
+      const suggestions = await this.fetchLayoutSuggestions();
+      if (!suggestions || suggestions.length === 0) return;
+      
+      suggestions.forEach(suggestion => {
+        const element = document.querySelector(suggestion.selector);
+        if (element && suggestion.action === 'pin') {
+          element.classList.add('aura-pinned');
+          element.style.order = suggestion.priority || 0;
+        }
+        if (element && suggestion.action === 'highlight') {
+          element.classList.add('aura-highlight');
+        }
+      });
+      
+      console.log('AURA layout suggestions applied');
+    }
+  },
+  
+  // Initialize all UI features
+  init() {
+    console.log('🚀 Aetherius UI initializing...');
+    
+    // Wait for DOM
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => this._initAll());
+    } else {
+      this._initAll();
+    }
+  },
+  
+  _initAll() {
+    this.theme.init();
+    this.accessibility.init();
+    this.onboarding.init();
+    this.aura.applyLayoutSuggestions();
+    
+    console.log('✅ Aetherius UI ready');
+  }
+};
+
+// Auto-initialize
+AetheriusUI.init();
+
+// Expose globally for debugging
+window.AetheriusUI = AetheriusUI;
+window.Aether = AetheriusUI; // Shorthand alias

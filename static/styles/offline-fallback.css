@@ -1,13 +1,13 @@
-/* JARVIS Retro Terminal Theme - Amber/Orange Cyber Aesthetic */
+/* Aetherius Retro Terminal Theme - Amber/Orange Cyber Aesthetic */
 
 /* Reset & Base */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Courier New', Consolas, monospace; color: #ffb74d; min-height: 100vh; line-height: 1.5; background: #000; }
 
-/* JARVIS Custom Classes - Retro Terminal */
-.jarvis-gradient { background: #000000; }
+/* Aetherius Custom Classes - Retro Terminal (with legacy jarvis aliases) */
+.aetherius-gradient, .jarvis-gradient { background: #000000; }
 .glow-text { text-shadow: 0 0 10px rgba(255, 152, 0, 0.8), 0 0 20px rgba(255, 152, 0, 0.4); color: #ff9800; }
-.jarvis-card { background: rgba(0, 0, 0, 0.9); border: 1px solid rgba(255, 152, 0, 0.3); backdrop-filter: blur(10px); border-radius: 0.25rem; box-shadow: 0 0 15px rgba(255, 152, 0, 0.1); }
+.aetherius-card, .jarvis-card { background: rgba(0, 0, 0, 0.9); border: 1px solid rgba(255, 152, 0, 0.3); backdrop-filter: blur(10px); border-radius: 0.25rem; box-shadow: 0 0 15px rgba(255, 152, 0, 0.1); }
 
 /* Animation */
 .pulse-dot { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
