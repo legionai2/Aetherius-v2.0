@@ -53,6 +53,17 @@ Aetherius is built with a modular Python architecture, separating concerns into 
 - **SpeechRecognition & PyAudio**: Voice command processing
 
 ## Recent Changes
+- 2025-11-25: **UI UPGRADES v1.4.2 COMPLETE** 🎨
+  - 🔄 **Jarvis Wipe** - Global search/replace, now "Aetherius" everywhere, "Aether" as shorthand alias
+  - 🎨 **Tron Theme** - Neon blues, grid backgrounds, glow effects with localStorage toggle
+  - 🤖 **AURA Layout Suggestions** - New API endpoint suggests UI element pinning based on user patterns
+  - ♿ **Accessibility** - Dyslexia fonts, reduced motion media queries, A11y toggle
+  - 🧭 **Onboarding Tour** - AI-guided 5-step walkthrough on first login
+  - ⚡ **Grok 4 Integration** - Upgraded to Grok 4 model (configurable via GROK_MODEL env)
+  - 📊 **Test Results** - 76/76 tests passing (56 Phase 1-3 + 20 UI upgrades)
+  - 📁 **New Files** - static/css/theme.css, static/js/ui.js, tests/test_ui_upgrades.py
+  - 🔒 **Backwards Compat** - Legacy JARVIS_* env vars still work, jarvis-card CSS class aliased
+
 - 2025-11-24: **PHASE 3 CROSS-MODULE WINS COMPLETE** 🌐
   - 🔍 **Unified Search** - unified_search.py queries tasks/notes/files/clipboard/emails (uses Phase 1 TF-IDF)
   - 🔄 **Offline Sync Queue** - system/sync.py queues changes for batch sync, encrypted storage

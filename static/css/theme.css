@@ -1,0 +1,264 @@
+/**
+ * Aetherius Tron Theme - Neon Blues, Grids, and Glows
+ * Phase: UI Modernization
+ */
+
+:root {
+  /* Tron Theme Colors */
+  --tron-bg-dark: #0a0e17;
+  --tron-bg-medium: #0d1520;
+  --tron-bg-light: #121a2a;
+  --tron-cyan: #00d4ff;
+  --tron-cyan-dim: #0099cc;
+  --tron-blue: #0077ff;
+  --tron-purple: #9933ff;
+  --tron-orange: #ff6600;
+  --tron-grid: rgba(0, 212, 255, 0.1);
+  --tron-glow: 0 0 10px rgba(0, 212, 255, 0.5);
+  --tron-glow-strong: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4);
+  --tron-text: #e0f7ff;
+  --tron-text-dim: #8ab4c4;
+  
+  /* Legacy Amber Theme (for toggle) */
+  --amber-bg: #1a1a0a;
+  --amber-primary: #ff9900;
+  --amber-glow: 0 0 10px rgba(255, 153, 0, 0.5);
+}
+
+/* Tron Theme Styles */
+body.theme-tron {
+  background: var(--tron-bg-dark);
+  color: var(--tron-text);
+  font-family: 'Orbitron', 'Share Tech Mono', monospace;
+}
+
+body.theme-tron::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(var(--tron-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tron-grid) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Tron Buttons */
+body.theme-tron .btn,
+body.theme-tron button {
+  background: transparent;
+  border: 2px solid var(--tron-cyan);
+  color: var(--tron-cyan);
+  font-family: 'Orbitron', monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+body.theme-tron .btn:hover,
+body.theme-tron button:hover {
+  background: var(--tron-cyan);
+  color: var(--tron-bg-dark);
+  box-shadow: var(--tron-glow-strong);
+}
+
+body.theme-tron .btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+body.theme-tron .btn:hover::before {
+  left: 100%;
+}
+
+/* Tron Cards/Panels */
+body.theme-tron .card,
+body.theme-tron .panel,
+body.theme-tron .widget {
+  background: var(--tron-bg-medium);
+  border: 1px solid var(--tron-cyan-dim);
+  box-shadow: var(--tron-glow);
+  border-radius: 4px;
+}
+
+body.theme-tron .card:hover {
+  border-color: var(--tron-cyan);
+  box-shadow: var(--tron-glow-strong);
+}
+
+/* Tron Input Fields */
+body.theme-tron input,
+body.theme-tron textarea,
+body.theme-tron select {
+  background: var(--tron-bg-light);
+  border: 1px solid var(--tron-cyan-dim);
+  color: var(--tron-text);
+  padding: 12px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+body.theme-tron input:focus,
+body.theme-tron textarea:focus {
+  border-color: var(--tron-cyan);
+  box-shadow: var(--tron-glow);
+  outline: none;
+}
+
+/* Tron Headers */
+body.theme-tron h1,
+body.theme-tron h2,
+body.theme-tron h3 {
+  color: var(--tron-cyan);
+  text-shadow: var(--tron-glow);
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 3px;
+}
+
+/* Tron Links */
+body.theme-tron a {
+  color: var(--tron-cyan);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+body.theme-tron a:hover {
+  color: #fff;
+  text-shadow: var(--tron-glow);
+}
+
+/* Tron Scrollbar */
+body.theme-tron ::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.theme-tron ::-webkit-scrollbar-track {
+  background: var(--tron-bg-dark);
+}
+
+body.theme-tron ::-webkit-scrollbar-thumb {
+  background: var(--tron-cyan-dim);
+  border-radius: 4px;
+}
+
+body.theme-tron ::-webkit-scrollbar-thumb:hover {
+  background: var(--tron-cyan);
+}
+
+/* Neon Glow Animation */
+@keyframes tron-pulse {
+  0%, 100% { box-shadow: var(--tron-glow); }
+  50% { box-shadow: var(--tron-glow-strong); }
+}
+
+body.theme-tron .glow-pulse {
+  animation: tron-pulse 2s ease-in-out infinite;
+}
+
+/* Grid Lines Animation */
+@keyframes grid-scroll {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+body.theme-tron.grid-animated::before {
+  animation: grid-scroll 4s linear infinite;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  body.theme-tron .btn::before,
+  body.theme-tron .glow-pulse,
+  body.theme-tron.grid-animated::before {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Accessibility: Dyslexia-Friendly Font Option */
+body.dyslexia-friendly {
+  font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
+  line-height: 1.8;
+}
+
+body.dyslexia-friendly h1,
+body.dyslexia-friendly h2,
+body.dyslexia-friendly h3 {
+  font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  body.theme-tron {
+    --tron-cyan: #00ffff;
+    --tron-text: #ffffff;
+    --tron-bg-dark: #000000;
+  }
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: var(--tron-bg-medium);
+  border: 2px solid var(--tron-cyan);
+  color: var(--tron-cyan);
+  padding: 10px 15px;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--tron-cyan);
+  color: var(--tron-bg-dark);
+}
+
+/* Accessibility Toggle */
+.accessibility-toggle {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  z-index: 9999;
+  background: var(--tron-bg-medium);
+  border: 2px solid var(--tron-purple);
+  color: var(--tron-purple);
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+/* Loading Spinner - Tron Style */
+body.theme-tron .spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--tron-bg-light);
+  border-top: 3px solid var(--tron-cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

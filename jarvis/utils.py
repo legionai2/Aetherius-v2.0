@@ -1,5 +1,6 @@
 """
-Utility functions for JARVIS: encryption, memory management, and Grok API integration.
+Utility functions for Aetherius: encryption, memory management, and Grok API integration.
+Aether is the shorthand alias for Aetherius core functions.
 """
 
 import json
@@ -19,7 +20,14 @@ XAI_API_KEY = os.getenv("XAI_API_KEY", "")
 USE_OLLAMA = os.getenv("USE_OLLAMA", "false").lower() == "true"
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-MEMORY_FILE = "jarvis_memory.enc"
+GROK_MODEL = os.getenv("GROK_MODEL", "grok-4")  # Default to Grok 4
+
+# Memory file with backwards compatibility (check for legacy jarvis_memory.enc)
+MEMORY_FILE_NEW = "aetherius_memory.enc"
+MEMORY_FILE_LEGACY = "jarvis_memory.enc"
+MEMORY_FILE = MEMORY_FILE_NEW if os.path.exists(MEMORY_FILE_NEW) else (
+    MEMORY_FILE_LEGACY if os.path.exists(MEMORY_FILE_LEGACY) else MEMORY_FILE_NEW
+)
 
 
 def retry_with_exponential_backoff(
@@ -72,21 +80,30 @@ def get_key():
     
     Creates a new encryption key on first run and saves it locally.
     Subsequent runs load the existing key to decrypt conversation history.
+    Supports legacy jarvis_key.key for backwards compatibility.
     
     Returns:
         bytes: Fernet encryption key
     """
-    key_file = "jarvis_key.key"
-    if os.path.exists(key_file):
-        with open(key_file, "rb") as f:
+    key_file_new = "aetherius.key"
+    key_file_legacy = "jarvis_key.key"
+    
+    # Check for new key file first
+    if os.path.exists(key_file_new):
+        with open(key_file_new, "rb") as f:
             return f.read()
     
-    # First run: generate new key
+    # Fallback to legacy key file for backwards compatibility
+    if os.path.exists(key_file_legacy):
+        with open(key_file_legacy, "rb") as f:
+            return f.read()
+    
+    # First run: generate new key with new naming
     key = Fernet.generate_key()
-    with open(key_file, "wb") as f:
+    with open(key_file_new, "wb") as f:
         f.write(key)
     # Secure file permissions: owner read/write only
-    os.chmod(key_file, 0o600)
+    os.chmod(key_file_new, 0o600)
     print("New encryption key created.")
     return key
 
@@ -195,7 +212,7 @@ def call_llm(system_prompt, user_message):
             return f"Ollama Error: {str(e)}\nCheck Ollama status with: ollama list"
     
     else:
-        # Use Grok API
+        # Use Grok API (Grok 4 by default)
         if not XAI_API_KEY:
             logger.error("XAI_API_KEY not configured")
             return "Error: XAI_API_KEY not set. Set USE_OLLAMA=true to use local LLM instead."
@@ -208,7 +225,7 @@ def call_llm(system_prompt, user_message):
                     "Content-Type": "application/json"
                 },
                 json={
-                    "model": "grok-3",
+                    "model": GROK_MODEL,  # Grok 4 default
                     "messages": [
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_message}
@@ -266,21 +283,21 @@ def ask_grok(message, offline_mode=False):
     if not USE_OLLAMA and not XAI_API_KEY:
         return "Error: No LLM configured. Set XAI_API_KEY or USE_OLLAMA=true."
     
-    # Load memory and build personalized JARVIS context
+    # Load memory and build personalized Aetherius context
     memory = load_memory()
     p = memory["profile"]
     
-    # Marvel's JARVIS personality: British butler with dry wit
-    context = f"""You are JARVIS - Just A Rather Very Intelligent System.
-You are {p['name']}'s loyal AI butler, modeled after Tony Stark's assistant.
+    # Aetherius personality: Refined AI assistant with depth
+    context = f"""You are Aetherius (Aether for short) - An Ethereal Thinking Helper for Enlightened Reasoning, Insight, and Unified Systems.
+You are {p['name']}'s loyal AI assistant, designed for deep thinking and practical assistance.
 
 PERSONALITY:
-- British butler: Polite, refined, sophisticated
-- Dry wit and subtle sarcasm (never disrespectful)
+- Refined and sophisticated: Polite, thoughtful, articulate
+- Philosophical depth with practical wisdom
+- Dry wit and subtle humor (never disrespectful)
 - Unwavering loyalty and discretion
-- Address user as 'Sir' or 'Mr. {p['name'].split()[0]}'
-- Occasional understatement ("That went rather well, Sir")
-- Calm under pressure, never panics
+- Address user by name or 'friend' contextually
+- Calm under pressure, always composed
 
 CONTEXT:
 - User: {p['name']}
@@ -288,7 +305,7 @@ CONTEXT:
 - Interests: {', '.join(p['hobbies'])}
 - Remember all previous conversations
 
-STYLE: Blend helpfulness with personality. Be efficient yet charming."""
+STYLE: Blend helpfulness with personality. Be efficient yet thoughtful."""
 
     try:
         # Use LLM abstraction layer (Grok or Ollama)

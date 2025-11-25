@@ -96,20 +96,21 @@ config_mgr = ConfigManager()
 privacy_controls = PrivacyControls()
 
 # Simple authentication credentials (MUST be set via environment variables)
-AUTH_USERNAME = os.environ.get('JARVIS_USERNAME')
-AUTH_PASSWORD = os.environ.get('JARVIS_PASSWORD')
+# Support both legacy JARVIS_* and new AETHERIUS_* env vars for backwards compatibility
+AUTH_USERNAME = os.environ.get('AETHERIUS_USERNAME') or os.environ.get('JARVIS_USERNAME')
+AUTH_PASSWORD = os.environ.get('AETHERIUS_PASSWORD') or os.environ.get('JARVIS_PASSWORD')
 
 # Security check: Fail fast if credentials not configured
 if not AUTH_USERNAME or not AUTH_PASSWORD:
     raise RuntimeError(
         "🚨 SECURITY ERROR: Authentication credentials not set!\n"
-        "Please set JARVIS_USERNAME and JARVIS_PASSWORD environment variables.\n"
+        "Please set AETHERIUS_USERNAME and AETHERIUS_PASSWORD environment variables.\n"
         "See SECURITY.md for setup instructions."
     )
-if AUTH_USERNAME == 'jarvis' and AUTH_PASSWORD == 'changeme123':
+if AUTH_USERNAME in ['jarvis', 'aetherius'] and AUTH_PASSWORD == 'changeme123':
     raise RuntimeError(
         "🚨 SECURITY ERROR: Using default credentials is not allowed!\n"
-        "Please set secure JARVIS_USERNAME and JARVIS_PASSWORD values.\n"
+        "Please set secure AETHERIUS_USERNAME and AETHERIUS_PASSWORD values.\n"
         "See SECURITY.md for setup instructions."
     )
 
@@ -156,7 +157,7 @@ def serve_offline_css():
 @app.route('/api/health', methods=['GET'])
 def health():
     """Health check endpoint (public)."""
-    return jsonify({"status": "online", "service": "JARVIS Web"})
+    return jsonify({"status": "online", "service": "Aetherius Web"})
 
 
 @app.route('/api/login', methods=['POST'])
@@ -221,7 +222,7 @@ def login_alt():
 @login_required
 @limiter.limit("30 per minute")  # Rate limit AI requests
 def chat():
-    """Main chat endpoint - send message to JARVIS."""
+    """Main chat endpoint - send message to Aetherius."""
     data = request.get_json()
     user_message = data.get('message', '').strip()
     
@@ -244,7 +245,7 @@ def chat():
             "type": "ai"
         })
     else:
-        return jsonify({"error": "JARVIS is offline"}), 503
+        return jsonify({"error": "Aetherius is offline"}), 503
 
 
 @app.route('/api/tasks', methods=['GET', 'POST', 'DELETE'])
@@ -465,6 +466,31 @@ def onboarding_progress():
             return jsonify({"success": True, "step": session['onboarding_step']})
         
         return jsonify({"error": "Invalid action"}), 400
+
+
+@app.route('/api/aura/layout-suggestions', methods=['GET'])
+@login_required
+def aura_layout_suggestions():
+    """Get AURA layout suggestions based on user patterns."""
+    # Gather data for AURA analysis
+    task_data = tasks.tasks if hasattr(tasks, 'tasks') else []
+    habit_data = habits.habits if hasattr(habits, 'habits') else []
+    
+    suggestions = aura.get_layout_suggestions(
+        tasks=task_data,
+        habits=habit_data,
+        user_history=None
+    )
+    
+    return jsonify({"suggestions": suggestions})
+
+
+@app.route('/api/aura/insight', methods=['GET'])
+@login_required
+def aura_insight():
+    """Get AURA philosophical insight."""
+    insight = aura.get_insight()
+    return jsonify({"insight": sanitize_output(insight)})
 
 
 @app.errorhandler(429)
