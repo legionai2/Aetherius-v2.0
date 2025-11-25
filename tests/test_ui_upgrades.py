@@ -125,29 +125,56 @@ class TestAURALayoutSuggestions:
         assert priorities == sorted(priorities)
 
 
-class TestTronThemeCSS:
-    """Test Tron theme CSS file."""
+class TestThemeCSS:
+    """Test theme CSS files."""
     
     def test_theme_css_exists(self):
         """Test theme.css file exists."""
         assert os.path.exists("static/css/theme.css")
     
-    def test_theme_css_has_tron_styles(self):
-        """Test theme.css contains Tron theme styles."""
+    def test_theme_css_has_cyber_styles(self):
+        """Test theme.css contains Cyber (cyan) theme styles."""
         with open("static/css/theme.css", "r") as f:
             content = f.read()
         
-        assert "tron" in content.lower()
-        assert "--tron-cyan" in content
-        assert "neon" in content.lower() or "glow" in content.lower()
+        assert "--cyber-primary" in content
+        assert "theme-cyber" in content
+        assert "glow" in content.lower()
+    
+    def test_theme_css_has_amethyst_styles(self):
+        """Test theme.css contains Amethyst (purple) theme styles."""
+        with open("static/css/theme.css", "r") as f:
+            content = f.read()
+        
+        assert "--amethyst-primary" in content
+        assert "#a020f0" in content  # Violet hex color
+        assert "theme-purple" in content or "theme-amethyst" in content
+        assert "--amethyst-glow" in content
+    
+    def test_theme_css_has_amber_styles(self):
+        """Test theme.css contains Amber (retro) theme styles."""
+        with open("static/css/theme.css", "r") as f:
+            content = f.read()
+        
+        assert "--amber-primary" in content
+        assert "theme-amber" in content
     
     def test_theme_css_has_accessibility(self):
         """Test theme.css contains accessibility features."""
         with open("static/css/theme.css", "r") as f:
             content = f.read()
         
-        assert "reduced-motion" in content.lower() or "prefers-reduced-motion" in content
+        assert "prefers-reduced-motion" in content
         assert "dyslexia" in content.lower()
+        assert "OpenDyslexic" in content
+    
+    def test_theme_css_has_backwards_compat(self):
+        """Test theme.css maintains Tron variable aliases for backwards compatibility."""
+        with open("static/css/theme.css", "r") as f:
+            content = f.read()
+        
+        assert "--tron-cyan" in content
+        assert "--tron-glow" in content
 
 
 class TestUIJavaScript:
@@ -165,6 +192,24 @@ class TestUIJavaScript:
         assert "theme" in content.lower()
         assert "toggle" in content.lower()
         assert "localStorage" in content
+    
+    def test_ui_js_has_purple_theme(self):
+        """Test ui.js includes purple/amethyst theme option."""
+        with open("static/js/ui.js", "r") as f:
+            content = f.read()
+        
+        assert "'purple'" in content
+        assert "Amethyst" in content
+    
+    def test_ui_js_has_all_themes(self):
+        """Test ui.js includes all four themes."""
+        with open("static/js/ui.js", "r") as f:
+            content = f.read()
+        
+        assert "'cyber'" in content
+        assert "'purple'" in content
+        assert "'amber'" in content
+        assert "'dark'" in content
     
     def test_ui_js_has_onboarding(self):
         """Test ui.js contains onboarding tour."""

@@ -1,37 +1,80 @@
 /**
- * Aetherius Tron Theme - Neon Blues, Grids, and Glows
- * Phase: UI Modernization
+ * Aetherius Theme System - Neon Cyber Aesthetics
+ * Phase: UI Modernization v1.4.3
+ * Themes: Cyber (cyan), Amethyst (purple), Amber (retro), Dark
  */
 
+/* Import OpenDyslexic font for accessibility */
+@import url('https://fonts.cdnfonts.com/css/opendyslexic');
+
 :root {
-  /* Tron Theme Colors */
-  --tron-bg-dark: #0a0e17;
-  --tron-bg-medium: #0d1520;
-  --tron-bg-light: #121a2a;
-  --tron-cyan: #00d4ff;
-  --tron-cyan-dim: #0099cc;
-  --tron-blue: #0077ff;
-  --tron-purple: #9933ff;
-  --tron-orange: #ff6600;
-  --tron-grid: rgba(0, 212, 255, 0.1);
-  --tron-glow: 0 0 10px rgba(0, 212, 255, 0.5);
-  --tron-glow-strong: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4);
-  --tron-text: #e0f7ff;
-  --tron-text-dim: #8ab4c4;
+  /* Cyber Theme Colors (Neon Cyan/Blue) */
+  --cyber-bg-dark: #0a0e17;
+  --cyber-bg-medium: #0d1520;
+  --cyber-bg-light: #121a2a;
+  --cyber-primary: #00d4ff;
+  --cyber-primary-dim: #0099cc;
+  --cyber-accent: #0077ff;
+  --cyber-grid: rgba(0, 212, 255, 0.1);
+  --cyber-glow: 0 0 10px rgba(0, 212, 255, 0.5);
+  --cyber-glow-strong: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4);
+  --cyber-text: #e0f7ff;
+  --cyber-text-dim: #8ab4c4;
   
-  /* Legacy Amber Theme (for toggle) */
-  --amber-bg: #1a1a0a;
+  /* Amethyst Theme Colors (Neon Purple) */
+  --amethyst-bg-dark: #0d0a14;
+  --amethyst-bg-medium: #140f1f;
+  --amethyst-bg-light: #1a1428;
+  --amethyst-primary: #a020f0;
+  --amethyst-primary-dim: #7b18b8;
+  --amethyst-accent: #d946ef;
+  --amethyst-secondary: #9333ea;
+  --amethyst-grid: rgba(160, 32, 240, 0.12);
+  --amethyst-glow: 0 0 10px rgba(160, 32, 240, 0.5);
+  --amethyst-glow-strong: 0 0 20px rgba(160, 32, 240, 0.8), 0 0 40px rgba(217, 70, 239, 0.4);
+  --amethyst-text: #f0e0ff;
+  --amethyst-text-dim: #b494c8;
+  
+  /* Amber Theme Colors (Retro Terminal) */
+  --amber-bg-dark: #0a0a05;
+  --amber-bg-medium: #1a1a0a;
+  --amber-bg-light: #252510;
   --amber-primary: #ff9900;
+  --amber-primary-dim: #cc7700;
   --amber-glow: 0 0 10px rgba(255, 153, 0, 0.5);
+  --amber-glow-strong: 0 0 20px rgba(255, 153, 0, 0.8), 0 0 40px rgba(255, 153, 0, 0.4);
+  --amber-text: #ffcc80;
+  --amber-text-dim: #cc9966;
+  
+  /* Tron aliases for backwards compatibility */
+  --tron-bg-dark: var(--cyber-bg-dark);
+  --tron-bg-medium: var(--cyber-bg-medium);
+  --tron-bg-light: var(--cyber-bg-light);
+  --tron-cyan: var(--cyber-primary);
+  --tron-cyan-dim: var(--cyber-primary-dim);
+  --tron-blue: var(--cyber-accent);
+  --tron-purple: var(--amethyst-primary);
+  --tron-orange: var(--amber-primary);
+  --tron-grid: var(--cyber-grid);
+  --tron-glow: var(--cyber-glow);
+  --tron-glow-strong: var(--cyber-glow-strong);
+  --tron-text: var(--cyber-text);
+  --tron-text-dim: var(--cyber-text-dim);
 }
 
-/* Tron Theme Styles */
+/* ============================================
+   CYBER THEME - Neon Cyan/Blue Mode
+   (with legacy theme-tron alias)
+   ============================================ */
+
+body.theme-cyber,
 body.theme-tron {
-  background: var(--tron-bg-dark);
-  color: var(--tron-text);
+  background: var(--cyber-bg-dark);
+  color: var(--cyber-text);
   font-family: 'Orbitron', 'Share Tech Mono', monospace;
 }
 
+body.theme-cyber::before,
 body.theme-tron::before {
   content: '';
   position: fixed;
@@ -40,19 +83,21 @@ body.theme-tron::before {
   width: 100%;
   height: 100%;
   background-image: 
-    linear-gradient(var(--tron-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--tron-grid) 1px, transparent 1px);
+    linear-gradient(var(--cyber-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cyber-grid) 1px, transparent 1px);
   background-size: 50px 50px;
   pointer-events: none;
   z-index: -1;
 }
 
-/* Tron Buttons */
+/* Cyber Buttons */
+body.theme-cyber .btn,
+body.theme-cyber button,
 body.theme-tron .btn,
 body.theme-tron button {
   background: transparent;
-  border: 2px solid var(--tron-cyan);
-  color: var(--tron-cyan);
+  border: 2px solid var(--cyber-primary);
+  color: var(--cyber-primary);
   font-family: 'Orbitron', monospace;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -63,13 +108,16 @@ body.theme-tron button {
   overflow: hidden;
 }
 
+body.theme-cyber .btn:hover,
+body.theme-cyber button:hover,
 body.theme-tron .btn:hover,
 body.theme-tron button:hover {
-  background: var(--tron-cyan);
-  color: var(--tron-bg-dark);
-  box-shadow: var(--tron-glow-strong);
+  background: var(--cyber-primary);
+  color: var(--cyber-bg-dark);
+  box-shadow: var(--cyber-glow-strong);
 }
 
+body.theme-cyber .btn::before,
 body.theme-tron .btn::before {
   content: '';
   position: absolute;
@@ -81,91 +129,111 @@ body.theme-tron .btn::before {
   transition: left 0.5s ease;
 }
 
+body.theme-cyber .btn:hover::before,
 body.theme-tron .btn:hover::before {
   left: 100%;
 }
 
-/* Tron Cards/Panels */
+/* Cyber Cards/Panels */
+body.theme-cyber .card,
+body.theme-cyber .panel,
+body.theme-cyber .widget,
 body.theme-tron .card,
 body.theme-tron .panel,
 body.theme-tron .widget {
-  background: var(--tron-bg-medium);
-  border: 1px solid var(--tron-cyan-dim);
-  box-shadow: var(--tron-glow);
+  background: var(--cyber-bg-medium);
+  border: 1px solid var(--cyber-primary-dim);
+  box-shadow: var(--cyber-glow);
   border-radius: 4px;
 }
 
+body.theme-cyber .card:hover,
 body.theme-tron .card:hover {
-  border-color: var(--tron-cyan);
-  box-shadow: var(--tron-glow-strong);
+  border-color: var(--cyber-primary);
+  box-shadow: var(--cyber-glow-strong);
 }
 
-/* Tron Input Fields */
+/* Cyber Input Fields */
+body.theme-cyber input,
+body.theme-cyber textarea,
+body.theme-cyber select,
 body.theme-tron input,
 body.theme-tron textarea,
 body.theme-tron select {
-  background: var(--tron-bg-light);
-  border: 1px solid var(--tron-cyan-dim);
-  color: var(--tron-text);
+  background: var(--cyber-bg-light);
+  border: 1px solid var(--cyber-primary-dim);
+  color: var(--cyber-text);
   padding: 12px;
   font-family: 'Share Tech Mono', monospace;
 }
 
+body.theme-cyber input:focus,
+body.theme-cyber textarea:focus,
 body.theme-tron input:focus,
 body.theme-tron textarea:focus {
-  border-color: var(--tron-cyan);
-  box-shadow: var(--tron-glow);
+  border-color: var(--cyber-primary);
+  box-shadow: var(--cyber-glow);
   outline: none;
 }
 
-/* Tron Headers */
+/* Cyber Headers */
+body.theme-cyber h1,
+body.theme-cyber h2,
+body.theme-cyber h3,
 body.theme-tron h1,
 body.theme-tron h2,
 body.theme-tron h3 {
-  color: var(--tron-cyan);
-  text-shadow: var(--tron-glow);
+  color: var(--cyber-primary);
+  text-shadow: var(--cyber-glow);
   font-family: 'Orbitron', monospace;
   letter-spacing: 3px;
 }
 
-/* Tron Links */
+/* Cyber Links */
+body.theme-cyber a,
 body.theme-tron a {
-  color: var(--tron-cyan);
+  color: var(--cyber-primary);
   text-decoration: none;
   transition: all 0.3s ease;
 }
 
+body.theme-cyber a:hover,
 body.theme-tron a:hover {
   color: #fff;
-  text-shadow: var(--tron-glow);
+  text-shadow: var(--cyber-glow);
 }
 
-/* Tron Scrollbar */
+/* Cyber Scrollbar */
+body.theme-cyber ::-webkit-scrollbar,
 body.theme-tron ::-webkit-scrollbar {
   width: 8px;
 }
 
+body.theme-cyber ::-webkit-scrollbar-track,
 body.theme-tron ::-webkit-scrollbar-track {
-  background: var(--tron-bg-dark);
+  background: var(--cyber-bg-dark);
 }
 
+body.theme-cyber ::-webkit-scrollbar-thumb,
 body.theme-tron ::-webkit-scrollbar-thumb {
-  background: var(--tron-cyan-dim);
+  background: var(--cyber-primary-dim);
   border-radius: 4px;
 }
 
+body.theme-cyber ::-webkit-scrollbar-thumb:hover,
 body.theme-tron ::-webkit-scrollbar-thumb:hover {
-  background: var(--tron-cyan);
+  background: var(--cyber-primary);
 }
 
 /* Neon Glow Animation */
-@keyframes tron-pulse {
-  0%, 100% { box-shadow: var(--tron-glow); }
-  50% { box-shadow: var(--tron-glow-strong); }
+@keyframes cyber-pulse {
+  0%, 100% { box-shadow: var(--cyber-glow); }
+  50% { box-shadow: var(--cyber-glow-strong); }
 }
 
+body.theme-cyber .glow-pulse,
 body.theme-tron .glow-pulse {
-  animation: tron-pulse 2s ease-in-out infinite;
+  animation: cyber-pulse 2s ease-in-out infinite;
 }
 
 /* Grid Lines Animation */
@@ -174,12 +242,16 @@ body.theme-tron .glow-pulse {
   100% { background-position: 50px 50px; }
 }
 
+body.theme-cyber.grid-animated::before,
 body.theme-tron.grid-animated::before {
   animation: grid-scroll 4s linear infinite;
 }
 
-/* Accessibility: Reduced Motion */
+/* Accessibility: Reduced Motion for Cyber */
 @media (prefers-reduced-motion: reduce) {
+  body.theme-cyber .btn::before,
+  body.theme-cyber .glow-pulse,
+  body.theme-cyber.grid-animated::before,
   body.theme-tron .btn::before,
   body.theme-tron .glow-pulse,
   body.theme-tron.grid-animated::before {
@@ -202,12 +274,13 @@ body.dyslexia-friendly h3 {
   font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
 }
 
-/* High Contrast Mode */
+/* High Contrast Mode - Cyber */
 @media (prefers-contrast: high) {
+  body.theme-cyber,
   body.theme-tron {
-    --tron-cyan: #00ffff;
-    --tron-text: #ffffff;
-    --tron-bg-dark: #000000;
+    --cyber-primary: #00ffff;
+    --cyber-text: #ffffff;
+    --cyber-bg-dark: #000000;
   }
 }
 
@@ -217,9 +290,9 @@ body.dyslexia-friendly h3 {
   top: 20px;
   right: 20px;
   z-index: 9999;
-  background: var(--tron-bg-medium);
-  border: 2px solid var(--tron-cyan);
-  color: var(--tron-cyan);
+  background: var(--cyber-bg-medium);
+  border: 2px solid var(--cyber-primary);
+  color: var(--cyber-primary);
   padding: 10px 15px;
   cursor: pointer;
   font-family: 'Orbitron', monospace;
@@ -229,8 +302,8 @@ body.dyslexia-friendly h3 {
 }
 
 .theme-toggle:hover {
-  background: var(--tron-cyan);
-  color: var(--tron-bg-dark);
+  background: var(--cyber-primary);
+  color: var(--cyber-bg-dark);
 }
 
 /* Accessibility Toggle */
@@ -239,21 +312,22 @@ body.dyslexia-friendly h3 {
   top: 70px;
   right: 20px;
   z-index: 9999;
-  background: var(--tron-bg-medium);
-  border: 2px solid var(--tron-purple);
-  color: var(--tron-purple);
+  background: var(--cyber-bg-medium);
+  border: 2px solid var(--amethyst-primary);
+  color: var(--amethyst-primary);
   padding: 10px 15px;
   cursor: pointer;
   font-size: 12px;
   transition: all 0.3s ease;
 }
 
-/* Loading Spinner - Tron Style */
+/* Loading Spinner - Cyber Style */
+body.theme-cyber .spinner,
 body.theme-tron .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid var(--tron-bg-light);
-  border-top: 3px solid var(--tron-cyan);
+  border: 3px solid var(--cyber-bg-light);
+  border-top: 3px solid var(--cyber-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -261,4 +335,342 @@ body.theme-tron .spinner {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* ============================================
+   AMETHYST THEME - Neon Purple Mode
+   ============================================ */
+
+body.theme-purple,
+body.theme-amethyst {
+  background: var(--amethyst-bg-dark);
+  color: var(--amethyst-text);
+  font-family: 'Orbitron', 'Share Tech Mono', monospace;
+}
+
+body.theme-purple::before,
+body.theme-amethyst::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(var(--amethyst-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--amethyst-grid) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Purple Haze Overlay Effect */
+body.theme-purple::after,
+body.theme-amethyst::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, rgba(160, 32, 240, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Amethyst Buttons */
+body.theme-purple .btn,
+body.theme-purple button,
+body.theme-amethyst .btn,
+body.theme-amethyst button {
+  background: transparent;
+  border: 2px solid var(--amethyst-primary);
+  color: var(--amethyst-primary);
+  font-family: 'Orbitron', monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+body.theme-purple .btn:hover,
+body.theme-purple button:hover,
+body.theme-amethyst .btn:hover,
+body.theme-amethyst button:hover {
+  background: var(--amethyst-primary);
+  color: var(--amethyst-bg-dark);
+  box-shadow: var(--amethyst-glow-strong);
+}
+
+body.theme-purple .btn::before,
+body.theme-amethyst .btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(160, 32, 240, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+body.theme-purple .btn:hover::before,
+body.theme-amethyst .btn:hover::before {
+  left: 100%;
+}
+
+/* Amethyst Cards/Panels */
+body.theme-purple .card,
+body.theme-purple .panel,
+body.theme-purple .widget,
+body.theme-amethyst .card,
+body.theme-amethyst .panel,
+body.theme-amethyst .widget {
+  background: var(--amethyst-bg-medium);
+  border: 1px solid var(--amethyst-primary-dim);
+  box-shadow: var(--amethyst-glow);
+  border-radius: 4px;
+}
+
+body.theme-purple .card:hover,
+body.theme-amethyst .card:hover {
+  border-color: var(--amethyst-primary);
+  box-shadow: var(--amethyst-glow-strong);
+}
+
+/* Amethyst Input Fields */
+body.theme-purple input,
+body.theme-purple textarea,
+body.theme-purple select,
+body.theme-amethyst input,
+body.theme-amethyst textarea,
+body.theme-amethyst select {
+  background: var(--amethyst-bg-light);
+  border: 1px solid var(--amethyst-primary-dim);
+  color: var(--amethyst-text);
+  padding: 12px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+body.theme-purple input:focus,
+body.theme-purple textarea:focus,
+body.theme-amethyst input:focus,
+body.theme-amethyst textarea:focus {
+  border-color: var(--amethyst-primary);
+  box-shadow: var(--amethyst-glow);
+  outline: none;
+}
+
+/* Amethyst Headers */
+body.theme-purple h1,
+body.theme-purple h2,
+body.theme-purple h3,
+body.theme-amethyst h1,
+body.theme-amethyst h2,
+body.theme-amethyst h3 {
+  color: var(--amethyst-primary);
+  text-shadow: var(--amethyst-glow);
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 3px;
+}
+
+/* Amethyst Links */
+body.theme-purple a,
+body.theme-amethyst a {
+  color: var(--amethyst-accent);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+body.theme-purple a:hover,
+body.theme-amethyst a:hover {
+  color: #fff;
+  text-shadow: var(--amethyst-glow);
+}
+
+/* Amethyst Scrollbar */
+body.theme-purple ::-webkit-scrollbar,
+body.theme-amethyst ::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.theme-purple ::-webkit-scrollbar-track,
+body.theme-amethyst ::-webkit-scrollbar-track {
+  background: var(--amethyst-bg-dark);
+}
+
+body.theme-purple ::-webkit-scrollbar-thumb,
+body.theme-amethyst ::-webkit-scrollbar-thumb {
+  background: var(--amethyst-primary-dim);
+  border-radius: 4px;
+}
+
+body.theme-purple ::-webkit-scrollbar-thumb:hover,
+body.theme-amethyst ::-webkit-scrollbar-thumb:hover {
+  background: var(--amethyst-primary);
+}
+
+/* Amethyst Glow Animation */
+@keyframes amethyst-pulse {
+  0%, 100% { box-shadow: var(--amethyst-glow); }
+  50% { box-shadow: var(--amethyst-glow-strong); }
+}
+
+body.theme-purple .glow-pulse,
+body.theme-amethyst .glow-pulse {
+  animation: amethyst-pulse 2s ease-in-out infinite;
+}
+
+/* Amethyst Grid Animation */
+body.theme-purple.grid-animated::before,
+body.theme-amethyst.grid-animated::before {
+  animation: grid-scroll 4s linear infinite;
+}
+
+/* Amethyst Spinner */
+body.theme-purple .spinner,
+body.theme-amethyst .spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--amethyst-bg-light);
+  border-top: 3px solid var(--amethyst-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Amethyst Theme Toggle Accent */
+body.theme-purple .theme-toggle,
+body.theme-amethyst .theme-toggle {
+  border-color: var(--amethyst-primary);
+  color: var(--amethyst-primary);
+}
+
+body.theme-purple .theme-toggle:hover,
+body.theme-amethyst .theme-toggle:hover {
+  background: var(--amethyst-primary);
+  color: var(--amethyst-bg-dark);
+}
+
+/* Accessibility: Reduced Motion for Amethyst */
+@media (prefers-reduced-motion: reduce) {
+  body.theme-purple .btn::before,
+  body.theme-purple .glow-pulse,
+  body.theme-purple.grid-animated::before,
+  body.theme-amethyst .btn::before,
+  body.theme-amethyst .glow-pulse,
+  body.theme-amethyst.grid-animated::before {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* High Contrast Mode - Amethyst */
+@media (prefers-contrast: high) {
+  body.theme-purple,
+  body.theme-amethyst {
+    --amethyst-primary: #cc44ff;
+    --amethyst-text: #ffffff;
+    --amethyst-bg-dark: #000000;
+  }
+}
+
+/* ============================================
+   AMBER THEME - Retro Terminal Mode
+   ============================================ */
+
+body.theme-amber {
+  background: var(--amber-bg-dark);
+  color: var(--amber-text);
+  font-family: 'Courier New', Consolas, monospace;
+}
+
+body.theme-amber::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(255, 153, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 153, 0, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body.theme-amber .btn,
+body.theme-amber button {
+  background: transparent;
+  border: 2px solid var(--amber-primary);
+  color: var(--amber-primary);
+  font-family: 'Courier New', monospace;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+body.theme-amber .btn:hover,
+body.theme-amber button:hover {
+  background: var(--amber-primary);
+  color: var(--amber-bg-dark);
+  box-shadow: var(--amber-glow-strong);
+}
+
+body.theme-amber h1,
+body.theme-amber h2,
+body.theme-amber h3 {
+  color: var(--amber-primary);
+  text-shadow: var(--amber-glow);
+}
+
+body.theme-amber a {
+  color: var(--amber-primary);
+}
+
+body.theme-amber input,
+body.theme-amber textarea,
+body.theme-amber select {
+  background: var(--amber-bg-light);
+  border: 1px solid var(--amber-primary-dim);
+  color: var(--amber-text);
+  padding: 12px;
+}
+
+body.theme-amber .theme-toggle {
+  border-color: var(--amber-primary);
+  color: var(--amber-primary);
+}
+
+body.theme-amber .theme-toggle:hover {
+  background: var(--amber-primary);
+  color: var(--amber-bg-dark);
+}
+
+/* Amber Spinner */
+body.theme-amber .spinner {
+  border: 3px solid var(--amber-bg-light);
+  border-top: 3px solid var(--amber-primary);
+}
+
+/* Accessibility: Reduced Motion for Amber */
+@media (prefers-reduced-motion: reduce) {
+  body.theme-amber .btn:hover,
+  body.theme-amber .spinner {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* High Contrast Mode - Amber */
+@media (prefers-contrast: high) {
+  body.theme-amber {
+    --amber-primary: #ffaa00;
+    --amber-text: #ffffff;
+    --amber-bg-dark: #000000;
+  }
 }
