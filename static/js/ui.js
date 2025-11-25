@@ -6,26 +6,60 @@
 const AetheriusUI = {
   // Theme Management
   theme: {
-    current: localStorage.getItem('aetherius-theme') || 'tron',
+    current: localStorage.getItem('aetherius-theme') || 'cyber',
+    themes: ['cyber', 'purple', 'amber', 'dark'],
+    legacyAliases: { 'tron': 'cyber' },  // Backwards compatibility
+    themeNames: {
+      'cyber': '🔵 Cyber',
+      'purple': '🟣 Amethyst',
+      'amber': '🟠 Retro',
+      'dark': '⚫ Dark'
+    },
     
     init() {
+      // Handle legacy 'tron' theme stored in localStorage
+      if (this.legacyAliases[this.current]) {
+        this.current = this.legacyAliases[this.current];
+        localStorage.setItem('aetherius-theme', this.current);
+      }
       document.body.classList.add(`theme-${this.current}`);
       this.createToggleButton();
+      this.updateButtonLabel();
     },
     
     toggle() {
-      const themes = ['tron', 'amber', 'dark'];
-      const currentIndex = themes.indexOf(this.current);
-      this.current = themes[(currentIndex + 1) % themes.length];
+      const currentIndex = this.themes.indexOf(this.current);
+      this.current = this.themes[(currentIndex + 1) % this.themes.length];
       
       // Remove all theme classes
-      themes.forEach(t => document.body.classList.remove(`theme-${t}`));
+      this.themes.forEach(t => document.body.classList.remove(`theme-${t}`));
       document.body.classList.add(`theme-${this.current}`);
       
       // Persist to localStorage
       localStorage.setItem('aetherius-theme', this.current);
       
+      // Update button label
+      this.updateButtonLabel();
+      
       console.log(`Theme switched to: ${this.current}`);
+    },
+    
+    updateButtonLabel() {
+      const btn = document.querySelector('.theme-toggle');
+      if (btn) {
+        btn.innerHTML = this.themeNames[this.current] || '🎨 Theme';
+      }
+    },
+    
+    setTheme(themeName) {
+      if (this.themes.includes(themeName)) {
+        this.themes.forEach(t => document.body.classList.remove(`theme-${t}`));
+        this.current = themeName;
+        document.body.classList.add(`theme-${this.current}`);
+        localStorage.setItem('aetherius-theme', this.current);
+        this.updateButtonLabel();
+        console.log(`Theme set to: ${this.current}`);
+      }
     },
     
     createToggleButton() {
