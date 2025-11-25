@@ -70,3 +70,7 @@ externalPort = 3002
 [userenv.shared]
 JARVIS_USERNAME = "admin"
 JARVIS_PASSWORD = "&r*WhR1fef?RBM|y@7SBsHYH"
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["python", "app.py"]
