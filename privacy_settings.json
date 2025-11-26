@@ -1,6 +1,6 @@
 {
   "offline_mode": false,
-  "data_wipe_protection": true,
+  "data_wipe_protection": false,
   "auto_encrypt": false,
   "local_only": true
 }

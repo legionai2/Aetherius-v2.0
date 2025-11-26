@@ -22,6 +22,11 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 GROK_MODEL = os.getenv("GROK_MODEL", "grok-4")  # Default to Grok 4
 
+# User configuration (Step 1: Dynamic User Addressing)
+AETHERIUS_USERNAME = os.getenv("AETHERIUS_USERNAME", "")
+AETHERIUS_LOCATION = os.getenv("AETHERIUS_LOCATION", "")
+AETHERIUS_FORMALITY = os.getenv("AETHERIUS_FORMALITY", "balanced")  # casual, balanced, formal
+
 # Memory file with backwards compatibility (check for legacy jarvis_memory.enc)
 MEMORY_FILE_NEW = "aetherius_memory.enc"
 MEMORY_FILE_LEGACY = "jarvis_memory.enc"
@@ -132,12 +137,14 @@ def load_memory():
             data = cipher.decrypt(f.read())
         return json.loads(data.decode())
     
-    # First run: initialize with default profile (customize this!)
+    # First run: initialize with dynamic profile from env vars or defaults
+    default_name = AETHERIUS_USERNAME if AETHERIUS_USERNAME else "User"
+    default_location = AETHERIUS_LOCATION if AETHERIUS_LOCATION else "Unknown"
     return {
         "profile": {
-            "name": "Alec",
-            "location": "Raeford, NC",
-            "hobbies": ["skydiving at Paraclete XP", "BBQ at Virgil's"]
+            "name": default_name,
+            "location": default_location,
+            "hobbies": []
         },
         "history": []
     }
@@ -287,7 +294,20 @@ def ask_grok(message, offline_mode=False):
     memory = load_memory()
     p = memory["profile"]
     
-    # Aetherius personality: Refined AI assistant with depth
+    # Aetherius personality: Refined AI assistant with configurable formality
+    formality = AETHERIUS_FORMALITY.lower()
+    
+    # Formality-based style instructions
+    formality_styles = {
+        "casual": "Keep responses brief and conversational. Use contractions. Example: 'Got it—how can I help?'",
+        "balanced": "Be concise but thoughtful. Natural tone, light formality. Example: 'Understood. What would you like to do?'",
+        "formal": "Use complete sentences with measured elegance. Example: 'Very well. How may I be of further assistance?'"
+    }
+    style_instruction = formality_styles.get(formality, formality_styles["balanced"])
+    
+    # Build hobbies string only if non-empty
+    hobbies_str = ', '.join(p['hobbies']) if p.get('hobbies') else "Not specified"
+    
     context = f"""You are Aetherius (Aether for short) - An Ethereal Thinking Helper for Enlightened Reasoning, Insight, and Unified Systems.
 You are {p['name']}'s loyal AI assistant, designed for deep thinking and practical assistance.
 
@@ -296,16 +316,17 @@ PERSONALITY:
 - Philosophical depth with practical wisdom
 - Dry wit and subtle humor (never disrespectful)
 - Unwavering loyalty and discretion
-- Address user by name or 'friend' contextually
+- Address user as "{p['name']}" or contextually appropriate
 - Calm under pressure, always composed
 
 CONTEXT:
 - User: {p['name']}
 - Location: {p['location']}
-- Interests: {', '.join(p['hobbies'])}
+- Interests: {hobbies_str}
 - Remember all previous conversations
 
-STYLE: Blend helpfulness with personality. Be efficient yet thoughtful."""
+FORMALITY: {formality.capitalize()}
+STYLE: {style_instruction}"""
 
     try:
         # Use LLM abstraction layer (Grok or Ollama)

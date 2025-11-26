@@ -3,10 +3,23 @@ Adaptive User Refinement Agent (AURA)
 
 Context-aware enhancement layer that learns user preferences and provides
 intelligent refinements to responses based on conversation history.
+Now with persistent SQLite storage for cross-session memory.
 """
 
+import os
+import json
 import random
 from .philosophy import PhilosophyCorner
+
+
+def _get_storage_manager():
+    """Lazy import to avoid circular dependencies."""
+    try:
+        from .storage import StorageManager
+        os.makedirs("data", exist_ok=True)
+        return StorageManager("data/aetherius.db")
+    except Exception:
+        return None
 
 
 class AURA:
@@ -15,16 +28,104 @@ class AURA:
     
     Context-aware enhancement layer that learns user preferences and provides
     intelligent refinements to responses based on conversation history.
+    Now with persistent SQLite storage for cross-session memory.
     """
     
-    def __init__(self):
-        """Initialize AURA with empty context and default preferences."""
+    def __init__(self, persist: bool = True):
+        """
+        Initialize AURA with empty context and default preferences.
+        
+        Args:
+            persist: Whether to persist preferences to SQLite (default: True)
+        """
         self.context_history = []  # Tracks last 10 user inputs for context
-        self.user_preferences = {  # Learned over time
-            'theme': 'stoic',  # Default
-            'music': None
-        }
+        self.persist = persist
+        self._storage = None
+        
+        # Load persisted preferences or use defaults
+        self.user_preferences = self._load_preferences()
 
+    def _load_preferences(self) -> dict:
+        """Load preferences from persistent storage or return defaults."""
+        defaults = {
+            'theme': 'stoic',
+            'music': None,
+            'username': os.getenv("AETHERIUS_USERNAME", "User"),
+            'formality': os.getenv("AETHERIUS_FORMALITY", "balanced"),
+            'location': os.getenv("AETHERIUS_LOCATION", "")
+        }
+        
+        if not self.persist:
+            return defaults
+        
+        try:
+            storage = _get_storage_manager()
+            if storage:
+                self._storage = storage
+                stored = storage.get_all_preferences()
+                if stored:
+                    defaults.update(stored)
+        except Exception:
+            pass
+        
+        return defaults
+    
+    def _save_preference(self, key: str, value: str):
+        """Persist a preference to SQLite."""
+        if not self.persist:
+            return
+        
+        try:
+            if self._storage is None:
+                self._storage = _get_storage_manager()
+            if self._storage:
+                self._storage.set_preference(key, value)
+        except Exception:
+            pass
+    
+    def set_username(self, name: str) -> str:
+        """
+        Set the user's name for personalized addressing.
+        
+        Args:
+            name: User's preferred name
+            
+        Returns:
+            Confirmation message
+        """
+        self.user_preferences['username'] = name
+        self._save_preference('username', name)
+        return f"Got it—I'll call you {name} from now on."
+    
+    def get_username(self) -> str:
+        """Get the user's configured name."""
+        return self.user_preferences.get('username', 'User')
+    
+    def set_formality(self, level: str) -> str:
+        """
+        Set conversation formality level.
+        
+        Args:
+            level: casual, balanced, or formal
+            
+        Returns:
+            Confirmation message
+        """
+        valid = ['casual', 'balanced', 'formal']
+        level = level.lower()
+        if level not in valid:
+            return f"Choose from: {', '.join(valid)}"
+        
+        self.user_preferences['formality'] = level
+        self._save_preference('formality', level)
+        
+        responses = {
+            'casual': "Alright, keeping it casual!",
+            'balanced': "Understood. Balanced tone it is.",
+            'formal': "Very well. I shall maintain appropriate formality."
+        }
+        return responses[level]
+    
     def add_context(self, user_input):
         """
         Add user input to context history and learn preferences.
@@ -44,11 +145,13 @@ class AURA:
         if 'music' in lower_input:
             if 'ambient' in lower_input:
                 self.user_preferences['music'] = 'ambient'
+                self._save_preference('music', 'ambient')
             elif 'electronic' in lower_input:
                 self.user_preferences['music'] = 'electronic'
-            # Add more parsers as needed
+                self._save_preference('music', 'electronic')
         if 'stoic' in lower_input or 'philosophy' in lower_input:
             self.user_preferences['theme'] = 'stoic'
+            self._save_preference('theme', 'stoic')
 
     def suggest_refinement(self, base_output, task_type):
         """

@@ -1,8 +1,21 @@
 """
-Daily Briefing - Morning report combining all JARVIS modules.
+Daily Briefing - Morning report combining all Aetherius modules.
 """
 
+import os
 from datetime import datetime
+
+
+def get_username():
+    """Get dynamic username from env or memory."""
+    username = os.getenv("AETHERIUS_USERNAME", "")
+    if not username:
+        try:
+            from ..utils import load_memory
+            username = load_memory()["profile"].get("name", "User")
+        except:
+            username = "User"
+    return username
 
 
 class DailyBriefing:
@@ -39,9 +52,10 @@ class DailyBriefing:
         now = datetime.now()
         greeting = "Good morning" if now.hour < 12 else "Good afternoon" if now.hour < 18 else "Good evening"
         
+        username = get_username()
         briefing = f"""
 {'=' * 60}
-🌅 **{greeting}, Alec!** - {now.strftime('%A, %B %d, %Y')}
+🌅 **{greeting}, {username}!** - {now.strftime('%A, %B %d, %Y')}
 {'=' * 60}
 """
         

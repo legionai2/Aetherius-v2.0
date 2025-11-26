@@ -184,10 +184,18 @@ class StorageManager:
             FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
         );
         
+        CREATE TABLE IF NOT EXISTS user_preferences (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            key TEXT NOT NULL UNIQUE,
+            value TEXT NOT NULL,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+        
         CREATE INDEX IF NOT EXISTS idx_conv_timestamp ON conversations(timestamp);
         CREATE INDEX IF NOT EXISTS idx_conv_created ON conversations(created_at);
         CREATE INDEX IF NOT EXISTS idx_tool_conv_id ON tool_calls(conversation_id);
         CREATE INDEX IF NOT EXISTS idx_tool_success ON tool_calls(success);
+        CREATE INDEX IF NOT EXISTS idx_pref_key ON user_preferences(key);
         """
         
         with self.pool.get_connection() as conn:
@@ -272,6 +280,82 @@ class StorageManager:
             "total_tool_calls": tool_count or 0,
             "tool_success_rate": (tool_success / tool_count * 100) if tool_count else 0
         }
+    
+    def set_preference(self, key: str, value: str) -> bool:
+        """
+        Set a user preference (upsert).
+        
+        Args:
+            key: Preference key (e.g., 'username', 'formality', 'theme')
+            value: Preference value
+            
+        Returns:
+            bool: Success status
+        """
+        try:
+            self.pool.execute(
+                """INSERT INTO user_preferences (key, value, updated_at)
+                   VALUES (?, ?, CURRENT_TIMESTAMP)
+                   ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP""",
+                (key, value)
+            )
+            return True
+        except Exception as e:
+            logger.error(f"Failed to set preference {key}: {e}")
+            return False
+    
+    def get_preference(self, key: str, default: Optional[str] = None) -> Optional[str]:
+        """
+        Get a user preference.
+        
+        Args:
+            key: Preference key
+            default: Default value if not found
+            
+        Returns:
+            Preference value or default
+        """
+        try:
+            cursor = self.pool.execute(
+                "SELECT value FROM user_preferences WHERE key = ?",
+                (key,)
+            )
+            row = cursor.fetchone()
+            return row[0] if row else default
+        except Exception as e:
+            logger.error(f"Failed to get preference {key}: {e}")
+            return default
+    
+    def get_all_preferences(self) -> Dict[str, str]:
+        """
+        Get all user preferences.
+        
+        Returns:
+            Dictionary of all preferences
+        """
+        try:
+            cursor = self.pool.execute("SELECT key, value FROM user_preferences")
+            return {row[0]: row[1] for row in cursor.fetchall()}
+        except Exception as e:
+            logger.error(f"Failed to get all preferences: {e}")
+            return {}
+    
+    def delete_preference(self, key: str) -> bool:
+        """
+        Delete a user preference.
+        
+        Args:
+            key: Preference key to delete
+            
+        Returns:
+            bool: Success status
+        """
+        try:
+            self.pool.execute("DELETE FROM user_preferences WHERE key = ?", (key,))
+            return True
+        except Exception as e:
+            logger.error(f"Failed to delete preference {key}: {e}")
+            return False
     
     def close(self):
         """Close all database connections."""
