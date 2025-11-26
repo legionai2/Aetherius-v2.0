@@ -5,7 +5,7 @@
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/yourusername/Aether)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-159%2F159-brightgreen.svg)](TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-178%2F178-brightgreen.svg)](TESTING.md)
 [![Coverage](https://img.shields.io/badge/Coverage-32%25-yellow.svg)](TESTING.md)
 [![Code Style](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
@@ -97,7 +97,25 @@
 
 ---
 
-### ✅ **New in v1.4** (November 2025)
+### ✅ **New in v1.4.5** (November 2025)
+
+#### 🗣️ **Dynamic Personalization**
+- ✅ **Dynamic User Addressing** – Configure your name via `AETHERIUS_USERNAME` env var (default: "User"); no more hard-coded names
+- ✅ **Persistent Memory via AURA** – SQLite-backed user preferences that persist across sessions; AURA remembers your name, location, and tone preferences
+- ✅ **Formality Control** – Set conversation tone via `AETHERIUS_FORMALITY` (casual/balanced/formal): casual mode gets "Got it—how can I help?", formal mode gets butler-style responses
+- ✅ **In-App Name Setting** – Tell Aetherius "Call me Alex" and AURA persists it to SQLite for future sessions
+- ✅ **Location-Aware Greetings** – Set `AETHERIUS_LOCATION` for personalized weather and time-based greetings
+
+**New Environment Variables:**
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_USERNAME` | "User" | Your display name for personalized greetings |
+| `AETHERIUS_LOCATION` | (none) | Your location for weather and time context |
+| `AETHERIUS_FORMALITY` | "balanced" | Response tone: casual, balanced, or formal |
+
+---
+
+### ✅ **v1.4.4** (November 2025)
 
 #### 🚀 **Core Features**
 - ✅ **Local LLM Support** – Full Ollama integration with LLM abstraction layer (switch between Grok/Ollama via single env var)
@@ -105,7 +123,7 @@
 - ✅ **Vector Search** – ChromaDB semantic search for conversation history (find past conversations by meaning, not keywords)
 - ✅ **GitHub Integration** – Real GitHub REST API for repos, issues, PRs (requires GITHUB_TOKEN setup)
 
-#### 🖥️ **Aether Shell** (v1.4.4)
+#### 🖥️ **Aether Shell**
 - ✅ **Secure Terminal Emulator** – Sandboxed subprocess execution with 50+ whitelisted commands (ls, git, python, npm, curl, grep, find, etc.)
 - ✅ **Security Hardening** – 30+ blocked patterns (sudo, rm -rf /, passwd, shutdown); sensitive commands require 2-step confirmation with server-issued tokens
 - ✅ **AI Output Analysis** – Automatic command output summarization for AI integration; encrypted command history with audit logging
@@ -456,15 +474,29 @@ python -c "from jarvis.utils import check_permissions; check_permissions()"
 
 ## Roadmap
 
-### ✅ Completed (v1.4 – November 2025)
+### ✅ Completed (v1.4.5 – November 2025)
 
-**v1.4 Release:**
+**v1.4.5 Release:**
+- ✅ Dynamic user addressing via `AETHERIUS_USERNAME` environment variable
+- ✅ Persistent user preferences with AURA + SQLite storage
+- ✅ Formality control (`AETHERIUS_FORMALITY`: casual/balanced/formal)
+- ✅ Location-aware greetings via `AETHERIUS_LOCATION`
+- ✅ In-app name setting that persists across sessions
+
+**v1.4.4 Release:**
+- ✅ Aether Shell secure terminal emulator with 50+ whitelisted commands
+- ✅ 2-step confirmation for sensitive commands with server-issued tokens
+- ✅ Encrypted command history with audit logging
+
+**v1.4.0-1.4.3 Release:**
 - ✅ Docker deployment with multi-stage builds and docker-compose support
 - ✅ Ollama integration for local LLM (zero API costs, 100% offline AI)
 - ✅ ChromaDB vector search for semantic conversation history
 - ✅ GitHub REST API integration (repos, issues, PRs)
 - ✅ LLM abstraction layer (switch between Grok/Ollama via env var)
 - ✅ Production-ready containerization with healthchecks
+- ✅ 4-theme rotation (Cyber, Amethyst, Retro, Dark)
+- ✅ OpenDyslexic font support and reduced motion queries
 
 **v1.3 Release:**
 - ✅ 141 automated tests with comprehensive coverage across all modules
@@ -579,13 +611,17 @@ Aetherius is committed to digital accessibility and inclusive design. We aim to 
 - ✅ **Focus Indicators** – Visible focus states for interactive elements
 - ✅ **Color Independence** – Information conveyed through multiple visual channels (not color-only)
 
+### Accessibility Improvements (v1.4.3+)
+
+- ✅ **Dyslexia-friendly font** – OpenDyslexic font option available in settings
+- ✅ **Reduced motion mode** – Respects `prefers-reduced-motion` for users with vestibular disorders
+- ✅ **High contrast support** – Enhanced visibility for visually impaired users
+
 ### Planned Accessibility Improvements (v2.0)
 
 - 🔄 WCAG 2.1 AAA compliance for text contrast ratios
 - 🔄 Screen reader optimization for complex UI components (dashboard, charts)
 - 🔄 Subtitles/captions for voice interaction transcripts
-- 🔄 Dyslexia-friendly font option (OpenDyslexic)
-- 🔄 Reduced motion mode for users with vestibular disorders
 
 **Report accessibility issues:** [Accessibility Issues](https://github.com/yourusername/Aether/issues/new?labels=accessibility)
 
