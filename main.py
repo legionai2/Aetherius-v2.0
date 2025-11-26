@@ -6,7 +6,7 @@ A lightweight, privacy-focused AI assistant powered by Grok API (x.ai).
 Features encrypted conversation storage using Fernet cryptography and
 personalized context management.
 
-Author: Alec
+Author: Aetherius Team
 License: MIT
 """
 
@@ -152,7 +152,9 @@ if __name__ == "__main__":
     Processes local commands first (philosophy, quiz, help), then sends
     unrecognized messages to Grok API. Saves all data on exit.
     """
-    print("AETHERIUS ONLINE for Alec", flush=True)
+    from jarvis.utils import load_memory
+    user_profile = load_memory()["profile"]
+    print(f"AETHERIUS ONLINE for {user_profile['name']}", flush=True)
     if voice.enabled:
         print("🎤 Voice mode available! Say 'JARVIS' to activate.", flush=True)
     print("Type 'voice' to enable voice-only mode, or type commands normally.\n", flush=True)

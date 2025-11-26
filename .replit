@@ -50,6 +50,10 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
+localPort = 33071
+externalPort = 5000
+
+[[ports]]
 localPort = 42439
 externalPort = 3000
 
@@ -73,7 +77,7 @@ externalPort = 3002
 
 [userenv.shared]
 JARVIS_USERNAME = "admin"
-JARVIS_PASSWORD = "AetherSecure2025"
+JARVIS_PASSWORD = "&r*WhR1fef?RBM|y@7SBsHYH"
 
 [deployment]
 deploymentTarget = "autoscale"

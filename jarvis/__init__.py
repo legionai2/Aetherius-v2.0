@@ -6,7 +6,7 @@ voice commands, philosophy guidance, and comprehensive features.
 """
 
 __version__ = "2.0"
-__author__ = "Alec"
+__author__ = "Aetherius Team"
 
 from .classes.aura import AURA
 from .classes.philosophy import PhilosophyCorner

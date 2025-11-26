@@ -45,7 +45,7 @@ Run 2-3 quick conversations showing:
 ### Opening Demo
 ```bash
 $ python jarvis.py
-JARVIS ONLINE for Alec
+AETHERIUS ONLINE for [User]
 
 You: Tell me about yourself
 JARVIS: [Shows personalized, context-aware response]
