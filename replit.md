@@ -31,6 +31,14 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **SMALL UNIT TACTICS INTEGRATION**
+  - Tactics Dataset: 50 examples from US Army FM 3-21.8 / USMC MCDP-1 (OODA, bounding overwatch, patrol formations, ambush techniques)
+  - Fine-Tuning: load_tactics_dataset() and finetune_with_tactics() in learning.py
+  - Tactical RAG: rag_tactics() for semantic strategy query retrieval in notes.py
+  - Philosophy: 10 tactical_wisdom quotes with get_tactical_quote() method
+  - Shortcuts: 'tactics' and 'tac' commands for quick tactical wisdom
+  - Tests: 10 pytest tests covering dataset, fine-tuning, RAG, philosophy, shortcuts
+
 - 2025-11-29: **BACKWARD COMPATIBILITY MITIGATIONS**
   - SemVer Enforcement: VERSIONING.md with semantic versioning rules
   - GitHub Actions: .github/workflows/version-check.yml for conventional commits
