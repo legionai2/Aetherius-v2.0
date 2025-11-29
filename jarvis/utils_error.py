@@ -83,3 +83,48 @@ def log_tool_error(tool_name: str, error: Exception, context: dict = None):
     }
     
     logger.error(f"Tool execution failed: {error_data}", exc_info=True)
+
+
+# === VOID PUP MEME ERROR MESSAGES ===
+
+VOID_PUP_ASCII = r"""
+   /\_/\  
+  ( o.o ) 
+   > ^ <
+  /|   |\
+ (_|   |_)
+"""
+
+VOID_PUP_PHRASES = {
+    "minor": [
+        "Void Pup tilts head... 'Oops, tiny hiccup!'",
+        "Woof! Just a small stumble in the void.",
+        "*confused bark* That's okay, we'll try again!",
+    ],
+    "medium": [
+        "Settle down, Hidalgo... we've got a situation.",
+        "Void Pup growls softly... 'This needs attention.'",
+        "Hold your horses! Something went sideways.",
+    ],
+    "serious": [
+        "It'd behoove you to check this error carefully.",
+        "Void Pup barks urgently! Critical issue detected!",
+        "Whoa there! This one's serious, partner.",
+    ]
+}
+
+import random
+
+def get_meme_error(severity: str = "minor", include_pup: bool = True) -> str:
+    """Get a Void Pup themed error message based on severity."""
+    phrases = VOID_PUP_PHRASES.get(severity, VOID_PUP_PHRASES["minor"])
+    phrase = random.choice(phrases)
+    
+    if include_pup and severity == "minor":
+        return f"{VOID_PUP_ASCII}\n{phrase}"
+    return phrase
+
+def format_meme_error(error_msg: str, severity: str = "minor") -> str:
+    """Format an error message with Void Pup flavor."""
+    meme = get_meme_error(severity, include_pup=(severity == "minor"))
+    return f"{meme}\n\n📋 Details: {error_msg}"

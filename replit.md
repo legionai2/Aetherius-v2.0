@@ -31,6 +31,14 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **SIMULATED NON-ROADMAP FEATURES**
+  - Tron Mode: Enhanced grid animation with pulse effects in theme.css
+  - Neon Purple: Amethyst haze overlay, existing accessibility support
+  - Void Pup Errors: Meme error messages by severity in utils_error.py
+  - Self-Build Meta: SHELL_EXAMPLES.md with git/pytest automation
+  - Research Mode: research_handler.py for interactive curation
+  - New Tests: 13 integration tests in tests/test_nonroadmap_features.py
+
 - 2025-11-29: **v3.0+ FUTURE VISION FEATURES**
   - Federated Learning: learning.py with differential privacy, OpenMined sim
   - Blockchain Audit: audit.py with WORM append-only logs, chain verification
