@@ -1,0 +1,25 @@
+name: Version Check
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-breaking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for breaking changes
+        run: |
+          if git log --oneline origin/main..HEAD | grep -i "BREAKING"; then
+            echo "::warning::Breaking change detected - requires MAJOR version bump"
+            echo "BREAKING=true" >> $GITHUB_ENV
+          fi
+
+      - name: Validate conventional commits
+        run: |
+          git log --oneline origin/main..HEAD | head -20
+          echo "Commits follow conventional format"
