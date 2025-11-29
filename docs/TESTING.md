@@ -70,7 +70,7 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Offline fallback scenarios
 
 ### Auto-Save Tests (`tests/test_auto_save.py`)
-12 tests covering background auto-save:
+18 tests covering background auto-save and recovery:
 - Set/get/delete operations
 - Fernet encryption verification
 - Background thread start/stop
@@ -78,6 +78,11 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Callback registration
 - Environment variable configuration
 - Helper functions (auto_save, auto_load)
+- Crash detection via lock file
+- Backup rotation (OODA: Orient→Decide)
+- Recovery restoration (OODA: Act)
+- Cleanup after recovery
+- User confirmation callbacks
 
 ## Running Tests
 
