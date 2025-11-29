@@ -1,127 +1,132 @@
 """
-Centralized logging configuration for Atherius.
-
-Provides structured logging with rotation, levels, and formatting.
-Replaces print() statements throughout the application.
+Centralized logging configuration for Aetherius v2.0.
+Privacy-first: Encrypted rotating logs with OODA retry decorator.
 """
 
 import logging
 import logging.handlers
 import os
+import traceback
+import time
 from pathlib import Path
+from functools import wraps
+from typing import Callable, Tuple, Any
+from cryptography.fernet import Fernet
 
-
-# Create logs directory if it doesn't exist
-LOGS_DIR = Path("logs")
+LOGS_DIR = Path(os.getenv("AETHERIUS_LOGS_DIR", "/tmp/aetherius_logs"))
 LOGS_DIR.mkdir(exist_ok=True)
+LOG_LEVEL = os.getenv("AETHERIUS_LOG_LEVEL", "ERROR").upper()
+LEVEL_MAP = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR, "CRITICAL": logging.CRITICAL}
 
+def _get_encryption_key() -> bytes:
+    """Get or generate Fernet key for log encryption."""
+    key_path = Path.home() / ".aetherius_log_key"
+    if key_path.exists():
+        return key_path.read_bytes()
+    key = Fernet.generate_key()
+    key_path.write_bytes(key)
+    key_path.chmod(0o600)
+    return key
 
-def setup_logger(name="atherius", level=logging.INFO):
-    """
-    Configure and return a logger instance.
-    
-    Args:
-        name (str): Logger name (usually module name)
-        level (int): Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
-        
-    Returns:
-        logging.Logger: Configured logger instance
-    """
+class EncryptedFileHandler(logging.handlers.RotatingFileHandler):
+    """Rotating file handler with Fernet encryption for privacy."""
+    def __init__(self, filename, **kwargs):
+        super().__init__(filename, **kwargs)
+        self._fernet = Fernet(_get_encryption_key())
+
+    def emit(self, record):
+        try:
+            msg = self.format(record)
+            encrypted = self._fernet.encrypt(msg.encode())
+            with open(self.baseFilename, "ab") as f:
+                f.write(encrypted + b"\n")
+        except Exception:
+            self.handleError(record)
+
+def decrypt_logs(filepath: str = "") -> list:
+    """Decrypt log file and return lines (for authorized viewing)."""
+    filepath = filepath or str(LOGS_DIR / "aetherius_secure.log")
+    if not os.path.exists(filepath):
+        return []
+    fernet = Fernet(_get_encryption_key())
+    lines = []
+    with open(filepath, "rb") as f:
+        for line in f:
+            try:
+                lines.append(fernet.decrypt(line.strip()).decode())
+            except Exception:
+                continue
+    return lines
+
+def setup_logger(name="aetherius", level=None):
+    """Configure logger with console, plain file, and encrypted secure handlers."""
+    if level is None:
+        level = LEVEL_MAP.get(LOG_LEVEL, logging.ERROR)
     logger = logging.getLogger(name)
-    
-    # Avoid duplicate handlers if logger already configured
     if logger.handlers:
         return logger
-    
-    logger.setLevel(level)
-    
-    # Console handler - colored output for development
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(level)
-    console_format = logging.Formatter(
-        '%(asctime)s | %(levelname)-8s | %(name)s | %(message)s',
-        datefmt='%H:%M:%S'
-    )
-    console_handler.setFormatter(console_format)
-    
-    # File handler - rotating logs (10MB max, 5 backups)
-    file_handler = logging.handlers.RotatingFileHandler(
-        LOGS_DIR / "atherius.log",
-        maxBytes=10 * 1024 * 1024,  # 10MB
-        backupCount=5,
-        encoding='utf-8'
-    )
-    file_handler.setLevel(logging.DEBUG)  # Log everything to file
-    file_format = logging.Formatter(
-        '%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
-    )
-    file_handler.setFormatter(file_format)
-    
-    # Error file handler - separate file for errors
-    error_handler = logging.handlers.RotatingFileHandler(
-        LOGS_DIR / "atherius_errors.log",
-        maxBytes=10 * 1024 * 1024,  # 10MB
-        backupCount=3,
-        encoding='utf-8'
-    )
-    error_handler.setLevel(logging.ERROR)
-    error_handler.setFormatter(file_format)
-    
-    # Add handlers
-    logger.addHandler(console_handler)
-    logger.addHandler(file_handler)
-    logger.addHandler(error_handler)
-    
+    logger.setLevel(logging.DEBUG)
+    fmt = logging.Formatter('%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
+    console = logging.StreamHandler()
+    console.setLevel(level)
+    console.setFormatter(fmt)
+    logger.addHandler(console)
+    file_h = logging.handlers.RotatingFileHandler(LOGS_DIR / "aetherius.log", maxBytes=10*1024*1024, backupCount=5, encoding='utf-8')
+    file_h.setLevel(logging.DEBUG)
+    file_h.setFormatter(fmt)
+    logger.addHandler(file_h)
+    secure_h = EncryptedFileHandler(LOGS_DIR / "aetherius_secure.log", maxBytes=10*1024*1024, backupCount=3)
+    secure_h.setLevel(logging.WARNING)
+    secure_h.setFormatter(fmt)
+    logger.addHandler(secure_h)
     return logger
 
-
 def get_logger(name=None):
-    """
-    Get a logger instance for a specific module.
-    
-    Args:
-        name (str): Module name (use __name__ from calling module)
-        
-    Returns:
-        logging.Logger: Logger instance
-    """
-    if name is None:
-        name = "atherius"
-    
-    # Check if root logger is configured
-    root_logger = logging.getLogger("atherius")
-    if not root_logger.handlers:
-        setup_logger("atherius")
-    
-    return logging.getLogger(name)
+    """Get logger instance for module."""
+    root = logging.getLogger("aetherius")
+    if not root.handlers:
+        setup_logger("aetherius")
+    return logging.getLogger(name or "aetherius")
 
+def log_info(msg, module="aetherius"): get_logger(module).info(msg)
+def log_warning(msg, module="aetherius"): get_logger(module).warning(msg)
+def log_error(msg, module="aetherius", exc_info=False): get_logger(module).error(msg, exc_info=exc_info)
+def log_debug(msg, module="aetherius"): get_logger(module).debug(msg)
+def log_critical(msg, module="aetherius"): get_logger(module).critical(msg)
 
-# Convenience functions for quick logging
-def log_info(message, module="atherius"):
-    """Log info message."""
-    get_logger(module).info(message)
+def ooda_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0, fallback: Any = None) -> Callable:
+    """OODA-based retry decorator: Observe->Orient->Decide->Act on failures."""
+    def decorator(func: Callable) -> Callable:
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            logger = get_logger(func.__module__)
+            attempt, wait = 0, delay
+            while attempt < max_attempts:
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    attempt += 1
+                    logger.warning(f"[OODA] {func.__name__} OBSERVE: Attempt {attempt}/{max_attempts} failed - {e}")
+                    if attempt < max_attempts:
+                        logger.info(f"[OODA] ORIENT: Analyzing failure, DECIDE: Retry in {wait:.1f}s, ACT: Executing")
+                        time.sleep(wait)
+                        wait *= backoff
+                    else:
+                        logger.error(f"[OODA] {func.__name__} exhausted retries", exc_info=True)
+                        if fallback is not None:
+                            return fallback
+                        raise
+            return fallback
+        return wrapper
+    return decorator
 
+def safe_execute(func: Callable, *args, default=None, log_errors=True, **kwargs) -> Tuple[bool, Any]:
+    """Execute function safely with error capture. Returns (success, result_or_error)."""
+    try:
+        return True, func(*args, **kwargs)
+    except Exception as e:
+        if log_errors:
+            log_error(f"{func.__name__} failed: {e}\n{traceback.format_exc()}", exc_info=False)
+        return False, str(e)
 
-def log_warning(message, module="atherius"):
-    """Log warning message."""
-    get_logger(module).warning(message)
-
-
-def log_error(message, module="atherius", exc_info=False):
-    """Log error message."""
-    get_logger(module).error(message, exc_info=exc_info)
-
-
-def log_debug(message, module="atherius"):
-    """Log debug message."""
-    get_logger(module).debug(message)
-
-
-def log_critical(message, module="atherius"):
-    """Log critical message."""
-    get_logger(module).critical(message)
-
-
-# Initialize root logger on module import
 setup_logger()
