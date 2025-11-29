@@ -149,6 +149,15 @@ def handle_shortcut(command: str) -> str | None:
             except Exception:
                 return f"[Sim] Reflect on '{idea}' with discipline and clarity."
         return "[Sim] Usage: sim <idea to contemplate>"
+
+    if cmd in ["tactics", "tac"]:
+        try:
+            from jarvis.classes.philosophy import PhilosophyCorner
+            pc = PhilosophyCorner()
+            q = pc.get_tactical_quote()
+            return f"🎯 {q['quote']}"
+        except Exception:
+            return "🎯 OODA: Observe, Orient, Decide, Act."
     
     return None
 

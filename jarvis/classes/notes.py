@@ -230,3 +230,35 @@ class NotesManager:
                 pass
         
         return f"📚 **RAG Context** for '{query}':\n{context}\n\n(Offline: Add Ollama for generation)"
+
+    def rag_tactics(self, query: str, tactics_data: list = None) -> str:
+        """RAG for tactics: retrieve relevant tactical guidance for strategy queries."""
+        if not tactics_data:
+            try:
+                import json
+                with open('data/tactics_dataset.json', 'r') as f:
+                    tactics_data = json.load(f).get('tactics', [])
+            except Exception:
+                return "🎯 Tactics dataset not available. Run offline mock."
+        
+        if not tactics_data:
+            return "🎯 No tactics data for RAG."
+        
+        query_vec = Counter(self._tokenize(query))
+        scored = []
+        for t in tactics_data:
+            prompt_vec = Counter(self._tokenize(t.get('prompt', '') + ' ' + t.get('response', '')))
+            sim = self._cosine_similarity(query_vec, prompt_vec)
+            if sim > 0:
+                scored.append((t, sim))
+        
+        scored.sort(key=lambda x: x[1], reverse=True)
+        top = scored[:3]
+        
+        if not top:
+            return f"🎯 No tactical guidance found for '{query}'"
+        
+        result = f"🎯 **Tactical RAG** for '{query}':\n"
+        for t, score in top:
+            result += f"\n[{t.get('category', 'general')}] {t['response'][:150]}\n"
+        return result

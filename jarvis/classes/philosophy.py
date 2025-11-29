@@ -50,6 +50,18 @@ philosophy_db = {
         {"quote": "Each morning: practice gratitude. Each evening: practice review. Each moment: practice presence.", "theme": "practice"},
         {"quote": "Strategy without virtue is hollow. Virtue without action is mere theory.", "theme": "virtue"},
     ],
+    "tactical_wisdom": [
+        {"quote": "OODA the challenge: Observe, Orient, Decide, Act. Speed of decision defeats size of force.", "theme": "tactics"},
+        {"quote": "In bounding overwatch, one advances while another covers. No movement without support.", "theme": "tactics"},
+        {"quote": "The squad that adapts to terrain masters the battlefield. Code that adapts to context masters complexity.", "theme": "tactics"},
+        {"quote": "Patrol formation mirrors team structure: lead scouts, flanks secure, rear guards against regression.", "theme": "tactics"},
+        {"quote": "Fire and maneuver: suppress the urgent, advance on the important. Never advance without covering fire.", "theme": "tactics"},
+        {"quote": "Establish rally points before contact. Know where to regroup when plans meet reality.", "theme": "tactics"},
+        {"quote": "Recon by fire: probe with minimal force, observe response, adjust before committing main body.", "theme": "tactics"},
+        {"quote": "The ambush succeeds through preparation. Cache responses for known patterns, react swiftly to unknowns.", "theme": "tactics"},
+        {"quote": "Terrain analysis precedes movement. Map the codebase, identify key positions, plan routes of advance.", "theme": "tactics"},
+        {"quote": "Sustainment wins campaigns: rotate rest, resupply energy, maintain communication lines.", "theme": "tactics"},
+    ],
     "philosophy_books": [
         "Meditations by Marcus Aurelius",
         "The Republic by Plato",
@@ -223,6 +235,13 @@ class PhilosophyCorner:
         if not fusion:
             return {"quote": "The path reveals itself through action.", "theme": "action"}
         return random.choice(fusion)
+
+    def get_tactical_quote(self):
+        """Get tactical wisdom quote (small unit tactics applied to dev)."""
+        tactics = self.db.get('tactical_wisdom', philosophy_db.get('tactical_wisdom', []))
+        if not tactics:
+            return {"quote": "OODA: Observe, Orient, Decide, Act.", "theme": "tactics"}
+        return random.choice(tactics)
     
     def search_quotes(self, keyword):
         """
