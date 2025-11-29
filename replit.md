@@ -31,6 +31,14 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **v3.0+ FUTURE VISION FEATURES**
+  - Federated Learning: learning.py with differential privacy, OpenMined sim
+  - Blockchain Audit: audit.py with WORM append-only logs, chain verification
+  - Edge/IoT Support: iot_handler.py with Home Assistant API, voice commands
+  - Multi-Language: i18n.py + locale/ (Spanish, French, German translations)
+  - Enterprise SaaS: saas.py with multi-tenancy, pricing tiers, workspaces
+  - New Tests: 23 integration tests in tests/test_v30_features.py
+
 - 2025-11-29: **v2.0 PLANNED FEATURES FOUNDATION**
   - Plugin Marketplace: plugin_manager.py with sandboxed execution, security scans
   - Multi-User RBAC: auth.py with admin/user/guest roles, workspace isolation
