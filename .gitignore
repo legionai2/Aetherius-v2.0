@@ -26,9 +26,11 @@ venv/
 ENV/
 env/
 
-# JARVIS specific files
+# Aetherius/JARVIS specific files
 jarvis_key.key
 jarvis_memory.enc
+aetherius.key
+aetherius_memory.enc
 philosophy_corner.json
 reflections.log
 coding_quiz.json

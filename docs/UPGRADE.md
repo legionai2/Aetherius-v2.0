@@ -5,6 +5,25 @@
 ### Breaking Changes
 None for standard usage. Advanced API users see below.
 
+### Environment Variable Renames
+The following variables have been renamed for branding consistency:
+
+| Old Name | New Name | Status |
+|----------|----------|--------|
+| `JARVIS_USERNAME` | `AETHERIUS_USERNAME` | Deprecated (works with warning) |
+| `JARVIS_PASSWORD` | `AETHERIUS_PASSWORD` | Deprecated (works with warning) |
+
+**Migration:**
+```bash
+# Old (deprecated, still works)
+export JARVIS_USERNAME="admin"
+export JARVIS_PASSWORD="secret"
+
+# New (recommended)
+export AETHERIUS_USERNAME="admin"
+export AETHERIUS_PASSWORD="secret"
+```
+
 ### Migration Steps
 
 1. **Environment Variables**

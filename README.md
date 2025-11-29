@@ -2,7 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-63%2F63-brightgreen.svg)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-78%2F78-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-19%25-yellow.svg)](docs/TESTING.md)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 
 ---
@@ -31,20 +32,81 @@
 - **WorkflowEngine** - Async node-based automation with tactical triggers
 - **KnowledgeManager** - SQLite block database with RAG semantic search
 
+### Auto-Setup Module
+- **Zero-Trust Dependency Checker** - Verifies Python, pip, git before launch
+- **Tactical Status Reporting** - GREEN/AMBER/RED system assessment
+- **Offline Fallbacks** - Skips network operations when offline
+
 ### Multi-LLM Pooler
 - **Parallel Querying** - OpenAI, Anthropic, Grok, Gemini aggregation
 - **Response Scoring** - Ranks by length, keywords, structure
 - **Zero-Trust Keys** - API keys via environment variables only
 
-### Simplification Mode
-- **AETHERIUS_SIMPLE_MODE** - Toggle for everyday users (default: on)
-- **Quick Shortcuts** - q/p/t/n/w/walk command aliases
-- **Guided Walkthrough** - Interactive tutorial for new users
+---
 
-### Backward Compatibility
-- **Deprecation Warnings** - Grace periods for v1.x APIs
-- **Feature Flags** - AETHERIUS_COMPAT_MODE, AETHERIUS_EXPERIMENTAL
-- **Migration Guide** - UPGRADE.md for v1.x to v2.0
+## Quick Start
+
+### One-Line Install (Linux/macOS/WSL)
+```bash
+curl -sSL https://raw.githubusercontent.com/yourusername/Aether/main/install.sh | bash
+```
+
+### Auto-Setup Check
+```bash
+AUTO_SETUP=1 ./install.sh
+```
+Output:
+```
+=== Aetherius Auto-Setup Report ===
+  [OK] Python 3.11 OK
+  [OK] python: Python 3.11.13
+  [OK] pip: pip 25.0.1
+  [OK] git: git version 2.43.0
+
+Status: GREEN: All systems operational
+```
+
+### Docker (Recommended)
+```bash
+git clone https://github.com/yourusername/Aether.git && cd Aether
+docker-compose up -d
+# Access at http://localhost:5000
+```
+
+### Manual Installation
+```bash
+git clone https://github.com/yourusername/Aether.git && cd Aether
+pip install -r requirements.txt
+export XAI_API_KEY="your-api-key"
+export AETHERIUS_USERNAME="admin"
+export AETHERIUS_PASSWORD="your-password"
+python app.py
+```
+
+### Local AI with Ollama (No API Costs)
+```bash
+ollama pull llama3.1:8b
+export USE_OLLAMA=true
+export OLLAMA_MODEL="llama3.1:8b"
+python app.py
+```
+
+---
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `XAI_API_KEY` | (required) | x.ai Grok API key |
+| `AETHERIUS_USERNAME` | (required) | Login username |
+| `AETHERIUS_PASSWORD` | (required) | Login password |
+| `USE_OLLAMA` | false | Enable local LLM |
+| `OLLAMA_MODEL` | llama3.1:8b | Ollama model name |
+| `AETHERIUS_SIMPLE_MODE` | true | Simplified UI mode |
+| `AETHERIUS_COMPAT_MODE` | false | v1.x compatibility |
+| `AETHERIUS_FORMALITY` | balanced | casual/balanced/formal |
+
+> **Migration Note:** `JARVIS_USERNAME` and `JARVIS_PASSWORD` are deprecated. See [UPGRADE.md](docs/UPGRADE.md).
 
 ---
 
@@ -73,97 +135,6 @@
 - Daily Briefing aggregation
 - File/Web Search integration
 
-### Progressive Web App
-- Cross-platform installation (iOS, Android, Desktop)
-- Offline support with service worker caching
-- Voice input via Web Speech API
-- Retro terminal UI with 4-theme rotation
-
----
-
-## Quick Start
-
-### One-Line Install (Linux/macOS/WSL)
-```bash
-curl -sSL https://raw.githubusercontent.com/yourusername/Aether/main/install.sh | bash
-```
-
-### Docker (Recommended)
-```bash
-git clone https://github.com/yourusername/Aether.git && cd Aether
-docker-compose up -d
-# Access at http://localhost:5000
-```
-
-### Manual Installation
-```bash
-git clone https://github.com/yourusername/Aether.git && cd Aether
-pip install -r requirements.txt
-export XAI_API_KEY="your-api-key"
-export JARVIS_USERNAME="admin"
-export JARVIS_PASSWORD="your-password"
-python app.py
-```
-
-### Local AI with Ollama (No API Costs)
-```bash
-ollama pull llama3.1:8b
-export USE_OLLAMA=true
-export OLLAMA_MODEL="llama3.1:8b"
-python app.py
-```
-
----
-
-## Usage
-
-### CLI Commands
-```bash
-# AI Chat
-chat "Explain async/await"
-tactics                     # Get tactical wisdom
-
-# Productivity
-todo add "Deploy app" --priority high
-timer 25                    # Pomodoro session
-notes add "Meeting notes"
-briefing                    # Daily summary
-
-# AI Coding Assistance
-code assist "Fix null pointer"
-workflow run my_automation
-knowledge query "project architecture"
-
-# System
-shell ls -la                # Sandboxed terminal
-monitor                     # System stats
-```
-
-### Quick Shortcuts (Simple Mode)
-```bash
-q "quick question"          # Quick chat
-t "buy groceries"           # Quick task
-n "meeting notes"           # Quick note
-w                           # Weather
-walk                        # Interactive tutorial
-```
-
----
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `XAI_API_KEY` | (required) | x.ai Grok API key |
-| `JARVIS_USERNAME` | admin | Login username |
-| `JARVIS_PASSWORD` | (required) | Login password |
-| `USE_OLLAMA` | false | Enable local LLM |
-| `OLLAMA_MODEL` | llama3.1:8b | Ollama model name |
-| `AETHERIUS_SIMPLE_MODE` | true | Simplified UI mode |
-| `AETHERIUS_COMPAT_MODE` | false | v1.x compatibility |
-| `AETHERIUS_USERNAME` | User | Display name |
-| `AETHERIUS_FORMALITY` | balanced | casual/balanced/formal |
-
 ---
 
 ## Architecture
@@ -177,62 +148,19 @@ walk                        # Interactive tutorial
 | Storage | Encrypted SQLite/JSON |
 | UI (CLI) | Rich + Textual |
 | UI (Web) | PWA + Service Worker |
-| Testing | pytest (63 tests) |
+| Testing | pytest (78 tests) |
 
 ---
 
 ## Testing
 
 ```bash
-# Run all tests
-pytest tests/ -v
-
-# Run with coverage
-pytest tests/ --cov=jarvis --cov-report=html
-
-# Run specific suites
-pytest tests/test_high_priority_integration.py -v
-pytest tests/test_tactics.py -v
+pytest tests/ -v                    # Run all tests
+pytest tests/ --cov=jarvis          # With coverage
+AUTO_SETUP=1 ./install.sh           # Verify dependencies
 ```
 
-**Current Coverage:** 18% | **Target:** 60%+
-
----
-
-## Roadmap
-
-### v2.0 (Current)
-- Warrior-sage persona
-- Multi-LLM pooler
-- Tactics integration
-- AI productivity methods
-- Backward compatibility
-
-### v2.1 (Planned)
-- Plugin marketplace
-- Multi-user RBAC
-- Enhanced analytics
-- WebRTC voice
-
-### v3.0+ (Future)
-- Federated learning
-- Blockchain audit trails
-- Edge/IoT support
-- Multi-language (ES, FR, DE)
-
----
-
-## Contributing
-
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-```bash
-# Setup development environment
-git clone https://github.com/yourusername/Aether.git
-cd Aether
-pip install -r requirements.txt
-pytest tests/ -v
-```
+**Current Coverage:** 19% | **Target:** 60%+
 
 ---
 
@@ -240,8 +168,8 @@ pytest tests/ -v
 
 - [API Reference](docs/API.md)
 - [Testing Guide](docs/TESTING.md)
+- [Setup Guide](docs/SETUP.md)
 - [Security Policy](SECURITY.md)
-- [Changelog](docs/CHANGELOG.md)
 - [Upgrade Guide](docs/UPGRADE.md)
 
 ---
