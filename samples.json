@@ -1,0 +1,41 @@
+{
+  "philosophy": [
+    "quote",
+    "prompt",
+    "log Today I practiced patience",
+    "ritual morning"
+  ],
+  "productivity": [
+    "task add Buy groceries",
+    "note Remember to call mom",
+    "habit add Morning exercise",
+    "timer 25"
+  ],
+  "creativity": [
+    "curiosity whatif",
+    "music generate calm",
+    "curiosity experiment"
+  ],
+  "information": [
+    "weather",
+    "weather forecast",
+    "briefing"
+  ],
+  "ai_features": [
+    "Tell me about Stoic philosophy",
+    "How can I be more productive?",
+    "What's the meaning of virtue?",
+    "Explain Marcus Aurelius's teachings"
+  ],
+  "advanced": [
+    "vpn status",
+    "analytics stats",
+    "backup local",
+    "profile show"
+  ],
+  "gamification": [
+    "challenge daily",
+    "achievements",
+    "habit list"
+  ]
+}
