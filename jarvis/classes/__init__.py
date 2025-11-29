@@ -22,6 +22,9 @@ from .memorysearch import MemorySearch
 from .briefing import DailyBriefing
 from .emaildigest import EmailDigest
 from .github import GitHubManager
+from .dev_tools import CodeAssistant
+from .workflow import WorkflowEngine
+from .knowledge import KnowledgeManager
 
 __all__ = [
     "AURA",
@@ -44,4 +47,7 @@ __all__ = [
     "DailyBriefing",
     "EmailDigest",
     "GitHubManager",
+    "CodeAssistant",
+    "WorkflowEngine",
+    "KnowledgeManager",
 ]
