@@ -31,6 +31,14 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **LLM POOLER PROTOTYPE**
+  - Multi-LLM Aggregation: llm_pooler.py for parallel querying OpenAI, Anthropic, Grok, Gemini
+  - Scoring System: Ranks responses by length, keyword matches, structure
+  - Zero-Trust Keys: API keys via env vars only (OPENAI_API_KEY, ANTHROPIC_API_KEY, XAI_API_KEY, GEMINI_API_KEY)
+  - Parallel Execution: ThreadPoolExecutor for concurrent API calls
+  - Usage: pool_llms(prompt, providers=['grok']) returns ranked responses with metrics
+  - 84 lines total, no new dependencies
+
 - 2025-11-29: **AURELIUS-MUSASHI PERSONA**
   - Warrior-Sage Persona: Replaced British butler with Marcus Aurelius-Musashi fusion
   - Persona Traits: Stoic composure, no-mind (mushin), strategic flow, direct speech
