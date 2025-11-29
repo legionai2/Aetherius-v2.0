@@ -64,9 +64,14 @@ class TestAutoSetupOffline:
         ok, msg = AutoSetup(offline_mode=True).install_pip_package("fake")
         assert not ok and "Offline" in msg
 
-    @patch('subprocess.run')
-    def test_install_pip_timeout(self, mock_run):
+    def test_install_pip_timeout(self):
         import subprocess
-        mock_run.side_effect = subprocess.TimeoutExpired(cmd="pip", timeout=120)
-        ok, msg = AutoSetup(auto_confirm=True).install_pip_package("test")
+        setup = AutoSetup(auto_confirm=True)
+        original_run = subprocess.run
+        def mock_run(*args, **kwargs):
+            if args and args[0] and 'pip' in str(args[0]):
+                raise subprocess.TimeoutExpired(cmd="pip", timeout=120)
+            return original_run(*args, **kwargs)
+        with patch.object(subprocess, 'run', side_effect=mock_run):
+            ok, msg = setup.install_pip_package("test")
         assert not ok and "Timeout" in msg

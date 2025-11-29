@@ -1,7 +1,7 @@
 {
   "tier": "free",
   "api_calls_today": 0,
-  "last_reset": "2025-11-29T02:38:30.918083",
+  "last_reset": "2025-11-29T17:34:32.140257",
   "total_api_calls": 0,
   "ab_tests": {
     "test_1": {
@@ -10,7 +10,7 @@
         "clicks": 5,
         "conversion": 1
       },
-      "assigned_at": "2025-11-29T02:38:30.918110"
+      "assigned_at": "2025-11-29T17:34:32.140291"
     }
   }
 }

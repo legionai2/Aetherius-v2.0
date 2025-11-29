@@ -49,6 +49,16 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Offline fallbacks
 - Tactical status reporting
 
+### Cross-Platform Tests (`tests/test_cross_platform.py`)
+15 tests covering multi-OS support:
+- OS detection (macOS/Linux/Windows/Unknown)
+- Linux package manager detection (apt/dnf/yum/pacman)
+- Platform-specific install hints
+- Security warnings (sudo for Linux, Homebrew for macOS)
+- OODA resolution workflow
+- AETHERIUS_PLATFORM env var override
+- Setup report platform info
+
 ## Running Tests
 
 ### Run All Tests

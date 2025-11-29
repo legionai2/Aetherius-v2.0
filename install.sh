@@ -8,15 +8,19 @@ echo "==================================="
 echo "  Aetherius AI Assistant Installer"
 echo "==================================="
 
-# Detect OS
+# Detect OS (can be overridden via AETHERIUS_PLATFORM)
 OS="$(uname -s)"
 case "$OS" in
-  Linux*)  PLATFORM=Linux ;;
-  Darwin*) PLATFORM=macOS ;;
-  MINGW*|CYGWIN*|MSYS*) PLATFORM=Windows ;;
-  *) PLATFORM=Unknown ;;
+  Linux*)  DETECTED_PLATFORM=linux ;;
+  Darwin*) DETECTED_PLATFORM=darwin ;;
+  MINGW*|CYGWIN*|MSYS*) DETECTED_PLATFORM=win32 ;;
+  *) DETECTED_PLATFORM=unknown ;;
 esac
-echo "[*] Detected: $PLATFORM"
+
+# Allow override via env var
+PLATFORM="${AETHERIUS_PLATFORM:-$DETECTED_PLATFORM}"
+export AETHERIUS_PLATFORM="$PLATFORM"
+echo "[*] Platform: $PLATFORM (override with AETHERIUS_PLATFORM env var)"
 
 # Check Python
 if command -v python3 &>/dev/null; then
@@ -38,7 +42,7 @@ if [ ! -d "venv" ]; then
 fi
 
 # Activate venv
-if [ "$PLATFORM" = "Windows" ]; then
+if [ "$PLATFORM" = "win32" ]; then
   source venv/Scripts/activate
 else
   source venv/bin/activate
