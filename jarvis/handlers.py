@@ -4,6 +4,7 @@ Command handlers for JARVIS: routing and processing user commands.
 
 from .logger import get_logger
 from .classes.philosophy import PhilosophyCorner
+from .classes.shortcuts import expand_alias, handle_shortcut, log_usage, is_simple_mode, graceful_error, check_first_run
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -119,11 +120,30 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
     share = kwargs.get('share')
     email = kwargs.get('email')
     github = kwargs.get('github')
+    # Check first run and show welcome
+    first_run_msg = check_first_run()
+    if first_run_msg:
+        return first_run_msg
+    
+    # Expand aliases and log usage
+    command = expand_alias(command)
+    log_usage(command)
     lower_cmd = command.lower()
     base_response = ""
     task_type = "general"
     
-    logger.debug(f"Processing command: {lower_cmd[:50]}...")  # Log first 50 chars
+    logger.debug(f"Processing command: {lower_cmd[:50]}...")
+    
+    # Handle shortcuts first (help, walkthrough, pool, sim)
+    shortcut_response = handle_shortcut(command)
+    if shortcut_response:
+        return shortcut_response
+    
+    # Simple mode guard - block all advanced commands (comprehensive list)
+    if is_simple_mode():
+        advanced_keywords = ['github', 'password', 'pass ', 'backup', 'briefing', 'iot', 'vision', 'proactive', 'dashboard', 'monitor', 'vpn', 'email', 'mail', 'share', 'analytics', 'shell', 'monetize', 'webhook', 'invoice', 'summarize', 'convert', 'clip', 'ui ', 'feed', 'music', 'profile', 'aura', 'feedback', 'habit', 'file', 'find ', 'remember', 'search', 'quiz', 'lights', 'temperature', 'scene', 'screenshot', 'analyze', 'voice', 'unified', 'prioritize', 'saas', 'research', 'vector', 'websearch', 'multitask', 'smart home', 'alerts', 'system status', 'timer', 'pomodoro']
+        if any(kw in lower_cmd for kw in advanced_keywords):
+            return "Advanced feature. Set AETHERIUS_SIMPLE_MODE=false to unlock."
     
     # Quiz command (with score logging and Stoic support)
     if 'quiz' in lower_cmd or 'code terms' in lower_cmd:
@@ -144,27 +164,10 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             base_response = philosophy_response
             task_type = "philosophy"
     
-    # Help command
-    elif lower_cmd in ['help', 'commands', '?']:
-        base_response = """🤖 JARVIS - Your Personal AI Butler
-
-PRODUCTIVITY: todo add/list/done | note <text> | timer 25 | pomodoro | habit check <name> | briefing
-SEARCH: find <file> | search <query> | remember <topic> | clip history
-SECURITY: pass setup/unlock/add/get | clip clear
-WEATHER: weather | weather forecast
-TOOLS: invoice <amount> | convert <amt> <from> to <to> | summarize <file>
-DEV: github status | github prs | email check
-PHILOSOPHY: quote | prompt | log <text>
-
-🎯 MARVEL-STYLE FEATURES (NEW):
-PROACTIVE: proactive on/off | proactive suggest | proactive time 08:00
-DASHBOARD: dashboard on/off (live UI with stats)
-MULTI-TASK UI: ui start (split-pane holographic display with 4 widgets)
-SMART HOME: lights on/off | temperature 72 | scene work/relax/sleep
-VISION: screenshot | screenshot list | analyze image <file>
-MONITOR: monitor on/off | system status | alerts
-
-Type 'help <topic>' for details | Say anything to chat with AI"""
+    # Help command - handled by shortcuts module now
+    elif lower_cmd in ['commands']:
+        from jarvis.classes.shortcuts import get_quick_help
+        base_response = get_quick_help()
         task_type = "help"
     
     # === DAILY BRIEFING ===
