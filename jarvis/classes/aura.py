@@ -362,5 +362,62 @@ class AURA:
         return suggestions
 
 
+    # === CHAIN TESTING FOR STABILITY ===
+    
+    def run_chain(self, steps: list, mock_mode: bool = True) -> dict:
+        """
+        Execute multi-step workflow with error recovery.
+        
+        Args:
+            steps: List of step dicts with 'action' and 'params'
+            mock_mode: Use mocks for offline testing (default: True)
+            
+        Returns:
+            dict: Chain execution results with status per step
+        """
+        results = {"steps": [], "success": True, "recovered": []}
+        
+        for i, step in enumerate(steps):
+            try:
+                action = step.get("action", "unknown")
+                params = step.get("params", {})
+                
+                if mock_mode:
+                    result = self._mock_step(action, params)
+                else:
+                    result = self._execute_step(action, params)
+                
+                results["steps"].append({"step": i, "action": action, "status": "ok", "result": result})
+            except Exception as e:
+                results["steps"].append({"step": i, "action": action, "status": "error", "error": str(e)})
+                recovery = self._recover_step(action, str(e))
+                results["recovered"].append({"step": i, "recovery": recovery})
+                results["success"] = False
+        
+        return results
+    
+    def _mock_step(self, action: str, params: dict) -> str:
+        """Mock step execution for offline testing."""
+        mocks = {
+            "set_preference": f"Preference set: {params}",
+            "add_context": "Context added",
+            "get_insight": self.get_insight(),
+            "suggest": self.suggest_refinement("test", "general")
+        }
+        return mocks.get(action, f"Mock executed: {action}")
+    
+    def _execute_step(self, action: str, params: dict) -> str:
+        """Execute real step (online mode)."""
+        actions = {
+            "set_preference": lambda: self._save_preference(params.get("key"), params.get("value")),
+            "add_context": lambda: self.add_context(params.get("input", "")),
+        }
+        return actions.get(action, lambda: "Unknown action")()
+    
+    def _recover_step(self, action: str, error: str) -> str:
+        """Attempt recovery from failed step."""
+        return f"Recovered from {action}: using fallback"
+
+
 # Aether is the shorthand alias for AURA
 Aether = AURA

@@ -273,3 +273,24 @@ class Dashboard:
             }
         }
         return themes.get(self.theme, themes['dark'])
+    
+    # === FINE-TUNING UI HOOKS ===
+    
+    def finetune_form(self, model: str = "llama2", samples: list = None) -> str:
+        """
+        Simple UI hook for Ollama fine-tuning (zero-trust).
+        
+        Args:
+            model: Base model name
+            samples: Training samples (list of prompt/response dicts)
+            
+        Returns:
+            str: Fine-tune job status
+        """
+        try:
+            from .learning import FederatedLearning
+            fl = FederatedLearning()
+            result = fl.ollama_finetune(model, samples or [], zero_trust=True)
+            return f"🔧 Fine-tune: {result['message']}"
+        except Exception as e:
+            return f"⚠️ Fine-tune error: {str(e)}"
