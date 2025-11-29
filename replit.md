@@ -31,6 +31,15 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **UI/UX FIXES**
+  - Keyboard Zoom: viewport meta prevents zoom on mobile input focus
+  - File Upload: /api/upload endpoint with allowed extensions validation
+  - Chat Buttons: Send/Cancel/Retry with setLastMessage wiring
+  - Session Logs: log_session() + get_session_logs() for analytics
+  - Neon Hacker Theme: Blue neon + orange cyberpunk unified theme
+  - Feature Dropdown: Quick Tools dropdown menu in navigation
+  - New Tests: 11 tests in tests/test_uiux_fixes.py
+
 - 2025-11-29: **v2.0 INTEGRATIONS**
   - RAG for Notes: rag_notes() with semantic search + Ollama generation
   - Fine-Tuning UI: Enhanced finetune_form() with metrics logging and status panel
