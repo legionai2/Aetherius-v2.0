@@ -31,6 +31,16 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **BUG-CATCHING SPIDERWEBS (ERROR HANDLING & LOGGING)**
+  - Enhanced Logger: jarvis/logger.py with AETHERIUS_LOG_LEVEL env var (DEBUG/INFO/WARNING/ERROR)
+  - Fernet Encryption: EncryptedFileHandler with privacy-first encrypted logs
+  - OODA Retry: @ooda_retry decorator with exponential backoff (Observe->Orient->Decide->Act)
+  - Safe Execute: safe_execute() wrapper returns (success, result_or_error) tuples
+  - LLM Pooler Update: Added OODA logging + offline fallback detection to llm_pooler.py
+  - Tests: 17 tests in test_error_handling.py (logger, retry, safe_execute, offline)
+  - Documentation: SETUP.md logging guide, TESTING.md error handling section
+  - Total: ~140 lines, 73% logger.py coverage, 51 tests passing
+
 - 2025-11-29: **CROSS-PLATFORM AUTO-SETUP**
   - OS Detection: detect_os() for macOS/Linux/Windows via sys.platform (offline-first)
   - Package Managers: Linux detection for apt/dnf/yum/pacman/zypper

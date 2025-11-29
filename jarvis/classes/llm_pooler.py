@@ -1,12 +1,12 @@
-"""LLM Pooler - Multi-LLM feedback aggregation for Aetherius v2.0."""
+"""LLM Pooler - Multi-LLM feedback aggregation for Aetherius v2.0 with OODA error handling."""
 
 import os
-import logging
 from concurrent.futures import ThreadPoolExecutor
 import requests
 from datetime import datetime
+from ..logger import get_logger, ooda_retry, safe_execute
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LLM_CONFIGS = {
     "openai": {"url": "https://api.openai.com/v1/chat/completions", "key_env": "OPENAI_API_KEY", "model": "gpt-4o-mini",
@@ -23,12 +23,14 @@ SCORING_KEYWORDS = ["stoic", "wisdom", "virtue", "strength", "courage", "discipl
 
 
 def _call_llm(name: str, prompt: str) -> dict:
-    """Call a single LLM and return response with metadata."""
+    """Call a single LLM and return response with metadata. Wrapped with error handling."""
     config = LLM_CONFIGS.get(name)
     if not config:
+        logger.warning(f"[OODA:OBSERVE] Unknown provider: {name}")
         return {"provider": name, "error": "Unknown provider", "response": None}
     api_key = os.getenv(config["key_env"])
     if not api_key:
+        logger.debug(f"[OODA:ORIENT] Missing API key for {name}")
         return {"provider": name, "error": f"Missing {config['key_env']}", "response": None}
     try:
         if name == "anthropic":
@@ -47,12 +49,16 @@ def _call_llm(name: str, prompt: str) -> dict:
             text = data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
         else:
             text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        logger.debug(f"[OODA:ACT] {name} responded successfully")
         return {"provider": name, "response": text.strip(), "error": None, "latency_ms": resp.elapsed.total_seconds() * 1000}
     except requests.exceptions.Timeout:
-        logger.warning(f"{name} API timeout")
+        logger.warning(f"[OODA:OBSERVE] {name} API timeout - consider retry")
         return {"provider": name, "error": "Timeout", "response": None}
+    except requests.exceptions.ConnectionError:
+        logger.warning(f"[OODA:ORIENT] {name} connection failed - offline fallback triggered")
+        return {"provider": name, "error": "Connection failed (offline?)", "response": None}
     except Exception as e:
-        logger.error(f"{name} API error: {e}")
+        logger.error(f"[OODA:DECIDE] {name} API error: {e}", exc_info=True)
         return {"provider": name, "error": str(e), "response": None}
 
 
@@ -65,12 +71,14 @@ def _score_response(response: dict) -> int:
     return score + 5 if any(c in response["response"] for c in [".", "—", ":"]) else score
 
 
+@ooda_retry(max_attempts=2, delay=0.5, fallback={"error": "Pool failed after retries", "responses": []})
 def pool_llms(prompt: str, providers: list = None) -> dict:
     """Send prompt to multiple LLMs and return ranked aggregated responses."""
     if providers is None:
         providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
     if not providers:
-        return {"error": "No LLM API keys configured", "responses": []}
+        logger.info("[OODA:OBSERVE] No LLM API keys configured - operating offline")
+        return {"error": "No LLM API keys configured", "responses": [], "offline": True}
     start = datetime.now()
     with ThreadPoolExecutor(max_workers=5) as executor:
         results = list(executor.map(lambda p: _call_llm(p, prompt), providers))

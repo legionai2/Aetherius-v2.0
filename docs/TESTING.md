@@ -59,6 +59,16 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - AETHERIUS_PLATFORM env var override
 - Setup report platform info
 
+### Error Handling Tests (`tests/test_error_handling.py`)
+10 tests covering logging and error recovery:
+- Logger setup and configuration
+- AETHERIUS_LOG_LEVEL environment variable
+- Convenience logging functions (info, warning, error, debug)
+- OODA retry decorator (success, retry, fallback, raise)
+- safe_execute wrapper (success, failure, kwargs)
+- Encrypted log decryption
+- Offline fallback scenarios
+
 ## Running Tests
 
 ### Run All Tests

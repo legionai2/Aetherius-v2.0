@@ -53,7 +53,36 @@ print(msg)  # Shows platform-specific install command
 - pip
 - git
 
+## Logging Configuration
+
+Aetherius uses privacy-first encrypted logging with OODA-based error recovery.
+
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_LOG_LEVEL` | `ERROR` | Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL |
+| `AETHERIUS_LOGS_DIR` | `/tmp/aetherius_logs` | Directory for log files |
+
+### Log Files
+- `aetherius.log` - General logs (rotating, 10MB max, 5 backups)
+- `aetherius_errors.log` - Error-only logs (3 backups)
+
+### Usage
+```python
+from jarvis.logger import get_logger, ooda_retry, safe_execute
+
+logger = get_logger(__name__)
+logger.info("Starting task")
+
+@ooda_retry(max_attempts=3, delay=1.0, fallback="default")
+def risky_operation():
+    return external_api_call()
+
+success, result = safe_execute(risky_function, arg1, arg2)
+```
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh
 - **Windows**: Some installs need admin privileges.
+- **Logs**: Encrypted with Fernet; key stored in `~/.aetherius_log_key`
