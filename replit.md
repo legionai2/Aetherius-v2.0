@@ -31,6 +31,17 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **SIMPLIFICATION PASS**
+  - Simple Mode: AETHERIUS_SIMPLE_MODE env var (defaults true) gates all advanced features
+  - Shortcuts: shortcuts.py (~165 lines) with q/p/t/n/w/walk aliases
+  - Command Gating: 50+ advanced keywords blocked (github, dashboard, iot, vision, shell, etc.)
+  - First Run: Auto-shows welcome + quick-start guide for new users
+  - Walkthrough: Interactive 'walk' command with step-by-step tutorial
+  - Pool/Sim Gating: LLM pooler and sim reflection blocked in simple mode
+  - Dynamic Help: Shows only available commands based on mode
+  - Condensed Persona: Reduced from 20 to 7 lines for faster responses
+  - Usage Logging: Moved to /tmp for zero repo pollution
+
 - 2025-11-29: **LLM POOLER PROTOTYPE**
   - Multi-LLM Aggregation: llm_pooler.py for parallel querying OpenAI, Anthropic, Grok, Gemini
   - Scoring System: Ranks responses by length, keyword matches, structure
