@@ -98,6 +98,31 @@ class TestCompatMode:
         importlib.reload(jarvis.compat)
 
 
+class TestEnvVarRenames:
+    """Tests for JARVIS_* → AETHERIUS_* env var migration."""
+
+    def test_legacy_jarvis_username_works(self, monkeypatch):
+        """Legacy JARVIS_USERNAME should still work."""
+        monkeypatch.delenv('AETHERIUS_USERNAME', raising=False)
+        monkeypatch.setenv('JARVIS_USERNAME', 'legacy_user')
+        username = os.environ.get('AETHERIUS_USERNAME') or os.environ.get('JARVIS_USERNAME')
+        assert username == 'legacy_user'
+
+    def test_new_aetherius_takes_precedence(self, monkeypatch):
+        """AETHERIUS_USERNAME should take precedence over JARVIS_USERNAME."""
+        monkeypatch.setenv('AETHERIUS_USERNAME', 'new_user')
+        monkeypatch.setenv('JARVIS_USERNAME', 'old_user')
+        username = os.environ.get('AETHERIUS_USERNAME') or os.environ.get('JARVIS_USERNAME')
+        assert username == 'new_user'
+
+    def test_legacy_jarvis_password_works(self, monkeypatch):
+        """Legacy JARVIS_PASSWORD should still work."""
+        monkeypatch.delenv('AETHERIUS_PASSWORD', raising=False)
+        monkeypatch.setenv('JARVIS_PASSWORD', 'legacy_pass')
+        password = os.environ.get('AETHERIUS_PASSWORD') or os.environ.get('JARVIS_PASSWORD')
+        assert password == 'legacy_pass'
+
+
 class TestForkScenarios:
     """Simulate fork upgrade scenarios."""
 

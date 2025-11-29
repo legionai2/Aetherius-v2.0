@@ -100,8 +100,13 @@ aether_shell = AetherShell(encryption_key=utils.get_key())
 
 # Simple authentication credentials (MUST be set via environment variables)
 # Support both legacy JARVIS_* and new AETHERIUS_* env vars for backwards compatibility
+import warnings
 AUTH_USERNAME = os.environ.get('AETHERIUS_USERNAME') or os.environ.get('JARVIS_USERNAME')
 AUTH_PASSWORD = os.environ.get('AETHERIUS_PASSWORD') or os.environ.get('JARVIS_PASSWORD')
+if os.environ.get('JARVIS_USERNAME') and not os.environ.get('AETHERIUS_USERNAME'):
+    warnings.warn("JARVIS_USERNAME is deprecated, use AETHERIUS_USERNAME", DeprecationWarning)
+if os.environ.get('JARVIS_PASSWORD') and not os.environ.get('AETHERIUS_PASSWORD'):
+    warnings.warn("JARVIS_PASSWORD is deprecated, use AETHERIUS_PASSWORD", DeprecationWarning)
 
 # Security check: Fail fast if credentials not configured
 if not AUTH_USERNAME or not AUTH_PASSWORD:

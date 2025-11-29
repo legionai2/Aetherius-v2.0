@@ -164,8 +164,8 @@ def mock_requests(requests_mock):
 @pytest.fixture
 def flask_client():
     """Create Flask test client."""
-    os.environ['JARVIS_USERNAME'] = 'test_user'
-    os.environ['JARVIS_PASSWORD'] = 'test_pass123'
+    os.environ['AETHERIUS_USERNAME'] = 'test_user'
+    os.environ['AETHERIUS_PASSWORD'] = 'test_pass123'
     os.environ['XAI_API_KEY'] = 'test_key'
     
     import app
@@ -205,6 +205,6 @@ def authenticated_client(flask_client):
 def setup_test_env(monkeypatch):
     """Setup test environment variables."""
     monkeypatch.setenv('XAI_API_KEY', 'test_api_key_12345')
-    monkeypatch.setenv('JARVIS_USERNAME', 'test_user')
-    monkeypatch.setenv('JARVIS_PASSWORD', 'test_pass123')
+    monkeypatch.setenv('AETHERIUS_USERNAME', 'test_user')
+    monkeypatch.setenv('AETHERIUS_PASSWORD', 'test_pass123')
     monkeypatch.setenv('OFFLINE_MODE', 'False')
