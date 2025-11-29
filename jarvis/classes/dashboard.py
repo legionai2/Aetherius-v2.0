@@ -287,10 +287,28 @@ class Dashboard:
         Returns:
             str: Fine-tune job status
         """
+        samples = samples or []
         try:
             from .learning import FederatedLearning
             fl = FederatedLearning()
-            result = fl.ollama_finetune(model, samples or [], zero_trust=True)
+            result = fl.ollama_finetune(model, samples, zero_trust=True)
+            self._log_finetune_metrics(model, len(samples), result)
             return f"🔧 Fine-tune: {result['message']}"
         except Exception as e:
             return f"⚠️ Fine-tune error: {str(e)}"
+    
+    def _log_finetune_metrics(self, model: str, sample_count: int, result: dict):
+        """Log fine-tuning metrics for tracking."""
+        import logging
+        logger = logging.getLogger("finetune")
+        logger.info(f"Model: {model}, Samples: {sample_count}, Status: {result.get('status')}")
+    
+    def get_finetune_panel(self) -> str:
+        """Get fine-tuning status panel for dashboard display."""
+        try:
+            from .learning import FederatedLearning
+            fl = FederatedLearning()
+            status = fl.get_finetune_status()
+            return f"🔧 Jobs: {status['active_jobs']} | Budget: {status['privacy_budget_remaining']:.1f}"
+        except Exception:
+            return "🔧 Fine-tune: Offline"

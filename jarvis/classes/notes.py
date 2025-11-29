@@ -187,3 +187,46 @@ class NotesManager:
             return result
         except Exception:
             return self.search_notes(query)
+    
+    # === RAG (Retrieval-Augmented Generation) ===
+    
+    def rag_notes(self, query: str, ollama_func=None, top_k: int = 3) -> str:
+        """
+        RAG for notes: retrieve relevant notes, augment with Ollama for generation.
+        
+        Args:
+            query: User question
+            ollama_func: Optional Ollama generation function (for online mode)
+            top_k: Number of notes to retrieve
+            
+        Returns:
+            str: Generated answer with context from notes
+        """
+        if not self.notes:
+            return "📝 No notes available for RAG. Add some notes first."
+        
+        query_vec = Counter(self._tokenize(query))
+        scored = []
+        
+        for note in self.notes:
+            note_vec = Counter(self._tokenize(note['content']))
+            sim = self._cosine_similarity(query_vec, note_vec)
+            if sim > 0:
+                scored.append((note, sim))
+        
+        scored.sort(key=lambda x: x[1], reverse=True)
+        top_notes = scored[:top_k]
+        
+        if not top_notes:
+            return f"🔍 No relevant notes found for '{query}'"
+        
+        context = "\n".join([f"- {n['content'][:200]}" for n, _ in top_notes])
+        
+        if ollama_func:
+            try:
+                prompt = f"Based on these notes:\n{context}\n\nAnswer: {query}"
+                return ollama_func(prompt)
+            except Exception:
+                pass
+        
+        return f"📚 **RAG Context** for '{query}':\n{context}\n\n(Offline: Add Ollama for generation)"
