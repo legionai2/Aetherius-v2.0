@@ -1,0 +1,31 @@
+replicaCount: 2
+image:
+  repository: aetherius
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 5000
+
+redis:
+  enabled: true
+  host: redis
+  port: 6379
+  fallback: local  # Use local dict if Redis unavailable
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+persistence:
+  enabled: true
+  size: 1Gi
+
+env:
+  OFFLINE_MODE: "true"
+  VOICE_OFFLINE: "true"

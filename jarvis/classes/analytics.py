@@ -212,3 +212,54 @@ Keep each insight to 1 sentence."""
             'total_events': len(self.events),
             'event_types': dict(Counter(e['type'] for e in self.events).most_common(10))
         }
+    
+    def log_command(self, command: str, duration_ms: float = 0) -> str:
+        """Log command usage with timing for v2.0 metrics."""
+        return self.log_event("command", {"command": command, "duration_ms": duration_ms})
+    
+    def log_api_call(self, endpoint: str, tokens: int = 0) -> str:
+        """Log API usage for cost tracking."""
+        return self.log_event("api_call", {"endpoint": endpoint, "tokens": tokens})
+    
+    def get_usage_summary(self, days: int = 7) -> dict:
+        """Get usage summary for specified period (v2.0 dashboard)."""
+        from datetime import timedelta
+        cutoff = datetime.now() - timedelta(days=days)
+        
+        recent = [e for e in self.events 
+                  if datetime.fromisoformat(e["timestamp"]) > cutoff]
+        
+        cmd_counts = Counter(
+            e["data"].get("command", "unknown") 
+            for e in recent if e["type"] == "command"
+        )
+        total_tokens = sum(
+            e["data"].get("tokens", 0) 
+            for e in recent if e["type"] == "api_call"
+        )
+        
+        return {
+            "period_days": days,
+            "total_events": len(recent),
+            "total_tokens": total_tokens,
+            "estimated_cost": total_tokens * 0.000002,
+            "top_commands": dict(cmd_counts.most_common(5))
+        }
+    
+    def get_patterns(self) -> dict:
+        """Analyze usage patterns for v2.0 dashboard."""
+        if not self.events:
+            return {"patterns": [], "peak_hours": []}
+        
+        hour_counts = Counter()
+        for e in self.events[-100:]:
+            try:
+                hour = datetime.fromisoformat(e["timestamp"]).hour
+                hour_counts[hour] += 1
+            except (ValueError, KeyError):
+                pass
+        
+        return {
+            "total_events": len(self.events),
+            "peak_hours": [{"hour": h, "count": c} for h, c in hour_counts.most_common(3)]
+        }
