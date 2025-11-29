@@ -469,6 +469,31 @@ class AetherShell:
         return result
 
 
+    def knowledge_block(self, query: str) -> str:
+        """
+        Search knowledge blocks with semantic matching.
+        Integrates RAG and tactical guidance.
+
+        Args:
+            query: Search query
+
+        Returns:
+            str: Formatted search results
+        """
+        try:
+            from .knowledge import KnowledgeManager
+            km = KnowledgeManager()
+            results = km.knowledge_block(query, limit=5)
+            if not results:
+                return f"📚 No knowledge blocks found for '{query}'"
+            output = f"📚 Knowledge results for '{query}':\n"
+            for r in results:
+                output += f"  [{r['block_id'][:8]}] {r['title']}: {r['preview'][:60]}...\n"
+            return output
+        except Exception as e:
+            return f"⚠️ Knowledge search error: {str(e)}"
+
+
 def create_shell(encryption_key: Optional[bytes] = None) -> AetherShell:
     """Factory function to create AetherShell instance."""
     return AetherShell(encryption_key=encryption_key)

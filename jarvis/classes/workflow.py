@@ -1,0 +1,156 @@
+"""
+AI Workflow Automation with Node-Based Flows.
+Async execution with tactical triggers for intelligent automation.
+"""
+
+import os
+import json
+import asyncio
+from typing import Dict, Any, List, Callable, Optional
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+
+
+class NodeType(Enum):
+    ACTION = "action"
+    CONDITION = "condition"
+    TRIGGER = "trigger"
+    OUTPUT = "output"
+
+
+@dataclass
+class WorkflowNode:
+    """A node in the workflow graph."""
+    node_id: str
+    node_type: NodeType
+    action: str
+    next_nodes: List[str] = field(default_factory=list)
+    condition: Optional[str] = None
+    data: Dict = field(default_factory=dict)
+
+
+class WorkflowEngine:
+    """
+    Async workflow automation with tactical triggers.
+    Supports node-based flows with offline Python execution.
+    """
+
+    TACTICAL_TRIGGERS = {
+        "low_confidence": "recon",
+        "high_error_rate": "retreat_and_regroup",
+        "blocked_task": "bypass_drill",
+        "slow_response": "bounding_overwatch",
+    }
+
+    def __init__(self):
+        self.workflows: Dict[str, List[WorkflowNode]] = {}
+        self.execution_log: List[Dict] = []
+        self.actions = self._register_actions()
+
+    def _register_actions(self) -> Dict[str, Callable]:
+        """Register available workflow actions."""
+        return {
+            "log": lambda data: f"Logged: {data.get('message', '')}",
+            "notify": lambda data: f"Notify: {data.get('target', 'user')}",
+            "transform": lambda data: {**data, "transformed": True},
+            "filter": lambda data: data if data.get("pass", True) else None,
+            "aggregate": lambda data: {"count": len(data.get("items", []))},
+            "tactical_advice": lambda data: self._get_tactical_advice(data),
+        }
+
+    def _get_tactical_advice(self, data: Dict) -> str:
+        """Get tactical advice based on trigger."""
+        trigger = data.get("trigger", "")
+        tactic = self.TACTICAL_TRIGGERS.get(trigger, "ooda_loop")
+        return f"Apply {tactic}: {trigger}"
+
+    def create_workflow(self, name: str, steps: List[Dict]) -> str:
+        """
+        Create workflow from step definitions.
+
+        Args:
+            name: Workflow name
+            steps: List of {node_id, type, action, next, condition, data}
+
+        Returns:
+            Workflow ID
+        """
+        nodes = []
+        for step in steps:
+            node = WorkflowNode(
+                node_id=step.get("node_id", f"node_{len(nodes)}"),
+                node_type=NodeType(step.get("type", "action")),
+                action=step.get("action", "log"),
+                next_nodes=step.get("next", []),
+                condition=step.get("condition"),
+                data=step.get("data", {}),
+            )
+            nodes.append(node)
+
+        self.workflows[name] = nodes
+        return name
+
+    async def execute_node(self, node: WorkflowNode, context: Dict) -> Dict:
+        """Execute single workflow node."""
+        action_fn = self.actions.get(node.action)
+        if not action_fn:
+            return {"error": f"Unknown action: {node.action}"}
+
+        merged_data = {**node.data, **context}
+
+        if node.condition:
+            if not eval(node.condition, {"data": merged_data}):
+                return {"skipped": True, "reason": "condition_false"}
+
+        result = action_fn(merged_data)
+        return {"node_id": node.node_id, "result": result, "timestamp": datetime.now().isoformat()}
+
+    async def workflow_chain(self, name: str, initial_context: Dict = None) -> List[Dict]:
+        """
+        Execute workflow chain asynchronously.
+
+        Args:
+            name: Workflow name
+            initial_context: Starting context data
+
+        Returns:
+            List of execution results
+        """
+        if name not in self.workflows:
+            return [{"error": f"Workflow '{name}' not found"}]
+
+        nodes = self.workflows[name]
+        context = initial_context or {}
+        results = []
+
+        for node in nodes:
+            try:
+                result = await self.execute_node(node, context)
+                results.append(result)
+
+                if isinstance(result.get("result"), dict):
+                    context.update(result["result"])
+
+                self.execution_log.append({
+                    "workflow": name,
+                    "node": node.node_id,
+                    "result": result,
+                })
+            except Exception as e:
+                results.append({"node_id": node.node_id, "error": str(e)})
+                break
+
+        return results
+
+    def run_workflow(self, name: str, context: Dict = None) -> List[Dict]:
+        """Sync wrapper for workflow_chain."""
+        return asyncio.run(self.workflow_chain(name, context))
+
+    def get_tactical_trigger(self, event: str) -> Optional[str]:
+        """Get tactical response for event trigger."""
+        return self.TACTICAL_TRIGGERS.get(event)
+
+    def get_execution_log(self) -> List[Dict]:
+        """Return recent execution history."""
+        return self.execution_log[-20:]
