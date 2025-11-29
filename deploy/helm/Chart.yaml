@@ -1,0 +1,12 @@
+apiVersion: v2
+name: aetherius
+description: Privacy-First AI Assistant Helm Chart
+type: application
+version: 2.0.0
+appVersion: "2.0.0"
+keywords:
+  - ai-assistant
+  - privacy-first
+  - grok-api
+maintainers:
+  - name: Aetherius Team

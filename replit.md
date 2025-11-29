@@ -31,6 +31,16 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **v2.0 PLANNED FEATURES FOUNDATION**
+  - Plugin Marketplace: plugin_manager.py with sandboxed execution, security scans
+  - Multi-User RBAC: auth.py with admin/user/guest roles, workspace isolation
+  - Kubernetes Deployment: deploy/helm/ and deploy/k8s/ manifests with Redis fallback
+  - React Native Apps: mobile/ with Capacitor config for iOS/Android
+  - WebRTC Voice: voice_handler.py with local STT/TTS, VAD for pause/resume
+  - Email Integration: email_integration.py with OAuth stubs, offline queue
+  - Analytics Dashboard: Enhanced analytics.py with patterns, summaries, AI recs
+  - New Tests: 26 integration tests in tests/test_v20_features.py (40 total v1.5+v2.0)
+
 - 2025-11-29: **v1.5 IN-PROGRESS FEATURES FOUNDATION**
   - FTS5 Search: `search_conversations()` with text search in storage.py
   - Conversation Archiving: `archive_old_conversations()` for old data management
