@@ -51,6 +51,12 @@ mkdir -p "$CACHE_DIR"
 echo "[*] Installing dependencies..."
 pip install --cache-dir="$CACHE_DIR" -r requirements.txt -q
 
+# Auto-setup check (if AUTO_SETUP=1)
+if [ "${AUTO_SETUP:-0}" = "1" ]; then
+  echo "[*] Running auto-setup checks..."
+  $PY -c "from jarvis.classes.auto_setup import get_setup_report; print(get_setup_report())"
+fi
+
 # Create .env if missing
 if [ ! -f ".env" ]; then
   echo "[*] Creating .env template..."

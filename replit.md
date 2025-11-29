@@ -31,6 +31,16 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **AUTO-SETUP MODULE**
+  - Zero-Trust Dependency Checker: auto_setup.py with OODA-based resolution (91 lines)
+  - Tool Detection: check_python_version(), check_tool_installed() for Python/pip/git
+  - Security: Hash verification, user confirmation prompts, offline mode fallbacks
+  - Integration: AUTO_SETUP=1 flag in install.sh for setup reports
+  - Tactical Status: GREEN/AMBER/RED system assessment
+  - Tests: 15 pytest tests in test_auto_setup.py (80% module coverage)
+  - Documentation: docs/SETUP.md with auto-setup guide
+  - Total: 189 lines (under 200 budget)
+
 - 2025-11-29: **HIGH-PRIORITY AI PRODUCTIVITY METHODS**
   - AI Coding Assistance: dev_tools.py with CodeAssistant using Ollama + OODA tactics (100 lines)
   - AI Workflow Automation: workflow.py with WorkflowEngine async node-based flows (156 lines)

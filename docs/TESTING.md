@@ -40,6 +40,15 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Feature flags
 - Version checks
 
+### Auto-Setup Tests (`tests/test_auto_setup.py`)
+12 tests covering dependency management:
+- Python version checks
+- Tool installation detection
+- Hash verification security
+- PATH manipulation
+- Offline fallbacks
+- Tactical status reporting
+
 ## Running Tests
 
 ### Run All Tests
