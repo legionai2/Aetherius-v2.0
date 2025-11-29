@@ -1,0 +1,84 @@
+"""LLM Pooler - Multi-LLM feedback aggregation for Aetherius v2.0."""
+
+import os
+import logging
+from concurrent.futures import ThreadPoolExecutor
+import requests
+from datetime import datetime
+
+logger = logging.getLogger(__name__)
+
+LLM_CONFIGS = {
+    "openai": {"url": "https://api.openai.com/v1/chat/completions", "key_env": "OPENAI_API_KEY", "model": "gpt-4o-mini",
+               "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}},
+    "anthropic": {"url": "https://api.anthropic.com/v1/messages", "key_env": "ANTHROPIC_API_KEY", "model": "claude-3-haiku-20240307",
+                  "header": lambda k: {"x-api-key": k, "anthropic-version": "2023-06-01", "Content-Type": "application/json"}},
+    "grok": {"url": "https://api.x.ai/v1/chat/completions", "key_env": "XAI_API_KEY", "model": "grok-3-mini-fast-latest",
+             "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}},
+    "gemini": {"url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
+               "key_env": "GEMINI_API_KEY", "model": "gemini-1.5-flash", "header": lambda k: {"Content-Type": "application/json"}}
+}
+
+SCORING_KEYWORDS = ["stoic", "wisdom", "virtue", "strength", "courage", "discipline", "action", "resilience"]
+
+
+def _call_llm(name: str, prompt: str) -> dict:
+    """Call a single LLM and return response with metadata."""
+    config = LLM_CONFIGS.get(name)
+    if not config:
+        return {"provider": name, "error": "Unknown provider", "response": None}
+    api_key = os.getenv(config["key_env"])
+    if not api_key:
+        return {"provider": name, "error": f"Missing {config['key_env']}", "response": None}
+    try:
+        if name == "anthropic":
+            payload = {"model": config["model"], "max_tokens": 256, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}]}
+        elif name == "gemini":
+            payload, url = {"contents": [{"parts": [{"text": prompt}]}]}, f"{config['url']}?key={api_key}"
+        else:
+            payload = {"model": config["model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": 256}
+        headers, url = config["header"](api_key), config["url"] if name != "gemini" else url
+        resp = requests.post(url, headers=headers, json=payload, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
+        if name == "anthropic":
+            text = data.get("content", [{}])[0].get("text", "")
+        elif name == "gemini":
+            text = data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+        else:
+            text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        return {"provider": name, "response": text.strip(), "error": None, "latency_ms": resp.elapsed.total_seconds() * 1000}
+    except requests.exceptions.Timeout:
+        logger.warning(f"{name} API timeout")
+        return {"provider": name, "error": "Timeout", "response": None}
+    except Exception as e:
+        logger.error(f"{name} API error: {e}")
+        return {"provider": name, "error": str(e), "response": None}
+
+
+def _score_response(response: dict) -> int:
+    """Score response by length, keywords, and structure."""
+    if not response.get("response"):
+        return 0
+    text = response["response"].lower()
+    score = min(len(text) // 20, 30) + sum(3 for kw in SCORING_KEYWORDS if kw in text)
+    return score + 5 if any(c in response["response"] for c in [".", "—", ":"]) else score
+
+
+def pool_llms(prompt: str, providers: list = None) -> dict:
+    """Send prompt to multiple LLMs and return ranked aggregated responses."""
+    if providers is None:
+        providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
+    if not providers:
+        return {"error": "No LLM API keys configured", "responses": []}
+    start = datetime.now()
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        results = list(executor.map(lambda p: _call_llm(p, prompt), providers))
+    for r in results:
+        r["score"] = _score_response(r)
+    ranked = sorted(results, key=lambda x: x["score"], reverse=True)
+    metrics = {"total_time_ms": (datetime.now() - start).total_seconds() * 1000,
+               "successful": sum(1 for r in results if r.get("response")),
+               "failed": sum(1 for r in results if r.get("error")), "timestamp": datetime.now().isoformat()}
+    logger.info(f"LLM Pooler: {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
+    return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
