@@ -1,0 +1,10 @@
+{
+  "welcome": "Bienvenido a Aetherius",
+  "goodbye": "¡Adiós! Mantente productivo.",
+  "help": "¿Cómo puedo ayudarte?",
+  "error": "Ocurrió un error",
+  "success": "Operación completada exitosamente",
+  "loading": "Cargando...",
+  "settings": "Configuración",
+  "language": "Idioma"
+}
