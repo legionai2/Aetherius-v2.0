@@ -413,6 +413,62 @@ class AetherShell:
             return []
 
 
+    # === DATASETTE-LIKE QUERIES ===
+    
+    ALLOWED_TABLES = {"tasks", "notes", "habits", "preferences", "conversations"}
+    ALLOWED_OPS = {"=", ">", "<", ">=", "<=", "!=", "LIKE"}
+    
+    def query_db(self, query_str: str) -> str:
+        """
+        Datasette-like DB query with zero-trust parsing.
+        
+        Example: 'query tasks WHERE priority="high"'
+        
+        Args:
+            query_str: Simple query string (table + optional WHERE)
+            
+        Returns:
+            str: Query results or error message
+        """
+        import re
+        
+        match = re.match(r'(\w+)(?:\s+WHERE\s+(.+))?', query_str.strip(), re.I)
+        if not match:
+            return "⚠️ Invalid query format. Use: query <table> [WHERE field=value]"
+        
+        table = match.group(1).lower()
+        where_clause = match.group(2)
+        
+        if table not in self.ALLOWED_TABLES:
+            return f"⚠️ Table '{table}' not allowed. Use: {', '.join(self.ALLOWED_TABLES)}"
+        
+        if where_clause:
+            if not self._validate_where(where_clause):
+                return "⚠️ Invalid WHERE clause. Use simple conditions like: priority=\"high\""
+        
+        return self._execute_query(table, where_clause)
+    
+    def _validate_where(self, clause: str) -> bool:
+        """Validate WHERE clause for security (zero-trust strict parsing)."""
+        import re
+        dangerous = ["DROP", "DELETE", "UPDATE", "INSERT", "UNION", "OR", "AND", 
+                     ";", "--", "/*", "*/", "@@", "EXEC", "EXECUTE", "XP_"]
+        upper = clause.upper()
+        if any(d in upper for d in dangerous):
+            return False
+        
+        pattern = r'^(\w+)\s*(=|>|<|>=|<=|!=|LIKE)\s*("[^"]*"|\d+)$'
+        return bool(re.match(pattern, clause.strip(), re.I))
+    
+    def _execute_query(self, table: str, where_clause: str = None) -> str:
+        """Execute validated query (mock for offline)."""
+        result = f"📊 Query: SELECT * FROM {table}"
+        if where_clause:
+            result += f" WHERE {where_clause}"
+        result += f"\n(Mock: {table} query executed - connect StorageManager for live data)"
+        return result
+
+
 def create_shell(encryption_key: Optional[bytes] = None) -> AetherShell:
     """Factory function to create AetherShell instance."""
     return AetherShell(encryption_key=encryption_key)
