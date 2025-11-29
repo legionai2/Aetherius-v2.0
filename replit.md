@@ -31,6 +31,13 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **v2.0 INTEGRATIONS**
+  - RAG for Notes: rag_notes() with semantic search + Ollama generation
+  - Fine-Tuning UI: Enhanced finetune_form() with metrics logging and status panel
+  - Datasette-like Queries: query_db() with zero-trust strict regex parsing
+  - Security: Blocks UNION/OR/AND/DROP/etc, validates field-op-value patterns only
+  - New Tests: 11 integration tests in tests/test_v20_integrations.py
+
 - 2025-11-29: **AURA/CURIOSITY STABILITY**
   - AURA Chains: run_chain() for multi-step workflows with error recovery
   - Curiosity Guards: calculate_confidence() + guarded_spark() with thresholds
