@@ -1,15 +1,16 @@
 """
-Auto-Save Manager with background threading and Fernet encryption.
+Auto-Save Manager with background threading, Fernet encryption, and recovery.
 Saves notes, workflows, and code progress at configurable intervals.
+Supports crash recovery via backup rotation and lock file detection.
 """
 
 import os
 import json
 import threading
-import time
+import atexit
 from pathlib import Path
 from datetime import datetime
-from typing import Dict, Any, Optional, Callable
+from typing import Dict, Any, Optional, Callable, Tuple
 from cryptography.fernet import Fernet
 from ..logger import get_logger, ooda_retry
 
@@ -17,8 +18,11 @@ logger = get_logger(__name__)
 
 AUTO_SAVE_ENABLED = os.getenv("AETHERIUS_AUTO_SAVE", "1") == "1"
 AUTO_SAVE_INTERVAL = int(os.getenv("AETHERIUS_AUTO_SAVE_INTERVAL", "300"))
+BACKUP_COUNT = int(os.getenv("AETHERIUS_BACKUP_COUNT", "3"))
 DATA_DIR = Path(os.getenv("AETHERIUS_DATA_DIR", "data"))
 SAVE_FILE = DATA_DIR / "autosave.enc"
+LOCK_FILE = DATA_DIR / ".autosave.lock"
+BACKUP_EXT = ".autosave"
 
 
 def _get_save_key() -> bytes:
@@ -75,6 +79,7 @@ class SaveManager:
         if self._thread:
             self._thread.join(timeout=5)
         self._save_now()
+        self._release_lock()
         logger.info("Auto-save stopped")
     
     def _run_loop(self):
@@ -85,11 +90,12 @@ class SaveManager:
     
     @ooda_retry(max_attempts=3, delay=1.0, fallback=False)
     def _save_now(self) -> bool:
-        """Encrypt and write data to disk."""
+        """Encrypt and write data to disk with backup rotation."""
         with self._lock:
             if not self._dirty and SAVE_FILE.exists():
                 return True
             try:
+                self._create_backup()
                 self._data["_saved_at"] = datetime.now().isoformat()
                 payload = json.dumps(self._data).encode()
                 encrypted = self._fernet.encrypt(payload)
@@ -142,6 +148,85 @@ class SaveManager:
     def is_running(self) -> bool:
         """Check if auto-save thread is running."""
         return self._thread is not None and self._thread.is_alive()
+    
+    def _create_backup(self):
+        """Rotate backups and create new one (OODA: Orient→Decide)."""
+        if not SAVE_FILE.exists():
+            return
+        for i in range(BACKUP_COUNT - 1, 0, -1):
+            old = DATA_DIR / f"{BACKUP_EXT}.{i}"
+            new = DATA_DIR / f"{BACKUP_EXT}.{i + 1}"
+            if old.exists():
+                if new.exists():
+                    new.unlink()
+                old.rename(new)
+        backup_1 = DATA_DIR / f"{BACKUP_EXT}.1"
+        try:
+            backup_1.write_bytes(SAVE_FILE.read_bytes())
+            logger.debug("Backup created")
+        except Exception as e:
+            logger.warning(f"Backup creation failed: {e}")
+    
+    def _acquire_lock(self):
+        """Create lock file to detect crashes."""
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        LOCK_FILE.write_text(datetime.now().isoformat())
+        atexit.register(self._release_lock)
+    
+    def _release_lock(self):
+        """Remove lock file on clean shutdown."""
+        if LOCK_FILE.exists():
+            LOCK_FILE.unlink()
+    
+    def check_recovery(self) -> Tuple[bool, Optional[Dict[str, Any]]]:
+        """Check if recovery is needed (OODA: Observe)."""
+        if LOCK_FILE.exists():
+            lock_time = LOCK_FILE.read_text().strip()
+            logger.warning(f"Crash detected! Last session: {lock_time}")
+            for i in range(1, BACKUP_COUNT + 1):
+                backup = DATA_DIR / f"{BACKUP_EXT}.{i}"
+                if backup.exists():
+                    try:
+                        encrypted = backup.read_bytes()
+                        decrypted = self._fernet.decrypt(encrypted)
+                        data = json.loads(decrypted.decode())
+                        return True, data
+                    except Exception:
+                        continue
+        return False, None
+    
+    def recover(self, data: Dict[str, Any]) -> bool:
+        """Recover from backup data (OODA: Act)."""
+        with self._lock:
+            self._data = data
+            self._dirty = True
+        self._release_lock()
+        self._cleanup_backups()
+        logger.info(f"Recovered {len(data)} items from backup")
+        return self.force_save()
+    
+    def _cleanup_backups(self):
+        """Remove old backups after successful recovery."""
+        for i in range(1, BACKUP_COUNT + 1):
+            backup = DATA_DIR / f"{BACKUP_EXT}.{i}"
+            if backup.exists():
+                backup.unlink()
+        logger.debug("Old backups cleaned up")
+    
+    def start_with_recovery(self, confirm_callback: Optional[Callable[[Dict], bool]] = None) -> bool:
+        """Start auto-save with optional recovery (OODA full cycle)."""
+        needs_recovery, backup_data = self.check_recovery()
+        if needs_recovery and backup_data:
+            if confirm_callback is None or confirm_callback(backup_data):
+                self.recover(backup_data)
+            else:
+                self._release_lock()
+                self._cleanup_backups()
+                logger.info("Recovery declined by user")
+        self._acquire_lock()
+        self._create_backup()
+        self.start()
+        return needs_recovery
 
 
 _manager: Optional[SaveManager] = None

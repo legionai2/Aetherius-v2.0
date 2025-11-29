@@ -38,7 +38,9 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
   - Singleton: get_save_manager() with auto_save()/auto_load() helpers
   - OODA Retry: Uses @ooda_retry for reliable saves with exponential backoff
   - Callbacks: on_save() hooks for post-save actions
-  - Tests: 12 tests in test_auto_save.py, 92% module coverage
+  - **Crash Recovery**: Lock file detection, backup rotation (3 backups), user confirmation
+  - **OODA Recovery Cycle**: Observe (check lock), Orient (find backup), Decide (confirm), Act (restore)
+  - Tests: 18 tests in test_auto_save.py, 92% module coverage
   - Documentation: SETUP.md auto-save guide, TESTING.md test suite section
   - Total: ~145 lines (save_manager.py + tests)
 

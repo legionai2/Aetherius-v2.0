@@ -109,9 +109,26 @@ auto_save("quick_note", "saved value")
 value = auto_load("quick_note")
 ```
 
+### Crash Recovery
+On startup, Aetherius checks for crashes via lock file detection:
+```python
+mgr = get_save_manager()
+def confirm_recovery(data):
+    print(f"Recover {len(data)} items?")
+    return input("(y/n): ").lower() == 'y'
+
+mgr.start_with_recovery(confirm_callback=confirm_recovery)
+```
+
+Environment variables:
+- `AETHERIUS_BACKUP_COUNT=3` - Number of backup rotations
+
 ### Security
 - All saves encrypted with Fernet (AES-128-CBC)
 - Key stored in `data/.save_key` with 0600 permissions
+- Backup files encrypted identically
+- Lock file deleted on clean shutdown
+- Old backups cleaned after recovery
 - Offline-first: no network calls for local saves
 
 ## Security Notes

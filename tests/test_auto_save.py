@@ -160,3 +160,90 @@ class TestHelperFunctions:
                     result = save_manager.auto_load("helper_key")
                     assert result == "helper_value"
                     save_manager._manager = None
+
+
+class TestRecovery:
+    """Test crash recovery functionality."""
+    
+    def test_check_recovery_no_crash(self):
+        from jarvis.classes.save_manager import SaveManager
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "test.enc"):
+                    with patch('jarvis.classes.save_manager.LOCK_FILE', Path(tmpdir) / ".lock"):
+                        mgr = SaveManager(interval=60, enabled=False)
+                        needs_recovery, data = mgr.check_recovery()
+                        assert needs_recovery is False
+                        assert data is None
+    
+    def test_crash_detection_with_lock_file(self):
+        from jarvis.classes.save_manager import SaveManager, _get_save_key
+        from cryptography.fernet import Fernet
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lock_file = Path(tmpdir) / ".lock"
+            lock_file.write_text("2025-01-01T12:00:00")
+            backup = Path(tmpdir) / ".autosave.1"
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "test.enc"):
+                    with patch('jarvis.classes.save_manager.LOCK_FILE', lock_file):
+                        fernet = Fernet(_get_save_key())
+                        backup.write_bytes(fernet.encrypt(json.dumps({"recovered": "data"}).encode()))
+                        mgr = SaveManager(interval=60, enabled=False)
+                        needs_recovery, data = mgr.check_recovery()
+                        assert needs_recovery is True
+                        assert data["recovered"] == "data"
+    
+    def test_recover_restores_data(self):
+        from jarvis.classes.save_manager import SaveManager
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "test.enc"):
+                    with patch('jarvis.classes.save_manager.LOCK_FILE', Path(tmpdir) / ".lock"):
+                        mgr = SaveManager(interval=60, enabled=False)
+                        backup_data = {"key1": "value1", "key2": 42}
+                        result = mgr.recover(backup_data)
+                        assert result is True
+                        assert mgr.get("key1") == "value1"
+                        assert mgr.get("key2") == 42
+    
+    def test_backup_rotation(self):
+        from jarvis.classes.save_manager import SaveManager, BACKUP_EXT
+        with tempfile.TemporaryDirectory() as tmpdir:
+            save_file = Path(tmpdir) / "test.enc"
+            save_file.write_bytes(b"encrypted_data")
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', save_file):
+                    with patch('jarvis.classes.save_manager.BACKUP_COUNT', 3):
+                        mgr = SaveManager(interval=60, enabled=False)
+                        mgr._create_backup()
+                        backup_1 = Path(tmpdir) / f"{BACKUP_EXT}.1"
+                        assert backup_1.exists()
+    
+    def test_start_with_recovery_confirm(self):
+        from jarvis.classes.save_manager import SaveManager
+        confirmed = []
+        def confirm_cb(data):
+            confirmed.append(data)
+            return True
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "test.enc"):
+                    with patch('jarvis.classes.save_manager.LOCK_FILE', Path(tmpdir) / ".lock"):
+                        mgr = SaveManager(interval=60, enabled=False)
+                        result = mgr.start_with_recovery(confirm_cb)
+                        assert result is False
+                        mgr.stop()
+    
+    def test_cleanup_backups(self):
+        from jarvis.classes.save_manager import SaveManager, BACKUP_EXT
+        with tempfile.TemporaryDirectory() as tmpdir:
+            backup_1 = Path(tmpdir) / f"{BACKUP_EXT}.1"
+            backup_2 = Path(tmpdir) / f"{BACKUP_EXT}.2"
+            backup_1.write_bytes(b"backup1")
+            backup_2.write_bytes(b"backup2")
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "test.enc"):
+                    mgr = SaveManager(interval=60, enabled=False)
+                    mgr._cleanup_backups()
+                    assert not backup_1.exists()
+                    assert not backup_2.exists()
