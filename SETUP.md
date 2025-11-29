@@ -1,12 +1,29 @@
-# Atherius Setup & Developer Guide
+# Aetherius Setup & Developer Guide
 
-**Complete guide to installing, customizing, and extending Atherius AI Assistant**
+**Complete guide to installing, customizing, and extending Aetherius AI Assistant**
+
+---
+
+## Video Tutorials
+
+| Topic | Link |
+|-------|------|
+| Quick Setup (2 min) | [Coming Soon](#) |
+| First Commands | [Coming Soon](#) |
+| Web App Tour | [Coming Soon](#) |
+| Mobile PWA Install | [Coming Soon](#) |
 
 ---
 
 ## 🚀 Quick Start (One-Command Install)
 
-### Automated Setup
+### Shell Script (Linux/macOS/Windows WSL)
+
+```bash
+./install.sh
+```
+
+### Python Setup
 
 ```bash
 python setup_script.py
@@ -163,6 +180,14 @@ python app.py
 3. Try the interactive onboarding tour
 4. Explore tabs: Chat, Tasks, Notes, Weather, Habits
 5. Test voice input (mobile supported!)
+
+### Mobile Setup (PWA)
+
+1. Open the web app on your phone's browser
+2. **iOS:** Tap Share > "Add to Home Screen"
+3. **Android:** Tap Menu > "Install App"
+4. The app works offline for tasks, notes, and habits
+5. Voice input requires microphone permission
 
 ---
 
