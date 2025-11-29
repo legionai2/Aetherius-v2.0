@@ -30,6 +30,14 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Productivity Tools:** Task, notes, password, clipboard managers, timer, weather, habit tracker, file/web search, document summarizer, memory search, daily briefing, email digest, GitHub manager.
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
+## Recent Changes
+- 2025-11-29: **v1.5 IN-PROGRESS FEATURES FOUNDATION**
+  - FTS5 Search: `search_conversations()` with text search in storage.py
+  - Conversation Archiving: `archive_old_conversations()` for old data management
+  - Vision Consent: `give_consent()`/`revoke_consent()` for privacy-first AI
+  - Configurable Wake Words: ["aetherius", "aether", "jarvis"] with helpers
+  - New Tests: 14 integration tests in tests/test_v15_features.py
+
 ## External Dependencies
 - **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).
 - **cryptography**: For Fernet encryption.

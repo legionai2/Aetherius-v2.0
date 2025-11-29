@@ -12,6 +12,7 @@ class VisionSystem:
     """
     Computer vision module for screenshot analysis and text extraction.
     Marvel's JARVIS analyzes visual data - this provides basic capabilities.
+    Supports offline OCR and optional AI analysis with user consent.
     """
     
     def __init__(self, ask_grok_func, offline_mode=False):
@@ -24,8 +25,19 @@ class VisionSystem:
         """
         self.ask_grok = ask_grok_func
         self.offline_mode = offline_mode
+        self.consent_given = False
         self.screenshot_dir = "screenshots"
         os.makedirs(self.screenshot_dir, exist_ok=True)
+    
+    def give_consent(self) -> str:
+        """Grant consent for AI-powered image analysis."""
+        self.consent_given = True
+        return "Consent granted for AI image analysis."
+    
+    def revoke_consent(self) -> str:
+        """Revoke consent for AI-powered image analysis."""
+        self.consent_given = False
+        return "Consent revoked. Only offline OCR will be used."
     
     def take_screenshot(self, filename=None):
         """
@@ -86,10 +98,11 @@ class VisionSystem:
             else:
                 result += "📝 No text detected in image.\n"
             
-            # AI description (if online)
-            if not self.offline_mode:
+            if not self.offline_mode and self.consent_given:
                 description = self.ask_grok(f"Describe what you see in this image (imagine you can see it). Extracted text: {text[:200]}")
                 result += f"\n🤖 **AI Description:**\n{description}"
+            elif not self.offline_mode and not self.consent_given:
+                result += "\n💡 AI analysis available. Use 'vision consent' to enable."
             
             return result
         except Exception as e:
