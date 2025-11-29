@@ -221,6 +221,30 @@ def login_alt():
         return jsonify({"error": "Invalid credentials"}), 401
 
 
+@app.route('/api/upload', methods=['POST'])
+@login_required
+@limiter.limit("10 per minute")
+def upload_file():
+    """Handle file/image uploads for analysis."""
+    if 'file' not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No file selected"}), 400
+    
+    allowed = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'txt'}
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in allowed:
+        return jsonify({"error": f"File type not allowed. Use: {', '.join(allowed)}"}), 400
+    
+    analysis = f"📎 Received: {file.filename} ({ext.upper()})"
+    if ext in {'png', 'jpg', 'jpeg', 'gif'}:
+        analysis += "\n🔍 Image ready for OCR/vision analysis (connect Ollama for full processing)"
+    
+    return jsonify({"success": True, "message": f"Uploaded {file.filename}", "analysis": analysis})
+
+
 @app.route('/api/chat', methods=['POST'])
 @login_required
 @limiter.limit("30 per minute")  # Rate limit AI requests

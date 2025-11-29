@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     
     <!-- PWA Meta Tags -->
     <meta name="application-name" content="Aetherius">
@@ -96,12 +96,17 @@
                     </div>
                 </div>
                 <form onsubmit="sendMessage(event)" class="aetherius-card rounded-lg p-4">
-                    <div class="flex gap-2">
-                        <input type="text" id="message-input" placeholder="Type your message or use voice..." class="flex-1 bg-gray-900/50 border border-blue-400/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-400" />
-                        <button type="button" onclick="toggleVoiceInput()" id="voice-btn" class="bg-gray-700 hover:bg-gray-600 px-4 py-3 rounded-lg font-medium" title="Voice Input">🎤</button>
-                        <button type="submit" class="bg-blue-400 hover:bg-blue-500 px-6 py-3 rounded-lg font-medium">Send</button>
+                    <div class="flex gap-2 flex-wrap">
+                        <input type="text" id="message-input" placeholder="Type your message or use voice..." class="flex-1 min-w-0 bg-gray-900/50 border border-blue-400/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-400" />
+                        <input type="file" id="file-upload" accept="image/*,.pdf,.txt" class="hidden" onchange="handleFileUpload(event)" />
+                        <button type="button" onclick="document.getElementById('file-upload').click()" class="bg-gray-700 hover:bg-gray-600 px-3 py-3 rounded-lg" title="Upload File">📎</button>
+                        <button type="button" onclick="toggleVoiceInput()" id="voice-btn" class="bg-gray-700 hover:bg-gray-600 px-3 py-3 rounded-lg" title="Voice Input">🎤</button>
+                        <button type="button" onclick="clearChat()" id="cancel-btn" class="bg-gray-600 hover:bg-gray-500 px-3 py-3 rounded-lg" title="Clear">✖</button>
+                        <button type="button" onclick="retryLast()" id="retry-btn" class="bg-yellow-600 hover:bg-yellow-500 px-3 py-3 rounded-lg" title="Retry">🔄</button>
+                        <button type="submit" id="send-btn" class="bg-blue-400 hover:bg-blue-500 px-6 py-3 rounded-lg font-medium">Send</button>
                     </div>
                     <div id="voice-status" class="text-sm text-gray-400 mt-2 hidden"></div>
+                    <div id="file-status" class="text-sm text-green-400 mt-2 hidden"></div>
                 </form>
             </div>
 
@@ -373,6 +378,7 @@
             const input = document.getElementById('message-input');
             const message = input.value.trim();
             if (!message) return;
+            if (window.setLastMessage) window.setLastMessage(message);
             input.value = '';
             addMessage('user', message);
             showLoading();

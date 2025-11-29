@@ -451,3 +451,43 @@ class StorageManager:
     def close(self):
         """Close all database connections."""
         self.pool.close_all()
+    
+    # === CONVERSATION SESSION LOGGING ===
+    
+    def log_session(self, session_id: str, user: str, messages: int, duration_sec: int) -> bool:
+        """Log a conversation session for analytics."""
+        try:
+            with self.pool.get_connection() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS session_logs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        session_id TEXT NOT NULL,
+                        user TEXT,
+                        message_count INTEGER,
+                        duration_sec INTEGER,
+                        logged_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                conn.execute(
+                    "INSERT INTO session_logs (session_id, user, message_count, duration_sec) VALUES (?, ?, ?, ?)",
+                    (session_id, user, messages, duration_sec)
+                )
+                return True
+        except Exception as e:
+            logger.error(f"Session log failed: {e}")
+            return False
+    
+    def get_session_logs(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Get recent session logs for dashboard display."""
+        try:
+            with self.pool.get_connection() as conn:
+                cursor = conn.execute(
+                    "SELECT session_id, user, message_count, duration_sec, logged_at FROM session_logs ORDER BY logged_at DESC LIMIT ?",
+                    (limit,)
+                )
+                return [
+                    {"session_id": r[0], "user": r[1], "messages": r[2], "duration": r[3], "logged_at": r[4]}
+                    for r in cursor.fetchall()
+                ]
+        except Exception:
+            return []
