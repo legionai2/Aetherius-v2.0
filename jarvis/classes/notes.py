@@ -1,15 +1,15 @@
 """
 Notes Manager - Encrypted quick notes with search and tagging.
-Phase 1 enhancements: TF-IDF semantic search for smarter note retrieval.
+Phase 1 enhancements: Counter-based semantic search (no sklearn dependency).
 """
 
 import json
 import os
+import re
+import math
 from datetime import datetime
+from collections import Counter
 from cryptography.fernet import Fernet
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-import numpy as np
 
 
 NOTES_FILE = "notes.enc"
@@ -139,41 +139,41 @@ class NotesManager:
         """Get total note count."""
         return len(self.notes)
     
+    def _tokenize(self, text):
+        """Simple tokenizer: lowercase, remove punctuation, split words."""
+        return re.findall(r'\b[a-z]+\b', text.lower())
+    
+    def _cosine_similarity(self, vec1, vec2):
+        """Compute cosine similarity between two Counter vectors."""
+        intersection = set(vec1.keys()) & set(vec2.keys())
+        dot = sum(vec1[k] * vec2[k] for k in intersection)
+        mag1 = math.sqrt(sum(v**2 for v in vec1.values()))
+        mag2 = math.sqrt(sum(v**2 for v in vec2.values()))
+        return dot / (mag1 * mag2) if mag1 and mag2 else 0.0
+    
     def semantic_search(self, query, top_k=5):
         """
-        TF-IDF semantic search for notes (Phase 1 quick win).
-        Finds notes by meaning, not just keyword matching.
-        
-        Args:
-            query (str): Search query
-            top_k (int): Number of top results to return
-            
-        Returns:
-            str: Ranked search results
+        Counter-based semantic search (no sklearn dependency).
+        Uses term frequency vectors for similarity matching.
         """
         if not self.notes:
             return "📝 No notes to search"
         
         if len(self.notes) < 2:
-            # Fall back to keyword search for single note
             return self.search_notes(query)
         
-        # Extract note contents
-        contents = [n['content'] for n in self.notes]
-        
-        # Build TF-IDF vectors
         try:
-            vectorizer = TfidfVectorizer(stop_words='english', max_features=100)
-            tfidf_matrix = vectorizer.fit_transform(contents + [query])
+            query_vec = Counter(self._tokenize(query))
+            scored = []
             
-            # Compute cosine similarity between query and all notes
-            query_vector = tfidf_matrix[-1]
-            note_vectors = tfidf_matrix[:-1]
-            similarities = cosine_similarity(query_vector, note_vectors).flatten()
+            for note in self.notes:
+                note_vec = Counter(self._tokenize(note['content']))
+                sim = self._cosine_similarity(query_vec, note_vec)
+                if sim > 0:
+                    scored.append((note, sim))
             
-            # Get top-k most similar notes
-            top_indices = np.argsort(similarities)[::-1][:top_k]
-            top_notes = [(self.notes[i], similarities[i]) for i in top_indices if similarities[i] > 0]
+            scored.sort(key=lambda x: x[1], reverse=True)
+            top_notes = scored[:top_k]
             
             if not top_notes:
                 return f"🔍 No semantically similar notes found for '{query}'"
@@ -185,6 +185,5 @@ class NotesManager:
                 result += f"\n#{note['id']} (relevance: {score:.2%}) ({note['created']}){tags}\n{preview}\n"
             
             return result
-        except Exception as e:
-            # Fall back to keyword search on error
+        except Exception:
             return self.search_notes(query)
