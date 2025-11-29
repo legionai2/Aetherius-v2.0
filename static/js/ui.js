@@ -7,13 +7,14 @@ const AetheriusUI = {
   // Theme Management
   theme: {
     current: localStorage.getItem('aetherius-theme') || 'cyber',
-    themes: ['cyber', 'purple', 'amber', 'dark'],
+    themes: ['cyber', 'purple', 'amber', 'dark', 'hacker'],
     legacyAliases: { 'tron': 'cyber' },  // Backwards compatibility
     themeNames: {
       'cyber': '🔵 Cyber',
       'purple': '🟣 Amethyst',
       'amber': '🟠 Retro',
-      'dark': '⚫ Dark'
+      'dark': '⚫ Dark',
+      'hacker': '⚡ Neon Hacker'
     },
     
     init() {
@@ -452,9 +453,73 @@ const AetheriusUI = {
   }
 };
 
+// Chat Action Functions
+let lastMessage = '';
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const status = document.getElementById('file-status');
+  status.textContent = `📎 Uploading: ${file.name}...`;
+  status.classList.remove('hidden');
+  
+  fetch('/api/upload', { method: 'POST', body: formData, credentials: 'include' })
+    .then(r => r.json())
+    .then(data => {
+      status.textContent = data.success ? `✅ ${data.message}` : `❌ ${data.error}`;
+      if (data.analysis) appendMessage('assistant', data.analysis);
+    })
+    .catch(() => status.textContent = '❌ Upload failed');
+}
+
+function clearChat() {
+  document.getElementById('message-input').value = '';
+  document.getElementById('file-status')?.classList.add('hidden');
+  const fileInput = document.getElementById('file-upload');
+  if (fileInput) fileInput.value = '';
+  lastMessage = '';
+}
+
+function retryLast() {
+  if (lastMessage) {
+    document.getElementById('message-input').value = lastMessage;
+    document.getElementById('message-input').focus();
+  } else {
+    const status = document.getElementById('file-status');
+    if (status) { status.textContent = '⚠️ No previous message to retry'; status.classList.remove('hidden'); }
+  }
+}
+
+function setLastMessage(msg) { lastMessage = msg; }
+
+// Feature Dropdown
+const featureDropdown = {
+  tools: ['Tasks', 'Notes', 'Weather', 'Habits', 'Timer', 'Shell'],
+  create() {
+    const nav = document.querySelector('nav .container .flex') || document.querySelector('nav .flex');
+    if (!nav) return;
+    const dd = document.createElement('select');
+    dd.className = 'feature-dropdown bg-gray-800 text-gray-300 rounded px-3 py-2 ml-auto';
+    dd.innerHTML = '<option value="">⚡ Quick Tools</option>' + 
+      this.tools.map(t => `<option value="${t.toLowerCase()}">${t}</option>`).join('');
+    dd.onchange = (e) => { if (e.target.value) { if (typeof switchTab === 'function') switchTab(e.target.value); e.target.value = ''; } };
+    nav.appendChild(dd);
+  }
+};
+
 // Auto-initialize
 AetheriusUI.init();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => featureDropdown.create());
+} else {
+  featureDropdown.create();
+}
 
 // Expose globally for debugging
 window.AetheriusUI = AetheriusUI;
 window.Aether = AetheriusUI; // Shorthand alias
+window.setLastMessage = setLastMessage;

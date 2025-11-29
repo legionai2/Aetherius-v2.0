@@ -46,6 +46,18 @@
   --amber-text: #ffcc80;
   --amber-text-dim: #cc9966;
   
+  /* Neon Hacker Theme (Blue Neon + Orange Cyberpunk) */
+  --hacker-bg-dark: #0a0a0f;
+  --hacker-bg-medium: #0f1018;
+  --hacker-bg-light: #151520;
+  --hacker-primary: #00d4ff;
+  --hacker-accent: #ff6600;
+  --hacker-grid: rgba(0, 212, 255, 0.08);
+  --hacker-glow: 0 0 10px rgba(0, 212, 255, 0.4), 0 0 5px rgba(255, 102, 0, 0.3);
+  --hacker-glow-strong: 0 0 20px rgba(0, 212, 255, 0.6), 0 0 30px rgba(255, 102, 0, 0.4);
+  --hacker-text: #e0f0ff;
+  --hacker-text-accent: #ffcc80;
+  
   /* Tron aliases for backwards compatibility */
   --tron-bg-dark: var(--cyber-bg-dark);
   --tron-bg-medium: var(--cyber-bg-medium);
@@ -258,6 +270,49 @@ body.theme-tron.grid-animated::before {
     animation: none;
     transition: none;
   }
+}
+
+/* ============================================
+   NEON HACKER THEME - Blue Neon + Orange Cyberpunk
+   ============================================ */
+
+body.theme-hacker {
+  background: var(--hacker-bg-dark);
+  color: var(--hacker-text);
+  font-family: 'Orbitron', 'Share Tech Mono', monospace;
+}
+
+body.theme-hacker::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: 
+    linear-gradient(var(--hacker-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hacker-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body.theme-hacker .btn,
+body.theme-hacker button {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 102, 0, 0.1));
+  border: 2px solid var(--hacker-primary);
+  color: var(--hacker-text);
+  box-shadow: var(--hacker-glow);
+}
+
+body.theme-hacker .btn:hover,
+body.theme-hacker button:hover {
+  border-color: var(--hacker-accent);
+  box-shadow: var(--hacker-glow-strong);
+}
+
+body.theme-hacker h1, body.theme-hacker h2, body.theme-hacker h3 {
+  background: linear-gradient(90deg, var(--hacker-primary), var(--hacker-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* Accessibility: Dyslexia-Friendly Font Option */
