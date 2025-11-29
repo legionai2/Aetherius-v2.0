@@ -202,3 +202,54 @@ class CuriosityEngine:
             str: Creative concept mashup
         """
         return self.creative_mashup()
+    
+    # === CONFIDENCE GUARDS ===
+    
+    def calculate_confidence(self, response: str) -> float:
+        """
+        Calculate confidence score for a generated response.
+        
+        Args:
+            response: Generated response text
+            
+        Returns:
+            float: Confidence score 0.0-1.0
+        """
+        if not response or len(response) < 10:
+            return 0.2
+        
+        confidence = 0.5
+        
+        # Boost for philosophical keywords
+        phil_keywords = ["stoic", "virtue", "wisdom", "marcus", "epictetus", "seneca"]
+        if any(kw in response.lower() for kw in phil_keywords):
+            confidence += 0.2
+        
+        # Boost for structured content
+        if any(emoji in response for emoji in ["💭", "🤔", "✨", "🧠", "🌟"]):
+            confidence += 0.1
+        
+        # Penalize very short or very long
+        if len(response) < 30 or len(response) > 500:
+            confidence -= 0.1
+        
+        return min(1.0, max(0.0, confidence))
+    
+    def guarded_spark(self, threshold: float = 0.4) -> str:
+        """
+        Generate curiosity spark with confidence guard.
+        Falls back to safe message if confidence is low.
+        
+        Args:
+            threshold: Minimum confidence threshold (default: 0.4)
+            
+        Returns:
+            str: Curiosity spark or fallback message
+        """
+        spark = self.random_spark()
+        confidence = self.calculate_confidence(spark)
+        
+        if confidence < threshold:
+            return "🤔 Uncertain—could you rephrase or try a different topic?"
+        
+        return f"{spark}\n(Confidence: {confidence:.0%})"
