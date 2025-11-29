@@ -1,0 +1,71 @@
+# Aetherius Testing Guide
+
+## Overview
+Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods including CodeAssistant, WorkflowEngine, KnowledgeManager, and tactical integrations.
+
+## Test Suites
+
+### High-Priority Integration Tests (`tests/test_high_priority_integration.py`)
+22 tests covering core AI methods:
+
+| Test Class | Tests | Coverage |
+|------------|-------|----------|
+| TestCodeAssistIntegration | 4 | OODA strategies, bug_fix, refactor, optimize, new_feature |
+| TestWorkflowChainIntegration | 4 | log action, transform, tactical triggers, multi-node |
+| TestKnowledgeBlockIntegration | 4 | add/query, tags, empty query, tactical match |
+| TestShortcutsIntegration | 2 | tactics wisdom, unknown command |
+| TestCompatIntegration | 2 | deprecated decorator, query_ai shim |
+| TestTacticsSimIntegration | 4 | load dataset, RAG tactics, quotes, finetune |
+| TestLLMPoolerIntegration | 2 | response scoring, empty providers |
+
+### AI Productivity Tests (`tests/test_ai_productivity.py`)
+20 tests covering productivity modules:
+- CodeAssistant OODA workflows
+- WorkflowEngine async execution
+- KnowledgeManager SQLite operations
+- Dashboard and Shell integrations
+
+### Tactics Tests (`tests/test_tactics.py`)
+10 tests covering tactical features:
+- Dataset loading (50 entries)
+- Fine-tuning hooks
+- RAG tactics queries
+- Tactical quotes
+- Shortcuts (tactics/tac)
+
+### Compatibility Tests (`tests/test_compat.py`)
+11 tests covering backward compatibility:
+- Deprecation warnings
+- API shims
+- Feature flags
+- Version checks
+
+## Running Tests
+
+### Run All Tests
+```bash
+python -m pytest tests/ -v
+```
+
+### Run with Coverage
+```bash
+python -m pytest tests/ --cov=jarvis --cov-report=html
+```
+
+### Run Specific Suite
+```bash
+python -m pytest tests/test_high_priority_integration.py -v
+python -m pytest tests/test_ai_productivity.py -v
+python -m pytest tests/test_tactics.py -v
+```
+
+## Coverage Target
+- Current: 18%
+- Target: 60%+
+- Focus: High-priority AI methods, privacy-critical paths
+
+## Adding New Tests
+1. Create test class in appropriate file
+2. Use `pytest` fixtures from `conftest.py`
+3. Mock external APIs for offline testing
+4. Verify no new dependencies required
