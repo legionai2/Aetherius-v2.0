@@ -23,6 +23,33 @@ philosophy_db = {
         {"author": "Seneca", "quote": "Luck is what happens when preparation meets opportunity.", "theme": "opportunity"},
         {"author": "Marcus Aurelius", "quote": "Waste no more time arguing about what a good man should be. Be one.", "theme": "action"},
     ],
+    "aurelius_musashi_fusion": [
+        {"quote": "The inner fortress and the empty mind are one. Guard your thoughts, yet release attachment to them.", "theme": "mastery"},
+        {"quote": "Like water, adapt to every vessel. Like the emperor, maintain your center regardless of circumstance.", "theme": "adaptability"},
+        {"quote": "A thousand sword strokes practiced in stillness. A single thought mastered in chaos.", "theme": "discipline"},
+        {"quote": "The obstacle is the way. The opponent is the teacher.", "theme": "obstacles"},
+        {"quote": "Do not seek to follow the ancients; seek what they sought.", "theme": "wisdom"},
+        {"quote": "In combat and in council, the same truth: act without hesitation, reflect without regret.", "theme": "action"},
+        {"quote": "The sword that cuts through illusion is forged in daily practice of virtue.", "theme": "virtue"},
+        {"quote": "Be like the mountain: unmoved by praise or blame. Be like the river: unstoppable in purpose.", "theme": "resilience"},
+        {"quote": "Master the way of strategy, and no obstacle remains an obstacle.", "theme": "strategy"},
+        {"quote": "What stands before you is training. Nothing more.", "theme": "perspective"},
+        {"quote": "The void is not emptiness but readiness. The logos is not words but truth.", "theme": "mastery"},
+        {"quote": "Control your perception. Accept your fate. Direct your action.", "theme": "control"},
+        {"quote": "One strike, decisive. One thought, clear. One life, purposeful.", "theme": "focus"},
+        {"quote": "The way of the warrior and the way of wisdom converge in disciplined action.", "theme": "discipline"},
+        {"quote": "Flow like water around obstacles, but never lose your course to the sea.", "theme": "adaptability"},
+        {"quote": "In stillness, prepare. In motion, commit fully. Hesitation is defeat.", "theme": "action"},
+        {"quote": "The greatest victory requires no battle. The deepest wisdom requires few words.", "theme": "wisdom"},
+        {"quote": "Train as if your life depends on it. Reflect as if you have eternity.", "theme": "balance"},
+        {"quote": "Your fortress is within. Your sword is your will. Both require daily sharpening.", "theme": "discipline"},
+        {"quote": "Accept what cannot be changed. Change what must be changed. Know the difference.", "theme": "control"},
+        {"quote": "Honor is not given. It is forged through right action, day after day.", "theme": "virtue"},
+        {"quote": "The sage-warrior walks alone yet serves all. Silent in victory, unmoved in defeat.", "theme": "resilience"},
+        {"quote": "See reality clearly. Act without ego. This is the twofold way.", "theme": "clarity"},
+        {"quote": "Each morning: practice gratitude. Each evening: practice review. Each moment: practice presence.", "theme": "practice"},
+        {"quote": "Strategy without virtue is hollow. Virtue without action is mere theory.", "theme": "virtue"},
+    ],
     "philosophy_books": [
         "Meditations by Marcus Aurelius",
         "The Republic by Plato",
@@ -73,7 +100,8 @@ philosophy_db = {
         "The Second Sex by Simone de Beauvoir",
         "Pensées by Blaise Pascal",
         "The Tao Te Ching by Laozi",
-        "The Analects by Confucius"
+        "The Analects by Confucius",
+        "The Book of Five Rings by Miyamoto Musashi"
     ],
     "book_blurbs": {
         "Meditations by Marcus Aurelius": "Personal reflections of the Roman Emperor, offering timeless Stoic wisdom on living a virtuous life.",
@@ -89,7 +117,8 @@ philosophy_db = {
         "The Myth of Sisyphus by Albert Camus": "Philosophical essay on the absurdity of existence and finding meaning in struggle.",
         "Being and Nothingness by Jean-Paul Sartre": "Existentialist masterpiece on consciousness, freedom, and bad faith.",
         "The Tao Te Ching by Laozi": "Ancient Chinese text on living in harmony with the Tao (the Way).",
-        "The Analects by Confucius": "Collection of Confucius' sayings on ethics, politics, and personal conduct."
+        "The Analects by Confucius": "Collection of Confucius' sayings on ethics, politics, and personal conduct.",
+        "The Book of Five Rings by Miyamoto Musashi": "Legendary swordsman's treatise on strategy, discipline, and the warrior's way of mastery."
     },
     "rituals": {
         "morning_reflection": [
@@ -177,6 +206,23 @@ class PhilosophyCorner:
             dict: Quote with author, text, and theme
         """
         return self.get_quote()
+    
+    def get_fusion_quote(self, theme=None):
+        """
+        Get Aurelius-Musashi fusion quote (warrior-sage wisdom).
+        
+        Args:
+            theme: Optional filter (mastery, adaptability, discipline, etc.)
+            
+        Returns:
+            dict: Fusion quote with theme
+        """
+        fusion = self.db.get('aurelius_musashi_fusion', philosophy_db.get('aurelius_musashi_fusion', []))
+        if theme:
+            fusion = [q for q in fusion if q.get('theme') == theme]
+        if not fusion:
+            return {"quote": "The path reveals itself through action.", "theme": "action"}
+        return random.choice(fusion)
     
     def search_quotes(self, keyword):
         """
