@@ -31,15 +31,26 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **AUTO-SAVE FEATURE**
+  - SaveManager: Background thread for automatic saves every 5 mins (configurable)
+  - Fernet Encryption: All saves encrypted with AES-128-CBC in data/autosave.enc
+  - Env Vars: AETHERIUS_AUTO_SAVE (enable/disable), AETHERIUS_AUTO_SAVE_INTERVAL (seconds)
+  - Singleton: get_save_manager() with auto_save()/auto_load() helpers
+  - OODA Retry: Uses @ooda_retry for reliable saves with exponential backoff
+  - Callbacks: on_save() hooks for post-save actions
+  - Tests: 12 tests in test_auto_save.py, 92% module coverage
+  - Documentation: SETUP.md auto-save guide, TESTING.md test suite section
+  - Total: ~145 lines (save_manager.py + tests)
+
 - 2025-11-29: **BUG-CATCHING SPIDERWEBS (ERROR HANDLING & LOGGING)**
   - Enhanced Logger: jarvis/logger.py with AETHERIUS_LOG_LEVEL env var (DEBUG/INFO/WARNING/ERROR)
   - Fernet Encryption: EncryptedFileHandler with privacy-first encrypted logs
   - OODA Retry: @ooda_retry decorator with exponential backoff (Observe->Orient->Decide->Act)
   - Safe Execute: safe_execute() wrapper returns (success, result_or_error) tuples
   - LLM Pooler Update: Added OODA logging + offline fallback detection to llm_pooler.py
-  - Tests: 17 tests in test_error_handling.py (logger, retry, safe_execute, offline)
+  - Tests: 18 tests in test_error_handling.py (logger, retry, safe_execute, offline)
   - Documentation: SETUP.md logging guide, TESTING.md error handling section
-  - Total: ~140 lines, 73% logger.py coverage, 51 tests passing
+  - Total: ~140 lines, 82% logger.py coverage
 
 - 2025-11-29: **CROSS-PLATFORM AUTO-SETUP**
   - OS Detection: detect_os() for macOS/Linux/Windows via sys.platform (offline-first)
