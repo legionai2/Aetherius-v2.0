@@ -31,15 +31,16 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
-- 2025-11-29: **AUTO-SETUP MODULE**
-  - Zero-Trust Dependency Checker: auto_setup.py with OODA-based resolution (91 lines)
-  - Tool Detection: check_python_version(), check_tool_installed() for Python/pip/git
-  - Security: Hash verification, user confirmation prompts, offline mode fallbacks
-  - Integration: AUTO_SETUP=1 flag in install.sh for setup reports
-  - Tactical Status: GREEN/AMBER/RED system assessment
-  - Tests: 15 pytest tests in test_auto_setup.py (80% module coverage)
-  - Documentation: docs/SETUP.md with auto-setup guide
-  - Total: 189 lines (under 200 budget)
+- 2025-11-29: **CROSS-PLATFORM AUTO-SETUP**
+  - OS Detection: detect_os() for macOS/Linux/Windows via sys.platform (offline-first)
+  - Package Managers: Linux detection for apt/dnf/yum/pacman/zypper
+  - Platform Hints: brew (macOS), apt (Linux), winget (Windows) install commands
+  - Security Warnings: sudo for Linux, Homebrew for macOS
+  - OODA Resolution: Observe/Orient/Decide/Act workflow for missing tools
+  - AETHERIUS_PLATFORM: Env var override in auto_setup.py and install.sh
+  - Tests: 34 tests (15 cross-platform + 19 auto-setup), 83% module coverage
+  - Documentation: SETUP.md platform table, TESTING.md cross-platform section
+  - Total: ~200 lines (within 250 budget)
 
 - 2025-11-29: **HIGH-PRIORITY AI PRODUCTIVITY METHODS**
   - AI Coding Assistance: dev_tools.py with CodeAssistant using Ollama + OODA tactics (100 lines)
