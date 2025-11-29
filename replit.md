@@ -31,6 +31,16 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **BACKWARD COMPATIBILITY MITIGATIONS**
+  - SemVer Enforcement: VERSIONING.md with semantic versioning rules
+  - GitHub Actions: .github/workflows/version-check.yml for conventional commits
+  - Deprecation Layer: jarvis/compat.py with @deprecated decorator, query_ai() shim
+  - Feature Flags: AETHERIUS_COMPAT_MODE, AETHERIUS_EXPERIMENTAL env toggles
+  - Documentation: CHANGELOG.md, UPGRADE.md with v1.x→v2.0 migration guide
+  - Compatibility Tests: tests/test_compat.py (11 tests) for fork scenarios
+  - Core Modules: Added warnings import and COMPAT_MODE to utils.py, storage.py
+  - Community: Updated CONTRIBUTING.md with conventional commits guidelines
+
 - 2025-11-29: **SIMPLIFICATION PASS**
   - Simple Mode: AETHERIUS_SIMPLE_MODE env var (defaults true) gates all advanced features
   - Shortcuts: shortcuts.py (~165 lines) with q/p/t/n/w/walk aliases
