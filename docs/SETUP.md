@@ -81,6 +81,39 @@ def risky_operation():
 success, result = safe_execute(risky_function, arg1, arg2)
 ```
 
+## Auto-Save Configuration
+
+Aetherius automatically saves your progress (notes, workflows, code) in the background.
+
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_AUTO_SAVE` | `1` | Enable auto-save (0 to disable) |
+| `AETHERIUS_AUTO_SAVE_INTERVAL` | `300` | Save interval in seconds (default: 5 min) |
+| `AETHERIUS_DATA_DIR` | `data` | Directory for encrypted saves |
+
+### Usage
+```python
+from jarvis.classes.save_manager import get_save_manager, auto_save, auto_load
+
+mgr = get_save_manager()
+mgr.start()
+
+mgr.set("project_notes", "Important work...")
+mgr.set("workflow_state", {"step": 2, "data": [1, 2, 3]})
+
+notes = mgr.get("project_notes")
+mgr.force_save()
+
+auto_save("quick_note", "saved value")
+value = auto_load("quick_note")
+```
+
+### Security
+- All saves encrypted with Fernet (AES-128-CBC)
+- Key stored in `data/.save_key` with 0600 permissions
+- Offline-first: no network calls for local saves
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh
