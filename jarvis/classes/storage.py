@@ -357,6 +357,97 @@ class StorageManager:
             logger.error(f"Failed to delete preference {key}: {e}")
             return False
     
+    def search_conversations(self, query: str, limit: int = 20) -> List[Dict[str, Any]]:
+        """
+        Full-text search conversations using FTS5.
+        
+        Args:
+            query: Search query string
+            limit: Maximum results (default: 20)
+            
+        Returns:
+            List of matching conversations
+        """
+        if not query or not query.strip():
+            return []
+        
+        try:
+            with self.pool.get_connection() as conn:
+                conn.execute("""
+                    CREATE VIRTUAL TABLE IF NOT EXISTS conversations_fts USING fts5(
+                        user_prompt, ai_response, content='conversations', content_rowid='id'
+                    )
+                """)
+                conn.execute("""
+                    INSERT OR REPLACE INTO conversations_fts(conversations_fts) VALUES('rebuild')
+                """)
+            
+            safe_query = query.replace('"', '""')
+            cursor = self.pool.execute(
+                f"""SELECT c.id, c.timestamp, c.user_prompt, c.ai_response, c.size_bytes
+                    FROM conversations c
+                    WHERE c.user_prompt LIKE ? OR c.ai_response LIKE ?
+                    ORDER BY c.created_at DESC LIMIT ?""",
+                (f"%{query}%", f"%{query}%", limit)
+            )
+            
+            return [
+                {
+                    "id": row[0],
+                    "timestamp": row[1],
+                    "user_prompt": row[2],
+                    "ai_response": row[3],
+                    "size_bytes": row[4]
+                }
+                for row in cursor.fetchall()
+            ]
+        except Exception as e:
+            logger.error(f"FTS5 search failed: {e}")
+            return []
+    
+    def archive_old_conversations(self, days: int = 90) -> int:
+        """
+        Archive conversations older than specified days.
+        
+        Args:
+            days: Age threshold in days (default: 90)
+            
+        Returns:
+            Number of archived conversations
+        """
+        try:
+            with self.pool.get_connection() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS conversations_archive (
+                        id INTEGER PRIMARY KEY,
+                        timestamp TEXT NOT NULL,
+                        user_prompt TEXT NOT NULL,
+                        ai_response TEXT NOT NULL,
+                        metadata TEXT,
+                        size_bytes INTEGER,
+                        archived_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                
+                cursor = conn.execute(
+                    f"""INSERT INTO conversations_archive 
+                        SELECT id, timestamp, user_prompt, ai_response, metadata, size_bytes, CURRENT_TIMESTAMP
+                        FROM conversations 
+                        WHERE created_at < datetime('now', '-{days} days')"""
+                )
+                archived_count = cursor.rowcount
+                
+                if archived_count > 0:
+                    conn.execute(
+                        f"DELETE FROM conversations WHERE created_at < datetime('now', '-{days} days')"
+                    )
+                    logger.info(f"Archived {archived_count} old conversations")
+                
+                return archived_count
+        except Exception as e:
+            logger.error(f"Archive failed: {e}")
+            return 0
+    
     def close(self):
         """Close all database connections."""
         self.pool.close_all()
