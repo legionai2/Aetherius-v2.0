@@ -18,7 +18,7 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 
 ### Technical Implementations
 - **Data Security:** Fernet encryption for sensitive user data, bcrypt password hashing, 2FA/TOTP support, HMAC integrity checks, XSS/CSRF protection, secure file permissions, and advanced privacy controls including secure data wiping.
-- **AI Integration:** Supports Grok API (configurable model) and local Ollama models. Features an AI Personality (British butler) and proactive AI capabilities like "AURA" for context-aware learning and "ProactiveRoutine" for scheduled briefings.
+- **AI Integration:** Supports Grok API (configurable model) and local Ollama models. Features an AI Personality (Marcus Aurelius-Musashi fusion warrior-sage) and proactive AI capabilities like "AURA" for context-aware learning and "ProactiveRoutine" for scheduled briefings.
 - **Memory Management:** Encrypted conversation history, personalized context storage, and vector database (ChromaDB) for semantic conversation search.
 - **Modularity:** Organized into a `jarvis` package with core functionalities in `utils.py`, command routing in `handlers.py`, and feature modules in `classes/`.
 - **PWA Features:** Offline support via service worker caching, mobile voice input, and installable manifest.
@@ -31,6 +31,13 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **AURELIUS-MUSASHI PERSONA**
+  - Warrior-Sage Persona: Replaced British butler with Marcus Aurelius-Musashi fusion
+  - Persona Traits: Stoic composure, no-mind (mushin), strategic flow, direct speech
+  - Fusion Quotes: 25 new quotes covering mastery, discipline, resilience, action
+  - Philosophy: Added get_fusion_quote() + Book of Five Rings to philosophy.py
+  - ~75 lines changed, all 21 tests passing
+
 - 2025-11-29: **UI/UX FIXES**
   - Keyboard Zoom: viewport meta prevents zoom on mobile input focus
   - File Upload: /api/upload endpoint with allowed extensions validation
