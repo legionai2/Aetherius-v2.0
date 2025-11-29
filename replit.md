@@ -31,6 +31,12 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-29: **DEPENDENCY REDUCTION**
+  - Replaced sklearn TF-IDF with native collections.Counter in notes.py
+  - Removed scikit-learn (~150MB) from requirements.txt
+  - Created install.sh one-click setup (Linux/macOS/Windows WSL)
+  - Enhanced SETUP.md with video placeholders, mobile PWA setup
+
 - 2025-11-29: **SIMULATED NON-ROADMAP FEATURES**
   - Tron Mode: Enhanced grid animation with pulse effects in theme.css
   - Neon Purple: Amethyst haze overlay, existing accessibility support
