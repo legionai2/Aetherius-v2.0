@@ -5,8 +5,9 @@ A modular AI assistant powered by Grok API with encrypted storage,
 voice commands, philosophy guidance, and comprehensive features.
 """
 
-__version__ = "2.0"
+__version__ = "2.0.0"
 __author__ = "Aetherius Team"
+MIN_COMPAT_VERSION = "1.5.0"  # Minimum compatible version for forks
 
 from .classes.aura import AURA
 from .classes.philosophy import PhilosophyCorner

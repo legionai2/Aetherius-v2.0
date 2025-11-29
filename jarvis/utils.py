@@ -7,10 +7,13 @@ import json
 import os
 import requests
 import time
+import warnings
 from datetime import datetime
 from cryptography.fernet import Fernet
 from functools import wraps
 from .logger import get_logger
+
+COMPAT_MODE = os.getenv("AETHERIUS_COMPAT_MODE", "0") == "1"
 
 # Initialize logger
 logger = get_logger(__name__)

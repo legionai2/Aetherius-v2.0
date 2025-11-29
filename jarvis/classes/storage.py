@@ -1,14 +1,21 @@
 """
 SQLite Storage Manager with WAL mode, connection pooling, and async writes.
 Production-ready database utilities for high-concurrency scenarios.
+
+Deprecation Notice: Legacy storage format will be removed in v3.0.0.
+Use StorageManager class for all new development.
 """
 
+import os
 import sqlite3
 import threading
+import warnings
 from contextlib import contextmanager
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 from ..logger import get_logger
+
+COMPAT_MODE = os.getenv("AETHERIUS_COMPAT_MODE", "0") == "1"
 
 logger = get_logger(__name__)
 

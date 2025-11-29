@@ -504,20 +504,50 @@ PWA manifest with app metadata.
 
 ---
 
+## Backward Compatibility (v2.0)
+
+### Feature Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `AETHERIUS_SIMPLE_MODE` | `true` | Gates advanced features |
+| `AETHERIUS_COMPAT_MODE` | `false` | Enables v1.x API shims |
+| `AETHERIUS_DEBUG` | `false` | Verbose logging |
+
+### Deprecated Functions
+
+| Old Function | Replacement | Removal |
+|-------------|-------------|---------|
+| `get_ai_response()` | `query_ai()` | v3.0.0 |
+| `jarvis_memory.enc` | `aetherius_memory.enc` | v3.0.0 |
+
+### For Forks
+
+```python
+from jarvis import __version__, MIN_COMPAT_VERSION
+from jarvis.compat import check_compat_version, query_ai
+
+if not check_compat_version(MIN_COMPAT_VERSION, __version__):
+    raise RuntimeError("Upgrade required")
+
+response = query_ai("Hello")
+```
+
+---
+
 ## Changelog
 
-### v1.3 (Current)
-- ✅ 100% test pass rate (97 tests)
-- ✅ Structured logging system
-- ✅ Enhanced security (2FA, rate limiting, XSS protection)
-- ✅ Progressive Web App support
+### v2.0.0 (Current)
+- ✅ Simple Mode for everyday users
+- ✅ LLM Pooler for multi-provider aggregation
+- ✅ Backward compatibility layer with deprecation warnings
+- ✅ Feature flags for experimental features
+- ✅ Conventional commits for auto-versioning
 
-### v2.0 (Upcoming)
-- VPN integration
-- Unified content feed
-- Cross-device profile sync
-- Advanced analytics with AI insights
-- Monetization framework
+### v1.5.0
+- ✅ FTS5 conversation search
+- ✅ Vision consent system
+- ✅ Configurable wake words
 
 ---
 

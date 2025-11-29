@@ -9,8 +9,24 @@ Thank you for your interest in contributing to Atherius! We welcome contribution
 3. **Create a feature branch** (`git checkout -b feature/your-feature`)
 4. **Make your changes** and test thoroughly
 5. **Run the test suite** (`pytest tests/ -v`)
-6. **Commit your changes** with clear messages
+6. **Commit your changes** with conventional commit format
 7. **Push to your fork** and submit a pull request
+
+## Commit Convention
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+- `feat:` → Minor version bump (new feature)
+- `fix:` → Patch version bump (bug fix)
+- `docs:`, `chore:`, `test:` → No version change
+- `BREAKING CHANGE:` → Major version bump
+
+## Backward Compatibility
+
+When contributing, ensure backward compatibility:
+- Use `AETHERIUS_COMPAT_MODE=1` to test v1.x API compatibility
+- Add deprecation warnings (2-release grace period) before removing features
+- Run `pytest tests/test_compat.py -v` to verify fork compatibility
+- Update docs/CHANGELOG.md with all changes
 
 ## Development Guidelines
 
