@@ -674,3 +674,46 @@ body.theme-amber .spinner {
     --amber-bg-dark: #000000;
   }
 }
+
+/* ============================================
+   TRON MODE GRID ANIMATION (Non-Roadmap)
+   Auto-applies via theme class, no HTML changes needed
+   ============================================ */
+@keyframes tron-grid-pulse {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.25; }
+}
+
+body.theme-cyber::before,
+body.theme-tron::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: 
+    linear-gradient(90deg, var(--cyber-grid) 1px, transparent 1px),
+    linear-gradient(var(--cyber-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: tron-grid-pulse 4s ease-in-out infinite;
+  z-index: -1;
+}
+
+/* Amethyst Purple Haze Effect - Auto-applies with purple theme */
+body.theme-purple::before,
+body.theme-amethyst::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(160, 32, 240, 0.15), transparent 70%);
+  z-index: -1;
+}
+
+/* Disable overlays for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  body.theme-cyber::before,
+  body.theme-tron::before {
+    animation: none;
+    opacity: 0.1;
+  }
+}
