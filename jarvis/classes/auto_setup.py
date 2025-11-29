@@ -1,14 +1,46 @@
 """Aetherius Auto-Setup Module - Zero-trust dependency checker with OODA resolution."""
-import subprocess, sys, os, hashlib
-from typing import Tuple, Dict
+import subprocess, sys, os, hashlib, platform
+from typing import Tuple, Dict, Optional
 
 REQUIRED_TOOLS = ["python", "pip", "git"]
+
+PLATFORM_INSTALL_HINTS = {
+    "darwin": {"python": "brew install python@3.11", "pip": "python3 -m ensurepip", "git": "xcode-select --install"},
+    "linux": {"python": "sudo apt install python3.11", "pip": "sudo apt install python3-pip", "git": "sudo apt install git"},
+    "win32": {"python": "winget install Python.Python.3.11", "pip": "py -m ensurepip", "git": "winget install Git.Git"},
+}
+
+def detect_os() -> Dict[str, str]:
+    """Detect OS platform with offline-first approach using sys.platform."""
+    plat = sys.platform.lower()
+    if plat == "darwin":
+        os_name, pkg_mgr = "macOS", "brew"
+    elif plat.startswith("linux"):
+        os_name = "Linux"
+        pkg_mgr = _detect_linux_package_manager()
+    elif plat in ("win32", "cygwin", "msys"):
+        os_name, pkg_mgr = "Windows", "winget"
+    else:
+        os_name, pkg_mgr = "Unknown", "manual"
+    return {"platform": plat, "os_name": os_name, "package_manager": pkg_mgr, "arch": platform.machine()}
+
+def _detect_linux_package_manager() -> str:
+    """Detect Linux package manager (apt/yum/dnf/pacman)."""
+    for mgr in ["apt", "dnf", "yum", "pacman", "zypper"]:
+        try:
+            if subprocess.run(["which", mgr], capture_output=True).returncode == 0:
+                return mgr
+        except (FileNotFoundError, OSError):
+            continue
+    return "manual"
 
 class AutoSetup:
     def __init__(self, offline_mode: bool = False, auto_confirm: bool = False):
         self.offline_mode = offline_mode
         self.auto_confirm = auto_confirm
         self.results: Dict[str, bool] = {}
+        self.os_info = detect_os()
+        self.platform = os.environ.get("AETHERIUS_PLATFORM", self.os_info["platform"])
     
     def check_python_version(self, min_version: Tuple[int, int] = (3, 11)) -> Tuple[bool, str]:
         current = sys.version_info[:2]
@@ -70,6 +102,33 @@ class AutoSetup:
         self.results = {k: v[0] for k, v in results.items()}
         return results
     
+    def get_install_hint(self, tool: str) -> str:
+        """Get platform-specific install hint for a missing tool."""
+        plat_key = "darwin" if self.platform == "darwin" else "linux" if "linux" in self.platform else "win32"
+        hints = PLATFORM_INSTALL_HINTS.get(plat_key, {})
+        return hints.get(tool, f"Install {tool} manually for your platform")
+    
+    def get_platform_warning(self) -> Optional[str]:
+        """Return platform-specific security warnings."""
+        if "linux" in self.platform:
+            return "NOTE: Some installs require sudo. Verify commands before confirming."
+        if self.platform == "darwin":
+            return "NOTE: Homebrew required for some tools. Install from brew.sh"
+        return None
+    
+    def ooda_resolve(self, tool: str) -> Tuple[bool, str]:
+        """OODA-based resolution: Observe, Orient, Decide, Act."""
+        ok, msg = self.check_tool_installed(tool)
+        if ok: return True, f"[OBSERVE] {msg}"
+        hint = self.get_install_hint(tool)
+        if self.offline_mode:
+            return False, f"[ORIENT] Offline. Manual install: {hint}"
+        warning = self.get_platform_warning()
+        if warning: print(f"[DECIDE] {warning}")
+        if not self.prompt_user(f"Run: {hint}?"):
+            return False, f"[ACT] Declined. Manual: {hint}"
+        return False, f"[ACT] Manual install required: {hint}"
+    
     def get_tactical_status(self) -> str:
         checks = self.run_checks()
         passed = sum(1 for ok, _ in checks.values() if ok)
@@ -84,8 +143,18 @@ def auto_setup_check(offline: bool = False) -> bool:
 def get_setup_report() -> str:
     setup = AutoSetup()
     checks = setup.run_checks()
-    lines = ["=== Aetherius Auto-Setup Report ==="]
+    os_info = setup.os_info
+    lines = [
+        "=== Aetherius Auto-Setup Report ===",
+        f"Platform: {os_info['os_name']} ({os_info['arch']})",
+        f"Package Manager: {os_info['package_manager']}",
+        ""
+    ]
     for tool, (ok, msg) in checks.items():
-        lines.append(f"  {'[OK]' if ok else '[!!]'} {msg}")
+        hint = "" if ok else f" -> {setup.get_install_hint(tool)}"
+        lines.append(f"  {'[OK]' if ok else '[!!]'} {msg}{hint}")
+    warning = setup.get_platform_warning()
+    if warning:
+        lines.append(f"\n{warning}")
     lines.append(f"\nStatus: {setup.get_tactical_status()}")
     return "\n".join(lines)
