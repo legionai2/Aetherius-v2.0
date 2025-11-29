@@ -5,10 +5,14 @@ Simulates OpenMined partnership with local mocks for offline support.
 """
 
 import hashlib
+import json
+import os
 import random
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
+
+TACTICS_DATASET = "data/tactics_dataset.json"
 
 
 @dataclass
@@ -132,3 +136,18 @@ class FederatedLearning:
             "completed": 0,
             "privacy_budget_remaining": self.epsilon * 100 - self.privacy_budget_used
         }
+
+    def load_tactics_dataset(self) -> List[Dict]:
+        """Load small unit tactics dataset for fine-tuning."""
+        if os.path.exists(TACTICS_DATASET):
+            with open(TACTICS_DATASET, 'r') as f:
+                data = json.load(f)
+                return data.get('tactics', [])
+        return []
+
+    def finetune_with_tactics(self, model_name: str = "llama2") -> Dict[str, Any]:
+        """Fine-tune model with tactical training data."""
+        tactics = self.load_tactics_dataset()
+        if not tactics:
+            return {"status": "error", "message": "No tactics dataset found"}
+        return self.ollama_finetune(model_name, tactics, zero_trust=True)
