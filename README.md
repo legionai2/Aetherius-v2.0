@@ -10,13 +10,30 @@
 
 ## Mission Statement
 
-**Aetherius empowers developers with complete control over their AI interactions.** Privacy is a fundamental right, not a premium feature. By combining end-to-end encryption with production-grade security and open-source transparency, Aetherius delivers enterprise-level AI assistance without compromising data sovereignty.
+**Privacy-First AI for Developers.** Aetherius gives developers complete control over their AI interactions—no cloud lock-in, no data harvesting, no compromises. Built by developers, for developers who refuse to trade privacy for productivity.
 
 ---
 
-**Privacy-first AI assistant with encrypted local storage, x.ai Grok API integration, and 100% offline AI via Ollama.** Features a Marcus Aurelius-Musashi warrior-sage persona, multi-LLM feedback aggregation, small unit tactics integration, and 9 production-ready productivity tools.
+**Privacy-first AI assistant with encrypted local storage, x.ai Grok API integration, and 100% offline AI via Ollama.** Features modular architecture, multi-LLM feedback aggregation, and 9 production-ready productivity tools.
 
-**Key Differentiators:** Zero-trust architecture | Local-first data | Docker-ready | WCAG 2.1 AA accessible | PWA support | Offline AI with Ollama
+**Key Differentiators:** Zero-trust architecture | Local-first data | Modular tracks (Personal/Enterprise) | Docker-ready | WCAG 2.1 AA | PWA + Offline AI
+
+---
+
+## Personal vs Enterprise Tracks
+
+| Feature | Personal | Enterprise |
+|---------|----------|------------|
+| Encrypted storage | ✓ | ✓ |
+| 9 productivity tools | ✓ | ✓ |
+| Offline AI (Ollama) | ✓ | ✓ |
+| Single-user mode | ✓ | - |
+| RBAC (role-based access) | - | ✓ |
+| Audit logging | Basic | Full |
+| SaaS deployment | - | ✓ |
+| Team workspaces | - | ✓ |
+
+**Set your track:** `export AETHERIUS_TRACK=personal` (default) or `enterprise`
 
 ---
 
