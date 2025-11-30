@@ -150,6 +150,37 @@ Environment variables:
 - Old backups cleaned after recovery
 - Offline-first: no network calls for local saves
 
+## Multiprocessing for CPU Tasks
+
+Aetherius uses `ProcessPoolExecutor` for CPU-bound tasks to keep the UI responsive.
+
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_CPU_TIMEOUT` | `30` | Max seconds per CPU task |
+
+### Modules Using Multiprocessing
+| Module | Task | Threshold |
+|--------|------|-----------|
+| Vision (OCR) | Image text extraction | Always (when enabled) |
+| Notes Search | TF-IDF semantic scoring | 50+ notes |
+| Vector Search | Similarity computation | 100+ documents |
+
+### Usage
+```python
+from jarvis.classes.cpu_pool import run_in_process, map_in_processes
+
+result = run_in_process(expensive_func, arg1, timeout=30)
+
+results = map_in_processes(score_func, items, timeout=10)
+```
+
+### Architecture
+- **Shared Pool**: Singleton `ProcessPoolExecutor` with `min(4, cpu_count)` workers
+- **Graceful Fallback**: All modules fall back to single-threaded on pool errors
+- **Auto Shutdown**: Pool closes via `atexit` on program exit
+- **Privacy Safe**: Only decrypted data slices leave main process during queries
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh
