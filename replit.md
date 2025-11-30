@@ -37,6 +37,12 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-11-30: **STANDALONE ENCRYPTION LIBRARY**
+  - encryption_lib.py: encrypt/decrypt, EncryptionManager, generate_key/load_key
+  - JSON support (encrypt_json/decrypt_json), file encryption (encrypt_file/decrypt_file)
+  - test_encryption_lib.py: 10 tests (76% coverage)
+  - docs/LIB.md: Full API reference and usage examples
+  - README.md: Added Encryption Library section with code snippet
 - 2025-11-30: **ENCRYPTION KEY MANAGEMENT**
   - key_manager.py: key_generate/store/load/rotate functions
   - RLock for thread-safe nested locking
