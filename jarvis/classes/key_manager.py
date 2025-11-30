@@ -87,10 +87,18 @@ def key_get_or_create(path: Optional[Path] = None) -> bytes:
         return new_key
 
 
+_rotation_callbacks: list = []
+
+
+def register_rotation_callback(callback) -> None:
+    """Register a callback to be called after key rotation."""
+    _rotation_callbacks.append(callback)
+
+
 def key_rotate(old_data: Optional[bytes] = None) -> Tuple[bytes, Optional[bytes]]:
     """
     Rotate encryption key. Returns (new_key, re_encrypted_data).
-    Backs up old key before rotation.
+    Backs up old key before rotation. Calls registered callbacks.
     """
     with _key_lock:
         old_key = key_load()
@@ -116,6 +124,12 @@ def key_rotate(old_data: Optional[bytes] = None) -> Tuple[bytes, Optional[bytes]
                 logger.info("Data re-encrypted with new key")
             except Exception as e:
                 logger.error(f"Re-encryption failed: {e}")
+        
+        for cb in _rotation_callbacks:
+            try:
+                cb()
+            except Exception as e:
+                logger.warning(f"Rotation callback failed: {e}")
         
         return new_key, re_encrypted
 

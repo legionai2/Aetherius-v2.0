@@ -109,3 +109,53 @@ class TestLoadKey:
             keyfile.write_bytes(key)
             loaded = load_key(keyfile)
             assert loaded == key
+
+
+class TestModuleLevelAPI:
+    """Tests for module-level encrypt/decrypt with key_manager integration."""
+    
+    def test_encrypt_decrypt_module_level(self):
+        from jarvis.encryption_lib import encrypt, decrypt, refresh_key
+        refresh_key()
+        original = b"module level test"
+        encrypted = encrypt(original)
+        decrypted = decrypt(encrypted)
+        assert decrypted == original
+    
+    def test_refresh_key_clears_cache(self):
+        from jarvis import encryption_lib
+        encryption_lib._cached_fernet = "dummy"
+        encryption_lib.refresh_key()
+        assert encryption_lib._cached_fernet is None
+    
+    def test_rotation_callback_registered(self):
+        from jarvis.classes.key_manager import _rotation_callbacks
+        from jarvis.encryption_lib import _on_key_rotated
+        assert _on_key_rotated in _rotation_callbacks
+    
+    def test_rotation_callback_clears_fernet(self):
+        from jarvis import encryption_lib
+        encryption_lib._cached_fernet = "test"
+        encryption_lib._on_key_rotated()
+        assert encryption_lib._cached_fernet is None
+    
+    def test_key_rotate_triggers_callback_integration(self):
+        """Integration test: key_rotate clears encryption_lib cache."""
+        from jarvis import encryption_lib
+        from jarvis.classes import key_manager
+        encryption_lib.refresh_key()
+        encryption_lib._get_fernet()
+        assert encryption_lib._cached_fernet is not None
+        key_manager.key_rotate()
+        assert encryption_lib._cached_fernet is None
+    
+    def test_encrypt_works_after_rotation(self):
+        """Full integration: encrypt works after key rotation."""
+        from jarvis.encryption_lib import encrypt, decrypt, refresh_key
+        from jarvis.classes.key_manager import key_rotate
+        refresh_key()
+        original = b"test after rotation"
+        key_rotate()
+        encrypted = encrypt(original)
+        decrypted = decrypt(encrypted)
+        assert decrypted == original

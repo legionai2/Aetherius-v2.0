@@ -5,7 +5,7 @@ Can be used independently or as part of Aetherius framework.
 Usage:
     from jarvis.encryption_lib import encrypt, decrypt, EncryptionManager
     
-    # Simple API
+    # Simple API (integrates with key_manager for rotation support)
     ciphertext = encrypt(b"secret data")
     plaintext = decrypt(ciphertext)
     
@@ -14,53 +14,60 @@ Usage:
     encrypted = mgr.encrypt_json({"user": "data"})
 """
 
-import os
 import json
 from pathlib import Path
-from typing import Optional, Union, Any
+from typing import Optional, Any
 from cryptography.fernet import Fernet
 
-__version__ = "1.0.0"
-__all__ = ["encrypt", "decrypt", "EncryptionManager", "generate_key", "load_key"]
+from .classes.key_manager import key_get_or_create, key_load, key_generate, register_rotation_callback
 
-_DEFAULT_KEY_PATH = Path(os.getenv("AETHERIUS_DATA_DIR", "data")) / ".master_key"
+__version__ = "1.0.0"
+__all__ = ["encrypt", "decrypt", "EncryptionManager", "generate_key", "load_key", "refresh_key"]
+
 _cached_fernet: Optional[Fernet] = None
+
+
+def _on_key_rotated():
+    """Internal callback for key rotation - clears cached Fernet."""
+    global _cached_fernet
+    _cached_fernet = None
+
+
+register_rotation_callback(_on_key_rotated)
 
 
 def generate_key() -> bytes:
     """Generate a new Fernet encryption key."""
-    return Fernet.generate_key()
+    return key_generate()
 
 
 def load_key(path: Optional[Path] = None) -> Optional[bytes]:
-    """Load key from file, returns None if not found."""
-    target = path or _DEFAULT_KEY_PATH
-    if target.exists():
-        return target.read_bytes()
-    return None
+    """Load key from file via key_manager (thread-safe, cached)."""
+    return key_load(path)
+
+
+def refresh_key() -> None:
+    """Refresh cached Fernet after key rotation. Call after key_manager.key_rotate()."""
+    global _cached_fernet
+    _cached_fernet = None
 
 
 def _get_fernet() -> Fernet:
-    """Get or create default Fernet instance."""
+    """Get Fernet instance using key_manager (rotation-aware)."""
     global _cached_fernet
     if _cached_fernet is None:
-        key = load_key()
-        if key is None:
-            key = generate_key()
-            _DEFAULT_KEY_PATH.parent.mkdir(parents=True, exist_ok=True)
-            _DEFAULT_KEY_PATH.write_bytes(key)
-            os.chmod(_DEFAULT_KEY_PATH, 0o600)
+        key = key_get_or_create()
         _cached_fernet = Fernet(key)
     return _cached_fernet
 
 
 def encrypt(data: bytes) -> bytes:
-    """Encrypt bytes using default key."""
+    """Encrypt bytes using default key (via key_manager)."""
     return _get_fernet().encrypt(data)
 
 
 def decrypt(data: bytes) -> bytes:
-    """Decrypt bytes using default key."""
+    """Decrypt bytes using default key (via key_manager)."""
     return _get_fernet().decrypt(data)
 
 
