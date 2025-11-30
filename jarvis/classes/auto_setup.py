@@ -3,6 +3,15 @@ import subprocess, sys, os, hashlib, platform
 from typing import Tuple, Dict, Optional
 
 REQUIRED_TOOLS = ["python", "pip", "git"]
+REQUIRED_PACKAGES = ["cryptography"]
+
+def check_cryptography() -> Tuple[bool, str]:
+    """Check if cryptography package is installed (required for encrypted features)."""
+    try:
+        import cryptography
+        return True, f"cryptography {cryptography.__version__}"
+    except ImportError:
+        return False, "cryptography not installed (required for disk cache encryption)"
 
 PLATFORM_INSTALL_HINTS = {
     "darwin": {"python": "brew install python@3.11", "pip": "python3 -m ensurepip", "git": "xcode-select --install"},
@@ -95,15 +104,38 @@ class AutoSetup:
         except subprocess.TimeoutExpired:
             return False, f"Timeout installing {package}"
     
+    def check_required_packages(self) -> Dict[str, Tuple[bool, str]]:
+        """Check all required Python packages."""
+        results = {}
+        results["cryptography"] = check_cryptography()
+        return results
+    
     def run_checks(self) -> Dict[str, Tuple[bool, str]]:
         results = {"python_version": self.check_python_version()}
         for tool in REQUIRED_TOOLS:
             results[tool] = self.check_tool_installed(tool)
+        results.update(self.check_required_packages())
         self.results = {k: v[0] for k, v in results.items()}
         return results
     
+    def ooda_resolve_package(self, package: str) -> Tuple[bool, str]:
+        """OODA-based resolution for Python packages."""
+        if package == "cryptography":
+            ok, msg = check_cryptography()
+        else:
+            return False, f"[OBSERVE] Unknown package: {package}"
+        if ok:
+            return True, f"[OBSERVE] {msg}"
+        if self.offline_mode:
+            return False, f"[ORIENT] Offline. Install manually: pip install {package}"
+        if not self.prompt_user(f"Install {package} for encrypted features?"):
+            return False, f"[ACT] Declined. Run: pip install {package}"
+        return self.install_pip_package(package)
+    
     def get_install_hint(self, tool: str) -> str:
-        """Get platform-specific install hint for a missing tool."""
+        """Get platform-specific install hint for a missing tool or package."""
+        if tool in REQUIRED_PACKAGES:
+            return f"pip install {tool}"
         plat_key = "darwin" if self.platform == "darwin" else "linux" if "linux" in self.platform else "win32"
         hints = PLATFORM_INSTALL_HINTS.get(plat_key, {})
         return hints.get(tool, f"Install {tool} manually for your platform")
