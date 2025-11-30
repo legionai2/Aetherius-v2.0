@@ -126,7 +126,7 @@ class TestHomeAssistantHandlerModule:
         from jarvis.classes.iot_handler import HomeAssistantHandler
         handler = HomeAssistantHandler()
         result = handler.parse_voice_command("turn on lights")
-        assert result is not None or result is None
+        assert result is None or isinstance(result, dict)
 
 
 class TestSystemMonitorModule:
@@ -343,7 +343,7 @@ class TestFeedbackModule:
             from jarvis.classes.feedback import FeedbackLoop
             fl = FeedbackLoop(feedback_file=f.name)
             result = fl.submit_feedback("ai_response", 5, "Great!")
-            assert result is not None or result is None
+            assert result is None or isinstance(result, str)
             os.unlink(f.name)
     
     def test_feedback_get_report(self):
@@ -364,12 +364,14 @@ class TestCodeAssistantModule:
         from jarvis.classes.dev_tools import CodeAssistant
         ca = CodeAssistant(model="llama2")
         assert ca is not None
+        assert ca.model == "llama2"
     
-    def test_code_assistant_strategies(self):
+    def test_code_assistant_strategies_exist(self):
         from jarvis.classes.dev_tools import CodeAssistant
         ca = CodeAssistant()
-        strategy = ca._get_strategy("bug_fix")
-        assert "OODA" in strategy
+        assert hasattr(ca, 'STRATEGIES')
+        assert "bug_fix" in ca.STRATEGIES
+        assert "OODA" in ca.STRATEGIES["bug_fix"]
     
     def test_code_assistant_code_assist(self):
         from jarvis.classes.dev_tools import CodeAssistant
@@ -377,6 +379,7 @@ class TestCodeAssistantModule:
             ca = CodeAssistant()
             result = ca.code_assist("fix bug", "def foo(): pass")
             assert isinstance(result, dict)
+            assert "strategy" in result or "suggestion" in result or "error" in str(result)
 
 
 class TestConfigManagerModule:
