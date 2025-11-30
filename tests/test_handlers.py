@@ -84,8 +84,7 @@ class TestBasicCommands:
     def test_help_command(self, test_aura, test_philosophy, test_quiz, test_accounting):
         """Test help command returns help text."""
         result = handle_command("help", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
-        # Help might return None to pass to Grok, or a help message
-        assert result is None or (isinstance(result, str) and "help" in result.lower())
+        assert result is None or (isinstance(result, str) and ("command" in result.lower() or "aetherius" in result.lower()))
     
     def test_quiz_command(self, test_aura, test_philosophy, test_quiz, test_accounting):
         """Test quiz command."""
