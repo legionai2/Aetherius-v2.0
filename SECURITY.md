@@ -107,6 +107,42 @@ If you hit a rate limit, you'll see: "Rate limit exceeded. Please try again late
 
 ---
 
+## 🔑 Encryption Key Management
+
+Aetherius uses Fernet (AES-128-CBC) encryption for all local data.
+
+### Key Storage
+Keys are stored in `data/.master_key` with restricted permissions (0o600).
+
+### Key Rotation
+Set rotation schedule via environment variable:
+```bash
+export AETHERIUS_KEY_ROTATE=monthly  # Options: never, daily, weekly, monthly, yearly
+```
+
+### Docker Secrets
+For production Docker deployments, use Docker secrets:
+```bash
+mkdir -p secrets
+openssl rand -base64 32 > secrets/master_key.txt
+openssl rand -base64 32 > secrets/flask_secret.txt
+chmod 600 secrets/*.txt
+docker-compose up -d
+```
+
+### Threading/Multiprocessing
+- Keys are cached in memory after first load (thread-safe via `threading.Lock`)
+- Multiprocessing: Each process loads key independently from disk
+- Cache cleared on rotation for immediate effect
+
+### Manual Rotation
+```python
+from jarvis.classes.key_manager import key_rotate
+new_key, re_encrypted_data = key_rotate(old_encrypted_data)
+```
+
+---
+
 ## 📚 Technical Details
 
 ### Authentication Flow
