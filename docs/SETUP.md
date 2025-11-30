@@ -11,6 +11,7 @@ AUTO_SETUP=1 ./install.sh
 - Zero-Trust Prompts - User confirmation before any installs
 - Offline Mode - Skips network operations when offline
 - Tactical Status - GREEN/AMBER/RED system assessment
+- Dependabot Integration - See `.github/dependabot.yml` for automated security scanning
 
 ## Platform Support
 
