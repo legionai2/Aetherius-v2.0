@@ -701,6 +701,139 @@ class TestHandlersExtraCommands:
         extra_modules['prioritize'].add_feature.assert_called()
 
 
+class TestHandlersChallengeAndConfig:
+    """Tests for challenge, config, curiosity, samples commands."""
+    
+    @pytest.fixture
+    def challenge_modules(self):
+        """Create module mocks for challenge/config tests."""
+        return {
+            'aura': Mock(),
+            'pc': Mock(get_quote=Mock(return_value={"quote": "Test", "author": "Test"})),
+            'sc': Mock(),
+            'quiz': Mock(score=4),
+            'accounting': Mock(),
+            'habits': Mock(get_daily_challenge=Mock(return_value="Challenge"),
+                          get_achievements=Mock(return_value="Achievements")),
+            'monetize': Mock(assign_variant=Mock(return_value="A"),
+                            analyze_test=Mock(return_value="Analysis"),
+                            list_tests=Mock(return_value="Tests"),
+                            get_dashboard_text=Mock(return_value="Dashboard")),
+            'curiosity': Mock(generate_what_if=Mock(return_value="WhatIf"),
+                             thought_experiment=Mock(return_value="Experiment"),
+                             creative_mashup=Mock(return_value="Mashup"),
+                             get_daily_curiosity=Mock(return_value="Daily"),
+                             random_spark=Mock(return_value="Spark")),
+            'samples': Mock(get_onboarding_tour=Mock(return_value=[
+                {"step": 1, "title": "Test", "command": "test", "description": "Desc"}
+            ]),
+                           get_random=Mock(return_value="Sample"),
+                           get_all_categories=Mock(return_value=["cat1", "cat2"])),
+            'config': Mock(set=Mock(return_value="Set"),
+                          get=Mock(return_value="Config"),
+                          export_config=Mock(return_value="Configs")),
+            'analytics': Mock(log_event=Mock(), generate_ai_insights=Mock(return_value="Insights")),
+        }
+    
+    def _call_handler(self, cmd, modules):
+        """Helper to call handle_command with mocks."""
+        from jarvis.handlers import handle_command
+        kwargs = {k: v for k, v in modules.items() 
+                  if k not in ('aura', 'pc', 'sc', 'quiz', 'accounting')}
+        with patch('jarvis.handlers.check_first_run', return_value=None), \
+             patch('jarvis.handlers.expand_alias', side_effect=lambda x: x), \
+             patch('jarvis.handlers.log_usage'), \
+             patch('jarvis.handlers.handle_shortcut', return_value=None), \
+             patch('jarvis.handlers.is_simple_mode', return_value=False):
+            return handle_command(cmd, modules['aura'], modules['pc'], modules['sc'],
+                                 modules['quiz'], modules['accounting'], **kwargs)
+    
+    def test_challenge_daily(self, challenge_modules):
+        """Test challenge daily command."""
+        self._call_handler("challenge daily", challenge_modules)
+        challenge_modules['habits'].get_daily_challenge.assert_called()
+    
+    def test_achievements(self, challenge_modules):
+        """Test achievements command."""
+        self._call_handler("achievements", challenge_modules)
+        challenge_modules['habits'].get_achievements.assert_called()
+    
+    def test_test_assign(self, challenge_modules):
+        """Test AB test assign command."""
+        self._call_handler("test assign mytest", challenge_modules)
+        challenge_modules['monetize'].assign_variant.assert_called()
+    
+    def test_test_analyze(self, challenge_modules):
+        """Test AB test analyze command."""
+        self._call_handler("test analyze mytest", challenge_modules)
+        challenge_modules['monetize'].analyze_test.assert_called()
+    
+    def test_test_list(self, challenge_modules):
+        """Test AB test list command."""
+        self._call_handler("test list", challenge_modules)
+        challenge_modules['monetize'].list_tests.assert_called()
+    
+    def test_generate_insights(self, challenge_modules):
+        """Test insights generate command."""
+        self._call_handler("insights generate", challenge_modules)
+        challenge_modules['analytics'].generate_ai_insights.assert_called()
+    
+    def test_curiosity_whatif(self, challenge_modules):
+        """Test curiosity what if command."""
+        self._call_handler("curiosity whatif", challenge_modules)
+        challenge_modules['curiosity'].generate_what_if.assert_called()
+    
+    def test_curiosity_experiment(self, challenge_modules):
+        """Test curiosity experiment command."""
+        self._call_handler("curiosity experiment", challenge_modules)
+        challenge_modules['curiosity'].thought_experiment.assert_called()
+    
+    def test_curiosity_mashup(self, challenge_modules):
+        """Test curiosity mashup command."""
+        self._call_handler("curiosity mashup", challenge_modules)
+        challenge_modules['curiosity'].creative_mashup.assert_called()
+    
+    def test_curiosity_daily(self, challenge_modules):
+        """Test curiosity daily command."""
+        self._call_handler("curiosity daily", challenge_modules)
+        challenge_modules['curiosity'].get_daily_curiosity.assert_called()
+    
+    def test_curiosity_spark(self, challenge_modules):
+        """Test curiosity spark command."""
+        self._call_handler("curiosity", challenge_modules)
+        challenge_modules['curiosity'].random_spark.assert_called()
+    
+    def test_sample_tour(self, challenge_modules):
+        """Test sample tour command."""
+        result = self._call_handler("sample tour", challenge_modules)
+        challenge_modules['samples'].get_onboarding_tour.assert_called()
+    
+    def test_sample_random(self, challenge_modules):
+        """Test sample random command."""
+        self._call_handler("sample random productivity", challenge_modules)
+        challenge_modules['samples'].get_random.assert_called()
+    
+    def test_sample_list(self, challenge_modules):
+        """Test sample list command."""
+        self._call_handler("sample", challenge_modules)
+        challenge_modules['samples'].get_all_categories.assert_called()
+    
+    def test_config_set(self, challenge_modules):
+        """Test config set command."""
+        self._call_handler("config update key value", challenge_modules)
+        challenge_modules['config'].set.assert_called()
+    
+    def test_config_get(self, challenge_modules):
+        """Test config get command."""
+        self._call_handler("config get mykey", challenge_modules)
+        challenge_modules['config'].get.assert_called()
+    
+    def test_config_show(self, challenge_modules):
+        """Test config show command."""
+        self._call_handler("config show", challenge_modules)
+        challenge_modules['config'].export_config.assert_called()
+
+
 class TestVectorSearch:
     """Tests for VectorSearch - targeting 60%+ coverage."""
     
