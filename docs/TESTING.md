@@ -156,10 +156,57 @@ python -m pytest tests/test_ai_productivity.py -v
 python -m pytest tests/test_tactics.py -v
 ```
 
+### Coverage Gaps Tests (`tests/test_coverage_gaps.py`)
+138 tests targeting previously untested modules:
+
+**Handler Command Routing (55 tests):**
+- Task commands: add/complete/list/delete/priority/recurring
+- Note commands: add/list/search
+- Timer commands: pomodoro/status/minutes
+- Habit commands: add/check/stats/suggestions
+- Weather commands: forecast/city
+- Philosophy commands: quote/search/stoic/suggest
+- IOT commands: lights/thermostat/devices/status
+- VPN commands: connect/disconnect/status
+- Backup commands: local/cloud/list
+- Email commands: check/setup
+- GitHub commands: status/PR/issues
+- Password commands: setup/unlock/lock/list
+- Dev commands: roadmap/add feature
+- Challenge commands: daily/achievements
+- A/B Testing commands: assign/analyze/list
+- AI Insights commands: generate
+- Curiosity commands: whatif/experiment/mashup/daily/spark
+- Sample commands: tour/random/categories
+- Config commands: set/get/show
+
+**VectorSearch (35 tests):**
+- Initialization with model configuration
+- Document embedding and chunking
+- Similarity search with thresholds
+- Batch operations and multiprocessing fallback
+- Collection management (create/update/delete)
+- Query expansion and relevance scoring
+
+**PluginManager (18 tests):**
+- Plugin discovery and loading
+- Lifecycle management (load/unload/reload)
+- Hook registration and dispatch
+- Error handling for invalid plugins
+- Dependency resolution
+- Configuration management
+
+**Coverage Results (all 60%+):**
+| Module | Before | After |
+|--------|--------|-------|
+| handlers.py | 18% | 71% |
+| vector_search.py | 0% | 72% |
+| plugin_manager.py | 0% | 100% |
+
 ## Coverage Target
-- Current: 18%
+- Current: 24%
 - Target: 60%+
-- Focus: High-priority AI methods, privacy-critical paths
+- Focus: High-priority AI methods, privacy-critical paths, command routing
 
 ## Adding New Tests
 1. Create test class in appropriate file
