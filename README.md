@@ -116,6 +116,14 @@
 - **Data Sovereignty** - All data local with secure file permissions
 - **No Plaintext Fallback** - DiskCache fails hard without encryption
 
+### Encryption Library
+Standalone encryption utilities extracted for reuse. See [docs/LIB.md](docs/LIB.md).
+```python
+from jarvis.encryption_lib import encrypt, decrypt, EncryptionManager
+ciphertext = encrypt(b"secret")
+mgr = EncryptionManager(key=my_key)  # Custom key support
+```
+
 ### AI Capabilities
 - **Grok-3 Integration** - x.ai API with hallucination detection
 - **Local LLM Support** - Ollama for 100% offline AI
