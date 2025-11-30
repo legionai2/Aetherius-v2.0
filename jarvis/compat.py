@@ -5,6 +5,7 @@ Provides:
 - Feature flags for experimental features
 - Deprecation warnings with grace periods
 - Shims for v1.x API compatibility
+- Persona toggle for complexity reduction
 """
 
 import os
@@ -14,6 +15,17 @@ from functools import wraps
 COMPAT_MODE = os.getenv("AETHERIUS_COMPAT_MODE", "0") == "1"
 ENABLE_EXPERIMENTAL = os.getenv("AETHERIUS_EXPERIMENTAL", "0") == "1"
 DEBUG_MODE = os.getenv("AETHERIUS_DEBUG", "0") == "1"
+PERSONA_ENABLED = os.getenv("AETHERIUS_PERSONA", "true").lower() == "true"
+
+
+def is_persona_enabled() -> bool:
+    """Check if warrior-sage persona and tactics are enabled."""
+    return PERSONA_ENABLED
+
+
+def get_ai_style() -> str:
+    """Get AI response style based on persona setting."""
+    return "warrior-sage" if PERSONA_ENABLED else "assistant"
 
 DEPRECATED_FUNCTIONS = {
     "get_ai_response": ("query_ai", "3.0.0"),

@@ -46,13 +46,22 @@ QUICK_HELP_FULL = """Aetherius Quick Commands:
   help     - Full command list"""
 
 WALKTHROUGH_STEPS = [
-    ("Welcome", "Aetherius is your warrior-sage AI. Let's explore core features."),
-    ("Quotes", "Try 'q' or 'quote' for Stoic wisdom. Example: 'q discipline'"),
+    ("Welcome", "Aetherius is your AI assistant. Let's explore core features."),
+    ("Quotes", "Try 'q' or 'quote' for wisdom. Example: 'q discipline'"),
     ("Tasks", "Try 't add Buy groceries' to create a task, 't list' to view."),
     ("Notes", "Try 'n add My idea' to save, 'n list' to view all."),
     ("AI Chat", "Just type naturally—I'll respond with focused insight."),
     ("Done", "You're ready. Type 'help' anytime. Disable simple mode for more features.")
 ]
+
+BEGINNER_GUIDES = {
+    "tasks": "Task Guide: 't add <task>' creates, 't done <id>' completes, 't list' shows all.",
+    "notes": "Notes Guide: 'n add <text>' saves, 'n search <term>' finds, 'n list' shows all.",
+    "weather": "Weather Guide: 'w' shows current weather, 'w <city>' for specific location.",
+    "quote": "Quote Guide: 'q' for random wisdom, 'q <theme>' for themed (discipline, control, action).",
+}
+
+ADVANCED_HIDDEN_IN_SIMPLE = ["ooda", "tactics", "pool", "sim", "briefing", "vision", "iot"]
 
 
 def log_usage(command: str):
@@ -96,6 +105,18 @@ def get_visible_commands() -> list:
 def get_quick_help() -> str:
     """Get appropriate help based on mode."""
     return QUICK_HELP_SIMPLE if SIMPLE_MODE else f"{QUICK_HELP_FULL}\n\nAdvanced: {', '.join(ADVANCED_COMMANDS)}"
+
+
+def get_beginner_guide(topic: str) -> str | None:
+    """Get beginner guide for a topic (simple mode only)."""
+    if not SIMPLE_MODE:
+        return None
+    return BEGINNER_GUIDES.get(topic.lower())
+
+
+def is_command_hidden(cmd: str) -> bool:
+    """Check if command is hidden in simple mode."""
+    return SIMPLE_MODE and cmd.lower() in ADVANCED_HIDDEN_IN_SIMPLE
 
 
 def check_first_run() -> str | None:
@@ -150,7 +171,12 @@ def handle_shortcut(command: str) -> str | None:
                 return f"[Sim] Reflect on '{idea}' with discipline and clarity."
         return "[Sim] Usage: sim <idea to contemplate>"
 
-    if cmd in ["tactics", "tac"]:
+    if cmd in ["tactics", "tac", "ooda"]:
+        if SIMPLE_MODE:
+            return "Tactics is an advanced feature. Set AETHERIUS_SIMPLE_MODE=false to enable."
+        from jarvis.compat import is_persona_enabled
+        if not is_persona_enabled():
+            return "Tactics disabled. Set AETHERIUS_PERSONA=true to enable warrior-sage mode."
         try:
             from jarvis.classes.philosophy import PhilosophyCorner
             pc = PhilosophyCorner()
@@ -158,6 +184,16 @@ def handle_shortcut(command: str) -> str | None:
             return f"🎯 {q['quote']}"
         except Exception:
             return "🎯 OODA: Observe, Orient, Decide, Act."
+    
+    if cmd.startswith("guide "):
+        topic = cmd[6:].strip()
+        guide = get_beginner_guide(topic)
+        if guide:
+            return guide
+        return f"No guide for '{topic}'. Try: guide tasks, guide notes, guide weather, guide quote"
+    
+    if cmd == "guide":
+        return "Available guides: tasks, notes, weather, quote\nUsage: guide <topic>"
     
     return None
 
