@@ -37,15 +37,14 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
-- 2025-11-30: **60%+ COVERAGE BOOST**
-  - New Tests: 60 tests in test_coverage_60.py targeting low-coverage modules
-  - TaskManager: 89% coverage (add/complete/delete/recurring/priority suggestion)
-  - VoiceHandler: 91% coverage (wake word mgmt, listen success/timeout/error paths)
-  - PrivacyControls: 78% coverage (toggle/status/wipe/offline mode)
-  - ProactiveRoutine: 85% coverage (start/stop/suggestions/morning time)
-  - DocumentSummarizer: 76% coverage (file/URL summarization with mocks)
-  - WebSearcher: 75% coverage (search/quick_search with DuckDuckGo mocks)
-  - Total: 160 tests passing in suite, all 6 target modules at 60%+ coverage
+- 2025-11-30: **COVERAGE GAPS CLOSED - 60%+ ACHIEVED**
+  - New Tests: 138 tests in test_coverage_gaps.py targeting handlers.py, vector_search.py, plugin_manager.py
+  - handlers.py: 71% coverage (55 command routing tests - tasks, notes, timer, habits, weather, philosophy, IoT, VPN, backup, email, github, passwords, dev, challenge, curiosity, samples, config)
+  - vector_search.py: 72% coverage (35 tests - embedding, similarity search, batch operations, collection management)
+  - plugin_manager.py: 100% coverage (18 tests - plugin lifecycle, hooks, error handling)
+  - Previous: 60 tests in test_coverage_60.py for tasks/voice/privacy/proactive/summarizer/websearch modules
+  - Total: 197 tests in coverage suite, all 9 target modules at 60%+ coverage
+  - Full Suite: 796 tests passing, overall project coverage 24%
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).
