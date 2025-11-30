@@ -15,12 +15,16 @@ class TestTaskManager:
     """Tests for TaskManager - targeting 60%+ coverage."""
     
     @pytest.fixture
-    def task_manager(self, tmp_path):
-        """Create TaskManager with temp directory."""
-        os.chdir(tmp_path)
+    def task_manager(self, tmp_path, monkeypatch):
+        """Create TaskManager with temp directory (safe chdir with cleanup)."""
+        monkeypatch.chdir(tmp_path)
         from jarvis.classes.tasks import TaskManager
         cipher = Fernet(Fernet.generate_key())
-        return TaskManager(cipher)
+        tm = TaskManager(cipher)
+        yield tm
+        tasks_file = tmp_path / "tasks.enc"
+        if tasks_file.exists():
+            tasks_file.unlink()
     
     def test_add_task_basic(self, task_manager):
         """Test adding a basic task."""
@@ -175,6 +179,69 @@ class TestVoiceHandler:
         voice_handler.enabled = False
         result = voice_handler.listen_for_command()
         assert result is None
+    
+    def test_listen_wake_word_detected(self, voice_handler):
+        """Test listen returns command when wake word detected."""
+        import speech_recognition as sr
+        mock_audio = MagicMock()
+        with patch.object(voice_handler, 'microphone') as mock_mic:
+            mock_mic.__enter__ = MagicMock(return_value=MagicMock())
+            mock_mic.__exit__ = MagicMock(return_value=False)
+            with patch.object(voice_handler.recognizer, 'adjust_for_ambient_noise'):
+                with patch.object(voice_handler.recognizer, 'listen', return_value=mock_audio):
+                    with patch.object(voice_handler.recognizer, 'recognize_google', return_value="aetherius what time is it"):
+                        result = voice_handler.listen_for_command()
+                        assert result == "what time is it"
+    
+    def test_listen_timeout_error(self, voice_handler):
+        """Test listen handles timeout gracefully."""
+        import speech_recognition as sr
+        with patch.object(voice_handler, 'microphone') as mock_mic:
+            mock_mic.__enter__ = MagicMock(return_value=MagicMock())
+            mock_mic.__exit__ = MagicMock(return_value=False)
+            with patch.object(voice_handler.recognizer, 'adjust_for_ambient_noise'):
+                with patch.object(voice_handler.recognizer, 'listen', side_effect=sr.WaitTimeoutError()):
+                    result = voice_handler.listen_for_command()
+                    assert result is None
+    
+    def test_listen_unknown_value(self, voice_handler):
+        """Test listen handles unrecognized speech."""
+        import speech_recognition as sr
+        mock_audio = MagicMock()
+        with patch.object(voice_handler, 'microphone') as mock_mic:
+            mock_mic.__enter__ = MagicMock(return_value=MagicMock())
+            mock_mic.__exit__ = MagicMock(return_value=False)
+            with patch.object(voice_handler.recognizer, 'adjust_for_ambient_noise'):
+                with patch.object(voice_handler.recognizer, 'listen', return_value=mock_audio):
+                    with patch.object(voice_handler.recognizer, 'recognize_google', side_effect=sr.UnknownValueError()):
+                        result = voice_handler.listen_for_command()
+                        assert result is None
+    
+    def test_listen_request_error_offline(self, voice_handler):
+        """Test listen handles API errors in offline mode."""
+        import speech_recognition as sr
+        voice_handler.offline_mode = True
+        mock_audio = MagicMock()
+        with patch.object(voice_handler, 'microphone') as mock_mic:
+            mock_mic.__enter__ = MagicMock(return_value=MagicMock())
+            mock_mic.__exit__ = MagicMock(return_value=False)
+            with patch.object(voice_handler.recognizer, 'adjust_for_ambient_noise'):
+                with patch.object(voice_handler.recognizer, 'listen', return_value=mock_audio):
+                    with patch.object(voice_handler.recognizer, 'recognize_google', side_effect=sr.RequestError("API down")):
+                        result = voice_handler.listen_for_command()
+                        assert result is None
+    
+    def test_listen_no_wake_word(self, voice_handler):
+        """Test listen returns None when no wake word detected."""
+        mock_audio = MagicMock()
+        with patch.object(voice_handler, 'microphone') as mock_mic:
+            mock_mic.__enter__ = MagicMock(return_value=MagicMock())
+            mock_mic.__exit__ = MagicMock(return_value=False)
+            with patch.object(voice_handler.recognizer, 'adjust_for_ambient_noise'):
+                with patch.object(voice_handler.recognizer, 'listen', return_value=mock_audio):
+                    with patch.object(voice_handler.recognizer, 'recognize_google', return_value="hello world"):
+                        result = voice_handler.listen_for_command()
+                        assert result is None
 
 
 class TestPrivacyControls:
