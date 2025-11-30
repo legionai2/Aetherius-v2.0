@@ -108,6 +108,14 @@
 - Voice input via Web Speech API
 - Retro terminal UI with 4-theme rotation
 
+### Screenshots
+
+**Main Interface - Retro Terminal UI**
+
+![Aetherius Main UI](assets/ui-screenshot-main.png)
+
+*The neon-styled PWA interface with chat, task management, weather, and habit tracking modules.*
+
 ---
 
 ## Quick Start
