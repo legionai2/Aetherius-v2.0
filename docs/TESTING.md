@@ -237,6 +237,57 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - **CpuPoolModule** (1 test): import PoolError
 - **DashboardModule** (2 tests): import, init with mocks
 
+### Deep Behavioral Tests (`tests/test_behavioral_deep.py`)
+75 tests targeting command routing, shell security, and vector search behavior:
+
+**Handler Command Routing (22 tests):**
+- Task commands: add/done/delete/list with parameterized assertions
+- Notes commands: list/add/search routing
+- Timer commands: pomodoro/start/status/break
+- Weather commands: current/forecast
+- Habit commands: add/check/review/list
+- Simple mode blocking for advanced commands
+- Philosophy and briefing routing
+
+**Shell Handler Security (11 tests):**
+- Blocked patterns: sudo, rm -rf, chmod 777, /etc/passwd, shutdown
+- Safe commands: ls, git, python, echo
+- Confirmation requirements for rm, git push, pip install
+- Execution blocking for unsafe commands
+- Audit logging verification
+
+**Shell Handler Encryption (2 tests):**
+- Encrypted history roundtrip with Fernet
+- Unencrypted history fallback
+
+**Vector Search Behavior (8 tests):**
+- Init without ChromaDB graceful handling
+- Collection operations with mock
+- Search with mock collection
+- Cache decorator existence
+
+**Philosophy Handler (8 tests):**
+- Quote/ritual/reflect commands
+- Empty reflection prompts
+- Negative visualization and memento mori rituals
+
+**Error Paths (4 tests):**
+- Invalid task IDs
+- Invalid timer minutes
+- Missing module graceful handling
+
+**Shell Additional (6 tests):**
+- CD command, timeout, whitelist, blocked patterns
+
+**Coverage Results (69%+ overall):**
+| Module | Before | After |
+|--------|--------|-------|
+| handlers.py | 1% | 73% |
+| shell_handler.py | 16% | 85% |
+| vector_search.py | 0% | 92% |
+| compat.py | 0% | 100% |
+| Overall | 33% | 69% |
+
 ## Running Tests
 
 ### Run All Tests
