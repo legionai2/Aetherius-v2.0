@@ -37,6 +37,14 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-11-30: **ENCRYPTION KEY MANAGEMENT**
+  - key_manager.py: key_generate/store/load/rotate functions
+  - RLock for thread-safe nested locking
+  - AETHERIUS_KEY_ROTATE schedule (never/daily/weekly/monthly/yearly)
+  - SaveManager re-encrypts on rotation, preserves data
+  - Docker secrets support (flask_secret, master_key)
+  - test_key_manager.py: 12 tests
+  - SECURITY.md: Key Management section
 - 2025-11-30: **MARKET POSITIONING - Personal vs Enterprise Tracks**
   - README: Refined mission "Privacy-First AI for Developers"
   - Added AETHERIUS_TRACK flag (personal/enterprise)
