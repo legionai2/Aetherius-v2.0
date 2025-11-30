@@ -7,6 +7,7 @@ import os
 import json
 from typing import Dict, Any, Optional, List
 from datetime import datetime
+from pathlib import Path
 
 TACTICS_PATH = "data/tactics_dataset.json"
 
@@ -109,3 +110,72 @@ Provide:
     def get_history(self) -> List[Dict]:
         """Return assistance history for context."""
         return self.history[-10:]
+
+
+import cProfile
+import pstats
+import io
+from functools import wraps
+
+PROFILE_DIR = Path("logs")
+PROFILE_DIR.mkdir(parents=True, exist_ok=True) if not PROFILE_DIR.exists() else None
+
+
+def profilable(func):
+    """
+    Profiling decorator gated by AETHERIUS_PROFILE environment variable.
+    Writes profiling stats to logs/profile_{func_name}.prof when enabled.
+    """
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not os.getenv("AETHERIUS_PROFILE", "").lower() == "true":
+            return func(*args, **kwargs)
+        
+        profiler = cProfile.Profile()
+        profiler.enable()
+        
+        try:
+            result = func(*args, **kwargs)
+        finally:
+            profiler.disable()
+            
+            stats_stream = io.StringIO()
+            stats = pstats.Stats(profiler, stream=stats_stream)
+            stats.sort_stats('cumulative')
+            stats.print_stats(20)
+            
+            profile_file = PROFILE_DIR / f"profile_{func.__name__}.prof"
+            profiler.dump_stats(str(profile_file))
+            
+            print(f"[PROFILE] {func.__name__}: saved to {profile_file}")
+        
+        return result
+    return wrapper
+
+
+class ProfileContext:
+    """
+    Context manager for manual scoped profiling.
+    
+    Usage:
+        with ProfileContext("my_operation"):
+            # code to profile
+    """
+    
+    def __init__(self, name: str, enabled: bool = None):
+        self.name = name
+        self.enabled = enabled if enabled is not None else os.getenv("AETHERIUS_PROFILE", "").lower() == "true"
+        self.profiler = None
+    
+    def __enter__(self):
+        if self.enabled:
+            self.profiler = cProfile.Profile()
+            self.profiler.enable()
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.profiler:
+            self.profiler.disable()
+            profile_file = PROFILE_DIR / f"profile_{self.name}.prof"
+            self.profiler.dump_stats(str(profile_file))
+            print(f"[PROFILE] {self.name}: saved to {profile_file}")
