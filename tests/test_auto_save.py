@@ -162,6 +162,72 @@ class TestHelperFunctions:
                     save_manager._manager = None
 
 
+class TestThreadSafety:
+    """Test thread safety and concurrent access."""
+    
+    def test_concurrent_writes(self):
+        """Verify thread-safe concurrent writes don't corrupt data."""
+        from jarvis.classes.save_manager import SaveManager
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', Path(tmpdir) / "concurrent.enc"):
+                    mgr = SaveManager(interval=60, enabled=False)
+                    errors = []
+                    def writer(thread_id):
+                        try:
+                            for i in range(10):
+                                mgr.set(f"thread_{thread_id}_key_{i}", i)
+                        except Exception as e:
+                            errors.append(e)
+                    threads = [threading.Thread(target=writer, args=(i,)) for i in range(5)]
+                    for t in threads:
+                        t.start()
+                    for t in threads:
+                        t.join()
+                    assert len(errors) == 0
+                    assert len(mgr.get_all()) == 50
+    
+    def test_save_during_write(self):
+        """Verify save completes correctly while writes in progress."""
+        from jarvis.classes.save_manager import SaveManager
+        with tempfile.TemporaryDirectory() as tmpdir:
+            save_file = Path(tmpdir) / "savew.enc"
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', save_file):
+                    mgr = SaveManager(interval=1, enabled=True)
+                    mgr.start()
+                    for i in range(20):
+                        mgr.set(f"key_{i}", i)
+                        time.sleep(0.1)
+                    mgr.stop()
+                    assert save_file.exists()
+                    assert mgr.get("key_19") == 19
+    
+    def test_recovery_from_threaded_save(self):
+        """Verify recovery works after background thread saves."""
+        from jarvis.classes.save_manager import SaveManager, _get_save_key
+        from cryptography.fernet import Fernet
+        with tempfile.TemporaryDirectory() as tmpdir:
+            save_file = Path(tmpdir) / "rec.enc"
+            lock_file = Path(tmpdir) / ".lock"
+            backup = Path(tmpdir) / ".autosave.1"
+            with patch('jarvis.classes.save_manager.DATA_DIR', Path(tmpdir)):
+                with patch('jarvis.classes.save_manager.SAVE_FILE', save_file):
+                    with patch('jarvis.classes.save_manager.LOCK_FILE', lock_file):
+                        mgr1 = SaveManager(interval=1, enabled=True)
+                        mgr1.set("threaded_data", "important")
+                        mgr1.start()
+                        time.sleep(1.5)
+                        mgr1.stop()
+                        lock_file.write_text("2025-01-01T12:00:00")
+                        fernet = Fernet(_get_save_key())
+                        backup.write_bytes(save_file.read_bytes())
+                        mgr2 = SaveManager(interval=60, enabled=False)
+                        needs_recovery, data = mgr2.check_recovery()
+                        assert needs_recovery is True
+                        assert data.get("threaded_data") == "important"
+
+
 class TestRecovery:
     """Test crash recovery functionality."""
     

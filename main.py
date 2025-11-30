@@ -40,6 +40,7 @@ from jarvis.classes.curiosity import CuriosityEngine
 from jarvis.classes.samples import SamplesManager
 from jarvis.classes.config import ConfigManager
 from jarvis.classes.privacy import PrivacyControls
+from jarvis.classes.save_manager import get_save_manager
 from jarvis.classes.tasks import TaskManager
 from jarvis.classes.notes import NotesManager
 from jarvis.classes.passwords import PasswordManager
@@ -153,6 +154,18 @@ if __name__ == "__main__":
     unrecognized messages to Grok API. Saves all data on exit.
     """
     from jarvis.utils import load_memory
+    
+    def confirm_recovery(data):
+        """Prompt user to confirm crash recovery."""
+        print(f"Aetherius: Previous session may have crashed. Found {len(data)} saved items.")
+        response = input("Recover previous session? (y/n): ").strip().lower()
+        return response == 'y'
+    
+    save_mgr = get_save_manager()
+    recovered = save_mgr.start_with_recovery(confirm_callback=confirm_recovery)
+    if recovered:
+        logger.info("Session recovered from auto-save")
+    
     user_profile = load_memory()["profile"]
     print(f"AETHERIUS ONLINE for {user_profile['name']}", flush=True)
     if voice.enabled:
@@ -174,6 +187,7 @@ if __name__ == "__main__":
                 command = input("You: ")
             except KeyboardInterrupt:
                 print("\nAetherius: Shutting down...", flush=True)
+                save_mgr.stop()
                 break
         
         # Check for mode toggles
@@ -195,6 +209,8 @@ if __name__ == "__main__":
         # Check for exit commands
         if command.lower() in ["exit", "quit", "goodbye"]:
             print("Aetherius: Shutting down...", flush=True)
+            # Stop auto-save thread (performs final save + releases lock)
+            save_mgr.stop()
             # Persist quiz data
             quiz.save_to_json()
             # Persist philosophy database
