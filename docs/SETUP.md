@@ -181,6 +181,90 @@ results = map_in_processes(score_func, items, timeout=10)
 - **Auto Shutdown**: Pool closes via `atexit` on program exit
 - **Privacy Safe**: Only decrypted data slices leave main process during queries
 
+## Platform-Specific Setup
+
+### macOS (Intel & Apple Silicon)
+
+```bash
+# Install Homebrew (if not installed)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Install Python 3.11
+brew install python@3.11
+
+# Install dependencies
+pip3 install -r requirements.txt
+
+# Run Aetherius
+python3 app.py
+```
+
+**Apple Silicon (M1/M2/M3) Notes:**
+- Rosetta not required - runs natively on ARM64
+- Multiprocessing works normally with ProcessPoolExecutor
+- Ollama for local LLM runs natively on Apple Silicon
+
+### Linux (Debian/Ubuntu)
+
+```bash
+# Update package list
+sudo apt update
+
+# Install Python 3.11
+sudo apt install python3.11 python3.11-venv python3-pip
+
+# Install dependencies
+pip3 install -r requirements.txt
+
+# Run Aetherius
+python3 app.py
+```
+
+### Linux (Fedora/RHEL)
+
+```bash
+# Install Python 3.11
+sudo dnf install python3.11 python3-pip
+
+# Install dependencies
+pip3 install -r requirements.txt
+
+# Run Aetherius
+python3 app.py
+```
+
+### Windows (PowerShell)
+
+```powershell
+# Install Python via winget
+winget install Python.Python.3.11
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run Aetherius
+python app.py
+```
+
+### ARM/aarch64 Linux (Raspberry Pi, etc.)
+
+```bash
+# Ensure Python 3.11+ is available
+python3 --version
+
+# Install dependencies
+pip3 install -r requirements.txt
+
+# Run Aetherius (multiprocessing works on ARM)
+python3 app.py
+```
+
+**ARM Testing Notes:**
+- CPU pool uses `min(4, cpu_count)` workers regardless of architecture
+- All multiprocessing features work identically on ARM64/aarch64
+- Offline mode fully supported for air-gapped environments
+- Test ARM compatibility with: `pytest tests/test_coverage_boost.py -k arm`
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh

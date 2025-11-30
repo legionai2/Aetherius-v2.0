@@ -59,6 +59,20 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - AETHERIUS_PLATFORM env var override
 - Setup report platform info
 
+### Coverage Boost Tests (`tests/test_coverage_boost.py`)
+56 tests for comprehensive module coverage:
+- **Workflow Engine**: init, create_workflow, execution_log, tactical_trigger
+- **Timer Module**: start_timer, timer_status, pomodoro, get_stats
+- **Compat Module**: deprecated decorator, feature_flag, version_check, query_ai shim
+- **Utils Extended**: get_key consistency, key is bytes
+- **ARM Simulation**: arm64/aarch64 detection, multiprocessing on ARM, darwin/linux simulation
+- **VPN Module**: init, status
+- **Weather Module**: init, get_forecast offline fallback
+- **Storage Manager**: init, set/get preference, get_stats, search_conversations
+- **Utils Error**: get_meme_error, format_meme_error, validate_module, log_tool_error
+- **Handlers**: philosophy quote/search/log commands
+- **Shell Handler**: init, is_command_safe, requires_confirmation, whitelist, execute, history
+
 ### Error Handling Tests (`tests/test_error_handling.py`)
 18 tests covering logging and error recovery:
 - Logger setup and configuration
