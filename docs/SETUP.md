@@ -97,6 +97,55 @@ or
   [!!] cryptography not installed -> pip install cryptography
 ```
 
+## Persona Toggle (Complexity Reduction)
+
+The warrior-sage persona and tactical features can be toggled for simpler operation.
+
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_PERSONA` | `true` | Enable warrior-sage persona and tactics |
+| `AETHERIUS_SIMPLE_MODE` | `true` | Hide advanced features for beginners |
+
+### Disable Persona Mode
+```bash
+export AETHERIUS_PERSONA=false
+python app.py
+```
+
+When disabled:
+- Tactical wisdom (OODA, tactics command) unavailable
+- AI responses use neutral "assistant" style instead of "warrior-sage"
+- Philosophy quotes still available (Stoic wisdom is not persona-dependent)
+
+### Simple Mode Features
+```bash
+# Enable simple mode (default)
+export AETHERIUS_SIMPLE_MODE=true
+
+# Access beginner guides
+guide tasks    # Task management help
+guide notes    # Notes help
+guide weather  # Weather help
+guide quote    # Quote help
+```
+
+Hidden in simple mode: `ooda`, `tactics`, `pool`, `sim`, `briefing`, `vision`, `iot`
+
+### Usage
+```python
+from jarvis.compat import is_persona_enabled, get_ai_style
+from jarvis.classes.shortcuts import get_beginner_guide, is_command_hidden
+
+if is_persona_enabled():
+    print("Warrior-sage mode active")
+else:
+    print(f"AI style: {get_ai_style()}")  # "assistant"
+
+guide = get_beginner_guide("tasks")  # Returns guide in simple mode
+hidden = is_command_hidden("ooda")   # True in simple mode
+```
+
 ## Logging Configuration
 
 Aetherius uses privacy-first encrypted logging with OODA-based error recovery.
