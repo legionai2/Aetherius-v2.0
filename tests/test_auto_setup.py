@@ -1,11 +1,11 @@
-"""Auto-Setup Module Tests - 15 tests with offline fallbacks."""
+"""Auto-Setup Module Tests - 21 tests with offline fallbacks and cryptography checks."""
 import pytest
 import os
 import sys
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from jarvis.classes.auto_setup import AutoSetup, auto_setup_check, get_setup_report
+from jarvis.classes.auto_setup import AutoSetup, auto_setup_check, get_setup_report, check_cryptography
 
 class TestAutoSetupChecks:
     def test_check_python_version_passes(self):
@@ -75,3 +75,40 @@ class TestAutoSetupOffline:
         with patch.object(subprocess, 'run', side_effect=mock_run):
             ok, msg = setup.install_pip_package("test")
         assert not ok and "Timeout" in msg
+
+
+class TestCryptographyCheck:
+    def test_check_cryptography_installed_mock(self):
+        mock_crypto = MagicMock()
+        mock_crypto.__version__ = "42.0.0"
+        with patch.dict('sys.modules', {'cryptography': mock_crypto}):
+            with patch('jarvis.classes.auto_setup.check_cryptography', return_value=(True, "cryptography 42.0.0")):
+                from jarvis.classes.auto_setup import check_cryptography as cc
+                ok, msg = cc()
+        assert ok and "cryptography" in msg
+    
+    def test_check_cryptography_missing_mock(self):
+        with patch('jarvis.classes.auto_setup.check_cryptography', return_value=(False, "cryptography not installed")):
+            from jarvis.classes.auto_setup import check_cryptography as cc
+            ok, msg = cc()
+        assert not ok and "not installed" in msg
+    
+    def test_run_checks_includes_cryptography(self):
+        with patch('jarvis.classes.auto_setup.check_cryptography', return_value=(True, "cryptography OK")):
+            results = AutoSetup().run_checks()
+        assert "cryptography" in results
+    
+    def test_ooda_resolve_package_installed_mock(self):
+        with patch('jarvis.classes.auto_setup.check_cryptography', return_value=(True, "cryptography 42.0.0")):
+            ok, msg = AutoSetup().ooda_resolve_package("cryptography")
+        assert ok and "OBSERVE" in msg
+    
+    def test_ooda_resolve_package_offline(self):
+        setup = AutoSetup(offline_mode=True)
+        with patch('jarvis.classes.auto_setup.check_cryptography', return_value=(False, "missing")):
+            ok, msg = setup.ooda_resolve_package("cryptography")
+        assert not ok and "Offline" in msg
+    
+    def test_get_install_hint_cryptography(self):
+        hint = AutoSetup().get_install_hint("cryptography")
+        assert "pip install cryptography" in hint

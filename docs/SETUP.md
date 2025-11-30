@@ -53,6 +53,50 @@ print(msg)  # Shows platform-specific install command
 - pip
 - git
 
+## Required Python Packages
+
+### Cryptography (Required for Encrypted Features)
+
+The `cryptography` package is **mandatory** for Aetherius encrypted features:
+- Disk cache encryption (Fernet AES-128-CBC)
+- Conversation history encryption
+- Password storage encryption
+
+**Installation:**
+```bash
+pip install cryptography
+```
+
+**Auto-Setup Check:**
+```python
+from jarvis.classes.auto_setup import check_cryptography, AutoSetup
+
+# Check if cryptography is installed
+ok, msg = check_cryptography()
+print(f"Cryptography: {'OK' if ok else 'MISSING'} - {msg}")
+
+# OODA-based resolution (prompts for install if missing)
+setup = AutoSetup()
+ok, msg = setup.ooda_resolve_package("cryptography")
+print(msg)
+```
+
+**Offline Fallback:**
+If running offline, the auto-setup will provide manual instructions:
+```
+[ORIENT] Offline. Install manually: pip install cryptography
+```
+
+**Status Report:**
+Run `get_setup_report()` to see if cryptography is installed:
+```
+  [OK] cryptography 42.0.5
+```
+or
+```
+  [!!] cryptography not installed -> pip install cryptography
+```
+
 ## Logging Configuration
 
 Aetherius uses privacy-first encrypted logging with OODA-based error recovery.
