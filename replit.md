@@ -44,6 +44,10 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
   - **system/gpu.py**: GPU detection (CUDA/MPS) with CPU fallback
   - **test_performance_optimizations.py**: 35 tests for all optimizations
   - Total: 555+ passing tests, 38% coverage
+- 2025-11-30: **PRIVACY FIX - DiskCache now requires cryptography package**
+  - DiskCache fails hard if cryptography is unavailable (no plaintext fallback)
+  - All cached data encrypted at rest using Fernet
+  - Encryption key stored with restricted permissions (0o600)
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).
