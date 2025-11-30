@@ -73,6 +73,13 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - **Handlers**: philosophy quote/search/log commands
 - **Shell Handler**: init, is_command_safe, requires_confirmation, whitelist, execute, history
 
+### Behavioral Tests (`tests/test_behavioral.py`)
+45 tests targeting decision branches in critical modules:
+- **Handlers Routing** (14 tests): task add/done/list, notes list, habit add/check, timer pomodoro/minutes, weather/forecast, simple mode blocking, philosophy quote/ritual
+- **Shell Security** (16 tests): blocks sudo, rm -rf /, chmod 777, chained sudo, pipe to rm, /etc/passwd access, shutdown; allows safe ls/git/python; rejects unlisted commands; confirmation checks for rm/git push
+- **Storage CRUD** (8 tests): preference create/read/update/default, conversation add with metadata, tool call recording, get all preferences, connection pool exhaustion
+- **Vision Fallbacks** (9 tests): image not found, extract text not found, consent toggle, list screenshots empty/with files, multiprocessing fallback for analyze/extract, offline mode no AI
+
 ### Error Handling Tests (`tests/test_error_handling.py`)
 18 tests covering logging and error recovery:
 - Logger setup and configuration
