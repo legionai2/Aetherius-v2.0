@@ -80,6 +80,25 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - **Storage CRUD** (8 tests): preference create/read/update/default, conversation add with metadata, tool call recording, get all preferences, connection pool exhaustion
 - **Vision Fallbacks** (9 tests): image not found, extract text not found, consent toggle, list screenshots empty/with files, multiprocessing fallback for analyze/extract, offline mode no AI
 
+### 60%+ Coverage Tests (`tests/test_coverage_60.py`)
+60 tests targeting low-coverage modules for 60%+ coverage:
+- **TaskManager** (16 tests): add basic/high priority/recurring, list empty/grouped, complete success/already done/not found, delete success/not found, suggest priority urgent/optional/default, check recurring, all completed message
+- **VoiceHandler** (16 tests): init with mic, add/remove wake word, duplicate/remove last blocked, contains wake word true/false, extract command with/without wake, listen disabled/wake detected/timeout/unknown value/request error offline/no wake word
+- **PrivacyControls** (11 tests): default settings, toggle offline/unknown, get status, data wipe no confirm/protection/success, enable/disable offline, is_offline, export settings
+- **ProactiveRoutine** (7 tests): start/stop monitoring, already running, suggestions for tasks/habits, set morning time valid/invalid
+- **DocumentSummarizer** (6 tests): file offline/not found/success, URL offline/success/HTTP error
+- **WebSearcher** (6 tests): search offline/abstract/topics/no results, quick search offline/abstract
+
+**Coverage Results (all 60%+):**
+| Module | Before | After |
+|--------|--------|-------|
+| tasks.py | 18% | 89% |
+| voice.py | 17% | 91% |
+| privacy.py | 0% | 78% |
+| proactive.py | 0% | 85% |
+| summarizer.py | 12% | 76% |
+| websearch.py | 10% | 75% |
+
 ### Error Handling Tests (`tests/test_error_handling.py`)
 18 tests covering logging and error recovery:
 - Logger setup and configuration
