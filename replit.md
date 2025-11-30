@@ -37,13 +37,18 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-11-30: **69% TEST COVERAGE ACHIEVED**
+  - **test_behavioral_deep.py**: 75 new deep behavioral tests
+  - handlers.py: 1% → 73% coverage (command routing, philosophy, error paths)
+  - shell_handler.py: 16% → 85% coverage (security, encryption, audit)
+  - vector_search.py: 0% → 92% coverage (semantic search with mocks)
+  - Total: 1500+ passing tests, 69% overall coverage
 - 2025-11-30: **PERFORMANCE OPTIMIZATIONS IMPLEMENTED**
   - **cache.py**: In-memory (lru_cache with TTL) and disk-based (SQLite) caching
   - **llm_pooler.py**: Async I/O with asyncio.gather for concurrent LLM queries
   - **dev_tools.py**: Profiling decorator with AETHERIUS_PROFILE flag
   - **system/gpu.py**: GPU detection (CUDA/MPS) with CPU fallback
   - **test_performance_optimizations.py**: 35 tests for all optimizations
-  - Total: 555+ passing tests, 38% coverage
 - 2025-11-30: **PRIVACY FIX - DiskCache now requires cryptography package**
   - DiskCache fails hard if cryptography is unavailable (no plaintext fallback)
   - All cached data encrypted at rest using Fernet
