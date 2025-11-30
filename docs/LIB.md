@@ -64,11 +64,28 @@ key = generate_key()  # 44-byte Fernet key
 key = load_key()  # Returns None if not found
 ```
 
+## Key Rotation
+
+The library auto-integrates with `key_manager` for rotation support. When `key_rotate()` is called,
+the cached Fernet is automatically invalidated via a registered callback.
+
+```python
+from jarvis.classes.key_manager import key_rotate
+from jarvis.encryption_lib import encrypt, decrypt
+
+# Key rotation automatically refreshes encryption_lib cache
+key_rotate()  # Callback clears cached Fernet
+
+# Subsequent encrypt/decrypt use new key
+ciphertext = encrypt(b"new data")
+```
+
 ## Security Notes
 
 - Keys are stored with 0o600 permissions (owner read/write only)
 - Each encryption produces unique ciphertext (Fernet uses random IV)
 - Invalid keys raise `cryptography.fernet.InvalidToken`
+- Thread-safe via key_manager's RLock
 
 ## API Reference
 
