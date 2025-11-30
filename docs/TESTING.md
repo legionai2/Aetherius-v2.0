@@ -94,6 +94,26 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - ooda_resolve_package installed/offline
 - get_install_hint cryptography
 
+### Final Coverage Push Tests (`tests/test_coverage_final_push.py`)
+48 tests targeting 0% and low-coverage modules:
+- **BlockchainAudit**: init, log_action, chain verification
+- **RBACManager**: init, create_user, check_permission
+- **I18nManager**: init, translate (t()), set_language, get_languages
+- **IoTControl**: init, list_devices, lights_control
+- **HomeAssistantHandler**: init, control_device, parse_voice_command
+- **SystemMonitor**: init, get_status, alerts
+- **PluginManager**: init, list_plugins
+- **PrivacyControls**: init, get_settings, save_settings
+- **ClipboardManager**: init, add_clip, list_history, detect_sensitivity
+- **EmailDigest**: init, check_mail offline
+- **MemorySearch**: init, search_conversations, conversation_stats
+- **PrioritizationFramework**: init, load_features
+- **AnalyticsModule**: init, log_command, get_patterns
+- **FeedbackLoop**: init, submit_feedback, get_report
+- **CodeAssistant**: init, strategies, code_assist with mocking
+- **ConfigManager**: init, get_default
+- **FederatedLearning**: init, add_noise
+
 ### Behavioral Tests (`tests/test_behavioral.py`)
 45 tests targeting decision branches in critical modules:
 - **Handlers Routing** (14 tests): task add/done/list, notes list, habit add/check, timer pomodoro/minutes, weather/forecast, simple mode blocking, philosophy quote/ritual
