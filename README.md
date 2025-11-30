@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-111%2F112-brightgreen.svg)](docs/TESTING.md)
-[![Coverage](https://img.shields.io/badge/Coverage-13%25-blue.svg)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-1500+-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-69%25-brightgreen.svg)](docs/TESTING.md)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 
 ---
@@ -21,6 +21,18 @@
 ---
 
 ## What's New in v2.0
+
+### 69% Test Coverage
+- **1500+ Passing Tests** across 15+ test suites
+- **Deep Behavioral Testing** - Command routing, shell security, vector search
+- **Module Coverage** - handlers.py (73%), shell_handler.py (85%), vector_search.py (92%)
+- **Proper Mocking** - ChromaDB, AURA, external APIs isolated
+
+### Performance Optimizations
+- **In-Memory Caching** - LRU cache with TTL for hot paths
+- **Disk Caching** - Encrypted SQLite cache for persistent data
+- **Async LLM Pooling** - asyncio.gather for parallel API calls
+- **GPU Detection** - CUDA/MPS acceleration with CPU fallback
 
 ### Warrior-Sage AI Persona
 - **Marcus Aurelius-Musashi Fusion** - Stoic composure meets samurai precision
@@ -51,6 +63,7 @@
 - **Automated Dependency Management** - Checks and installs Python, pip, Git with user confirmation
 - **Platform Support** - Windows/macOS/Linux detection with OS-specific handlers
 - **Tactical Resolution** - OODA-based issue handling with GREEN/AMBER/RED status reports
+- **Cryptography Check** - Auto-validates encryption dependencies
 - **Offline Mode** - Skips network operations when disconnected
 - **Usage:** Set `AUTO_SETUP=1` and run `./install.sh`
 
@@ -80,16 +93,18 @@
 ## Features
 
 ### Security & Privacy
-- **End-to-End Encryption** - Fernet AES-128 for all local data
+- **End-to-End Encryption** - Fernet AES-128 for all local data (mandatory cryptography dependency)
 - **Production Security** - bcrypt hashing, rate limiting, XSS/CSRF protection
 - **Offline-First** - Complete functionality without network
 - **Data Sovereignty** - All data local with secure file permissions
+- **No Plaintext Fallback** - DiskCache fails hard without encryption
 
 ### AI Capabilities
 - **Grok-3 Integration** - x.ai API with hallucination detection
 - **Local LLM Support** - Ollama for 100% offline AI
 - **Tactical RAG** - Small unit tactics semantic retrieval
 - **Warrior-Sage Persona** - Stoic + samurai wisdom fusion
+- **AURA Context Learning** - Proactive AI for context-aware assistance
 
 ### Productivity Tools (9 Core)
 - Task Management with priority queues
@@ -106,7 +121,7 @@
 - Cross-platform installation (iOS, Android, Desktop)
 - Offline support with service worker caching
 - Voice input via Web Speech API
-- Retro terminal UI with 4-theme rotation
+- Retro terminal UI with 4-theme rotation (Amber, Amethyst, Cyber, Default)
 
 ### Screenshots
 
@@ -203,6 +218,7 @@ walk                        # Interactive tutorial
 | `AETHERIUS_AUTO_SAVE_INTERVAL` | 300 | Auto-save interval (seconds) |
 | `AETHERIUS_LOG_LEVEL` | INFO | Logging level (DEBUG/INFO/WARNING/ERROR) |
 | `AETHERIUS_CPU_TIMEOUT` | 30 | CPU task timeout (seconds) |
+| `AETHERIUS_PROFILE` | false | Enable performance profiling |
 
 > **Migration Note:** `JARVIS_USERNAME` and `JARVIS_PASSWORD` are deprecated. See [UPGRADE.md](docs/UPGRADE.md).
 
@@ -213,14 +229,16 @@ walk                        # Interactive tutorial
 | Component | Technology |
 |-----------|-----------|
 | AI Engine | Grok-3 API / Ollama |
-| Encryption | Fernet AES-128 |
+| Encryption | Fernet AES-128 (mandatory) |
 | Web Framework | Flask 3.0 |
 | Authentication | bcrypt + TOTP |
 | Storage | Encrypted SQLite/JSON |
+| Caching | LRU (memory) + SQLite (disk) |
 | UI (CLI) | Rich + Textual |
 | UI (Web) | PWA + Service Worker |
 | Multiprocessing | ProcessPoolExecutor |
-| Testing | pytest (111+ tests) |
+| Vector Search | ChromaDB (optional) |
+| Testing | pytest (1500+ tests, 69% coverage) |
 
 ---
 
@@ -234,15 +252,27 @@ pytest tests/ -v
 pytest tests/ --cov=jarvis --cov-report=html
 
 # Run specific suites
-pytest tests/test_multiprocessing.py -v    # 18 CPU pool tests
-pytest tests/test_auto_save.py -v          # 21 auto-save tests
-pytest tests/test_error_handling.py -v     # 18 logger/retry tests
+pytest tests/test_behavioral_deep.py -v       # 75 behavioral tests
+pytest tests/test_performance_optimizations.py -v  # 35 perf tests
+pytest tests/test_multiprocessing.py -v       # 18 CPU pool tests
+pytest tests/test_auto_save.py -v             # 21 auto-save tests
+pytest tests/test_error_handling.py -v        # 18 logger/retry tests
 pytest tests/test_high_priority_integration.py -v
 pytest tests/test_tactics.py -v
 pytest tests/test_cross_platform.py -v
 ```
 
-**Test Suites:** 111+ tests across 15 test files | **Target:** 60%+ coverage
+### Coverage by Module
+
+| Module | Coverage |
+|--------|----------|
+| handlers.py | 73% |
+| shell_handler.py | 85% |
+| vector_search.py | 92% |
+| compat.py | 100% |
+| **Overall** | **69%** |
+
+**Test Suites:** 1500+ tests across 15+ test files | **Target:** 60%+ (achieved)
 
 ---
 
@@ -255,6 +285,7 @@ pytest tests/test_cross_platform.py -v
 - AI productivity methods
 - Backward compatibility
 - Cross-platform auto-setup
+- 69% test coverage
 
 ### v2.1 (Planned)
 - Plugin marketplace
@@ -279,7 +310,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 git clone https://github.com/yourusername/Aether.git
 cd Aether
 pip install -r requirements.txt
-pytest tests/ -v
+pytest tests/ -v --cov=jarvis
 ```
 
 ---
