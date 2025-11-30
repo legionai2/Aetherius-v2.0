@@ -17,6 +17,34 @@ ENABLE_EXPERIMENTAL = os.getenv("AETHERIUS_EXPERIMENTAL", "0") == "1"
 DEBUG_MODE = os.getenv("AETHERIUS_DEBUG", "0") == "1"
 PERSONA_ENABLED = os.getenv("AETHERIUS_PERSONA", "true").lower() == "true"
 
+# Optional dependency flags (fallback to stdlib when disabled)
+USE_CHROMADB = os.getenv("AETHERIUS_USE_CHROMADB", "true").lower() == "true"
+USE_OLLAMA = os.getenv("AETHERIUS_USE_OLLAMA", "false").lower() == "true"
+USE_GITHUB = os.getenv("AETHERIUS_USE_GITHUB", "true").lower() == "true"
+
+# Check if optional deps are actually available
+def _check_optional_dep(name: str) -> bool:
+    """Check if an optional dependency is installed."""
+    try:
+        __import__(name)
+        return True
+    except ImportError:
+        return False
+
+CHROMADB_AVAILABLE = _check_optional_dep("chromadb")
+OLLAMA_AVAILABLE = _check_optional_dep("ollama")
+GITHUB_AVAILABLE = _check_optional_dep("github")
+
+
+def use_chromadb() -> bool:
+    """Check if ChromaDB should be used (flag enabled + available)."""
+    return USE_CHROMADB and CHROMADB_AVAILABLE
+
+
+def use_sqlite_fallback() -> bool:
+    """Check if SQLite fallback should be used for vector search."""
+    return not use_chromadb()
+
 
 def is_persona_enabled() -> bool:
     """Check if warrior-sage persona and tactics are enabled."""
