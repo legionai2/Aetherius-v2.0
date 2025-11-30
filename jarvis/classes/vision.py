@@ -1,11 +1,14 @@
 """
 Visual Processing - Screenshot analysis and OCR capabilities.
+Uses multiprocessing for CPU-bound OCR to keep UI responsive.
 """
 
 import os
 import subprocess
 from PIL import Image
 import pytesseract
+
+from .cpu_pool import run_in_process, _ocr_image
 
 
 class VisionSystem:
@@ -69,12 +72,14 @@ class VisionSystem:
         except Exception as e:
             return f"❌ Screenshot failed: {str(e)}"
     
-    def analyze_image(self, image_path):
+    def analyze_image(self, image_path, use_multiprocessing=True):
         """
         Analyze image using OCR and AI description.
+        Uses multiprocessing for OCR to avoid blocking main thread.
         
         Args:
             image_path (str): Path to image file
+            use_multiprocessing (bool): Use separate process for OCR
             
         Returns:
             str: Analysis results
@@ -83,11 +88,15 @@ class VisionSystem:
             return f"❌ Image not found: {image_path}"
         
         try:
-            # Open image
             img = Image.open(image_path)
             
-            # Extract text with OCR
-            text = pytesseract.image_to_string(img)
+            if use_multiprocessing:
+                try:
+                    text = run_in_process(_ocr_image, image_path, timeout=30)
+                except (TimeoutError, Exception):
+                    text = pytesseract.image_to_string(img)
+            else:
+                text = pytesseract.image_to_string(img)
             
             result = f"🔍 **Image Analysis: {os.path.basename(image_path)}**\n"
             result += f"📏 Dimensions: {img.size[0]}x{img.size[1]}\n"
@@ -108,12 +117,14 @@ class VisionSystem:
         except Exception as e:
             return f"❌ Analysis failed: {str(e)}\n💡 Ensure Tesseract is installed: apt-get install tesseract-ocr"
     
-    def extract_text(self, image_path):
+    def extract_text(self, image_path, use_multiprocessing=True):
         """
         Extract text from image using OCR.
+        Uses multiprocessing for OCR to avoid blocking main thread.
         
         Args:
             image_path (str): Path to image file
+            use_multiprocessing (bool): Use separate process for OCR
             
         Returns:
             str: Extracted text
@@ -122,8 +133,15 @@ class VisionSystem:
             return f"❌ Image not found: {image_path}"
         
         try:
-            img = Image.open(image_path)
-            text = pytesseract.image_to_string(img)
+            if use_multiprocessing:
+                try:
+                    text = run_in_process(_ocr_image, image_path, timeout=30)
+                except (TimeoutError, Exception):
+                    img = Image.open(image_path)
+                    text = pytesseract.image_to_string(img)
+            else:
+                img = Image.open(image_path)
+                text = pytesseract.image_to_string(img)
             
             if text.strip():
                 return f"📝 **Extracted Text:**\n{text.strip()}"

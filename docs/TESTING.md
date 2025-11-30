@@ -87,6 +87,16 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Cleanup after recovery
 - User confirmation callbacks
 
+### Multiprocessing Tests (`tests/test_multiprocessing.py`)
+19 tests covering CPU pool and parallel processing:
+- CPU pool singleton and shutdown management
+- Process execution with timeout handling
+- Parallel mapping over item lists
+- Vision OCR multiprocessing with fallback
+- Notes semantic search parallelization (50+ threshold)
+- Vector search batch similarity (100+ threshold)
+- Worker function pickling and execution
+
 ## Running Tests
 
 ### Run All Tests

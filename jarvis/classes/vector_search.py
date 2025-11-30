@@ -1,12 +1,19 @@
 """
 Vector Search - Semantic search for conversation history using ChromaDB.
-Optimized with LRU caching, batch operations, and HNSW indexing.
+Optimized with LRU caching, batch operations, HNSW indexing, and multiprocessing.
 """
 
 import os
+import re
+import math
 from datetime import datetime
 from functools import lru_cache
-from typing import List, Dict, Optional, Tuple
+from collections import Counter
+from typing import List, Dict, Optional, Tuple, Any
+
+from .cpu_pool import map_in_processes, _batch_similarity, PoolError
+
+MULTIPROCESS_THRESHOLD = 100
 
 
 class VectorSearch:
@@ -262,3 +269,84 @@ class VectorSearch:
         
         except Exception as e:
             return f"❌ Error clearing database: {str(e)}"
+    
+    def _tokenize(self, text: str) -> List[str]:
+        """Simple tokenizer for fallback similarity."""
+        return re.findall(r'\b[a-z]+\b', text.lower())
+    
+    def _cosine_similarity(self, vec1: Counter, vec2: Counter) -> float:
+        """Compute cosine similarity between two Counter vectors."""
+        intersection = set(vec1.keys()) & set(vec2.keys())
+        dot = sum(vec1[k] * vec2[k] for k in intersection)
+        mag1 = math.sqrt(sum(v**2 for v in vec1.values()))
+        mag2 = math.sqrt(sum(v**2 for v in vec2.values()))
+        return dot / (mag1 * mag2) if mag1 and mag2 else 0.0
+    
+    def parallel_similarity_search(self, query: str, documents: List[str], top_k: int = 5, use_multiprocessing: bool = True) -> List[Tuple[str, float]]:
+        """
+        Compute similarity between query and documents using multiprocessing.
+        Fallback for when ChromaDB is unavailable or for custom similarity.
+        
+        Args:
+            query: Search query
+            documents: List of documents to compare
+            top_k: Number of top results to return
+            use_multiprocessing: Use parallel processing for large batches
+            
+        Returns:
+            List of (document, similarity_score) tuples
+        """
+        if not documents:
+            return []
+        
+        query_tokens = self._tokenize(query)
+        query_vec = Counter(query_tokens)
+        
+        if use_multiprocessing and len(documents) >= MULTIPROCESS_THRESHOLD:
+            return self._parallel_batch_search(query_vec, documents, top_k)
+        else:
+            scored = []
+            for doc in documents:
+                doc_vec = Counter(self._tokenize(doc))
+                sim = self._cosine_similarity(query_vec, doc_vec)
+                if sim > 0:
+                    scored.append((doc, sim))
+            
+            scored.sort(key=lambda x: x[1], reverse=True)
+            return scored[:top_k]
+    
+    def _parallel_batch_search(self, query_vec: Counter, documents: List[str], top_k: int) -> List[Tuple[str, float]]:
+        """Parallel similarity computation using ProcessPoolExecutor."""
+        chunk_size = max(25, len(documents) // 4)
+        
+        batches = []
+        for i in range(0, len(documents), chunk_size):
+            chunk = documents[i:i + chunk_size]
+            batch_items = [(doc, list(Counter(self._tokenize(doc)).items())) for doc in chunk]
+            batches.append(batch_items)
+        
+        query_items = list(query_vec.items())
+        args = [(batch, query_items) for batch in batches]
+        
+        try:
+            results = map_in_processes(_batch_similarity, args, timeout=15)
+            all_scored = []
+            for chunk_results in results:
+                if chunk_results:
+                    all_scored.extend(chunk_results)
+            
+            all_scored.sort(key=lambda x: x[1], reverse=True)
+            return all_scored[:top_k]
+        except (PoolError, Exception):
+            return self._sequential_search(query_vec, documents, top_k)
+    
+    def _sequential_search(self, query_vec: Counter, documents: List[str], top_k: int) -> List[Tuple[str, float]]:
+        """Fallback single-threaded similarity search."""
+        scored = []
+        for doc in documents:
+            doc_vec = Counter(self._tokenize(doc))
+            sim = self._cosine_similarity(query_vec, doc_vec)
+            if sim > 0:
+                scored.append((doc, sim))
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored[:top_k]

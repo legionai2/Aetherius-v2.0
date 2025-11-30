@@ -31,6 +31,17 @@ Aetherius is built with a modular Python architecture, utilizing a CLI and a Fla
 - **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system (screenshot OCR, image analysis), system monitoring.
 
 ## Recent Changes
+- 2025-11-30: **MULTIPROCESSING FOR CPU TASKS**
+  - CPU Pool: Shared ProcessPoolExecutor with min(4, cpu_count) workers
+  - Vision OCR: Runs pytesseract in separate process (30s timeout)
+  - Notes Search: Parallel TF-IDF scoring for 50+ notes
+  - Vector Search: Batch similarity computation for 100+ documents
+  - Graceful Fallback: All modules fall back to single-threaded on errors
+  - Privacy Safe: Only decrypted slices leave main process during queries
+  - Tests: 19 tests in test_multiprocessing.py (18 passed, 1 skipped)
+  - Env Vars: AETHERIUS_CPU_TIMEOUT (default 30s)
+  - Total: ~180 lines (cpu_pool.py + module updates)
+
 - 2025-11-29: **AUTO-SAVE FEATURE**
   - SaveManager: Background thread for automatic saves every 5 mins (configurable)
   - Fernet Encryption: All saves encrypted with AES-128-CBC in data/autosave.enc

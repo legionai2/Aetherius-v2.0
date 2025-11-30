@@ -1,6 +1,7 @@
 """
 Notes Manager - Encrypted quick notes with search and tagging.
 Phase 1 enhancements: Counter-based semantic search (no sklearn dependency).
+Uses multiprocessing for large note collections to keep UI responsive.
 """
 
 import json
@@ -11,8 +12,10 @@ from datetime import datetime
 from collections import Counter
 from cryptography.fernet import Fernet
 
+from .cpu_pool import map_in_processes, _score_note_chunk, PoolError
 
 NOTES_FILE = "notes.enc"
+MULTIPROCESS_THRESHOLD = 50
 
 
 class NotesManager:
@@ -151,10 +154,11 @@ class NotesManager:
         mag2 = math.sqrt(sum(v**2 for v in vec2.values()))
         return dot / (mag1 * mag2) if mag1 and mag2 else 0.0
     
-    def semantic_search(self, query, top_k=5):
+    def semantic_search(self, query, top_k=5, use_multiprocessing=True):
         """
         Counter-based semantic search (no sklearn dependency).
         Uses term frequency vectors for similarity matching.
+        Uses multiprocessing for large collections (50+ notes).
         """
         if not self.notes:
             return "📝 No notes to search"
@@ -163,14 +167,18 @@ class NotesManager:
             return self.search_notes(query)
         
         try:
-            query_vec = Counter(self._tokenize(query))
-            scored = []
+            query_tokens = self._tokenize(query)
             
-            for note in self.notes:
-                note_vec = Counter(self._tokenize(note['content']))
-                sim = self._cosine_similarity(query_vec, note_vec)
-                if sim > 0:
-                    scored.append((note, sim))
+            if use_multiprocessing and len(self.notes) >= MULTIPROCESS_THRESHOLD:
+                scored = self._parallel_score(query_tokens)
+            else:
+                query_vec = Counter(query_tokens)
+                scored = []
+                for note in self.notes:
+                    note_vec = Counter(self._tokenize(note['content']))
+                    sim = self._cosine_similarity(query_vec, note_vec)
+                    if sim > 0:
+                        scored.append((note, sim))
             
             scored.sort(key=lambda x: x[1], reverse=True)
             top_notes = scored[:top_k]
@@ -187,6 +195,33 @@ class NotesManager:
             return result
         except Exception:
             return self.search_notes(query)
+    
+    def _parallel_score(self, query_tokens):
+        """Score notes in parallel using ProcessPoolExecutor."""
+        chunk_size = max(10, len(self.notes) // 4)
+        chunks = [self.notes[i:i + chunk_size] for i in range(0, len(self.notes), chunk_size)]
+        args = [(chunk, query_tokens) for chunk in chunks]
+        
+        try:
+            results = map_in_processes(_score_note_chunk, args, timeout=10)
+            scored = []
+            for chunk_results in results:
+                if chunk_results:
+                    scored.extend(chunk_results)
+            return scored
+        except (PoolError, Exception):
+            return self._sequential_score(query_tokens)
+    
+    def _sequential_score(self, query_tokens):
+        """Fallback single-threaded scoring."""
+        query_vec = Counter(query_tokens)
+        scored = []
+        for note in self.notes:
+            note_vec = Counter(self._tokenize(note['content']))
+            sim = self._cosine_similarity(query_vec, note_vec)
+            if sim > 0:
+                scored.append((note, sim))
+        return scored
     
     # === RAG (Retrieval-Augmented Generation) ===
     
