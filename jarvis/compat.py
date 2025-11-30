@@ -17,6 +17,10 @@ ENABLE_EXPERIMENTAL = os.getenv("AETHERIUS_EXPERIMENTAL", "0") == "1"
 DEBUG_MODE = os.getenv("AETHERIUS_DEBUG", "0") == "1"
 PERSONA_ENABLED = os.getenv("AETHERIUS_PERSONA", "true").lower() == "true"
 
+# Track selection: personal (default) or enterprise
+TRACK = os.getenv("AETHERIUS_TRACK", "personal").lower()
+VALID_TRACKS = ("personal", "enterprise")
+
 # Optional dependency flags (fallback to stdlib when disabled)
 USE_CHROMADB = os.getenv("AETHERIUS_USE_CHROMADB", "true").lower() == "true"
 USE_OLLAMA = os.getenv("AETHERIUS_USE_OLLAMA", "false").lower() == "true"
@@ -54,6 +58,29 @@ def is_persona_enabled() -> bool:
 def get_ai_style() -> str:
     """Get AI response style based on persona setting."""
     return "warrior-sage" if PERSONA_ENABLED else "assistant"
+
+
+def get_track() -> str:
+    """Get current track (personal or enterprise)."""
+    return TRACK if TRACK in VALID_TRACKS else "personal"
+
+
+def is_enterprise() -> bool:
+    """Check if running in enterprise track."""
+    return get_track() == "enterprise"
+
+
+def is_personal() -> bool:
+    """Check if running in personal track (default)."""
+    return get_track() == "personal"
+
+
+def get_track_features() -> dict:
+    """Get feature flags for current track."""
+    base = {"encryption": True, "tools": True, "offline_ai": True}
+    if is_enterprise():
+        return {**base, "rbac": True, "audit_full": True, "saas": True, "teams": True}
+    return {**base, "single_user": True, "audit_basic": True}
 
 DEPRECATED_FUNCTIONS = {
     "get_ai_response": ("query_ai", "3.0.0"),
