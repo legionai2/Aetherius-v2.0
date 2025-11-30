@@ -53,6 +53,11 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
   - Integrated into run_checks() and tactical status report (GREEN/RED)
   - 6 new pytest tests with proper mocking for CI compatibility
   - Updated docs/SETUP.md with cryptography installation guide
+- 2025-11-30: **TEST COVERAGE BOOST**
+  - Added test_coverage_boost_60.py with 41 new tests
+  - Fixed test_handlers.py help command assertion
+  - Updated TESTING.md with new test documentation
+  - Coverage improved from 23% to 28%+ on key modules
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).

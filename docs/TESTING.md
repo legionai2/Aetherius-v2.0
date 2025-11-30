@@ -73,6 +73,27 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - **Handlers**: philosophy quote/search/log commands
 - **Shell Handler**: init, is_command_safe, requires_confirmation, whitelist, execute, history
 
+### Coverage Boost 60% Tests (`tests/test_coverage_boost_60.py`)
+41 tests targeting low-coverage modules:
+- **SaveManager**: key creation, init, set/get, delete, get_all, force_save, on_save callback, is_running
+- **Handlers Philosophy**: quote, prompt, reflect, empty reflect, general, not match
+- **Workflow Module**: node creation, engine init, create workflow, tactical advice
+- **LLM Pooler Functions**: score_response empty, with keywords, call_llm unknown provider, missing key
+- **Storage Paths**: connection pool init, get connection
+- **Shell Handler Paths**: init, execute echo, get prompt
+- **Logger Paths**: get_logger, safe_execute success/failure
+- **Compat Paths**: deprecated functions, feature flag, check version
+- **Utils Functions**: ask_grok offline, ask_grok valid
+- **Cache Paths**: disk cache cleanup, memoize decorator
+- **GPU Paths**: get_compute_device, is_gpu_available, get_gpu_info
+
+### Cryptography Auto-Setup Tests (in `tests/test_auto_setup.py`)
+6 new tests for cryptography dependency checking:
+- check_cryptography installed/missing (mocked)
+- run_checks includes cryptography
+- ooda_resolve_package installed/offline
+- get_install_hint cryptography
+
 ### Behavioral Tests (`tests/test_behavioral.py`)
 45 tests targeting decision branches in critical modules:
 - **Handlers Routing** (14 tests): task add/done/list, notes list, habit add/check, timer pomodoro/minutes, weather/forecast, simple mode blocking, philosophy quote/ritual
