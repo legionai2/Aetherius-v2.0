@@ -48,6 +48,11 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
   - DiskCache fails hard if cryptography is unavailable (no plaintext fallback)
   - All cached data encrypted at rest using Fernet
   - Encryption key stored with restricted permissions (0o600)
+- 2025-11-30: **CRYPTOGRAPHY AUTO-SETUP INTEGRATION**
+  - Added check_cryptography() to auto_setup.py with OODA-based resolution
+  - Integrated into run_checks() and tactical status report (GREEN/RED)
+  - 6 new pytest tests with proper mocking for CI compatibility
+  - Updated docs/SETUP.md with cryptography installation guide
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).
