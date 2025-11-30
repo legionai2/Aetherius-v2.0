@@ -187,6 +187,56 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - Vector search batch similarity (100+ threshold)
 - Worker function pickling and execution
 
+### Coverage Push v2 Tests (`tests/test_coverage_push_v2.py`)
+39 tests targeting handlers negative paths and utils coverage:
+- **HandlersNegativePaths** (7 tests): simple mode blocks github/password/vpn, missing briefing/timer modules, timer invalid input
+- **UtilsFunctions** (4 tests): load_memory returns dict, get_key returns key, call_llm success, verify_response
+- **LoggerModule** (5 tests): get_logger returns logger, same name returns same, can log info/debug/error
+- **LLMPoolerUnit** (3 tests): pool_llms import, run_pool_async import, pool_llms single provider
+- **KnowledgeModule** (3 tests): import, init with mock, has methods (add_block, get_block)
+- **PhilosophyHandler** (7 tests): quote, morning/evening ritual, reflect with/empty text, philosophy help, non-philosophy returns None
+- **CompatModule** (2 tests): import, has shims
+- **WorkflowClass** (4 tests): import WorkflowEngine/WorkflowNode/NodeType, init
+- **VoiceClass** (2 tests): import, init with mock
+- **AuraClass** (3 tests): import, init, suggest_refinement passthrough
+
+### Coverage Push v3 Tests (`tests/test_coverage_push_v3.py`)
+34 tests targeting shortcuts, compat, and productivity modules:
+- **ShortcutsModule** (9 tests): is_simple_mode true/default, expand_alias, log_usage, get_visible_commands, get_quick_help, graceful_error, handle_shortcut help/unknown
+- **CompatModule** (4 tests): deprecated decorator, check_compat_version equal/higher/lower
+- **BriefingModule** (2 tests): import, init with mocks
+- **TasksModule** (3 tests): import, init with cipher, add_task
+- **NotesModule** (2 tests): import, init with cipher
+- **TimerModule** (3 tests): import, init, pomodoro
+- **HabitsModule** (2 tests): import, init with cipher
+- **WeatherModule** (2 tests): import, init
+- **DevToolsModule** (2 tests): import profilable/CodeAssistant, CodeAssistant init
+- **AnalyticsModule** (3 tests): import, init, log_event
+- **FeedbackModule** (2 tests): import FeedbackLoop, init
+
+### High-Impact Coverage Tests (`tests/test_coverage_high_impact.py`)
+41 tests targeting 0% coverage modules:
+- **ShellHandler** (6 tests): AetherShell/create_shell import, init, with key, factory
+- **UnifiedSearch** (3 tests): import, init, has search_all method
+- **VectorSearch** (1 test): import
+- **UtilsError** (2 tests): import, has classes
+- **SystemGpu** (1 test): import
+- **SystemSync** (1 test): import
+- **PrivacyDashboard** (2 tests): import, init
+- **VisionModule** (2 tests): import, init with ask_grok_func
+- **VoiceHandlerModule** (2 tests): import WebRTCVoiceHandler/VoiceConfig, VoiceConfig init
+- **MonitoringModule** (2 tests): import, init with mocked psutil
+- **IoTModule** (2 tests): import IoTControl, init
+- **PluginManagerModule** (2 tests): import, init
+- **AuthModule** (2 tests): import RBACManager/User/Role, init RBACManager
+- **I18nModule** (2 tests): import I18nManager, init
+- **AuditModule** (2 tests): import BlockchainAudit/AuditEntry, init
+- **PrivacyModule** (2 tests): import PrivacyControls, init
+- **LearningModule** (2 tests): import FederatedLearning/LearningUpdate, init
+- **ClipboardModule** (2 tests): import, init with cipher
+- **CpuPoolModule** (1 test): import PoolError
+- **DashboardModule** (2 tests): import, init with mocks
+
 ## Running Tests
 
 ### Run All Tests
