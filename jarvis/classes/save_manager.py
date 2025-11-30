@@ -25,11 +25,15 @@ LOCK_FILE = DATA_DIR / ".autosave.lock"
 BACKUP_EXT = ".autosave"
 
 
-def _get_save_key() -> bytes:
+def _get_save_key(existing_data: bytes = None) -> bytes:
     """Get or create Fernet key for encrypted saves (via KeyManager)."""
     from .key_manager import key_get_or_create, key_needs_rotation, key_rotate
     key = key_get_or_create()
-    if key_needs_rotation():
+    if key_needs_rotation() and existing_data:
+        key, re_encrypted = key_rotate(existing_data)
+        if re_encrypted:
+            SAVE_FILE.write_bytes(re_encrypted)
+    elif key_needs_rotation():
         key, _ = key_rotate()
     return key
 
@@ -45,7 +49,8 @@ class SaveManager:
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
-        self._fernet = Fernet(_get_save_key())
+        existing = SAVE_FILE.read_bytes() if SAVE_FILE.exists() else None
+        self._fernet = Fernet(_get_save_key(existing))
         self._callbacks: list[Callable] = []
         self._load_existing()
     

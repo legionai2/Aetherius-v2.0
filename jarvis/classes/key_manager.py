@@ -23,7 +23,7 @@ KEY_META = DATA_DIR / ".key_meta"
 ROTATE_SCHEDULE = os.getenv("AETHERIUS_KEY_ROTATE", "never").lower()
 VALID_SCHEDULES = ("never", "daily", "weekly", "monthly", "yearly")
 
-_key_lock = threading.Lock()
+_key_lock = threading.RLock()
 _cached_key: Optional[bytes] = None
 
 
@@ -47,7 +47,7 @@ def key_store(key: bytes, path: Optional[Path] = None) -> bool:
 
 
 def key_load(path: Optional[Path] = None) -> Optional[bytes]:
-    """Load key from file (thread-safe with caching)."""
+    """Load key from file (thread-safe with caching). Uses RLock for re-entrant safety."""
     global _cached_key
     target = path or KEY_FILE
     
