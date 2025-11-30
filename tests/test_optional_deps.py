@@ -156,3 +156,29 @@ class TestVectorSearchWithFallback:
         from jarvis.classes.vector_search import VectorSearch
         vs = VectorSearch()
         assert vs.backend in ["chromadb", "sqlite", "none"]
+    
+    def test_vector_search_batch_add_with_fallback(self):
+        """VectorSearch batch_add_conversations works with SQLite fallback."""
+        with patch.dict(os.environ, {'AETHERIUS_USE_CHROMADB': 'false'}):
+            import importlib
+            import jarvis.compat as compat
+            importlib.reload(compat)
+            
+            from jarvis.classes.vector_search import VectorSearch
+            vs = VectorSearch()
+            convos = [("q1", "r1", "id1"), ("q2", "r2", "id2")]
+            result = vs.batch_add_conversations(convos)
+            assert result == 2
+    
+    def test_vector_search_cache_cleared_on_add(self):
+        """VectorSearch clears cache after adding with fallback."""
+        with patch.dict(os.environ, {'AETHERIUS_USE_CHROMADB': 'false'}):
+            import importlib
+            import jarvis.compat as compat
+            importlib.reload(compat)
+            
+            from jarvis.classes.vector_search import VectorSearch
+            vs = VectorSearch()
+            vs.add_conversation("test query", "test reply")
+            cache_info = vs.search_cached.cache_info()
+            assert cache_info.currsize == 0

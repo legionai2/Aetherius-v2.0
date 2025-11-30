@@ -167,6 +167,7 @@ class VectorSearch:
         if self.sqlite_fallback:
             try:
                 self.sqlite_fallback.add(conversation_id, document, query, reply)
+                self.search_cached.cache_clear()
                 return True
             except Exception as e:
                 print(f"Error adding to SQLite: {e}")
@@ -202,6 +203,20 @@ class VectorSearch:
         Returns:
             Number of successfully added conversations
         """
+        # SQLite fallback path
+        if self.sqlite_fallback:
+            try:
+                for query, reply, conv_id in conversations:
+                    if not conv_id:
+                        conv_id = str(datetime.now().timestamp())
+                    document = f"User: {query}\nAssistant: {reply}"
+                    self.sqlite_fallback.add(conv_id, document, query, reply)
+                self.search_cached.cache_clear()
+                return len(conversations)
+            except Exception as e:
+                print(f"Error batch adding to SQLite: {e}")
+                return 0
+        
         if not self.collection:
             return 0
         
@@ -229,9 +244,7 @@ class VectorSearch:
                 metadatas=metadatas
             )
             
-            # Clear cache on batch additions
             self.search_cached.cache_clear()
-            
             return len(conversations)
         
         except Exception as e:
