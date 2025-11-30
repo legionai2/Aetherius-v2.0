@@ -37,6 +37,12 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-11-30: **MARKET POSITIONING - Personal vs Enterprise Tracks**
+  - README: Refined mission "Privacy-First AI for Developers"
+  - Added AETHERIUS_TRACK flag (personal/enterprise)
+  - compat.py: get_track(), is_enterprise(), is_personal(), get_track_features()
+  - test_tracks.py: 6 tests for track selection and features
+  - SETUP.md: Track Selection section with comparison table
 - 2025-11-30: **69% TEST COVERAGE ACHIEVED**
   - **test_behavioral_deep.py**: 75 new deep behavioral tests
   - handlers.py: 1% → 73% coverage (command routing, philosophy, error paths)
