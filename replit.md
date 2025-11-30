@@ -63,6 +63,13 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
   - Tests cover 17 previously 0% modules (audit, auth, i18n, iot, monitoring, plugin_manager, privacy, etc.)
   - Coverage improved to 32%+ overall with 215 passing tests
   - All tests use proper mocking for CI compatibility
+- 2025-11-30: **COVERAGE 60% TARGET**
+  - Added test_coverage_60_target.py with 36 new tests
+  - Tests cover high-impact modules: handlers.py (10%→17%), storage.py (→62%), save_manager.py (→54%)
+  - Total: 251 passing tests across all suites
+  - Handlers: Philosophy commands, task/notes/timer/weather/habit routing
+  - Storage: ConnectionPool, StorageManager CRUD operations
+  - SaveManager: Thread-safe operations, encryption, callbacks
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).

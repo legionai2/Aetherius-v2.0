@@ -100,11 +100,12 @@ class TestHandlersMainCommand:
     def test_task_add_command(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['tasks'].add_task.return_value = "Task added"
+        kwargs['tasks'].add_task.return_value = "Task added successfully"
         aura = Mock()
-        aura.suggest_refinement.return_value = "Task added"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("todo add buy milk", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['tasks'].add_task.assert_called()
+        assert result == "Task added successfully"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -114,11 +115,12 @@ class TestHandlersMainCommand:
     def test_task_done_command(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['tasks'].complete_task.return_value = "Task completed"
+        kwargs['tasks'].complete_task.return_value = "Task 1 completed"
         aura = Mock()
-        aura.suggest_refinement.return_value = "Task completed"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("todo done 1", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['tasks'].complete_task.assert_called_with(1)
+        assert result == "Task 1 completed"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -128,11 +130,12 @@ class TestHandlersMainCommand:
     def test_notes_list_command(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['notes'].list_notes.return_value = "No notes"
+        kwargs['notes'].list_notes.return_value = "You have 3 notes"
         aura = Mock()
-        aura.suggest_refinement.return_value = "No notes"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("notes", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['notes'].list_notes.assert_called()
+        assert result == "You have 3 notes"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -142,11 +145,12 @@ class TestHandlersMainCommand:
     def test_timer_pomodoro(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['timer'].pomodoro.return_value = "Pomodoro started"
+        kwargs['timer'].pomodoro.return_value = "Pomodoro started: 25 minutes"
         aura = Mock()
-        aura.suggest_refinement.return_value = "Pomodoro started"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("pomodoro", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['timer'].pomodoro.assert_called()
+        assert result == "Pomodoro started: 25 minutes"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -156,11 +160,12 @@ class TestHandlersMainCommand:
     def test_weather_forecast(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['weather'].get_forecast.return_value = "Sunny tomorrow"
+        kwargs['weather'].get_forecast.return_value = "Tomorrow: Sunny, 75F"
         aura = Mock()
-        aura.suggest_refinement.return_value = "Sunny tomorrow"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("weather forecast", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['weather'].get_forecast.assert_called()
+        assert result == "Tomorrow: Sunny, 75F"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -170,11 +175,12 @@ class TestHandlersMainCommand:
     def test_habit_add(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['habits'].add_habit.return_value = "Habit added"
+        kwargs['habits'].add_habit.return_value = "Habit 'exercise' added"
         aura = Mock()
-        aura.suggest_refinement.return_value = "Habit added"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("habit add exercise", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['habits'].add_habit.assert_called()
+        assert result == "Habit 'exercise' added"
     
     @patch('jarvis.handlers.is_simple_mode', return_value=False)
     @patch('jarvis.handlers.check_first_run', return_value=None)
@@ -184,11 +190,12 @@ class TestHandlersMainCommand:
     def test_briefing_quick(self, *mocks):
         from jarvis.handlers import handle_command
         kwargs = self._mock_kwargs()
-        kwargs['briefing'].quick_briefing.return_value = "Quick briefing"
+        kwargs['briefing'].quick_briefing.return_value = "Good morning! Today's briefing..."
         aura = Mock()
-        aura.suggest_refinement.return_value = "Quick briefing"
+        aura.suggest_refinement.side_effect = lambda x, *a, **k: x
         result = handle_command("quick briefing", aura, Mock(), Mock(), Mock(), Mock(), **kwargs)
         kwargs['briefing'].quick_briefing.assert_called()
+        assert result == "Good morning! Today's briefing..."
 
 
 class TestConnectionPool:

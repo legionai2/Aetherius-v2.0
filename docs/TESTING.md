@@ -94,6 +94,15 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 - ooda_resolve_package installed/offline
 - get_install_hint cryptography
 
+### 60% Target Tests (`tests/test_coverage_60_target.py`)
+36 tests targeting high-impact modules (handlers.py, storage.py, save_manager.py):
+- **HandlersPhilosophyCommand** (7 tests): quote, morning/evening prompts, reflect with/without text, general help, non-philosophy returns None
+- **HandlersMainCommand** (7 tests): task add/done, notes list, timer pomodoro, weather forecast, habit add, briefing quick (all with proper mocking)
+- **ConnectionPool** (5 tests): init, get_connection, execute, executemany, close_all
+- **StorageManager** (8 tests): init, add_conversation, add_conversation_with_metadata, add_tool_call, get_stats, set/get_preference, get_preference_default
+- **SaveManagerCore** (7 tests): init, set/get, delete, get_all, force_save, on_save_callback, is_running
+- **SaveManagerHelpers** (2 tests): auto_save helper, get_save_manager singleton
+
 ### Final Coverage Push Tests (`tests/test_coverage_final_push.py`)
 48 tests targeting 0% and low-coverage modules:
 - **BlockchainAudit**: init, log_action, chain verification
