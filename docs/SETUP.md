@@ -109,6 +109,25 @@ auto_save("quick_note", "saved value")
 value = auto_load("quick_note")
 ```
 
+### Threading Architecture
+The auto-save system uses Python's `threading` module for non-blocking background saves:
+
+- **Daemon Thread**: Background thread (`threading.Thread(daemon=True)`) runs save loop
+- **Thread-Safe Locks**: All data access protected by `threading.Lock()`
+- **Stop Event**: Clean shutdown via `threading.Event()` signaling
+- **Low Overhead**: Saves only when dirty flag is set (no redundant writes)
+
+```python
+from jarvis.classes.save_manager import get_save_manager
+
+mgr = get_save_manager()
+mgr.start()  # Starts background thread
+
+mgr.set("notes", ["item1", "item2"])  # Thread-safe write
+
+mgr.stop()  # Clean shutdown, final save, releases lock
+```
+
 ### Crash Recovery
 On startup, Aetherius checks for crashes via lock file detection:
 ```python
