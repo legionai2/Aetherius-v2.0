@@ -164,6 +164,28 @@ new_key, re_encrypted_data = key_rotate(old_encrypted_data)
 
 ---
 
+## 🔍 Vulnerability Scanning
+
+### Dependabot (GitHub)
+Automated dependency scanning is configured in `.github/dependabot.yml`:
+- **pip packages**: Weekly scans for Python dependencies
+- **GitHub Actions**: Weekly scans for CI/CD workflows
+- Auto-creates PRs for security updates
+
+### Manual Scanning
+```bash
+pip-audit                     # Python dependency audit
+safety check                  # Check against safety DB
+bandit -r jarvis/             # Static security analysis
+```
+
+### Pre-Deployment Checklist
+- [ ] Run `pip-audit` with no high/critical findings
+- [ ] Verify dependabot PRs are merged
+- [ ] Check SECURITY.md is current
+
+---
+
 ## 🎯 Security Score: 9/10
 
 **Strengths:**
