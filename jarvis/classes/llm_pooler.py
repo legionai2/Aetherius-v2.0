@@ -1,10 +1,13 @@
 """LLM Pooler - Multi-LLM feedback aggregation for Aetherius v2.0 with OODA error handling."""
 
 import os
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import requests
 from datetime import datetime
+from typing import List, Dict, Optional
 from ..logger import get_logger, ooda_retry, safe_execute
+from ..cache import memoize
 
 logger = get_logger(__name__)
 
@@ -90,3 +93,82 @@ def pool_llms(prompt: str, providers: list = None) -> dict:
                "failed": sum(1 for r in results if r.get("error")), "timestamp": datetime.now().isoformat()}
     logger.info(f"LLM Pooler: {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
     return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
+
+
+async def _call_llm_async(name: str, prompt: str) -> dict:
+    """Async wrapper for LLM calls using asyncio.to_thread."""
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(None, _call_llm, name, prompt)
+
+
+async def pool_llms_async(prompt: str, providers: List[str] = None) -> dict:
+    """
+    Async version of pool_llms using asyncio.gather for concurrent requests.
+    Falls back to sync version if event loop issues.
+    
+    Args:
+        prompt: The query to send to LLMs
+        providers: List of provider names (defaults to all with API keys)
+        
+    Returns:
+        dict: Aggregated responses with rankings and metrics
+    """
+    if providers is None:
+        providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
+    
+    if not providers:
+        logger.info("[OODA:OBSERVE] No LLM API keys configured - operating offline")
+        return {"error": "No LLM API keys configured", "responses": [], "offline": True}
+    
+    start = datetime.now()
+    
+    try:
+        tasks = [_call_llm_async(p, prompt) for p in providers]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        processed = []
+        for i, r in enumerate(results):
+            if isinstance(r, Exception):
+                processed.append({"provider": providers[i], "error": str(r), "response": None})
+            else:
+                processed.append(r)
+        
+        for r in processed:
+            r["score"] = _score_response(r)
+        
+        ranked = sorted(processed, key=lambda x: x["score"], reverse=True)
+        
+    except Exception as e:
+        logger.warning(f"[ASYNC] Falling back to sync: {e}")
+        return pool_llms(prompt, providers)
+    
+    metrics = {
+        "total_time_ms": (datetime.now() - start).total_seconds() * 1000,
+        "successful": sum(1 for r in processed if r.get("response")),
+        "failed": sum(1 for r in processed if r.get("error")),
+        "timestamp": datetime.now().isoformat(),
+        "async": True
+    }
+    
+    logger.info(f"LLM Pooler (async): {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
+    return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
+
+
+def run_pool_async(prompt: str, providers: List[str] = None) -> dict:
+    """
+    Helper to run async pool from sync code.
+    
+    Args:
+        prompt: The query to send
+        providers: Optional list of provider names
+        
+    Returns:
+        dict: Aggregated responses
+    """
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            return pool_llms(prompt, providers)
+        return loop.run_until_complete(pool_llms_async(prompt, providers))
+    except RuntimeError:
+        return asyncio.run(pool_llms_async(prompt, providers))

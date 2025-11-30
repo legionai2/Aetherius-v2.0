@@ -37,15 +37,13 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
-- 2025-11-30: **TEST SUITE EXPANSION - 522 TESTS PASSING (37% coverage)**
-  - test_overall_coverage.py: 68 tests for low-coverage modules
-  - test_coverage_gaps.py: 138 tests for handlers, vector_search, plugin_manager
-  - test_coverage_60.py: 60 tests for tasks/voice/privacy/proactive/summarizer/websearch
-  - test_high_coverage.py: 100 tests for shell_handler, tasks, notes, habits, philosophy
-  - test_boost_coverage.py: 89 tests for comprehensive module coverage
-  - test_behavior_coverage.py: 67 behavior-driven tests for handlers, shell security, privacy dashboard, auth RBAC
-  - Key coverage gains: privacy_dashboard.py (79%), handlers.py (6%), shell_handler.py (security testing)
-  - Target: 60%+ coverage (23 more percentage points needed)
+- 2025-11-30: **PERFORMANCE OPTIMIZATIONS IMPLEMENTED**
+  - **cache.py**: In-memory (lru_cache with TTL) and disk-based (SQLite) caching
+  - **llm_pooler.py**: Async I/O with asyncio.gather for concurrent LLM queries
+  - **dev_tools.py**: Profiling decorator with AETHERIUS_PROFILE flag
+  - **system/gpu.py**: GPU detection (CUDA/MPS) with CPU fallback
+  - **test_performance_optimizations.py**: 35 tests for all optimizations
+  - Total: 555+ passing tests, 38% coverage
 
 ## External Dependencies
 -   **requests**: HTTP client for API interactions (Grok, Open-Meteo, GitHub).
