@@ -9,25 +9,22 @@ services:
     ports:
       - "5000:5000"
     environment:
-      # AI Configuration (choose one)
       - XAI_API_KEY=${XAI_API_KEY:-}
       - USE_OLLAMA=${USE_OLLAMA:-false}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.1:8b}
       - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
-      
-      # Authentication
       - JARVIS_USERNAME=${JARVIS_USERNAME:-admin}
-      - JARVIS_PASSWORD=${JARVIS_PASSWORD:-changeme}
-      
-      # Application Settings
       - FLASK_ENV=${FLASK_ENV:-production}
-      - SECRET_KEY=${SECRET_KEY:-change-this-to-random-secret-key}
       - OFFLINE_MODE=${OFFLINE_MODE:-false}
-    
+      - AETHERIUS_KEY_ROTATE=${AETHERIUS_KEY_ROTATE:-monthly}
+      - SECRET_KEY_FILE=/run/secrets/flask_secret
+      - MASTER_KEY_FILE=/run/secrets/master_key
+    secrets:
+      - flask_secret
+      - master_key
+      - jarvis_password
     volumes:
-      # Persist encrypted data
       - ./data:/app/data
-      # Persist logs
       - ./logs:/app/logs
     
     restart: unless-stopped
@@ -71,3 +68,11 @@ networks:
 volumes:
   ollama-data:
     driver: local
+
+secrets:
+  flask_secret:
+    file: ./secrets/flask_secret.txt
+  master_key:
+    file: ./secrets/master_key.txt
+  jarvis_password:
+    file: ./secrets/jarvis_password.txt
