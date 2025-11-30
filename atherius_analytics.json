@@ -1,140 +1,5 @@
 [
   {
-    "timestamp": "2025-11-30T14:38:32.394321",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.394882",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.395371",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.395759",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.396148",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.396543",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.396946",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.397579",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.398284",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.398814",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.399373",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.399936",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.402249",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.402878",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.403550",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.404241",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.404900",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.405627",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.406371",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.407156",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.408020",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.414235",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.415504",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.416821",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.446800",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.450692",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-11-30T14:38:32.459136",
-    "type": "task_added",
-    "data": {}
-  },
-  {
     "timestamp": "2025-11-30T14:38:32.490935",
     "type": "task_added",
     "data": {}
@@ -4670,5 +4535,890 @@
     "timestamp": "2025-11-30T18:51:45.007156",
     "type": "timer_started",
     "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:49.847775",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:49.880868",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:49.915604",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:49.948579",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:49.974260",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.010533",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.044447",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.069283",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.096314",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.166852",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.197931",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.224070",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.250342",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.281632",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.347702",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.401993",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.436002",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.469257",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.509245",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.556092",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.585101",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.608249",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.640006",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.665823",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.699553",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.734737",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.765437",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.794738",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.822643",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.852571",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.886355",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.918678",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.952018",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:50.994552",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.025919",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.745439",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.776564",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.835843",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.866033",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.889577",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.917618",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.953107",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:51.992943",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.016807",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.041239",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.076924",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.101176",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.128269",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.166813",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:58:52.191748",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.414896",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.445435",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.477765",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.505337",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.532135",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.556630",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.585245",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.609370",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.635534",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.712128",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.752366",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.801578",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.836530",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.900374",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.929948",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:35.957998",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.000563",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.034332",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.057214",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.082311",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.112850",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.146898",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.180673",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.211982",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.261319",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.297106",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.369748",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.400039",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.425510",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.456341",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.519095",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.551107",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.589533",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.616995",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:36.652694",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.212215",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.233436",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.264285",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.290601",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.334504",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.368446",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.481053",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.519516",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.549134",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.607875",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.651936",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.678130",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.702645",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.729461",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:00:37.753309",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:07.424863",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.138131",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.167893",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.200133",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.242277",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.313152",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.349678",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.394130",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.454884",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.511748",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.606434",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.647738",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.709096",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.755087",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.830798",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.888057",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.922257",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:31.959296",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.002025",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.029924",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.060163",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.086877",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.152593",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.176191",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.205165",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.234322",
+    "type": "philosophy_quote",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.262022",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.293048",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.325454",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.372225",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.403301",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.422030",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.443425",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.467184",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.498025",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:32.520180",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.793246",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.815818",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.857230",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.889736",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.920043",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.954019",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:33.992847",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.027528",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.067540",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.108654",
+    "type": "habit_logged",
+    "data": {
+      "hour": 8
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.151262",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.213599",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.281880",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.356093",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:03:34.411426",
+    "type": "timer_started",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:03.981396",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.085367",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.126363",
+    "type": "test_event",
+    "data": {
+      "key": "value2"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.177476",
+    "type": "habit_logged",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.214859",
+    "type": "habit_logged",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.281713",
+    "type": "habit_logged",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.324061",
+    "type": "habit_logged",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.377805",
+    "type": "habit_logged",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.418060",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.442369",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.477640",
+    "type": "task_added",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T19:04:08.527627",
+    "type": "test",
+    "data": {
+      "data": 123
+    }
   }
 ]
