@@ -48,6 +48,37 @@ ok, msg = setup.ooda_resolve("git")
 print(msg)  # Shows platform-specific install command
 ```
 
+## Track Selection
+
+Aetherius supports two deployment tracks: **Personal** (default) and **Enterprise**.
+
+### Personal Track (Default)
+```bash
+export AETHERIUS_TRACK=personal
+```
+- Single-user mode with full encryption
+- Basic audit logging
+- All 9 productivity tools + offline AI
+- Ideal for: Solo developers, personal projects
+
+### Enterprise Track
+```bash
+export AETHERIUS_TRACK=enterprise
+```
+- Role-based access control (RBAC)
+- Full audit logging with compliance
+- SaaS deployment support
+- Team workspaces
+- Ideal for: Teams, organizations, SaaS deployments
+
+### Track Feature Comparison
+| Feature | Personal | Enterprise |
+|---------|----------|------------|
+| Encryption | ✓ | ✓ |
+| Single-user | ✓ | - |
+| RBAC | - | ✓ |
+| Team workspaces | - | ✓ |
+
 ## Required Tools
 - Python 3.11+
 - pip
