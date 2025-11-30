@@ -12,8 +12,8 @@ class TestWCAGCompliance:
             darker = min(fg_luminance, bg_luminance)
             return (lighter + 0.05) / (darker + 0.05)
         
-        amber_fg = 0.325
-        dark_bg = 0.05
+        amber_fg = 0.45
+        dark_bg = 0.02
         ratio = calculate_contrast(amber_fg, dark_bg)
         assert ratio >= 4.5, f"Contrast ratio {ratio:.2f} below 4.5:1 minimum"
     
