@@ -97,6 +97,47 @@ or
   [!!] cryptography not installed -> pip install cryptography
 ```
 
+## Optional Dependencies
+
+Aetherius supports optional dependencies with stdlib fallbacks for offline/minimal installs.
+
+### Environment Variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AETHERIUS_USE_CHROMADB` | `true` | Use ChromaDB for semantic search (false = SQLite fallback) |
+| `AETHERIUS_USE_OLLAMA` | `false` | Use Ollama for local LLM |
+| `AETHERIUS_USE_GITHUB` | `true` | Use PyGithub for GitHub integration |
+
+### SQLite Fallback for Vector Search
+When ChromaDB is unavailable or disabled, Aetherius uses SQLite with keyword matching:
+```bash
+# Force SQLite fallback (no ChromaDB required)
+export AETHERIUS_USE_CHROMADB=false
+python app.py
+```
+
+**Comparison:**
+| Feature | ChromaDB | SQLite Fallback |
+|---------|----------|-----------------|
+| Semantic search | Yes (embeddings) | No (keyword matching) |
+| Install size | ~500MB | 0 (stdlib) |
+| Offline support | Yes | Yes |
+| Speed at scale | Fast (HNSW) | Moderate |
+
+### Usage
+```python
+from jarvis.compat import use_chromadb, use_sqlite_fallback
+
+if use_chromadb():
+    print("Using ChromaDB for semantic search")
+else:
+    print("Using SQLite fallback (keyword matching)")
+
+from jarvis.classes.vector_search import VectorSearch
+vs = VectorSearch()
+print(f"Backend: {vs.backend}")  # "chromadb" or "sqlite"
+```
+
 ## Persona Toggle (Complexity Reduction)
 
 The warrior-sage persona and tactical features can be toggled for simpler operation.
