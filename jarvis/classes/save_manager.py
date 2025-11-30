@@ -26,14 +26,11 @@ BACKUP_EXT = ".autosave"
 
 
 def _get_save_key() -> bytes:
-    """Get or create Fernet key for encrypted saves."""
-    key_file = DATA_DIR / ".save_key"
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    if key_file.exists():
-        return key_file.read_bytes()
-    key = Fernet.generate_key()
-    key_file.write_bytes(key)
-    os.chmod(key_file, 0o600)
+    """Get or create Fernet key for encrypted saves (via KeyManager)."""
+    from .key_manager import key_get_or_create, key_needs_rotation, key_rotate
+    key = key_get_or_create()
+    if key_needs_rotation():
+        key, _ = key_rotate()
     return key
 
 
