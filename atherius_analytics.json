@@ -4109,5 +4109,26 @@
     "timestamp": "2025-11-30T18:29:54.603330",
     "type": "timer_started",
     "data": {}
+  },
+  {
+    "timestamp": "2025-11-30T18:35:46.212993",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:37:11.963461",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
+  },
+  {
+    "timestamp": "2025-11-30T18:40:13.873838",
+    "type": "test_event",
+    "data": {
+      "key": "value"
+    }
   }
 ]
