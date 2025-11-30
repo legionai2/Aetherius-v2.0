@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-93%2F93-brightgreen.svg)](docs/TESTING.md)
-[![Coverage](https://img.shields.io/badge/Coverage-83%25_auto__setup-blue.svg)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-111%2F112-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-13%25-blue.svg)](docs/TESTING.md)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 
 ---
@@ -53,6 +53,27 @@
 - **Tactical Resolution** - OODA-based issue handling with GREEN/AMBER/RED status reports
 - **Offline Mode** - Skips network operations when disconnected
 - **Usage:** Set `AUTO_SETUP=1` and run `./install.sh`
+
+### Multiprocessing for CPU Tasks
+- **Shared CPU Pool** - ProcessPoolExecutor with max 4 workers for efficient resource usage
+- **Vision OCR** - Image text extraction runs in separate process (30s timeout)
+- **Parallel Notes Search** - TF-IDF scoring parallelized for 50+ notes
+- **Batch Vector Search** - Similarity computation for 100+ documents
+- **Graceful Fallback** - PoolError triggers sequential processing on failures
+- **Privacy Safe** - Encrypted data decrypted in main process before worker submission
+
+### Auto-Save & Crash Recovery
+- **Background Save Thread** - Automatic saves every 5 minutes (configurable)
+- **Fernet Encryption** - All saves encrypted with AES-128-CBC
+- **OODA Retry** - Exponential backoff for reliable saves
+- **Crash Recovery** - Lock file detection, backup rotation (3 backups), user confirmation
+- **Environment Variables** - `AETHERIUS_AUTO_SAVE`, `AETHERIUS_AUTO_SAVE_INTERVAL`
+
+### Enhanced Error Handling
+- **Encrypted Logger** - Privacy-first encrypted log files
+- **OODA Retry Decorator** - `@ooda_retry` with exponential backoff
+- **Safe Execute Wrapper** - Returns `(success, result_or_error)` tuples
+- **Log Levels** - `AETHERIUS_LOG_LEVEL` env var (DEBUG/INFO/WARNING/ERROR)
 
 ---
 
@@ -170,6 +191,10 @@ walk                        # Interactive tutorial
 | `AETHERIUS_SIMPLE_MODE` | true | Simplified UI mode |
 | `AETHERIUS_COMPAT_MODE` | false | v1.x compatibility |
 | `AETHERIUS_FORMALITY` | balanced | casual/balanced/formal |
+| `AETHERIUS_AUTO_SAVE` | true | Enable auto-save feature |
+| `AETHERIUS_AUTO_SAVE_INTERVAL` | 300 | Auto-save interval (seconds) |
+| `AETHERIUS_LOG_LEVEL` | INFO | Logging level (DEBUG/INFO/WARNING/ERROR) |
+| `AETHERIUS_CPU_TIMEOUT` | 30 | CPU task timeout (seconds) |
 
 > **Migration Note:** `JARVIS_USERNAME` and `JARVIS_PASSWORD` are deprecated. See [UPGRADE.md](docs/UPGRADE.md).
 
@@ -186,7 +211,8 @@ walk                        # Interactive tutorial
 | Storage | Encrypted SQLite/JSON |
 | UI (CLI) | Rich + Textual |
 | UI (Web) | PWA + Service Worker |
-| Testing | pytest (93 tests) |
+| Multiprocessing | ProcessPoolExecutor |
+| Testing | pytest (111+ tests) |
 
 ---
 
@@ -200,12 +226,15 @@ pytest tests/ -v
 pytest tests/ --cov=jarvis --cov-report=html
 
 # Run specific suites
+pytest tests/test_multiprocessing.py -v    # 18 CPU pool tests
+pytest tests/test_auto_save.py -v          # 21 auto-save tests
+pytest tests/test_error_handling.py -v     # 18 logger/retry tests
 pytest tests/test_high_priority_integration.py -v
 pytest tests/test_tactics.py -v
 pytest tests/test_cross_platform.py -v
 ```
 
-**Current Coverage:** 83% (auto_setup) | **Target:** 60%+
+**Test Suites:** 111+ tests across 15 test files | **Target:** 60%+ coverage
 
 ---
 
