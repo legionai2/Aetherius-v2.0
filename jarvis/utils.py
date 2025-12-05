@@ -26,7 +26,8 @@ OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 GROK_MODEL = os.getenv("GROK_MODEL", "grok-4")  # Default to Grok 4
 
 # User configuration (Step 1: Dynamic User Addressing)
-AETHERIUS_USERNAME = os.getenv("AETHERIUS_USERNAME", "")
+# Support both new and legacy env var names
+AETHERIUS_USERNAME = os.getenv("AETHERIUS_USERNAME") or os.getenv("JARVIS_USERNAME", "")
 AETHERIUS_LOCATION = os.getenv("AETHERIUS_LOCATION", "")
 AETHERIUS_FORMALITY = os.getenv("AETHERIUS_FORMALITY", "balanced")  # casual, balanced, formal
 
@@ -297,6 +298,9 @@ def ask_grok(message, offline_mode=False):
     memory = load_memory()
     p = memory["profile"]
     
+    # Always use current username from environment (not stored profile)
+    current_username = AETHERIUS_USERNAME if AETHERIUS_USERNAME else p.get('name', 'User')
+    
     # Aetherius persona: Marcus Aurelius-Musashi fusion (Stoic warrior-sage)
     formality = AETHERIUS_FORMALITY.lower()
     
@@ -315,7 +319,7 @@ def ask_grok(message, offline_mode=False):
 
 CORE: Direct speech, no fluff. Obstacles become the way. Every word has purpose.
 STYLE: {style_instruction}
-USER: {p['name']} | {p['location']} | Interests: {hobbies_str}
+USER: {current_username} | {p.get('location', 'Unknown')} | Interests: {hobbies_str}
 
 Keep responses concise (2-4 sentences unless detail requested). Lead with insight, end with action."""
 
