@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-1500+-brightgreen.svg)](docs/TESTING.md)
-[![Coverage](https://img.shields.io/badge/Coverage-69%25-brightgreen.svg)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-618_passing-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-44%25-yellow.svg)](docs/TESTING.md)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 
 ---
@@ -39,10 +39,11 @@
 
 ## What's New in v2.0
 
-### 69% Test Coverage
-- **1500+ Passing Tests** across 15+ test suites
+### 44% Test Coverage
+- **618 Passing Tests** across 59 test files
 - **Deep Behavioral Testing** - Command routing, shell security, vector search
-- **Module Coverage** - handlers.py (73%), shell_handler.py (85%), vector_search.py (92%)
+- **Module Coverage** - handlers.py (73%), storage.py (70%), encryption_lib.py (76%)
+- **High Coverage Modules** - plugin_manager (100%), tasks (94%), compat (92%), voice (91%)
 - **Proper Mocking** - ChromaDB, AURA, external APIs isolated
 
 ### Performance Optimizations
@@ -263,7 +264,7 @@ walk                        # Interactive tutorial
 | UI (Web) | PWA + Service Worker |
 | Multiprocessing | ProcessPoolExecutor |
 | Vector Search | ChromaDB (optional) |
-| Testing | pytest (1500+ tests, 69% coverage) |
+| Testing | pytest (618 tests, 44% coverage) |
 
 ---
 
@@ -289,15 +290,27 @@ pytest tests/test_cross_platform.py -v
 
 ### Coverage by Module
 
-| Module | Coverage |
-|--------|----------|
-| handlers.py | 73% |
-| shell_handler.py | 85% |
-| vector_search.py | 92% |
-| compat.py | 100% |
-| **Overall** | **69%** |
+| Module | Coverage | Status |
+|--------|----------|--------|
+| plugin_manager.py | 100% | Excellent |
+| tasks.py | 94% | Excellent |
+| compat.py | 92% | Excellent |
+| voice.py | 91% | Excellent |
+| privacy.py | 86% | Good |
+| encryption_lib.py | 76% | Good |
+| summarizer.py | 76% | Good |
+| handlers.py | 73% | Good |
+| storage.py | 70% | Good |
+| logger.py | 70% | Good |
+| utils.py | 69% | Moderate |
+| workflow.py | 66% | Moderate |
+| vector_search.py | 61% | Moderate |
+| reasoning_manager.py | 61% | Moderate |
+| shell_handler.py | 60% | Moderate |
+| save_manager.py | 53% | Moderate |
+| **Overall** | **44%** | In Progress |
 
-**Test Suites:** 1500+ tests across 15+ test files | **Target:** 60%+ (achieved)
+**Test Suites:** 618 passing tests across 59 test files | **Target:** 60%
 
 ---
 
@@ -310,7 +323,7 @@ pytest tests/test_cross_platform.py -v
 - AI productivity methods
 - Backward compatibility
 - Cross-platform auto-setup
-- 69% test coverage
+- 44% test coverage (618 tests)
 
 ### v2.1 (Planned)
 - Plugin marketplace
