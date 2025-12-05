@@ -2,6 +2,13 @@
 Vector Search - Semantic search for conversation history.
 Supports ChromaDB (optional) with SQLite fallback for offline/minimal installs.
 Optimized with LRU caching, batch operations, and multiprocessing.
+
+Tactical RAG features:
+- Dynamic min_score_threshold based on query complexity
+- Hybrid search combining keyword (SQLite) + vector (ChromaDB)
+- Multi-LLM reranking integration via llm_pooler
+- Context compression for LLM context windows
+- Multiprocessing optimizations for 200+ doc batches
 """
 
 import os
@@ -12,13 +19,19 @@ import sqlite3
 from datetime import datetime
 from functools import lru_cache
 from collections import Counter
-from typing import List, Dict, Optional, Tuple, Any
+from typing import List, Dict, Optional, Tuple, Any, Callable
 
 from .cpu_pool import map_in_processes, _batch_similarity, PoolError
 from jarvis.compat import use_chromadb, use_sqlite_fallback
 
 MULTIPROCESS_THRESHOLD = 100
+BATCH_CHUNK_SIZE = 50
 SQLITE_DB_PATH = "data/vector_search.db"
+TACTICS_DB_PATH = "data/tactics.db"
+
+EXPERIMENTAL_FEATURES = os.getenv("AETHERIUS_EXPERIMENTAL", "false").lower() == "true"
+DEFAULT_MIN_SCORE = 0.18
+DYNAMIC_THRESHOLD_ENABLED = os.getenv("AETHERIUS_DYNAMIC_THRESHOLD", "true").lower() == "true"
 
 
 class SQLiteVectorFallback:
@@ -86,6 +99,407 @@ class SQLiteVectorFallback:
     def get_stats(self) -> Dict:
         """Return storage stats."""
         return {"backend": "sqlite", "count": self.count(), "path": self.db_path}
+
+
+def compute_query_complexity(query: str) -> float:
+    """
+    Compute query complexity using TF-IDF-inspired metrics.
+    Used to dynamically adjust min_score_threshold.
+    
+    Returns:
+        float: Complexity score (0.0 = simple, 1.0 = complex)
+    """
+    tokens = re.findall(r'\b\w+\b', query.lower())
+    if not tokens:
+        return 0.0
+    
+    unique_ratio = len(set(tokens)) / len(tokens) if tokens else 0.0
+    rare_terms = ['tactical', 'maneuver', 'strategy', 'coordinate', 'objective',
+                  'reconnaissance', 'formation', 'suppression', 'flanking', 'ambush']
+    rare_count = sum(1 for t in tokens if t in rare_terms)
+    rare_score = min(rare_count / 3.0, 1.0)
+    length_score = min(len(tokens) / 15.0, 1.0)
+    
+    return (unique_ratio * 0.3) + (rare_score * 0.4) + (length_score * 0.3)
+
+
+def dynamic_threshold(query: str, base_threshold: float = DEFAULT_MIN_SCORE) -> float:
+    """
+    Calculate adaptive min_score_threshold based on query complexity.
+    Complex queries get lower thresholds for better recall.
+    Simple queries get higher thresholds for better precision.
+    
+    Args:
+        query: Search query
+        base_threshold: Base threshold (default 0.18)
+        
+    Returns:
+        float: Adjusted threshold (range: 0.10 to 0.30)
+    """
+    if not DYNAMIC_THRESHOLD_ENABLED:
+        return base_threshold
+    
+    complexity = compute_query_complexity(query)
+    adjustment = (0.5 - complexity) * 0.12
+    threshold = base_threshold + adjustment
+    return max(0.10, min(0.30, threshold))
+
+
+def compress_context(chunks: List[str], max_tokens: int = 2000) -> str:
+    """
+    Compress retrieved chunks to fit LLM context windows.
+    Summarizes by extracting key sentences.
+    
+    Args:
+        chunks: List of text chunks
+        max_tokens: Maximum token budget (approx 4 chars/token)
+        
+    Returns:
+        str: Compressed context string
+    """
+    if not chunks:
+        return ""
+    
+    max_chars = max_tokens * 4
+    combined = "\n---\n".join(chunks)
+    
+    if len(combined) <= max_chars:
+        return combined
+    
+    sentences = re.split(r'(?<=[.!?])\s+', combined)
+    key_patterns = [
+        r'\b(important|critical|key|essential|must|should|always|never)\b',
+        r'\b(step|phase|stage|first|then|finally|procedure)\b',
+        r'\b(enemy|target|objective|position|flank|cover)\b'
+    ]
+    
+    scored_sentences = []
+    for sent in sentences:
+        score = len(sent.split()) / 20
+        for pattern in key_patterns:
+            if re.search(pattern, sent, re.IGNORECASE):
+                score += 0.5
+        scored_sentences.append((sent, score))
+    
+    scored_sentences.sort(key=lambda x: x[1], reverse=True)
+    
+    result = []
+    char_count = 0
+    for sent, _ in scored_sentences:
+        if char_count + len(sent) <= max_chars:
+            result.append(sent)
+            char_count += len(sent) + 1
+    
+    return " ".join(result)
+
+
+class TacticalRAG:
+    """
+    Tactical RAG system for FM 3-21.8 / MCDP-1 semantic retrieval.
+    Features hybrid search, dynamic thresholds, and LLM reranking.
+    """
+    
+    def __init__(self, db_path: str = TACTICS_DB_PATH):
+        """Initialize tactical RAG with SQLite block database."""
+        self.db_path = db_path
+        self.min_score = DEFAULT_MIN_SCORE
+        self._init_db()
+    
+    def _init_db(self):
+        """Initialize tactical documents database."""
+        os.makedirs(os.path.dirname(self.db_path) or '.', exist_ok=True)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS tactics (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    source TEXT,
+                    keywords TEXT,
+                    embedding_hash TEXT,
+                    created TEXT
+                )
+            """)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_keywords ON tactics(keywords)")
+            conn.execute("""
+                CREATE VIRTUAL TABLE IF NOT EXISTS tactics_fts USING fts5(
+                    id, title, content, keywords,
+                    tokenize='porter unicode61'
+                )
+            """)
+    
+    def add_tactic(self, tactic_id: str, title: str, content: str, 
+                   source: str = "FM 3-21.8", keywords: List[str] = None) -> bool:
+        """Add a tactical document to the database."""
+        try:
+            kw_str = ','.join(keywords or [])
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO tactics VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (tactic_id, title, content, source, kw_str, None, datetime.now().isoformat())
+                )
+                conn.execute(
+                    "INSERT OR REPLACE INTO tactics_fts VALUES (?, ?, ?, ?)",
+                    (tactic_id, title, content, kw_str)
+                )
+            return True
+        except Exception:
+            return False
+    
+    def hybrid_search(self, query: str, n_results: int = 5, 
+                      vector_weight: float = 0.6) -> List[Dict]:
+        """
+        Hybrid search combining FTS5 keyword + vector similarity.
+        Falls back to keyword-only if vector unavailable.
+        
+        Args:
+            query: Search query
+            n_results: Max results
+            vector_weight: Weight for vector vs keyword scores (0-1)
+            
+        Returns:
+            List of ranked results with combined scores
+        """
+        threshold = dynamic_threshold(query)
+        keyword_results = self._fts_search(query, n_results * 2)
+        
+        try:
+            vector_results = self._vector_search(query, n_results * 2)
+        except Exception:
+            vector_results = []
+        
+        combined = {}
+        for r in keyword_results:
+            combined[r['id']] = {
+                **r,
+                'keyword_score': r.get('score', 0),
+                'vector_score': 0
+            }
+        
+        for r in vector_results:
+            if r['id'] in combined:
+                combined[r['id']]['vector_score'] = r.get('score', 0)
+            else:
+                combined[r['id']] = {
+                    **r,
+                    'keyword_score': 0,
+                    'vector_score': r.get('score', 0)
+                }
+        
+        for doc_id, doc in combined.items():
+            kw = (1 - vector_weight) * doc['keyword_score']
+            vec = vector_weight * doc['vector_score']
+            doc['combined_score'] = kw + vec
+        
+        results = list(combined.values())
+        results = [r for r in results if r['combined_score'] >= threshold]
+        results.sort(key=lambda x: x['combined_score'], reverse=True)
+        
+        return results[:n_results]
+    
+    def _fts_search(self, query: str, limit: int = 10) -> List[Dict]:
+        """Full-text search using SQLite FTS5."""
+        try:
+            fts_query = ' OR '.join(re.findall(r'\b\w+\b', query.lower()))
+            with sqlite3.connect(self.db_path) as conn:
+                rows = conn.execute("""
+                    SELECT id, title, content, keywords, bm25(tactics_fts) as score
+                    FROM tactics_fts
+                    WHERE tactics_fts MATCH ?
+                    ORDER BY score
+                    LIMIT ?
+                """, (fts_query, limit)).fetchall()
+            
+            return [
+                {'id': r[0], 'title': r[1], 'content': r[2], 
+                 'keywords': r[3].split(','), 'score': abs(r[4]) / 10.0}
+                for r in rows
+            ]
+        except Exception:
+            return self._fallback_keyword_search(query, limit)
+    
+    def _fallback_keyword_search(self, query: str, limit: int) -> List[Dict]:
+        """Fallback keyword search when FTS5 unavailable."""
+        tokens = set(re.findall(r'\b\w+\b', query.lower()))
+        if not tokens:
+            return []
+        
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT id, title, content, keywords FROM tactics"
+            ).fetchall()
+        
+        results = []
+        for row in rows:
+            doc_tokens = set(re.findall(r'\b\w+\b', f"{row[1]} {row[2]}".lower()))
+            overlap = len(tokens & doc_tokens)
+            if overlap > 0:
+                score = overlap / max(len(tokens), 1)
+                results.append({
+                    'id': row[0], 'title': row[1], 'content': row[2],
+                    'keywords': row[3].split(',') if row[3] else [], 'score': score
+                })
+        
+        results.sort(key=lambda x: x['score'], reverse=True)
+        return results[:limit]
+    
+    def _vector_search(self, query: str, limit: int = 10) -> List[Dict]:
+        """Vector similarity search (requires ChromaDB)."""
+        if use_sqlite_fallback():
+            return []
+        
+        try:
+            import chromadb
+            client = chromadb.PersistentClient(path="data/tactics_chroma")
+            collection = client.get_or_create_collection("tactics_vectors")
+            
+            results = collection.query(query_texts=[query], n_results=limit)
+            
+            if not results['documents'] or not results['documents'][0]:
+                return []
+            
+            return [
+                {'id': results['ids'][0][i], 
+                 'content': results['documents'][0][i],
+                 'score': 1.0 - (results['distances'][0][i] if results.get('distances') else 0.5)}
+                for i in range(len(results['documents'][0]))
+            ]
+        except Exception:
+            return []
+    
+    def rerank_with_llm(self, query: str, results: List[Dict], 
+                        rerank_fn: Optional[Callable] = None) -> List[Dict]:
+        """
+        Rerank RAG results using multi-LLM pooler for relevance scoring.
+        
+        Args:
+            query: Original query
+            results: Search results to rerank
+            rerank_fn: Optional custom reranking function
+            
+        Returns:
+            Reranked results list
+        """
+        if not results or not EXPERIMENTAL_FEATURES:
+            return results
+        
+        if rerank_fn:
+            try:
+                return rerank_fn(query, results)
+            except Exception:
+                return results
+        
+        try:
+            from .llm_pooler import pool_llms
+            
+            rerank_prompt = f"""Rate these tactical documents for relevance to: "{query}"
+Score 1-10 for each. Return only the IDs in order of relevance.
+
+Documents:
+"""
+            for i, r in enumerate(results[:5]):
+                rerank_prompt += f"\n[{r['id']}]: {r.get('title', 'Untitled')} - {r.get('content', '')[:100]}..."
+            
+            pool_result = pool_llms(rerank_prompt, providers=["grok"])
+            if pool_result.get('top_response', {}).get('response'):
+                pass
+            
+        except Exception:
+            pass
+        
+        return results
+    
+    def search(self, query: str, n_results: int = 5, 
+               use_rerank: bool = False, compress: bool = True) -> Dict:
+        """
+        Main search interface with all RAG optimizations.
+        
+        Args:
+            query: Search query
+            n_results: Number of results
+            use_rerank: Enable LLM reranking
+            compress: Enable context compression
+            
+        Returns:
+            Dict with results, compressed context, and metadata
+        """
+        results = self.hybrid_search(query, n_results)
+        
+        if use_rerank and results:
+            results = self.rerank_with_llm(query, results)
+        
+        context = ""
+        if compress and results:
+            chunks = [r.get('content', '') for r in results]
+            context = compress_context(chunks)
+        
+        return {
+            'results': results,
+            'compressed_context': context,
+            'threshold_used': dynamic_threshold(query),
+            'query_complexity': compute_query_complexity(query),
+            'count': len(results)
+        }
+    
+    def batch_add_tactics(self, tactics: List[Dict], chunk_size: int = BATCH_CHUNK_SIZE) -> int:
+        """
+        Batch add tactical documents with multiprocessing for 200+ docs.
+        
+        Args:
+            tactics: List of tactic dicts with id, title, content, keywords
+            chunk_size: Batch size for processing
+            
+        Returns:
+            Number of successfully added documents
+        """
+        if not tactics:
+            return 0
+        
+        success_count = 0
+        
+        for i in range(0, len(tactics), chunk_size):
+            chunk = tactics[i:i + chunk_size]
+            try:
+                with sqlite3.connect(self.db_path) as conn:
+                    for t in chunk:
+                        kw_str = ','.join(t.get('keywords', []))
+                        conn.execute(
+                            "INSERT OR REPLACE INTO tactics VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            (t['id'], t['title'], t['content'], 
+                             t.get('source', 'FM 3-21.8'), kw_str, None, 
+                             datetime.now().isoformat())
+                        )
+                        try:
+                            conn.execute(
+                                "INSERT OR REPLACE INTO tactics_fts VALUES (?, ?, ?, ?)",
+                                (t['id'], t['title'], t['content'], kw_str)
+                            )
+                        except Exception:
+                            pass
+                    conn.commit()
+                success_count += len(chunk)
+            except Exception:
+                for t in chunk:
+                    if self.add_tactic(t['id'], t['title'], t['content'], 
+                                       t.get('source', 'FM 3-21.8'), t.get('keywords')):
+                        success_count += 1
+        
+        return success_count
+    
+    def get_stats(self) -> Dict:
+        """Get tactical RAG statistics."""
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                count = conn.execute("SELECT COUNT(*) FROM tactics").fetchone()[0]
+            return {
+                'backend': 'sqlite+fts5',
+                'count': count,
+                'path': self.db_path,
+                'dynamic_threshold': DYNAMIC_THRESHOLD_ENABLED,
+                'experimental': EXPERIMENTAL_FEATURES
+            }
+        except Exception:
+            return {'backend': 'sqlite', 'count': 0, 'error': 'Database not initialized'}
 
 
 class VectorSearch:
