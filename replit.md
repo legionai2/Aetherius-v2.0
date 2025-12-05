@@ -37,6 +37,13 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **OODA REASONING FRAMEWORK**
+  - reasoning_manager.py: OODA_loop(), ReasoningContext, meta_prompt_refine()
+  - Risk assessment (LOW/MEDIUM/HIGH/CRITICAL), hypothesis generation
+  - Constraint checking, retry logic for transient errors
+  - test_reasoning_manager.py: 19 tests (90%+ coverage)
+  - workflow.py: Added ooda_execute() integration
+  - docs/SETUP.md: OODA Reasoning Framework guide
 - 2025-12-05: **ZIP IMPORT/EXPORT FOR BUILDS**
   - zip_handler.py: extract_zip/create_zip with Fernet encryption
   - Security: Malware signature scanning, dangerous extension detection

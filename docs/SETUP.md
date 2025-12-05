@@ -461,6 +461,44 @@ python3 app.py
 - Offline mode fully supported for air-gapped environments
 - Test ARM compatibility with: `pytest tests/test_coverage_boost.py -k arm`
 
+## OODA Reasoning Framework
+
+Aetherius includes an OODA-based reasoning framework for structured decision-making:
+
+```python
+from jarvis.classes.reasoning_manager import OODA_loop, ReasoningContext
+
+# Basic OODA execution
+result = OODA_loop("analyze code for security issues")
+print(result.decision)  # "PROCEED - Low/medium risk, execute action"
+print(result.orientation["hypotheses"])  # Generated hypotheses
+
+# With context and constraints
+ctx = ReasoningContext(
+    query="delete old files",
+    constraints=["no_delete_system"],
+    tools=["find", "grep"]
+)
+result = OODA_loop("delete old files", context=ctx)
+# Blocked if constraint matches
+
+# Meta-prompt refinement
+from jarvis.classes.reasoning_manager import meta_prompt_refine
+refined = meta_prompt_refine("do it", context={"constraints": ["be specific"]})
+```
+
+**OODA Loop Phases:**
+1. **Observe** - Gather query context and history
+2. **Orient** - Generate hypotheses, assess risk, check dependencies
+3. **Decide** - PROCEED/CAUTION/BLOCKED based on risk level
+4. **Act** - Execute with retry logic for transient errors
+
+**Risk Levels:**
+- LOW: Read operations, queries
+- MEDIUM: Modify, update operations
+- HIGH: Delete, drop, remove operations
+- CRITICAL: System-wide destructive operations
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh

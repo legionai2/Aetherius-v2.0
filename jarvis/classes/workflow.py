@@ -1,6 +1,6 @@
 """
 AI Workflow Automation with Node-Based Flows.
-Async execution with tactical triggers for intelligent automation.
+Async execution with tactical triggers and OODA reasoning integration.
 """
 
 import os
@@ -10,6 +10,7 @@ from typing import Dict, Any, List, Callable, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from .reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
 
 
 class NodeType(Enum):
@@ -64,6 +65,17 @@ class WorkflowEngine:
         trigger = data.get("trigger", "")
         tactic = self.TACTICAL_TRIGGERS.get(trigger, "ooda_loop")
         return f"Apply {tactic}: {trigger}"
+
+    def ooda_execute(self, query: str, tools: List[str] = None) -> Dict:
+        """Execute query with OODA reasoning loop."""
+        ctx = ReasoningContext(query=query, tools=tools or list(self.actions.keys()))
+        result = OODA_loop(query, tools=ctx.tools, context=ctx)
+        return {
+            "decision": result.decision,
+            "risk": result.orientation.get("risk_level", "low"),
+            "hypotheses": result.orientation.get("hypotheses", []),
+            "success": result.success
+        }
 
     def create_workflow(self, name: str, steps: List[Dict]) -> str:
         """
