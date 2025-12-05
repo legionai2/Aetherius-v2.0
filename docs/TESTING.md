@@ -63,6 +63,38 @@ Aetherius v2.0 includes comprehensive test coverage for high-priority AI methods
 56 tests for comprehensive module coverage:
 - **Workflow Engine**: init, create_workflow, execution_log, tactical_trigger
 - **Timer Module**: start_timer, timer_status, pomodoro, get_stats
+
+### Coverage Boost 80% Tests (`tests/test_coverage_boost_80.py`)
+37 tests targeting high-priority modules:
+- **Storage Module**: ConnectionPool init, get_connection, StorageManager CRUD, tool_call
+- **SaveManager Module**: init, set/get, dirty_flag, force_save, callbacks
+- **Workflow Module**: init, create/list, tactical_advice, ooda_execute
+- **Handlers Module**: import, patterns, callable
+- **Encryption Library**: encrypt/decrypt roundtrip, generate_key, manager JSON
+- **Key Manager**: get_or_create, generate, store/load
+- **Utils Module**: load_memory, get_key, retry decorator
+- **Logger Module**: get_logger, info logging
+- **Compat Module**: get_track, is_personal, features
+- **AutoSetup Module**: detect_os, init, tactical_status
+- **Cache Module**: memoize decorator, disk cache
+
+### Reasoning Manager Tests (`tests/test_reasoning_manager.py`)
+27 tests for OODA reasoning framework:
+- **Risk Assessment**: CRITICAL/HIGH/MEDIUM/LOW detection
+- **Hypotheses**: Error, not_found, normal operation
+- **Dependencies**: Constraint checking
+- **OODA Loop**: Basic, context, high_risk, blocked, action_fn, retry
+- **Meta-Prompt**: Short prompt, context, no refinement
+- **Completeness**: Requirements validation
+- **Workflow Integration**: ooda_execute happy path, constraints, high risk
+
+### Session Manager Tests (`tests/test_session_manager.py`)
+6 tests for persistent memory:
+- save/load session, nonexistent, clear, list, persist disabled, encryption
+
+### Zip Handler Tests (`tests/test_zip_handler.py`)
+9 tests for encrypted archives:
+- Threat scanning, extract/create basic, encrypted, exclusions
 - **Compat Module**: deprecated decorator, feature_flag, version_check, query_ai shim
 - **Utils Extended**: get_key consistency, key is bytes
 - **ARM Simulation**: arm64/aarch64 detection, multiprocessing on ARM, darwin/linux simulation
