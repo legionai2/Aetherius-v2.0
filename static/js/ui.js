@@ -458,22 +458,35 @@ let lastMessage = '';
 
 function handleFileUpload(event) {
   const file = event.target.files[0];
-  if (!file) return;
+  const status = document.getElementById('file-status');
+  
+  if (!file) {
+    status.textContent = '⚠️ No file selected';
+    status.classList.remove('hidden');
+    return;
+  }
   
   const formData = new FormData();
   formData.append('file', file);
   
-  const status = document.getElementById('file-status');
   status.textContent = `📎 Uploading: ${file.name}...`;
   status.classList.remove('hidden');
   
   fetch('/api/upload', { method: 'POST', body: formData, credentials: 'include' })
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) {
+        return r.json().then(data => { throw new Error(data.error || `HTTP ${r.status}`); });
+      }
+      return r.json();
+    })
     .then(data => {
-      status.textContent = data.success ? `✅ ${data.message}` : `❌ ${data.error}`;
+      status.textContent = data.success ? `✅ ${data.message}` : `❌ ${data.error || 'Unknown error'}`;
       if (data.analysis) appendMessage('assistant', data.analysis);
     })
-    .catch(() => status.textContent = '❌ Upload failed');
+    .catch(err => {
+      console.error('Upload error:', err);
+      status.textContent = `❌ Upload failed: ${err.message || 'Network error'}`;
+    });
 }
 
 function clearChat() {
