@@ -12,6 +12,36 @@ AUTO_SETUP=1 ./install.sh
 - Offline Mode - Skips network operations when offline
 - Tactical Status - GREEN/AMBER/RED system assessment
 - Dependabot Integration - See `.github/dependabot.yml` for automated security scanning
+- Zip Import/Export - Encrypted archive support for builds
+
+## Zip Import/Export
+
+Create and extract encrypted zip archives for project builds:
+
+```python
+from jarvis.classes.zip_handler import extract_zip, create_zip
+
+# Create encrypted archive (excludes __pycache__, .pyc files)
+success, msg = create_zip(
+    source_dir="./my_project",
+    output_path="./build.zip.enc",
+    encrypted=True,
+    exclude_patterns=['*.pyc', '__pycache__']
+)
+
+# Extract encrypted archive
+success, files, warnings = extract_zip(
+    zip_path="./build.zip.enc",
+    dest_dir="./extracted",
+    encrypted=True
+)
+```
+
+**Security Features:**
+- Fernet AES-128 encryption for archives
+- Malware signature scanning on extract
+- Dangerous extension detection (.exe, .dll, .bat, etc.)
+- Overwrite confirmation for existing files
 
 ## Platform Support
 
