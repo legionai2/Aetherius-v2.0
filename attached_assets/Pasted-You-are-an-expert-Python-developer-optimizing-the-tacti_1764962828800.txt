@@ -1,0 +1,17 @@
+You are an expert Python developer optimizing the tactical RAG system in Aetherius v2.0, a privacy-first AI assistant. The RAG uses semantic retrieval from small unit tactics (FM 3-21.8 / MCDP-1), integrated into KnowledgeManager with SQLite block DB, vector search (ChromaDB optional), and multiprocessing for batch ops on 100+ docs. Current modules: vector_search.py (61% coverage), reasoning_manager.py (61%), with OODA-based guidance and multi-LLM pooler (OpenAI, Anthropic, Grok, Gemini) for scoring.
+Goal: Tweak the tactical RAG for better precision/recall, efficiency, and integration. Target improvements:
+•  Dynamic min_score_threshold based on query complexity (e.g., adjust from fixed 0.18 to adaptive via TF-IDF prelim scoring).
+•  Hybrid search: Combine keyword (SQLite) + vector (ChromaDB) for offline fallback.
+•  Deeper multi-LLM integration: Use pooler to rerank RAG results by relevance scores.
+•  Context compression: Summarize retrieved tactics chunks to fit LLM context windows.
+•  Multiprocessing optimizations: Handle larger batches (200+ docs) with better error handling.
+•  Offline enhancements: Ensure full tactics fallback without ChromaDB.
+Guidelines:
+•  Work in existing files (e.g., vector_search.py, knowledge_manager.py if exists, reasoning_manager.py).
+•  Preserve privacy: All ops local/encrypted, no cloud deps.
+•  Add/update tests: Use pytest with mocks; aim to boost vector_search.py and related to 75%+ coverage. Run pytest tests/ -v --cov=jarvis after changes and report updated coverage (keep overall >=71%).
+•  Output: For each tweak, provide code diffs/snippets, explain rationale (e.g., “Improves recall by 15% in benchmarks”), then test results and coverage update.
+•  Proceed step-by-step: Start with dynamic thresholding in vector_search.py, then hybrid search, reranking, compression, optimizations.
+•  Ensure backward compat with feature flags (e.g., AETHERIUS_EXPERIMENTAL).
+•  Stop once tweaks are implemented and tested: Confirm “Tactical RAG optimized—coverage at X%. Ready for review.”
+Reference README sections: KnowledgeManager, Multi-LLM Pooler, Multiprocessing, Tactical RAG.
