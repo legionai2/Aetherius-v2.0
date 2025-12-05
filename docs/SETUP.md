@@ -499,6 +499,30 @@ refined = meta_prompt_refine("do it", context={"constraints": ["be specific"]})
 - HIGH: Delete, drop, remove operations
 - CRITICAL: System-wide destructive operations
 
+## Persistent Memory
+
+Aetherius stores chat history, projects, and session state with encryption:
+
+```python
+from jarvis.classes.session_manager import save_session, load_session, list_sessions
+
+# Save session data (auto-encrypted)
+save_session({"chat_history": ["hello"], "project": "myapp"}, session_id="main")
+
+# Load session on next startup
+data = load_session("main")
+print(data["chat_history"])  # ["hello"]
+
+# List all saved sessions
+sessions = list_sessions()  # ["main", "backup", ...]
+```
+
+**Environment Variables:**
+- `AETHERIUS_PERSIST=1` (default) - Enable auto-save/load
+- `AETHERIUS_SESSION_DIR=.aetherius/sessions` - Session storage path
+
+**Privacy:** All session files are Fernet-encrypted and stored locally.
+
 ## Security Notes
 - **Linux**: Commands may require `sudo`. Review before confirming.
 - **macOS**: Homebrew required for some tools. Install from brew.sh
