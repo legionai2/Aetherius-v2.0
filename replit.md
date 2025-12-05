@@ -37,6 +37,15 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **TACTICAL RAG OPTIMIZATIONS**
+  - vector_search.py: TacticalRAG class with hybrid search (FTS5 + ChromaDB)
+  - Dynamic min_score_threshold based on TF-IDF query complexity (0.10-0.30 range)
+  - Context compression (compress_context) for LLM context windows
+  - Multi-LLM reranking integration via llm_pooler
+  - Batch insertion (batch_add_tactics) with chunking for 200+ docs
+  - Offline fallback (_fallback_keyword_search) without ChromaDB
+  - Feature flags: AETHERIUS_EXPERIMENTAL, AETHERIUS_DYNAMIC_THRESHOLD
+  - test_tactical_rag.py: 88 tests → vector_search.py at 78%
 - 2025-12-05: **COMPREHENSIVE TEST COVERAGE BOOST**
   - Created 7 new test files with 243+ passing tests
   - test_save_manager_coverage.py: 34 tests → save_manager.py at 94%
