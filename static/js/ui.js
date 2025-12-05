@@ -481,7 +481,7 @@ function handleFileUpload(event) {
     })
     .then(data => {
       status.textContent = data.success ? `✅ ${data.message}` : `❌ ${data.error || 'Unknown error'}`;
-      if (data.analysis) appendMessage('assistant', data.analysis);
+      if (data.analysis && typeof addMessage === 'function') addMessage('assistant', data.analysis);
     })
     .catch(err => {
       console.error('Upload error:', err);
