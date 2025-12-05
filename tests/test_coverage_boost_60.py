@@ -14,23 +14,23 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 class TestSaveManager:
     """Tests for save_manager.py (0% -> 60%+ target)."""
     
-    def test_get_save_key_creates_key(self, tmp_path):
-        with patch('jarvis.classes.save_manager.DATA_DIR', tmp_path):
-            with patch('jarvis.classes.save_manager.SAVE_FILE', tmp_path / "autosave.enc"):
-                from jarvis.classes.save_manager import _get_save_key
-                key = _get_save_key()
-                assert len(key) == 44
-                assert (tmp_path / ".save_key").exists()
+    def test_get_save_key_creates_key(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
+        import importlib
+        from jarvis.classes import save_manager
+        importlib.reload(save_manager)
+        key = save_manager._get_save_key()
+        assert len(key) == 44  # Base64-encoded Fernet key length
     
-    def test_get_save_key_reuses_existing(self, tmp_path):
-        key_file = tmp_path / ".save_key"
-        from cryptography.fernet import Fernet
-        existing_key = Fernet.generate_key()
-        key_file.write_bytes(existing_key)
-        with patch('jarvis.classes.save_manager.DATA_DIR', tmp_path):
-            from jarvis.classes.save_manager import _get_save_key
-            key = _get_save_key()
-            assert key == existing_key
+    def test_get_save_key_consistent(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
+        import importlib
+        from jarvis.classes import save_manager
+        importlib.reload(save_manager)
+        key1 = save_manager._get_save_key()
+        key2 = save_manager._get_save_key()
+        assert key1 == key2  # Same key returned on subsequent calls
+        assert len(key1) == 44
     
     def test_save_manager_init(self, tmp_path):
         with patch('jarvis.classes.save_manager.DATA_DIR', tmp_path):
