@@ -339,26 +339,31 @@ body.dyslexia-friendly h3 {
   }
 }
 
-/* Theme Toggle Button */
+/* Theme Toggle Button - Fixed position, consistent size */
 .theme-toggle {
   position: fixed;
   top: 20px;
   right: 20px;
   z-index: 9999;
-  background: var(--cyber-bg-medium);
-  border: 2px solid var(--cyber-primary);
-  color: var(--cyber-primary);
+  background: rgba(13, 21, 32, 0.95);
+  border: 2px solid var(--cyber-primary, #00d4ff);
+  color: var(--cyber-primary, #00d4ff);
   padding: 10px 15px;
+  min-width: 120px;
+  height: 42px;
   cursor: pointer;
   font-family: 'Orbitron', monospace;
   font-size: 12px;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease;
+  box-sizing: border-box;
+  text-align: center;
+  backdrop-filter: blur(10px);
 }
 
 .theme-toggle:hover {
-  background: var(--cyber-primary);
-  color: var(--cyber-bg-dark);
+  background: var(--cyber-primary, #00d4ff);
+  color: #0a0e17;
 }
 
 /* Accessibility Toggle */

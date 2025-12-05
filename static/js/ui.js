@@ -454,8 +454,6 @@ const AetheriusUI = {
 };
 
 // Chat Action Functions
-let lastMessage = '';
-
 function handleFileUpload(event) {
   const file = event.target.files[0];
   const status = document.getElementById('file-status');
@@ -494,20 +492,8 @@ function clearChat() {
   document.getElementById('file-status')?.classList.add('hidden');
   const fileInput = document.getElementById('file-upload');
   if (fileInput) fileInput.value = '';
-  lastMessage = '';
+  window.lastMessage = '';
 }
-
-function retryLast() {
-  if (lastMessage) {
-    document.getElementById('message-input').value = lastMessage;
-    document.getElementById('message-input').focus();
-  } else {
-    const status = document.getElementById('file-status');
-    if (status) { status.textContent = '⚠️ No previous message to retry'; status.classList.remove('hidden'); }
-  }
-}
-
-function setLastMessage(msg) { lastMessage = msg; }
 
 // Feature Dropdown
 const featureDropdown = {
@@ -535,4 +521,3 @@ if (document.readyState === 'loading') {
 // Expose globally for debugging
 window.AetheriusUI = AetheriusUI;
 window.Aether = AetheriusUI; // Shorthand alias
-window.setLastMessage = setLastMessage;
