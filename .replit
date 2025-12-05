@@ -97,8 +97,8 @@ externalPort = 5173
 [userenv]
 
 [userenv.shared]
-JARVIS_USERNAME = "admin"
-JARVIS_PASSWORD = "&r*WhR1fef?RBM|y@7SBsHYH"
+JARVIS_USERNAME = "LegionAI"
+JARVIS_PASSWORD = "}|-5W8^Z}jJ:|&|S>b:"
 
 [deployment]
 deploymentTarget = "autoscale"
