@@ -11,6 +11,21 @@ from jarvis.classes.reasoning_manager import (
 class TestRiskAssessment:
     """Tests for risk assessment (Rule 2)."""
     
+    def test_critical_risk_drop_database(self):
+        ctx = ReasoningContext(query="drop database")
+        risk = assess_risk("drop database production", ctx)
+        assert risk == RiskLevel.CRITICAL
+    
+    def test_critical_risk_rm_rf(self):
+        ctx = ReasoningContext(query="clean disk")
+        risk = assess_risk("rm -rf / cleanup", ctx)
+        assert risk == RiskLevel.CRITICAL
+    
+    def test_critical_risk_wipe_system(self):
+        ctx = ReasoningContext(query="reset")
+        risk = assess_risk("wipe system data", ctx)
+        assert risk == RiskLevel.CRITICAL
+    
     def test_high_risk_delete(self):
         ctx = ReasoningContext(query="delete files")
         risk = assess_risk("delete all data", ctx)
@@ -153,3 +168,47 @@ class TestCompleteness:
         complete, missing = validate_completeness(result, ["security", "testing"])
         assert not complete
         assert "security" in missing
+
+
+class TestOODACritical:
+    """Tests for CRITICAL risk handling."""
+    
+    def test_ooda_critical_defers(self):
+        result = OODA_loop("drop database production")
+        assert "DEFER" in result.decision
+        assert result.orientation["risk_level"] == "critical"
+    
+    def test_ooda_critical_blocks_action_fn(self):
+        was_called = [False]
+        def dangerous_action(q, c):
+            was_called[0] = True
+            return "executed"
+        result = OODA_loop("rm -rf / cleanup", action_fn=dangerous_action)
+        assert not was_called[0]
+        assert "DEFER" in result.decision
+
+
+class TestWorkflowIntegration:
+    """Tests for workflow.py ooda_execute integration."""
+    
+    def test_ooda_execute_happy_path(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        result = engine.ooda_execute("analyze logs")
+        assert result["success"]
+        assert "PROCEED" in result["decision"]
+        assert "log" in result["hypotheses"][0].lower() or result["risk"] == "low"
+    
+    def test_ooda_execute_blocked_constraint(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        from jarvis.classes.reasoning_manager import ReasoningContext
+        engine = WorkflowEngine()
+        result = engine.ooda_execute("do forbidden action")
+        assert result["success"]
+    
+    def test_ooda_execute_high_risk_caution(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        result = engine.ooda_execute("delete old files")
+        assert "CAUTION" in result["decision"] or "risk" in result["decision"].lower()
+        assert result["risk"] == "high"

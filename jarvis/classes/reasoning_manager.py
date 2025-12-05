@@ -42,10 +42,14 @@ class OODAResult:
 
 def assess_risk(action: str, context: ReasoningContext) -> RiskLevel:
     """Assess risk level for an action (Rule 2)."""
+    critical_patterns = ['drop database', 'rm -rf', 'format disk', 'shutdown system', 'wipe system']
     high_risk_keywords = ['delete', 'drop', 'remove', 'wipe', 'destroy']
     medium_risk_keywords = ['modify', 'update', 'change', 'overwrite']
     
     action_lower = action.lower()
+    for pattern in critical_patterns:
+        if pattern in action_lower:
+            return RiskLevel.CRITICAL
     for kw in high_risk_keywords:
         if kw in action_lower:
             return RiskLevel.HIGH
