@@ -344,8 +344,11 @@ class TacticalRAG:
         return results[:limit]
     
     def _vector_search(self, query: str, limit: int = 10) -> List[Dict]:
-        """Vector similarity search (requires ChromaDB)."""
-        if use_sqlite_fallback():
+        """
+        Vector similarity search (requires ChromaDB).
+        Respects AETHERIUS_USE_SQLITE_FALLBACK compat flag.
+        """
+        if use_sqlite_fallback() or not use_chromadb():
             return []
         
         try:
@@ -364,6 +367,8 @@ class TacticalRAG:
                  'score': 1.0 - (results['distances'][0][i] if results.get('distances') else 0.5)}
                 for i in range(len(results['documents'][0]))
             ]
+        except ImportError:
+            return []
         except Exception:
             return []
     
