@@ -37,6 +37,11 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **PERSISTENT MEMORY**
+  - session_manager.py: save_session/load_session with Fernet encryption
+  - AETHERIUS_PERSIST flag (default true) for auto-persistence
+  - test_session_manager.py: 6 tests for encrypted session storage
+  - docs/SETUP.md: Persistent Memory guide
 - 2025-12-05: **OODA REASONING FRAMEWORK**
   - reasoning_manager.py: OODA_loop(), ReasoningContext, meta_prompt_refine()
   - Risk assessment (LOW/MEDIUM/HIGH/CRITICAL), hypothesis generation
