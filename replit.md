@@ -37,6 +37,11 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **ZIP IMPORT/EXPORT FOR BUILDS**
+  - zip_handler.py: extract_zip/create_zip with Fernet encryption
+  - Security: Malware signature scanning, dangerous extension detection
+  - test_zip_handler.py: 9 tests (87% coverage)
+  - docs/SETUP.md: Added Zip Import/Export guide
 - 2025-11-30: **STANDALONE ENCRYPTION LIBRARY**
   - encryption_lib.py: encrypt/decrypt, EncryptionManager, generate_key/load_key
   - JSON support (encrypt_json/decrypt_json), file encryption (encrypt_file/decrypt_file)
