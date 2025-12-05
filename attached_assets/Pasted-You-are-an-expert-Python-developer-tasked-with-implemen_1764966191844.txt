@@ -1,0 +1,26 @@
+You are an expert Python developer tasked with implementing improvements to Aetherius v2.0, a privacy-first AI assistant with encrypted local storage, tactical RAG, warrior-sage persona, multi-LLM pooling, and offline Ollama integration. Build on the existing architecture (e.g., vector_search.py, encryption_lib.py, save_manager.py, etc.), preserving zero-trust principles, offline-first design, and backward compatibility via feature flags like AETHERIUS_EXPERIMENTAL.
+Current status: 71% test coverage (385+ passing tests). Goal: Implement all 4 improvement categories below step-by-step, boosting coverage to 80%+ overall. For each category, add/update code in relevant files, integrate with core features (e.g., tie to KnowledgeManager, WorkflowEngine, or multi-LLM pooler), add pytest tests (mocks for externals like ChromaDB/Ollama), update README/docs (e.g., UPGRADE.md, API.md), and run pytest tests/ -v --cov=jarvis to report updated coverage. Ensure 100% pass rate; fix any bugs found.
+Improvement Categories:
+1.  Strengthen Privacy and Security Features
+	•  Add Fully Homomorphic Encryption (FHE) support for sensitive data processing without decryption (use python-fhe or similar; mock for tests). Integrate as a “privacy proxy” in multi-LLM pooler for chaining local models.
+	•  Enhance API rate-limiting in pooler with stricter caps (e.g., env var AETHERIUS_API_RATE_LIMIT) to prevent leaks.
+	•  Add user warnings for Ollama model biases/censorship via setup prompts and docs.
+	•  Feature flag: AETHERIUS_FHE_ENABLED.
+2.  Optimize Performance and Resource Efficiency
+	•  Expand quantization options (e.g., MXFP4, GGUF via Ollama) for edge devices; reduce RAM footprint with better GPU/CPU detection and fallbacks.
+	•  Support larger OSS models (20B+ params) in Ollama, with interrupts and device-agnostic encoding.
+	•  Optimize multiprocessing for CPU tasks (e.g., vision OCR, batch RAG on 200+ docs) on non-GPU rigs.
+3.  Enhance Integrations and Multimodal Capabilities
+	•  Accelerate WebRTC voice integration with Whisper for audio; add long-term memory via Milvus/Weaviate for RAG.
+	•  Launch a basic plugin marketplace (e.g., JSON-based registry in plugin_manager.py) for community plugins like coding assistants.
+	•  Add multimodal support (image/audio) to roadmap, starting with photo analysis in productivity tools.
+	•  Explore decentralized inference (e.g., Cortensor-like with Ollama) for IoT/edge.
+4.  Improve Testing, UI, and Documentation
+	•  Boost coverage to 85%+ for key modules (e.g., vector_search.py); add regressions for new features.
+	•  Add more UI themes for retro terminal and syntax-highlighted Markdown in responses.
+	•  Update docs with privacy statements, benchmarks, and contribution guides; improve auto-setup for file-processing.
+Guidelines:
+•  Proceed category-by-category: Implement code changes, add tests (e.g., in new files like test_privacy_enhancements.py), update env vars/README, then report diffs/snippets, rationale, test results, and coverage.
+•  Preserve MIT license, WCAG 2.1 AA, PWA offline support.
+•  Use OODA loops for error handling in new features.
+•  Output: For each category, provide code diffs, test snippets, updated coverage. End with: “All 4 categories implemented—coverage at X%. Ready for review.”

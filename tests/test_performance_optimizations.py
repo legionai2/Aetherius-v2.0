@@ -397,3 +397,236 @@ class TestClearCaches:
         from jarvis.cache import clear_all_caches
         
         clear_all_caches()
+
+
+class TestQuantizationType:
+    """Test quantization type enum."""
+    
+    def test_quantization_types_exist(self):
+        from jarvis.classes.performance import QuantizationType
+        
+        assert QuantizationType.FP32.value == "fp32"
+        assert QuantizationType.FP16.value == "fp16"
+        assert QuantizationType.INT8.value == "int8"
+        assert QuantizationType.INT4.value == "int4"
+        assert QuantizationType.MXFP4.value == "mxfp4"
+        assert QuantizationType.GGUF_Q4.value == "gguf_q4"
+        assert QuantizationType.GGUF_Q5.value == "gguf_q5"
+        assert QuantizationType.GGUF_Q8.value == "gguf_q8"
+
+
+class TestDeviceCapabilities:
+    """Test DeviceCapabilities dataclass."""
+    
+    def test_default_values(self):
+        from jarvis.classes.performance import DeviceCapabilities
+        
+        caps = DeviceCapabilities()
+        assert caps.device_type == "cpu"
+        assert caps.device_name == "Unknown"
+        assert caps.memory_gb == 0.0
+        assert caps.supports_fp16 == False
+        assert caps.supports_int8 == False
+        assert caps.optimal_batch_size == 1
+    
+    def test_custom_values(self):
+        from jarvis.classes.performance import DeviceCapabilities
+        
+        caps = DeviceCapabilities(
+            device_type="cuda",
+            device_name="RTX 4090",
+            memory_gb=24.0,
+            supports_fp16=True,
+            supports_int8=True,
+            optimal_batch_size=32
+        )
+        assert caps.device_type == "cuda"
+        assert caps.memory_gb == 24.0
+        assert caps.supports_fp16 == True
+
+
+class TestHardwareProfiler:
+    """Test hardware profiler functionality."""
+    
+    @pytest.fixture
+    def profiler(self):
+        from jarvis.classes.performance import HardwareProfiler
+        return HardwareProfiler()
+    
+    def test_init(self, profiler):
+        assert profiler._capabilities is None
+        assert profiler._memory_threshold == 0.8
+    
+    def test_get_capabilities_returns_caps(self, profiler):
+        caps = profiler.get_capabilities()
+        assert caps is not None
+        assert caps.device_type in ["cpu", "cuda", "mps"]
+    
+    def test_get_capabilities_cached(self, profiler):
+        caps1 = profiler.get_capabilities()
+        caps2 = profiler.get_capabilities()
+        assert caps1 is caps2
+    
+    def test_cpu_fallback(self, profiler):
+        caps = profiler._cpu_fallback()
+        assert caps.device_type == "cpu"
+        assert caps.supports_fp16 == False
+        assert caps.optimal_batch_size >= 1
+    
+    def test_compute_optimal_batch_24gb(self, profiler):
+        batch = profiler._compute_optimal_batch(24.0)
+        assert batch == 32
+    
+    def test_compute_optimal_batch_8gb(self, profiler):
+        batch = profiler._compute_optimal_batch(8.0)
+        assert batch == 8
+    
+    def test_compute_optimal_batch_2gb(self, profiler):
+        batch = profiler._compute_optimal_batch(2.0)
+        assert batch == 1
+    
+    def test_get_recommended_quantization_small_model(self, profiler):
+        from jarvis.classes.performance import QuantizationType
+        
+        with patch.object(profiler, 'get_capabilities') as mock_caps:
+            mock_caps.return_value = MagicMock(
+                max_model_size_gb=16.0,
+                device_type="cuda",
+                supports_fp16=True,
+                supports_int8=True
+            )
+            quant = profiler.get_recommended_quantization(4.0)
+            assert quant == QuantizationType.FP16
+    
+    def test_check_memory_pressure(self, profiler):
+        with patch('psutil.virtual_memory') as mock_vm:
+            mock_vm.return_value = MagicMock(percent=50)
+            pressure = profiler.check_memory_pressure()
+            assert pressure == 0.5
+    
+    def test_trigger_gc(self, profiler):
+        import gc
+        with patch.object(gc, 'collect') as mock_gc:
+            profiler.trigger_gc()
+            mock_gc.assert_called_once()
+
+
+class TestOllamaQuantizationManager:
+    """Test Ollama quantization manager."""
+    
+    @pytest.fixture
+    def manager(self):
+        from jarvis.classes.performance import OllamaQuantizationManager
+        return OllamaQuantizationManager()
+    
+    def test_init(self, manager):
+        assert manager._profiler is not None
+        assert manager._running_models == {}
+    
+    def test_get_model_size_known(self, manager):
+        size = manager.get_model_size("llama3:70b")
+        assert size == 40.0
+    
+    def test_get_model_size_unknown(self, manager):
+        size = manager.get_model_size("custom:latest")
+        assert size == 4.0
+    
+    def test_can_run_model_yes(self, manager):
+        with patch.object(manager._profiler, 'get_capabilities') as mock_caps:
+            mock_caps.return_value = MagicMock(
+                memory_gb=32.0,
+                max_model_size_gb=24.0
+            )
+            can_run, msg = manager.can_run_model("llama3:8b")
+            assert can_run == True
+    
+    def test_create_interrupt_token(self, manager):
+        import threading
+        event = manager.create_interrupt_token("model1")
+        assert isinstance(event, threading.Event)
+        assert "model1" in manager._interrupt_flags
+    
+    def test_interrupt_model(self, manager):
+        manager.create_interrupt_token("model2")
+        result = manager.interrupt_model("model2")
+        assert result == True
+        assert manager.is_interrupted("model2") == True
+
+
+class TestBatchProcessor:
+    """Test batch processor functionality."""
+    
+    @pytest.fixture
+    def processor(self):
+        from jarvis.classes.performance import BatchProcessor
+        return BatchProcessor()
+    
+    def test_init(self, processor):
+        assert processor._profiler is not None
+        assert processor._interrupt is not None
+    
+    def test_process_batch_empty(self, processor):
+        results = processor.process_batch([], lambda x: x)
+        assert results == []
+    
+    def test_process_batch_simple(self, processor):
+        items = [1, 2, 3, 4, 5]
+        results = processor.process_batch(items, lambda x: x * 2, chunk_size=2)
+        assert results == [2, 4, 6, 8, 10]
+    
+    def test_interrupt_flag(self, processor):
+        assert processor.is_interrupted() == False
+        processor.interrupt()
+        assert processor.is_interrupted() == True
+
+
+class TestEncodingManager:
+    """Test encoding manager."""
+    
+    @pytest.fixture
+    def encoder(self):
+        from jarvis.classes.performance import EncodingManager
+        return EncodingManager()
+    
+    def test_encode_text(self, encoder):
+        tokens = encoder.encode_text("hello world test")
+        assert len(tokens) == 3
+        assert all(isinstance(t, int) for t in tokens)
+    
+    def test_decode_tokens(self, encoder):
+        result = encoder.decode_tokens([1, 2, 3])
+        assert "3 tokens" in result
+
+
+class TestGlobalGetters:
+    """Test global singleton getters."""
+    
+    def test_get_profiler(self):
+        from jarvis.classes.performance import get_profiler
+        p1 = get_profiler()
+        p2 = get_profiler()
+        assert p1 is p2
+    
+    def test_get_ollama_manager(self):
+        from jarvis.classes.performance import get_ollama_manager
+        m1 = get_ollama_manager()
+        m2 = get_ollama_manager()
+        assert m1 is m2
+    
+    def test_get_batch_processor(self):
+        from jarvis.classes.performance import get_batch_processor
+        b1 = get_batch_processor()
+        b2 = get_batch_processor()
+        assert b1 is b2
+
+
+class TestModelConfig:
+    """Test ModelConfig dataclass."""
+    
+    def test_default_values(self):
+        from jarvis.classes.performance import ModelConfig, QuantizationType
+        
+        config = ModelConfig(model_name="test-model")
+        assert config.model_name == "test-model"
+        assert config.quantization == QuantizationType.FP16
+        assert config.max_memory_gb == 8.0

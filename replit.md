@@ -37,6 +37,27 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **V2.0 IMPROVEMENT CATEGORIES IMPLEMENTED**
+  - **Category 1: Privacy & Security**
+    - privacy_proxy.py: FHE simulator, RateLimiter, PrivacyProxy with local routing
+    - Ollama bias/censorship warnings for model transparency
+    - AETHERIUS_FHE_ENABLED, AETHERIUS_PRIVACY_STRICT flags
+    - 65 tests for privacy enhancements
+  - **Category 2: Performance Optimizations**
+    - performance.py: HardwareProfiler, OllamaQuantizationManager, BatchProcessor
+    - Quantization options: MXFP4, GGUF (Q4/Q5/Q8), INT4, INT8, FP16
+    - GPU/CPU detection with memory management
+    - 64 tests for performance features
+  - **Category 3: Integrations & Multimodal**
+    - Enhanced plugin_manager.py: Marketplace search, categories, ratings
+    - multimodal.py: ImageAnalyzer (OCR), AudioProcessor (Whisper), LongTermMemory
+    - 56 tests for integrations
+  - **Category 4: UI Themes**
+    - themes.py: 8 builtin themes (Retro Terminal, Neon Purple, Cyber, Classic Green, Matrix, Synthwave, High Contrast, Light Mode)
+    - CSS generation, terminal color codes, custom theme creation
+    - ThemeManager with rotation and custom theme support
+    - 40 tests for themes
+  - **Total: 225+ new tests across all 4 categories**
 - 2025-12-05: **TACTICAL RAG OPTIMIZATIONS**
   - vector_search.py: TacticalRAG class with hybrid search (FTS5 + ChromaDB)
   - Dynamic min_score_threshold based on TF-IDF query complexity (0.10-0.30 range)
