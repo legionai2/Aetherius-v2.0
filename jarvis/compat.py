@@ -17,7 +17,9 @@ ENABLE_EXPERIMENTAL = os.getenv("AETHERIUS_EXPERIMENTAL", "0") == "1"
 DEBUG_MODE = os.getenv("AETHERIUS_DEBUG", "0") == "1"
 PERSONA_ENABLED = os.getenv("AETHERIUS_PERSONA", "true").lower() == "true"
 
-# Track selection: personal (default) or enterprise
+FHE_ENABLED = os.getenv("AETHERIUS_FHE_ENABLED", "false").lower() == "true"
+PRIVACY_STRICT = os.getenv("AETHERIUS_PRIVACY_STRICT", "false").lower() == "true"
+
 TRACK = os.getenv("AETHERIUS_TRACK", "personal").lower()
 VALID_TRACKS = ("personal", "enterprise")
 

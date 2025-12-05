@@ -11,6 +11,9 @@ from ..cache import memoize
 
 logger = get_logger(__name__)
 
+API_RATE_LIMIT = int(os.getenv("AETHERIUS_API_RATE_LIMIT", "100"))
+RATE_LIMIT_WINDOW = int(os.getenv("AETHERIUS_RATE_LIMIT_WINDOW", "60"))
+
 LLM_CONFIGS = {
     "openai": {"url": "https://api.openai.com/v1/chat/completions", "key_env": "OPENAI_API_KEY", "model": "gpt-4o-mini",
                "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}},
