@@ -325,3 +325,98 @@ class TestExecutionLog:
             engine.execution_log.append({"id": i})
         log = engine.get_execution_log()
         assert len(log) == 20
+
+
+class TestAsyncWorkflowExecution:
+    """Test async workflow execution with branching."""
+    
+    @pytest.fixture
+    def engine(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        return WorkflowEngine()
+    
+    @pytest.mark.asyncio
+    async def test_workflow_with_transform_context(self, engine):
+        steps = [
+            {"node_id": "transform1", "action": "transform", "data": {"value": 1}},
+            {"node_id": "log1", "action": "log", "data": {"message": "after transform"}}
+        ]
+        engine.create_workflow("transform_flow", steps)
+        results = await engine.workflow_chain("transform_flow")
+        assert len(results) == 2
+        assert results[0]["result"].get("transformed") == True
+    
+    @pytest.mark.asyncio
+    async def test_workflow_exception_handling(self, engine):
+        def bad_action(data):
+            raise ValueError("intentional error")
+        
+        engine.actions["bad"] = bad_action
+        steps = [{"node_id": "bad1", "action": "bad", "data": {}}]
+        engine.create_workflow("error_flow", steps)
+        results = await engine.workflow_chain("error_flow")
+        assert any("error" in str(r).lower() for r in results)
+    
+    @pytest.mark.asyncio
+    async def test_workflow_aggregate_items(self, engine):
+        steps = [
+            {"node_id": "agg1", "action": "aggregate", "data": {"items": ["a", "b", "c"]}}
+        ]
+        engine.create_workflow("agg_flow", steps)
+        results = await engine.workflow_chain("agg_flow")
+        assert results[0]["result"]["count"] == 3
+    
+    @pytest.mark.asyncio
+    async def test_workflow_filter_pass(self, engine):
+        steps = [
+            {"node_id": "filter1", "action": "filter", "data": {"pass": True, "value": 42}}
+        ]
+        engine.create_workflow("filter_pass", steps)
+        results = await engine.workflow_chain("filter_pass")
+        assert results[0]["result"]["value"] == 42
+    
+    @pytest.mark.asyncio
+    async def test_workflow_filter_fail(self, engine):
+        steps = [
+            {"node_id": "filter1", "action": "filter", "data": {"pass": False}}
+        ]
+        engine.create_workflow("filter_fail", steps)
+        results = await engine.workflow_chain("filter_fail")
+        assert results[0]["result"] is None
+
+
+class TestWorkflowConditions:
+    """Test conditional workflow execution."""
+    
+    @pytest.fixture
+    def engine(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        return WorkflowEngine()
+    
+    @pytest.mark.asyncio
+    async def test_condition_true_executes(self, engine):
+        from jarvis.classes.workflow import WorkflowNode, NodeType
+        node = WorkflowNode(
+            node_id="cond",
+            node_type=NodeType.CONDITION,
+            action="log",
+            condition="data.get('enabled') == True",
+            data={"message": "enabled"}
+        )
+        result = await engine.execute_node(node, {"enabled": True})
+        assert "result" in result
+        assert result.get("skipped") != True
+    
+    @pytest.mark.asyncio
+    async def test_condition_false_skips(self, engine):
+        from jarvis.classes.workflow import WorkflowNode, NodeType
+        node = WorkflowNode(
+            node_id="cond",
+            node_type=NodeType.CONDITION,
+            action="log",
+            condition="data.get('enabled') == True",
+            data={"message": "disabled"}
+        )
+        result = await engine.execute_node(node, {"enabled": False})
+        assert result.get("skipped") == True
+        assert result.get("reason") == "condition_false"

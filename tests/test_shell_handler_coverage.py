@@ -465,3 +465,102 @@ class TestTimeoutHandling:
         result = shell.execute("python -c 'import time; time.sleep(10)'", timeout=1)
         assert result['success'] == False
         assert "timeout" in result['error'].lower() or "timed out" in result['error'].lower()
+
+
+class TestIntegrationScenarios:
+    """Integration tests for shell execution in real temp directories."""
+    
+    @pytest.fixture
+    def shell_with_files(self, tmp_path):
+        from jarvis.classes.shell_handler import AetherShell
+        shell = AetherShell(data_dir=str(tmp_path))
+        shell.working_dir = tmp_path
+        (tmp_path / "file1.txt").write_text("content1")
+        (tmp_path / "file2.txt").write_text("content2")
+        return shell, tmp_path
+    
+    def test_ls_lists_files(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        result = shell.execute("ls")
+        assert result['success'] == True
+        assert "file1.txt" in result['stdout']
+        assert "file2.txt" in result['stdout']
+    
+    def test_cat_reads_file(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        result = shell.execute(f"cat {tmp_path}/file1.txt")
+        assert result['success'] == True
+        assert "content1" in result['stdout']
+    
+    def test_echo_creates_output(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        result = shell.execute("echo 'test output'")
+        assert result['success'] == True
+        assert "test output" in result['stdout']
+    
+    def test_pwd_shows_working_dir(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        result = shell.execute("pwd")
+        assert result['success'] == True
+        assert str(tmp_path) in result['stdout']
+    
+    def test_history_persists_across_commands(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        shell.execute("echo 'first'")
+        shell.execute("echo 'second'")
+        shell.execute("echo 'third'")
+        history = shell.get_history(limit=10)
+        assert len(history) >= 3
+    
+    def test_output_truncation(self, shell_with_files):
+        shell, tmp_path = shell_with_files
+        shell.max_output_bytes = 100
+        result = shell.execute("python -c \"print('x' * 200)\"")
+        assert result['success'] == True
+        if len(result['stdout']) > 100:
+            assert "[Output truncated]" in result['stdout']
+
+
+class TestEncryptedHistory:
+    """Test encrypted history persistence."""
+    
+    def test_encrypted_history_round_trip(self, tmp_path):
+        from jarvis.classes.shell_handler import AetherShell
+        from cryptography.fernet import Fernet
+        key = Fernet.generate_key()
+        
+        shell1 = AetherShell(data_dir=str(tmp_path), encryption_key=key)
+        shell1.execute("echo 'encrypted command'")
+        del shell1
+        
+        shell2 = AetherShell(data_dir=str(tmp_path), encryption_key=key)
+        history = shell2.get_history()
+        assert any("echo" in h.get('command', '') for h in history)
+
+
+class TestMoveAndCopyConfirmation:
+    """Test sensitive command confirmation flow."""
+    
+    @pytest.fixture
+    def shell(self, tmp_path):
+        from jarvis.classes.shell_handler import AetherShell
+        shell = AetherShell(data_dir=str(tmp_path))
+        shell.working_dir = tmp_path
+        return shell, tmp_path
+    
+    def test_mv_requires_confirmation(self, shell):
+        shell_obj, tmp_path = shell
+        (tmp_path / "source.txt").write_text("data")
+        assert shell_obj.requires_confirmation("mv source.txt dest.txt") == True
+    
+    def test_cp_requires_confirmation(self, shell):
+        shell_obj, tmp_path = shell
+        assert shell_obj.requires_confirmation("cp file.txt backup.txt") == True
+    
+    def test_pip_requires_confirmation(self, shell):
+        shell_obj, _ = shell
+        assert shell_obj.requires_confirmation("pip install requests") == True
+    
+    def test_git_push_requires_confirmation(self, shell):
+        shell_obj, _ = shell
+        assert shell_obj.requires_confirmation("git push origin main") == True

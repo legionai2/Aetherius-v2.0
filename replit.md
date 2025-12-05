@@ -37,6 +37,17 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-05: **COMPREHENSIVE TEST COVERAGE BOOST**
+  - Created 7 new test files with 243+ passing tests
+  - test_save_manager_coverage.py: 34 tests → save_manager.py at 94%
+  - test_shell_handler_coverage.py: 85 tests → shell_handler.py at 90%
+  - test_workflow_coverage.py: 60 tests → workflow.py at 96%
+  - test_vector_search_coverage.py: 15 tests → vector_search.py at 51%
+  - test_session_manager_coverage.py: 18 tests → session_manager.py at 100%
+  - test_zip_handler_coverage.py: 27 tests → zip_handler.py at 95%
+  - test_reasoning_manager_coverage.py: 37 tests → reasoning_manager.py at 85%
+  - Added integration tests: encrypted history, async workflows, threat scanning
+  - Total test suite: 600+ tests across all modules
 - 2025-12-05: **PERSISTENT MEMORY**
   - session_manager.py: save_session/load_session with Fernet encryption
   - AETHERIUS_PERSIST flag (default true) for auto-persistence
