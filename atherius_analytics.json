@@ -2203,5 +2203,40 @@
       "command": "echo test",
       "success": true
     }
+  },
+  {
+    "timestamp": "2025-12-06T23:42:33.723578",
+    "type": "project_create",
+    "data": {
+      "name": "Curl Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-06T23:42:43.931208",
+    "type": "project_delete",
+    "data": {
+      "id": "9be10b3b"
+    }
+  },
+  {
+    "timestamp": "2025-12-06T23:42:55.809692",
+    "type": "project_delete",
+    "data": {
+      "id": "5007485a"
+    }
+  },
+  {
+    "timestamp": "2025-12-06T23:42:55.910962",
+    "type": "project_delete",
+    "data": {
+      "id": "7409885c"
+    }
+  },
+  {
+    "timestamp": "2025-12-06T23:42:55.998546",
+    "type": "project_delete",
+    "data": {
+      "id": "c02494ec"
+    }
   }
 ]

@@ -13,6 +13,7 @@ import io
 import json
 import bleach
 import secrets
+from pathlib import Path
 from datetime import timedelta
 from cryptography.fernet import Fernet
 from functools import wraps
@@ -44,6 +45,7 @@ from jarvis.classes.share import QuickShareModule
 from jarvis.classes.backup import BackupSync
 from jarvis.classes.prioritize import PrioritizationFramework
 from jarvis.classes.curiosity import CuriosityEngine
+from jarvis.classes.project_manager import ProjectManager
 from jarvis.classes.samples import SamplesManager
 from jarvis.classes.config import ConfigManager
 from jarvis.classes.privacy import PrivacyControls
@@ -859,16 +861,6 @@ def internal_error(e):
     return jsonify({"error": "Internal server error"}), 500
 
 
-if __name__ == '__main__':
-    # Production configuration
-    logger.info("🌐 Aetherius Web API starting (Production Mode)")
-    logger.info(f"🔒 Authentication: Enabled (user: {AUTH_USERNAME})")
-    logger.info("🛡️  Rate Limiting: Active")
-    
-    # Disable debug mode for production
-    app.run(host='0.0.0.0', port=5000, debug=False)
-
-
 # ========================================
 # NEW v2.0 API ENDPOINTS
 # ========================================
@@ -1356,7 +1348,6 @@ def config_export():
 
 # === PROJECTS ENDPOINTS ===
 
-from jarvis.classes.project_manager import ProjectManager
 project_mgr = ProjectManager(encryption_key=utils.get_key())
 
 
@@ -1732,4 +1723,11 @@ def handle_not_found(e):
             "/api/config"
         ]
     }), 404
+
+
+if __name__ == '__main__':
+    logger.info("Aetherius Web API starting (Production Mode)")
+    logger.info(f"Authentication: Enabled (user: {AUTH_USERNAME})")
+    logger.info("Rate Limiting: Active")
+    app.run(host='0.0.0.0', port=5000, debug=False)
 
