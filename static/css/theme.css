@@ -836,6 +836,30 @@ body.theme-amethyst::before {
   padding: 8px 12px !important;
   min-width: 100px !important;
   height: 36px !important;
-  font-size: 11px !important;
-  letter-spacing: 1px !important;
+  font-size: 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  letter-spacing: 0.5px !important;
+  text-transform: none !important;
+}
+
+/* Fix Cyber theme toggle buttons - use readable font */
+body.theme-cyber .toggle-buttons-container .theme-toggle,
+body.theme-cyber .toggle-buttons-container .accessibility-toggle,
+body.theme-tron .toggle-buttons-container .theme-toggle,
+body.theme-tron .toggle-buttons-container .accessibility-toggle {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 12px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: none !important;
+}
+
+/* Fix Amethyst/Purple theme toggle buttons - use readable font */
+body.theme-purple .toggle-buttons-container .theme-toggle,
+body.theme-purple .toggle-buttons-container .accessibility-toggle,
+body.theme-amethyst .toggle-buttons-container .theme-toggle,
+body.theme-amethyst .toggle-buttons-container .accessibility-toggle {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 12px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: none !important;
 }
