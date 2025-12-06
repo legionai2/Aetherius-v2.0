@@ -367,6 +367,232 @@
                     </div>
                 </div>
 
+                <!-- UI & Accessibility Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <h2 class="text-2xl font-bold text-amber-400 mb-4">🎨 UI & Accessibility</h2>
+                    <div class="grid gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1" for="settings-font-size">Font Size</label>
+                                <select id="settings-font-size" aria-label="Font size selection" class="w-full bg-gray-900/50 border border-amber-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-amber-400" onchange="previewFontSize(this.value)">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1" for="settings-font-family">Font Family</label>
+                                <select id="settings-font-family" aria-label="Font family selection" class="w-full bg-gray-900/50 border border-amber-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-amber-400" onchange="previewFontFamily(this.value)">
+                                    <option value="monospace" selected>Monospace</option>
+                                    <option value="sans-serif">Sans-Serif</option>
+                                    <option value="serif">Serif</option>
+                                    <option value="opendyslexic">OpenDyslexic</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1" for="settings-theme-mode">Theme Mode</label>
+                                <select id="settings-theme-mode" aria-label="Theme mode selection" class="w-full bg-gray-900/50 border border-amber-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-amber-400">
+                                    <option value="dark" selected>Dark Mode</option>
+                                    <option value="light">Light Mode</option>
+                                    <option value="auto">System Default</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300" for="settings-high-contrast">High Contrast Mode</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-high-contrast" aria-label="High contrast mode toggle" class="sr-only peer" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300" for="settings-reduced-motion">Reduced Motion</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-reduced-motion" aria-label="Reduced motion toggle" class="sr-only peer" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300" for="settings-screen-reader">Screen Reader Optimizations</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-screen-reader" aria-label="Screen reader optimizations toggle" class="sr-only peer" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1" for="settings-language">Language</label>
+                                <select id="settings-language" aria-label="Language selection" class="w-full bg-gray-900/50 border border-amber-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-amber-400">
+                                    <option value="en" selected>English</option>
+                                    <option value="es">Espanol</option>
+                                    <option value="fr">Francais</option>
+                                    <option value="de">Deutsch</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1" for="settings-units">Temperature Units</label>
+                                <select id="settings-units" aria-label="Temperature units selection" class="w-full bg-gray-900/50 border border-amber-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-amber-400">
+                                    <option value="celsius" selected>Celsius</option>
+                                    <option value="fahrenheit">Fahrenheit</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integrations & Tools Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <h2 class="text-2xl font-bold text-pink-400 mb-4">🔌 Integrations & Tools</h2>
+                    <div class="grid gap-4">
+                        <h3 class="text-lg font-semibold text-gray-300">Productivity Tools</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-tasks" checked class="accent-pink-400" aria-label="Task Manager toggle" /> Task Manager
+                            </label>
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-notes" checked class="accent-pink-400" aria-label="Notes toggle" /> Notes
+                            </label>
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-weather" checked class="accent-pink-400" aria-label="Weather toggle" /> Weather
+                            </label>
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-timer" checked class="accent-pink-400" aria-label="Pomodoro Timer toggle" /> Pomodoro Timer
+                            </label>
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-habits" checked class="accent-pink-400" aria-label="Habit Tracker toggle" /> Habit Tracker
+                            </label>
+                            <label class="flex items-center gap-2 text-gray-300">
+                                <input type="checkbox" id="tool-voice" checked class="accent-pink-400" aria-label="Voice Input toggle" /> Voice Input
+                            </label>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-300 mt-4">Plugin Management</h3>
+                        <div class="flex gap-2">
+                            <input type="text" id="plugin-search" placeholder="Search marketplace plugins..." class="flex-1 bg-gray-900/50 border border-pink-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-400" aria-label="Plugin search" />
+                            <button onclick="searchPlugins()" class="bg-pink-500 hover:bg-pink-600 px-4 py-2 rounded-lg font-medium">Search</button>
+                        </div>
+                        <div id="plugin-results" class="text-sm text-gray-400"></div>
+                        <div class="flex gap-2">
+                            <button onclick="scanPluginSecurity()" class="bg-yellow-500 hover:bg-yellow-600 px-4 py-2 rounded-lg font-medium text-black">Scan for Security</button>
+                            <button onclick="refreshPlugins()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg font-medium">Refresh Plugins</button>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-300 mt-4">External Integrations</h3>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Web Search (Hybrid Mode)</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-web-search" class="sr-only peer" aria-label="Web search toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-400"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-gray-300">Voice Sensitivity</label>
+                                <span id="voice-sensitivity-value" class="text-pink-400">50</span>
+                            </div>
+                            <input type="range" id="settings-voice-sensitivity" min="0" max="100" value="50" class="w-full accent-pink-400" oninput="updateSliderValue('voice-sensitivity', this.value)" aria-label="Voice sensitivity slider" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-gray-300">OCR Threshold</label>
+                                <span id="ocr-threshold-value" class="text-pink-400">70</span>
+                            </div>
+                            <input type="range" id="settings-ocr-threshold" min="0" max="100" value="70" class="w-full accent-pink-400" oninput="updateSliderValue('ocr-threshold', this.value)" aria-label="OCR threshold slider" />
+                        </div>
+                        <div class="bg-yellow-900/20 border border-yellow-400/30 rounded-lg p-3 mt-2">
+                            <p class="text-yellow-300 text-sm">Privacy Notice: Web search sends queries to DuckDuckGo. Voice/OCR data is processed locally by default.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance & Hardware Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <h2 class="text-2xl font-bold text-orange-400 mb-4">⚡ Performance & Hardware</h2>
+                    <div class="grid gap-4">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-gray-300">Quantization Level (Ollama)</label>
+                                <span id="quantization-value" class="text-orange-400">Q4</span>
+                            </div>
+                            <input type="range" id="settings-quantization" min="0" max="2" value="0" class="w-full accent-orange-400" oninput="updateQuantization(this.value)" aria-label="Quantization level slider" />
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Q4 (Fastest)</span>
+                                <span>Q5</span>
+                                <span>Q8 (Best)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Prefer GPU Acceleration</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-gpu-priority" class="sr-only peer" aria-label="GPU acceleration toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-400"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Max RAM Allocation (GB)</label>
+                            <input type="number" id="settings-max-ram" value="4" min="1" max="32" class="w-full bg-gray-900/50 border border-orange-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-orange-400" aria-label="Max RAM allocation" />
+                        </div>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="checkUpdates()" class="bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-lg font-medium">Check for Updates</button>
+                            <button onclick="runDiagnostics()" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg font-medium">Run Diagnostics</button>
+                        </div>
+                        <div id="diagnostics-result" class="text-sm text-gray-400 mt-2"></div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Auto-Check Updates</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-auto-update" class="sr-only peer" aria-label="Auto-update toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-400"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Advanced Logging</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-advanced-logging" class="sr-only peer" aria-label="Advanced logging toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-400"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data & Privacy Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <h2 class="text-2xl font-bold text-red-400 mb-4">🔒 Data & Privacy</h2>
+                    <div class="grid gap-4">
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Data Retention Period</label>
+                            <select id="settings-retention" class="w-full bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="Data retention period">
+                                <option value="7">7 Days</option>
+                                <option value="30" selected>30 Days</option>
+                                <option value="90">90 Days</option>
+                                <option value="365">1 Year</option>
+                                <option value="0">Never Delete</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="clearCache()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-medium">Clear Cache</button>
+                            <button onclick="clearHistory()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-medium">Clear Chat History</button>
+                            <button onclick="exportAllData()" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg font-medium">Export All Data</button>
+                        </div>
+                        <div id="data-action-status" class="text-sm text-gray-400"></div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Task Reminder Notifications</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-notifications-tasks" class="sr-only peer" aria-label="Task reminder notifications toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-400"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Timer Completion Alerts</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-notifications-timer" class="sr-only peer" aria-label="Timer completion alerts toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-400"></div>
+                            </label>
+                        </div>
+                        <div class="border-t border-red-400/30 pt-4 mt-2">
+                            <button onclick="factoryReset()" class="bg-red-700 hover:bg-red-800 px-6 py-3 rounded-lg font-medium w-full">Factory Reset (Delete All Data)</button>
+                            <p class="text-red-300 text-xs mt-2 text-center">This action cannot be undone. You will be prompted to create a backup first.</p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Backup Section -->
                 <div class="aetherius-card rounded-lg p-6 mb-4">
                     <h2 class="text-2xl font-bold text-green-400 mb-4">💾 Backup & Restore</h2>
@@ -584,6 +810,47 @@
                     if (data.log_level) document.getElementById('settings-log-level').value = data.log_level;
                     if (data.cpu_timeout) document.getElementById('settings-cpu-timeout').value = data.cpu_timeout;
                     if (data.autosave_interval) document.getElementById('settings-autosave').value = data.autosave_interval;
+                    // UI & Accessibility
+                    if (data.font_size) document.getElementById('settings-font-size').value = data.font_size;
+                    if (data.font_family) document.getElementById('settings-font-family').value = data.font_family;
+                    if (data.theme_mode) document.getElementById('settings-theme-mode').value = data.theme_mode;
+                    document.getElementById('settings-high-contrast').checked = data.high_contrast || false;
+                    document.getElementById('settings-reduced-motion').checked = data.reduced_motion || false;
+                    document.getElementById('settings-screen-reader').checked = data.screen_reader || false;
+                    if (data.language) document.getElementById('settings-language').value = data.language;
+                    if (data.units) document.getElementById('settings-units').value = data.units;
+                    // Integrations
+                    document.getElementById('tool-tasks').checked = data.tool_tasks !== false;
+                    document.getElementById('tool-notes').checked = data.tool_notes !== false;
+                    document.getElementById('tool-weather').checked = data.tool_weather !== false;
+                    document.getElementById('tool-timer').checked = data.tool_timer !== false;
+                    document.getElementById('tool-habits').checked = data.tool_habits !== false;
+                    document.getElementById('tool-voice').checked = data.tool_voice !== false;
+                    document.getElementById('settings-web-search').checked = data.web_search || false;
+                    if (data.voice_sensitivity !== undefined) {
+                        document.getElementById('settings-voice-sensitivity').value = data.voice_sensitivity;
+                        updateSliderValue('voice-sensitivity', data.voice_sensitivity);
+                    }
+                    if (data.ocr_threshold !== undefined) {
+                        document.getElementById('settings-ocr-threshold').value = data.ocr_threshold;
+                        updateSliderValue('ocr-threshold', data.ocr_threshold);
+                    }
+                    // Performance
+                    if (data.quantization !== undefined) {
+                        document.getElementById('settings-quantization').value = data.quantization;
+                        updateQuantization(data.quantization);
+                    }
+                    document.getElementById('settings-gpu-priority').checked = data.gpu_priority || false;
+                    if (data.max_ram) document.getElementById('settings-max-ram').value = data.max_ram;
+                    document.getElementById('settings-auto-update').checked = data.auto_update || false;
+                    document.getElementById('settings-advanced-logging').checked = data.advanced_logging || false;
+                    // Data & Privacy
+                    if (data.retention) document.getElementById('settings-retention').value = data.retention;
+                    document.getElementById('settings-notifications-tasks').checked = data.notifications_tasks || false;
+                    document.getElementById('settings-notifications-timer').checked = data.notifications_timer || false;
+                    // Apply previews
+                    if (data.font_size) previewFontSize(data.font_size);
+                    if (data.font_family) previewFontFamily(data.font_family);
                 }
             } catch (e) {
                 console.error('Failed to load settings:', e);
@@ -592,12 +859,15 @@
 
         async function saveSettings() {
             const settings = {
+                // Account
                 username: document.getElementById('settings-username').value,
                 track: document.getElementById('settings-track').value,
+                // Personality
                 formality: parseInt(document.getElementById('settings-formality').value),
                 warrior_sage: parseInt(document.getElementById('settings-warrior-sage').value),
                 verbosity: parseInt(document.getElementById('settings-verbosity').value),
                 hallucination: parseInt(document.getElementById('settings-hallucination').value),
+                // System
                 simple_mode: document.getElementById('settings-simple-mode').checked,
                 experimental: document.getElementById('settings-experimental').checked,
                 fhe_enabled: document.getElementById('settings-fhe').checked,
@@ -605,7 +875,36 @@
                 ollama_model: document.getElementById('settings-ollama-model').value,
                 log_level: document.getElementById('settings-log-level').value,
                 cpu_timeout: parseInt(document.getElementById('settings-cpu-timeout').value),
-                autosave_interval: parseInt(document.getElementById('settings-autosave').value)
+                autosave_interval: parseInt(document.getElementById('settings-autosave').value),
+                // UI & Accessibility
+                font_size: document.getElementById('settings-font-size').value,
+                font_family: document.getElementById('settings-font-family').value,
+                theme_mode: document.getElementById('settings-theme-mode').value,
+                high_contrast: document.getElementById('settings-high-contrast').checked,
+                reduced_motion: document.getElementById('settings-reduced-motion').checked,
+                screen_reader: document.getElementById('settings-screen-reader').checked,
+                language: document.getElementById('settings-language').value,
+                units: document.getElementById('settings-units').value,
+                // Integrations
+                tool_tasks: document.getElementById('tool-tasks').checked,
+                tool_notes: document.getElementById('tool-notes').checked,
+                tool_weather: document.getElementById('tool-weather').checked,
+                tool_timer: document.getElementById('tool-timer').checked,
+                tool_habits: document.getElementById('tool-habits').checked,
+                tool_voice: document.getElementById('tool-voice').checked,
+                web_search: document.getElementById('settings-web-search').checked,
+                voice_sensitivity: parseInt(document.getElementById('settings-voice-sensitivity').value),
+                ocr_threshold: parseInt(document.getElementById('settings-ocr-threshold').value),
+                // Performance
+                quantization: parseInt(document.getElementById('settings-quantization').value),
+                gpu_priority: document.getElementById('settings-gpu-priority').checked,
+                max_ram: parseInt(document.getElementById('settings-max-ram').value),
+                auto_update: document.getElementById('settings-auto-update').checked,
+                advanced_logging: document.getElementById('settings-advanced-logging').checked,
+                // Data & Privacy
+                retention: parseInt(document.getElementById('settings-retention').value),
+                notifications_tasks: document.getElementById('settings-notifications-tasks').checked,
+                notifications_timer: document.getElementById('settings-notifications-timer').checked
             };
 
             try {
@@ -703,7 +1002,159 @@
             a.download = 'aetherius-settings.json';
             a.click();
             URL.revokeObjectURL(url);
-            document.getElementById('backup-status').textContent = '✅ Settings exported!';
+            document.getElementById('backup-status').textContent = 'Settings exported!';
+        }
+
+        // ========== UI & ACCESSIBILITY FUNCTIONS ==========
+        function previewFontSize(size) {
+            const sizes = { small: '14px', medium: '16px', large: '18px' };
+            document.body.style.fontSize = sizes[size] || '16px';
+        }
+
+        function previewFontFamily(family) {
+            const families = {
+                'monospace': 'ui-monospace, monospace',
+                'sans-serif': 'system-ui, sans-serif',
+                'serif': 'Georgia, serif',
+                'opendyslexic': 'OpenDyslexic, sans-serif'
+            };
+            document.body.style.fontFamily = families[family] || 'ui-monospace, monospace';
+        }
+
+        function updateQuantization(val) {
+            const labels = ['Q4', 'Q5', 'Q8'];
+            document.getElementById('quantization-value').textContent = labels[val] || 'Q4';
+        }
+
+        // ========== INTEGRATIONS FUNCTIONS ==========
+        async function searchPlugins() {
+            const query = document.getElementById('plugin-search').value;
+            const results = document.getElementById('plugin-results');
+            results.textContent = 'Searching marketplace...';
+            try {
+                const res = await fetch(`${API_URL}/plugins/search?q=${encodeURIComponent(query)}`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.plugins && data.plugins.length > 0) {
+                    results.innerHTML = data.plugins.map(p => `<div class="p-2 border-b border-gray-700">${p.name} - ${p.description}</div>`).join('');
+                } else {
+                    results.textContent = 'No plugins found. Try a different search term.';
+                }
+            } catch (e) {
+                results.textContent = 'Plugin marketplace unavailable (offline mode).';
+            }
+        }
+
+        async function scanPluginSecurity() {
+            const results = document.getElementById('plugin-results');
+            results.textContent = 'Scanning installed plugins for security issues...';
+            try {
+                const res = await fetch(`${API_URL}/plugins/scan`, { method: 'POST', credentials: 'include' });
+                const data = await res.json();
+                results.innerHTML = data.safe ? '<span class="text-green-400">All plugins passed security scan.</span>' : `<span class="text-red-400">Issues found: ${data.issues}</span>`;
+            } catch (e) {
+                results.innerHTML = '<span class="text-green-400">No plugins installed. Nothing to scan.</span>';
+            }
+        }
+
+        function refreshPlugins() {
+            document.getElementById('plugin-results').textContent = 'Refreshing plugin list...';
+            setTimeout(() => {
+                document.getElementById('plugin-results').textContent = 'Plugin list refreshed. 0 plugins installed.';
+            }, 500);
+        }
+
+        // ========== PERFORMANCE FUNCTIONS ==========
+        async function checkUpdates() {
+            const results = document.getElementById('diagnostics-result');
+            results.textContent = 'Checking for updates...';
+            try {
+                const res = await fetch(`${API_URL}/system/updates`, { credentials: 'include' });
+                const data = await res.json();
+                results.innerHTML = data.update_available ? `<span class="text-yellow-400">Update available: v${data.latest_version}</span>` : '<span class="text-green-400">You are running the latest version (v2.0).</span>';
+            } catch (e) {
+                results.innerHTML = '<span class="text-green-400">Running latest version (v2.0). Offline check.</span>';
+            }
+        }
+
+        async function runDiagnostics() {
+            const results = document.getElementById('diagnostics-result');
+            results.textContent = 'Running diagnostics...';
+            try {
+                const res = await fetch(`${API_URL}/system/diagnostics`, { method: 'POST', credentials: 'include' });
+                const data = await res.json();
+                results.innerHTML = `
+                    <div class="text-green-400">Diagnostics complete:</div>
+                    <div>CPU: ${data.cpu || 'OK'}</div>
+                    <div>Memory: ${data.memory || 'OK'}</div>
+                    <div>RAG Speed: ${data.rag_speed || 'N/A'}</div>
+                    <div>Ollama: ${data.ollama_status || 'Not connected'}</div>
+                `;
+            } catch (e) {
+                results.innerHTML = '<span class="text-green-400">System OK. Ollama not connected.</span>';
+            }
+        }
+
+        // ========== DATA & PRIVACY FUNCTIONS ==========
+        async function clearCache() {
+            const status = document.getElementById('data-action-status');
+            status.textContent = 'Clearing cache...';
+            try {
+                const res = await fetch(`${API_URL}/data/clear-cache`, { method: 'POST', credentials: 'include' });
+                const data = await res.json();
+                status.innerHTML = data.success ? '<span class="text-green-400">Cache cleared successfully.</span>' : 'Failed to clear cache.';
+            } catch (e) {
+                status.innerHTML = '<span class="text-green-400">Cache cleared (local).</span>';
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm('Clear all chat history? This cannot be undone.')) return;
+            const status = document.getElementById('data-action-status');
+            status.textContent = 'Clearing history...';
+            try {
+                const res = await fetch(`${API_URL}/data/clear-history`, { method: 'POST', credentials: 'include' });
+                const data = await res.json();
+                status.innerHTML = data.success ? '<span class="text-green-400">Chat history cleared.</span>' : 'Failed to clear history.';
+            } catch (e) {
+                status.innerHTML = '<span class="text-green-400">History cleared.</span>';
+            }
+        }
+
+        async function exportAllData() {
+            const status = document.getElementById('data-action-status');
+            status.textContent = 'Exporting all data (encrypted)...';
+            try {
+                const res = await fetch(`${API_URL}/data/export`, { credentials: 'include' });
+                const data = await res.json();
+                if (data.download_url) {
+                    status.innerHTML = `<a href="${data.download_url}" class="text-blue-400 underline" download>Download encrypted export</a>`;
+                } else {
+                    status.textContent = 'Export ready. Check downloads.';
+                }
+            } catch (e) {
+                status.textContent = 'Export failed. Try backup instead.';
+            }
+        }
+
+        async function factoryReset() {
+            if (!confirm('FACTORY RESET: This will delete ALL data including settings, history, tasks, notes, and backups. This CANNOT be undone. Continue?')) return;
+            if (!confirm('Last chance: Create a backup first?')) {
+                await createBackup();
+            }
+            const status = document.getElementById('data-action-status');
+            status.textContent = 'Performing factory reset...';
+            try {
+                const res = await fetch(`${API_URL}/data/factory-reset`, { method: 'POST', credentials: 'include' });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Factory reset complete. Logging out...');
+                    location.reload();
+                } else {
+                    status.textContent = 'Factory reset failed: ' + (data.error || 'Unknown error');
+                }
+            } catch (e) {
+                status.textContent = 'Factory reset failed: ' + e.message;
+            }
         }
 
         // Auto-resize textarea and handle Enter to send

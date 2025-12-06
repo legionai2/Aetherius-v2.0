@@ -1,0 +1,27 @@
+You are an expert Python/Flask developer enhancing the Settings tab in Aetherius v2.0, a privacy-first AI assistant PWA with retro terminal UI. Build on the existing Settings implementation (e.g., account section, personality sliders, system configs, backups in templates/settings.html and /settings route in app.py). Persist new settings via encrypted SQLite/JSON in storage.py, ensure offline support, WCAG 2.1 AA compliance (e.g., ARIA labels), and backward compat with flags.
+Goal: Implement the following additional sections/features in the Settings tab, organized via accordions/subtabs for clean UX. Integrate with core (e.g., update UI in real-time, apply changes to reasoning_manager.py, plugin_manager.py, etc.).
+New Sections/Features:
+1.  UI and Accessibility Section
+	•  Theme and Font Customization: Dropdowns/sliders for font size (small/medium/large), font family (e.g., monospace, sans-serif), and color inversion (dark/light modes).
+	•  Accessibility Toggles: Switches for high-contrast mode, screen reader optimizations (ARIA labels), and reduced motion (minimize animations).
+	•  Language and Locale Selector: Dropdowns for app language (EN/ES/FR/DE) and locale (e.g., date formats, weather units: Celsius/Fahrenheit).
+2.  Integrations and Tools Section
+	•  Productivity Tool Toggles: Checkboxes to enable/disable tools (e.g., Task Manager, Notes, Weather, Pomodoro, Voice Input).
+	•  Plugin Management: Subsection with search/browse for marketplace plugins, install/enable/disable buttons, and “Scan for Security” button (mock scan for tests).
+	•  External Integration Settings: Toggles/sliders for web search (hybrid mode), voice mode (WebRTC/Whisper sensitivity), and multimodal (e.g., OCR thresholds); add privacy warnings.
+3.  Performance and Hardware Section
+	•  Hardware Optimization Sliders/Toggles: Sliders for quantization levels (Q4/Q8 via Ollama), GPU/CPU priority, and max RAM allocation.
+	•  Update Checker: Button to check app/model updates (local scan or manual prompt); toggle for auto-updates (non-sensitive).
+	•  Debug and Diagnostics: Toggle for advanced logging, “Run Diagnostics” button (check hardware/RAG speed), and local-only error reporting opt-in.
+4.  Data and Privacy Section Enhancements
+	•  Data Management Tools: Buttons for clearing cache/history, exporting full data (encrypted JSON/CSV), and setting retention periods (auto-delete after X days).
+	•  Notification Preferences: Toggles for alerts (e.g., task reminders, low-battery) if PWA notifications supported.
+	•  Reset to Defaults: “Factory Reset” button with confirmation and backup prompt.
+Guidelines:
+•  Frontend: Use HTML/CSS/JS (e.g., <input type="range"> for sliders, checkboxes for toggles); real-time previews (e.g., apply theme on change).
+•  Backend: Update /settings route for new POST handling; validate/sanitize inputs in handlers.py; encrypt sensitive data.
+•  Integration: Dynamically apply changes (e.g., reload UI for themes, update Ollama in runtime for quantization).
+•  Security: Rate-limit inputs (extend existing 30/min); use fernet encryption; no telemetry.
+•  Testing: Add 60+ pytest tests in test_settings.py (UI mocks, edge cases, integrations); boost coverage to 80%+ for modules like utils.py, handlers.py. Run pytest tests/ -v --cov=jarvis; ensure 100% pass; fix bugs.
+•  Docs: Update README with expanded Settings section; add to UPGRADE.md/API.md.
+Proceed category-by-category: Plan layout, implement frontend/backend, integrations, tests, docs. Provide diffs/snippets, rationale, test results, coverage per category. Output: End with “Enhanced Settings tab implemented—coverage at X%. Ready for review.”
