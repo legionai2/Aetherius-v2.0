@@ -468,69 +468,100 @@ const AetheriusUI = {
   }
 };
 
-// Chat Action Functions - Pending file attachment
-window.pendingAttachment = null;
+// Chat Action Functions - Pending file attachments (up to 5)
+window.pendingAttachments = [];
+const MAX_ATTACHMENTS = 5;
 
 function handleFileUpload(event) {
-  const file = event.target.files[0];
+  const files = Array.from(event.target.files);
   const status = document.getElementById('file-status');
   const statusText = document.getElementById('file-status-text');
   const removeBtn = document.getElementById('file-remove-btn');
   
-  if (!file) {
+  if (!files.length) {
     if (statusText) statusText.textContent = '⚠️ No file selected';
     status.classList.remove('hidden');
     if (removeBtn) removeBtn.classList.add('hidden');
-    window.pendingAttachment = null;
     return;
   }
   
-  // Store file for later upload (when message is sent)
-  window.pendingAttachment = file;
+  // Add new files up to max limit
+  const remainingSlots = MAX_ATTACHMENTS - window.pendingAttachments.length;
+  const filesToAdd = files.slice(0, remainingSlots);
+  
+  if (filesToAdd.length < files.length) {
+    console.warn(`Only ${remainingSlots} slots available. Some files not added.`);
+  }
+  
+  window.pendingAttachments.push(...filesToAdd);
   
   // Show pending status with remove button
-  if (statusText) statusText.textContent = `📎 Attached: ${file.name}`;
+  updateAttachmentStatus();
+}
+
+function updateAttachmentStatus() {
+  const status = document.getElementById('file-status');
+  const statusText = document.getElementById('file-status-text');
+  const removeBtn = document.getElementById('file-remove-btn');
+  
+  if (window.pendingAttachments.length === 0) {
+    if (status) status.classList.add('hidden');
+    if (removeBtn) removeBtn.classList.add('hidden');
+    return;
+  }
+  
+  const names = window.pendingAttachments.map(f => f.name);
+  const displayText = names.length === 1 
+    ? `📎 Attached: ${names[0]}`
+    : `📎 ${names.length} files: ${names.join(', ')}`;
+  
+  if (statusText) statusText.textContent = displayText;
   status.classList.remove('hidden');
   if (removeBtn) removeBtn.classList.remove('hidden');
 }
 
-// Upload the pending attachment
-async function uploadPendingAttachment() {
-  if (!window.pendingAttachment) return null;
+// Upload all pending attachments
+async function uploadPendingAttachments() {
+  if (!window.pendingAttachments.length) return [];
   
-  const file = window.pendingAttachment;
-  const formData = new FormData();
-  formData.append('file', file);
+  const results = [];
   
-  try {
-    const response = await fetch('/api/upload', { 
-      method: 'POST', 
-      body: formData, 
-      credentials: 'include' 
-    });
+  for (const file of window.pendingAttachments) {
+    const formData = new FormData();
+    formData.append('file', file);
     
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.error || `HTTP ${response.status}`);
+    try {
+      const response = await fetch('/api/upload', { 
+        method: 'POST', 
+        body: formData, 
+        credentials: 'include' 
+      });
+      
+      if (!response.ok) {
+        const data = await response.json();
+        results.push({ success: false, filename: file.name, error: data.error || `HTTP ${response.status}` });
+      } else {
+        const data = await response.json();
+        results.push({ success: true, filename: file.name, analysis: data.analysis });
+      }
+    } catch (err) {
+      console.error('Upload error:', err);
+      results.push({ success: false, filename: file.name, error: err.message || 'Upload failed' });
     }
-    
-    const data = await response.json();
-    return data;
-  } catch (err) {
-    console.error('Upload error:', err);
-    return { success: false, error: err.message || 'Upload failed' };
   }
+  
+  return results;
 }
 
-// Remove attachment function
+// Remove all attachments
 function removeAttachment() {
   const status = document.getElementById('file-status');
   const statusText = document.getElementById('file-status-text');
   const removeBtn = document.getElementById('file-remove-btn');
   const fileInput = document.getElementById('file-upload');
   
-  // Clear the pending file
-  window.pendingAttachment = null;
+  // Clear all pending files
+  window.pendingAttachments = [];
   
   // Clear the file input
   if (fileInput) fileInput.value = '';

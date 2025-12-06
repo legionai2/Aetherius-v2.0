@@ -93,7 +93,7 @@
                     </div>
                 </div>
                 <form onsubmit="sendMessage(event)" class="aetherius-card rounded-lg p-3">
-                    <input type="file" id="file-upload" accept="image/*,.pdf,.txt" class="hidden" onchange="handleFileUpload(event)" />
+                    <input type="file" id="file-upload" accept="image/*,.pdf,.txt" class="hidden" multiple onchange="handleFileUpload(event)" />
                     <!-- Chat input container - buttons inside text box -->
                     <div class="chat-input-box relative bg-gray-900/70 border border-current rounded-lg" style="border-color: var(--accent-color, #38bdf8);">
                         <!-- Text area with padding for buttons -->
@@ -407,7 +407,7 @@
             e.preventDefault();
             const input = document.getElementById('message-input');
             const message = input.value.trim();
-            if (!message && !window.pendingAttachment) return;
+            if (!message && (!window.pendingAttachments || !window.pendingAttachments.length)) return;
             window.lastMessage = message;
             input.value = '';
             input.style.height = 'auto'; // Reset height after send
@@ -417,19 +417,19 @@
             showLoading();
             
             try {
-                // Upload attachment first if there is one
-                if (window.pendingAttachment) {
-                    const uploadResult = await uploadPendingAttachment();
-                    if (uploadResult) {
-                        if (uploadResult.success) {
-                            addMessage('assistant', uploadResult.analysis || `📎 Received: ${window.pendingAttachment.name}`);
+                // Upload attachments first if there are any
+                if (window.pendingAttachments && window.pendingAttachments.length > 0) {
+                    const uploadResults = await uploadPendingAttachments();
+                    for (const result of uploadResults) {
+                        if (result.success) {
+                            addMessage('assistant', result.analysis || `📎 Received: ${result.filename}`);
                         } else {
-                            addMessage('assistant', `❌ Upload failed: ${uploadResult.error}`);
+                            addMessage('assistant', `❌ Upload failed (${result.filename}): ${result.error}`);
                         }
                     }
                 }
                 
-                // Clear attachment after upload attempt
+                // Clear attachments after upload attempt
                 removeAttachment();
                 
                 // Send chat message if there is one
