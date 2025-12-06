@@ -76,6 +76,8 @@
                     <button onclick="switchTab('chat')" id="tab-chat" class="nav-tab px-4 py-3 border-b-2 border-blue-400 text-blue-400">Chat</button>
                     <button onclick="switchTab('tasks')" id="tab-tasks" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Tasks</button>
                     <button onclick="switchTab('notes')" id="tab-notes" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Notes</button>
+                    <button onclick="switchTab('projects')" id="tab-projects" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📁 Projects</button>
+                    <button onclick="switchTab('shell')" id="tab-shell" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">💻 Shell</button>
                     <button onclick="switchTab('weather')" id="tab-weather" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Weather</button>
                     <button onclick="switchTab('habits')" id="tab-habits" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Habits</button>
                     <button onclick="switchTab('philosophy')" id="tab-philosophy" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📚 Books</button>
@@ -203,6 +205,104 @@
                 <div class="aetherius-card rounded-lg p-6">
                     <h2 class="text-xl font-bold text-blue-400 mb-4">📋 All Habits</h2>
                     <div id="habits-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div id="content-projects" class="hidden max-w-4xl mx-auto">
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-green-400">📁 Project Manager</h2>
+                        <div class="flex gap-2">
+                            <button onclick="showCreateProjectModal()" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-medium text-sm">+ New Project</button>
+                            <label class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg font-medium text-sm cursor-pointer">
+                                📤 Upload ZIP
+                                <input type="file" accept=".zip" class="hidden" onchange="uploadProjectZip(event)" />
+                            </label>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4">Organize your projects with encrypted storage, docs, and export functionality.</p>
+                    
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="project-search" placeholder="Search projects..." 
+                               class="flex-1 bg-gray-900/50 border border-green-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-green-400"
+                               oninput="searchProjects(this.value)" />
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="projects-list">
+                    <div class="text-center text-gray-500 py-8 col-span-2">No projects yet. Create one or upload a ZIP file.</div>
+                </div>
+                
+                <div id="project-viewer" class="hidden mt-4">
+                    <div class="aetherius-card rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <button onclick="closeProjectViewer()" class="text-gray-400 hover:text-white mr-2">← Back</button>
+                                <span id="project-viewer-title" class="text-xl font-bold text-green-400"></span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportProjectZip()" class="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded text-sm">📥 Export ZIP</button>
+                                <button onclick="exportProjectJson()" class="bg-purple-500 hover:bg-purple-600 px-3 py-1 rounded text-sm">📄 Export JSON</button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-4 gap-4">
+                            <div class="col-span-1 border-r border-gray-700 pr-4">
+                                <h3 class="text-sm font-bold text-gray-400 mb-2">📂 Files</h3>
+                                <div id="project-files-list" class="space-y-1 text-sm max-h-96 overflow-y-auto"></div>
+                                <button onclick="showAddDocModal()" class="mt-3 text-green-400 hover:text-green-300 text-sm">+ Add Document</button>
+                            </div>
+                            <div class="col-span-3">
+                                <div id="project-doc-viewer" class="bg-gray-900/50 rounded-lg p-4 min-h-96 font-mono text-sm whitespace-pre-wrap overflow-auto">
+                                    Select a file to view its contents
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shell Tab -->
+            <div id="content-shell" class="hidden max-w-4xl mx-auto">
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-cyan-400">💻 Aether Shell</h2>
+                        <div class="flex gap-2 items-center">
+                            <span id="shell-cwd" class="text-gray-400 text-sm font-mono"></span>
+                            <button onclick="clearShellOutput()" class="bg-gray-600 hover:bg-gray-500 px-3 py-1 rounded text-sm">Clear</button>
+                            <button onclick="showShellHelp()" class="bg-cyan-500 hover:bg-cyan-600 px-3 py-1 rounded text-sm">Help</button>
+                        </div>
+                    </div>
+                    
+                    <div id="shell-output" class="bg-black rounded-lg p-4 font-mono text-sm h-[50vh] overflow-y-auto mb-4 border border-cyan-400/30">
+                        <div class="text-cyan-400">Aether Shell v1.0 - Secure Sandboxed Terminal</div>
+                        <div class="text-gray-500">Type 'help' for available commands. Use ↑/↓ for history.</div>
+                        <div class="text-gray-500">───────────────────────────────────────────────</div>
+                    </div>
+                    
+                    <form onsubmit="executeShellCommand(event)" class="flex gap-2">
+                        <span class="text-cyan-400 font-mono flex items-center" id="shell-prompt">aetherius $</span>
+                        <input type="text" id="shell-input" 
+                               placeholder="Enter command..." 
+                               class="flex-1 bg-gray-900/50 border border-cyan-400/30 rounded-lg px-4 py-2 text-white font-mono focus:outline-none focus:border-cyan-400"
+                               autocomplete="off" />
+                        <button type="submit" class="bg-cyan-500 hover:bg-cyan-600 px-6 py-2 rounded-lg font-medium">Run</button>
+                    </form>
+                    
+                    <div id="shell-confirmation" class="hidden mt-4 bg-yellow-900/30 border border-yellow-500/50 rounded-lg p-4">
+                        <p class="text-yellow-400 mb-2">⚠️ This is a sensitive command. Confirm execution?</p>
+                        <p id="shell-confirm-cmd" class="text-gray-300 font-mono text-sm mb-3"></p>
+                        <div class="flex gap-2">
+                            <button onclick="confirmShellCommand()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded text-sm">Confirm</button>
+                            <button onclick="cancelShellCommand()" class="bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded text-sm">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="aetherius-card rounded-lg p-6">
+                    <h3 class="text-lg font-bold text-cyan-400 mb-3">📜 Command History</h3>
+                    <div id="shell-history" class="space-y-1 text-sm font-mono max-h-40 overflow-y-auto"></div>
                 </div>
             </div>
 
@@ -713,6 +813,8 @@
             if (tab === 'habits') { loadHabits(); loadStats(); }
             if (tab === 'philosophy') searchPhilosophyBooks('');
             if (tab === 'settings') loadSettings();
+            if (tab === 'projects') loadProjects();
+            if (tab === 'shell') initShell();
         }
 
         // Philosophy Books Functions
@@ -1072,6 +1174,384 @@
         function goToPage(page) {
             readerCurrentPage = page;
             renderPage();
+        }
+
+        // ========== PROJECTS FUNCTIONS ==========
+        let projectsCache = [];
+        let currentProject = null;
+        let currentProjectDoc = null;
+
+        async function loadProjects() {
+            try {
+                const res = await fetch(`${API_URL}/projects`, { credentials: 'include' });
+                const data = await res.json();
+                projectsCache = data.projects || [];
+                displayProjects(projectsCache);
+            } catch (e) {
+                console.error('Projects load error:', e);
+                document.getElementById('projects-list').innerHTML = '<p class="text-red-400 col-span-2">Error loading projects.</p>';
+            }
+        }
+
+        function displayProjects(projects) {
+            const list = document.getElementById('projects-list');
+            if (projects.length === 0) {
+                list.innerHTML = '<div class="text-center text-gray-500 py-8 col-span-2">No projects yet. Create one or upload a ZIP file.</div>';
+                return;
+            }
+            list.innerHTML = projects.map(p => `
+                <div class="aetherius-card rounded-lg p-4 border border-green-400/20 hover:border-green-400/60 cursor-pointer" onclick="openProject('${p.id}')">
+                    <h3 class="text-lg font-bold text-green-400 mb-1">📁 ${p.name}</h3>
+                    <p class="text-gray-400 text-sm mb-2">${p.description || 'No description'}</p>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>${p.files_count || 0} files</span>
+                        <span>${p.created_at || ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchProjects(query) {
+            const filtered = projectsCache.filter(p => 
+                p.name.toLowerCase().includes(query.toLowerCase()) ||
+                (p.description && p.description.toLowerCase().includes(query.toLowerCase()))
+            );
+            displayProjects(filtered);
+        }
+
+        async function openProject(projectId) {
+            try {
+                const res = await fetch(`${API_URL}/projects/${projectId}`, { credentials: 'include' });
+                const data = await res.json();
+                currentProject = data.project;
+                document.getElementById('project-viewer-title').textContent = currentProject.name;
+                document.getElementById('projects-list').classList.add('hidden');
+                document.getElementById('project-viewer').classList.remove('hidden');
+                displayProjectFiles(currentProject.files || []);
+            } catch (e) {
+                console.error('Open project error:', e);
+                alert('Failed to open project');
+            }
+        }
+
+        function closeProjectViewer() {
+            document.getElementById('project-viewer').classList.add('hidden');
+            document.getElementById('projects-list').classList.remove('hidden');
+            currentProject = null;
+            currentProjectDoc = null;
+        }
+
+        function displayProjectFiles(files) {
+            const list = document.getElementById('project-files-list');
+            list.innerHTML = files.map(f => `
+                <div class="px-2 py-1 hover:bg-gray-700 rounded cursor-pointer ${currentProjectDoc === f.name ? 'bg-gray-700' : ''}" 
+                     onclick="viewProjectDoc('${f.name}')">
+                    ${getFileIcon(f.name)} ${f.name}
+                </div>
+            `).join('');
+        }
+
+        function getFileIcon(filename) {
+            if (filename.endsWith('.md')) return '📝';
+            if (filename.endsWith('.json')) return '📋';
+            if (filename.endsWith('.py')) return '🐍';
+            if (filename.endsWith('.js')) return '📜';
+            if (filename.endsWith('.html')) return '🌐';
+            if (filename.endsWith('.css')) return '🎨';
+            return '📄';
+        }
+
+        async function viewProjectDoc(filename) {
+            if (!currentProject) return;
+            currentProjectDoc = filename;
+            displayProjectFiles(currentProject.files || []);
+            try {
+                const res = await fetch(`${API_URL}/projects/${currentProject.id}/files/${encodeURIComponent(filename)}`, { credentials: 'include' });
+                const data = await res.json();
+                document.getElementById('project-doc-viewer').textContent = data.content || 'Empty file';
+            } catch (e) {
+                document.getElementById('project-doc-viewer').textContent = 'Error loading file content';
+            }
+        }
+
+        function showCreateProjectModal() {
+            const name = prompt('Enter project name:');
+            if (name && name.trim()) {
+                createProject(name.trim());
+            }
+        }
+
+        async function createProject(name) {
+            try {
+                const res = await fetch(`${API_URL}/projects`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, description: '' })
+                });
+                if (res.ok) {
+                    loadProjects();
+                } else {
+                    alert('Failed to create project');
+                }
+            } catch (e) {
+                alert('Error creating project');
+            }
+        }
+
+        async function uploadProjectZip(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch(`${API_URL}/projects/upload`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+                if (res.ok) {
+                    alert('Project uploaded successfully!');
+                    loadProjects();
+                } else {
+                    const err = await res.json();
+                    alert('Upload failed: ' + (err.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error uploading project');
+            }
+            event.target.value = '';
+        }
+
+        async function exportProjectZip() {
+            if (!currentProject) return;
+            window.location.href = `${API_URL}/projects/${currentProject.id}/export/zip`;
+        }
+
+        async function exportProjectJson() {
+            if (!currentProject) return;
+            window.location.href = `${API_URL}/projects/${currentProject.id}/export/json`;
+        }
+
+        function showAddDocModal() {
+            const filename = prompt('Enter document filename (e.g., README.md):');
+            if (filename && filename.trim()) {
+                addProjectDoc(filename.trim());
+            }
+        }
+
+        async function addProjectDoc(filename) {
+            if (!currentProject) return;
+            try {
+                const res = await fetch(`${API_URL}/projects/${currentProject.id}/files`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ filename, content: '' })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    currentProject = data.project;
+                    displayProjectFiles(currentProject.files || []);
+                }
+            } catch (e) {
+                alert('Error adding document');
+            }
+        }
+
+        // ========== SHELL FUNCTIONS ==========
+        let shellHistory = [];
+        let shellHistoryIndex = -1;
+        let pendingConfirmation = null;
+        let shellInitialized = false;
+
+        async function initShell() {
+            if (shellInitialized) return;
+            shellInitialized = true;
+            await loadShellCwd();
+            await loadShellHistory();
+            
+            const input = document.getElementById('shell-input');
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    navigateHistory(-1);
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    navigateHistory(1);
+                }
+            });
+        }
+
+        async function loadShellCwd() {
+            try {
+                const res = await fetch(`${API_URL}/shell/cwd`, { credentials: 'include' });
+                const data = await res.json();
+                document.getElementById('shell-cwd').textContent = data.cwd || '';
+                document.getElementById('shell-prompt').textContent = data.prompt || 'aetherius $';
+            } catch (e) {
+                console.error('Failed to load shell cwd');
+            }
+        }
+
+        async function loadShellHistory() {
+            try {
+                const res = await fetch(`${API_URL}/shell/history?limit=20`, { credentials: 'include' });
+                const data = await res.json();
+                shellHistory = (data.history || []).map(h => h.command);
+                displayShellHistory(data.history || []);
+            } catch (e) {
+                console.error('Failed to load shell history');
+            }
+        }
+
+        function displayShellHistory(history) {
+            const el = document.getElementById('shell-history');
+            el.innerHTML = history.slice(-10).reverse().map(h => 
+                `<div class="text-gray-400 hover:text-white cursor-pointer" onclick="runHistoryCommand('${h.command.replace(/'/g, "\\'")}')">
+                    <span class="${h.success ? 'text-green-400' : 'text-red-400'}">●</span> ${h.command}
+                </div>`
+            ).join('');
+        }
+
+        function runHistoryCommand(cmd) {
+            document.getElementById('shell-input').value = cmd;
+            document.getElementById('shell-input').focus();
+        }
+
+        function navigateHistory(direction) {
+            if (shellHistory.length === 0) return;
+            shellHistoryIndex += direction;
+            if (shellHistoryIndex < 0) shellHistoryIndex = 0;
+            if (shellHistoryIndex >= shellHistory.length) shellHistoryIndex = shellHistory.length - 1;
+            document.getElementById('shell-input').value = shellHistory[shellHistory.length - 1 - shellHistoryIndex] || '';
+        }
+
+        async function executeShellCommand(event) {
+            event.preventDefault();
+            const input = document.getElementById('shell-input');
+            const command = input.value.trim();
+            if (!command) return;
+            
+            const output = document.getElementById('shell-output');
+            const prompt = document.getElementById('shell-prompt').textContent;
+            output.innerHTML += `<div class="text-cyan-400">${prompt} ${escapeHtml(command)}</div>`;
+            input.value = '';
+            shellHistoryIndex = -1;
+            
+            if (command === 'help') {
+                showShellHelp();
+                return;
+            }
+            if (command === 'clear') {
+                clearShellOutput();
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_URL}/shell/execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ command })
+                });
+                const data = await res.json();
+                
+                if (data.requires_confirmation && data.confirmation_token) {
+                    pendingConfirmation = { command, token: data.confirmation_token };
+                    document.getElementById('shell-confirm-cmd').textContent = command;
+                    document.getElementById('shell-confirmation').classList.remove('hidden');
+                    return;
+                }
+                
+                displayShellResult(data);
+                loadShellCwd();
+                loadShellHistory();
+            } catch (e) {
+                output.innerHTML += `<div class="text-red-400">Error: ${e.message}</div>`;
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function displayShellResult(data) {
+            const output = document.getElementById('shell-output');
+            if (data.stdout) {
+                output.innerHTML += `<div class="text-gray-300 whitespace-pre-wrap">${escapeHtml(data.stdout)}</div>`;
+            }
+            if (data.stderr) {
+                output.innerHTML += `<div class="text-yellow-400 whitespace-pre-wrap">${escapeHtml(data.stderr)}</div>`;
+            }
+            if (data.error) {
+                output.innerHTML += `<div class="text-red-400">${escapeHtml(data.error)}</div>`;
+            }
+            if (data.analysis && data.analysis.summary) {
+                output.innerHTML += `<div class="text-purple-400 text-xs mt-1">AI: ${escapeHtml(data.analysis.summary)}</div>`;
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function confirmShellCommand() {
+            if (!pendingConfirmation) return;
+            document.getElementById('shell-confirmation').classList.add('hidden');
+            
+            try {
+                const res = await fetch(`${API_URL}/shell/execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        command: pendingConfirmation.command, 
+                        confirmation_token: pendingConfirmation.token 
+                    })
+                });
+                const data = await res.json();
+                displayShellResult(data);
+                loadShellCwd();
+                loadShellHistory();
+            } catch (e) {
+                document.getElementById('shell-output').innerHTML += `<div class="text-red-400">Error: ${e.message}</div>`;
+            }
+            pendingConfirmation = null;
+        }
+
+        function cancelShellCommand() {
+            pendingConfirmation = null;
+            document.getElementById('shell-confirmation').classList.add('hidden');
+            document.getElementById('shell-output').innerHTML += `<div class="text-gray-500">Command cancelled.</div>`;
+        }
+
+        function clearShellOutput() {
+            document.getElementById('shell-output').innerHTML = `
+                <div class="text-cyan-400">Aether Shell v1.0 - Secure Sandboxed Terminal</div>
+                <div class="text-gray-500">Type 'help' for available commands. Use ↑/↓ for history.</div>
+                <div class="text-gray-500">───────────────────────────────────────────────</div>
+            `;
+        }
+
+        async function showShellHelp() {
+            const output = document.getElementById('shell-output');
+            try {
+                const res = await fetch(`${API_URL}/shell/whitelist`, { credentials: 'include' });
+                const data = await res.json();
+                const cmds = (data.whitelist || []).join(', ');
+                output.innerHTML += `
+                    <div class="text-green-400 mt-2">Available Commands (${data.count || 0}):</div>
+                    <div class="text-gray-400 whitespace-pre-wrap">${cmds}</div>
+                    <div class="text-yellow-400 mt-2">Security:</div>
+                    <div class="text-gray-400">- Commands run in a sandbox with limited permissions</div>
+                    <div class="text-gray-400">- Dangerous commands are blocked (rm -rf, sudo, etc.)</div>
+                    <div class="text-gray-400">- Sensitive commands require confirmation</div>
+                `;
+            } catch (e) {
+                output.innerHTML += `<div class="text-red-400">Failed to load help</div>`;
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         // ========== SETTINGS FUNCTIONS ==========
