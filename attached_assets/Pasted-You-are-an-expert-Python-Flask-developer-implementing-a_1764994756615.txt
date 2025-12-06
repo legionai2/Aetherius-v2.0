@@ -1,0 +1,14 @@
+You are an expert Python/Flask developer implementing a functional Settings tab for Aetherius v2.0, a privacy-first AI assistant PWA with retro terminal UI. Build on the existing architecture: Use Flask routes for backend, HTML/JS for frontend (integrate with assets/ui-screenshot-main.png style), and persist settings via encrypted SQLite/JSON in storage.py. Ensure offline support via service workers, WCAG 2.1 AA compliance, and backward compat with flags like AETHERIUS_COMPAT_MODE.
+Goal: Create a “Settings” tab accessible from the main UI (e.g., via tab navigation like CHAT/TASKS/NOTES/WEATHER/HABITS/SETTINGS). Include:
+•  Account Section: Fields for editing username/password (bcrypt hashed), API keys (e.g., XAI_API_KEY, encrypted), and track selection (Personal/Enterprise via AETHERIUS_TRACK env).
+•  Command Section: Customize CLI shortcuts (e.g., add/edit aliases like q/t/n/w), toggle simple mode (AETHERIUS_SIMPLE_MODE), and list available commands with descriptions.
+•  Personality Adjust Bars: Sliders (0-100 scale) for traits like Formality (casual/balanced/formal via AETHERIUS_FORMALITY), Warrior-Sage Balance (stoic vs. samurai emphasis), Verbosity, Hallucination Detection Threshold. Update warrior-sage persona in reasoning_manager.py dynamically.
+•  Other Fitting Features: Theme selector (e.g., Amber/Amethyst/Cyber/Default + new ones from prior impl), Auto-Save Interval (AETHERIUS_AUTO_SAVE_INTERVAL), Log Level (AETHERIUS_LOG_LEVEL), CPU Timeout (AETHERIUS_CPU_TIMEOUT), Ollama Model Selector (if USE_OLLAMA=true), Feature Flags (e.g., AETHERIUS_EXPERIMENTAL, AETHERIUS_FHE_ENABLED), Privacy Warnings Toggle, and Backup/Restore options for encrypted data.
+Guidelines:
+•  Frontend: Use HTML/CSS/JS for tab (e.g., in templates/settings.html); sliders via <input type="range">; real-time previews (e.g., theme switcher).
+•  Backend: New route /settings (GET/POST) in app.py; validate/save via handlers.py/storage.py with encryption.
+•  Integration: Tie to existing (e.g., update env vars dynamically, reload persona in runtime).
+•  Security: All inputs sanitized, changes require auth; use fernet for sensitive fields.
+•  Testing: Add 50+ pytest tests in new test_settings.py (cover UI interactions via mocks, saves, edge cases); boost coverage to 75%+ for related modules (e.g., handlers.py). Run pytest tests/ -v --cov=jarvis after; ensure 100% pass.
+•  Docs: Update README with Settings section; add to UPGRADE.md for v2.1.
+Proceed step-by-step: Plan UI layout, implement frontend, backend, integrations, tests, docs. For each, provide code diffs/snippets, rationale, test results, coverage update. Output: End with “Settings tab implemented—coverage at X%. Ready for review.”
