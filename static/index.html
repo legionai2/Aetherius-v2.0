@@ -896,13 +896,15 @@
             document.getElementById('popup-quote-text').textContent = `"${bookData.quote}"`;
             
             const popup = document.getElementById('book-popup');
-            console.log('Popup element:', popup);
+            popup.style.display = 'flex';
             popup.classList.remove('hidden');
-            console.log('Popup should now be visible, classes:', popup.className);
+            console.log('Popup now visible');
         }
 
         function closeBookPopup() {
-            document.getElementById('book-popup').classList.add('hidden');
+            const popup = document.getElementById('book-popup');
+            popup.style.display = 'none';
+            popup.classList.add('hidden');
         }
         
         function discussBook() {
