@@ -614,12 +614,33 @@
 
             <!-- Book Pop-up Modal -->
             <div id="book-popup" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeBookPopup()">
-                <div class="aetherius-card rounded-lg p-6 max-w-2xl w-full relative amber-glow" onclick="event.stopPropagation()">
+                <div class="aetherius-card rounded-lg p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto relative amber-glow" onclick="event.stopPropagation()">
                     <button onclick="closeBookPopup()" class="absolute top-4 right-4 text-amber-400 hover:text-amber-300 text-2xl">&times;</button>
-                    <h3 id="popup-book-title" class="text-2xl font-bold text-amber-400 mb-4"></h3>
-                    <p id="popup-book-blurb" class="text-gray-300 mb-4 leading-relaxed"></p>
-                    <div class="flex gap-2 mt-4">
-                        <button onclick="closeBookPopup()" class="bg-amber-400 hover:bg-amber-500 px-6 py-2 rounded-lg font-medium text-black">Close</button>
+                    <h3 id="popup-book-title" class="text-2xl font-bold text-amber-400 mb-2"></h3>
+                    <p id="popup-book-author" class="text-amber-300/70 text-sm mb-4"></p>
+                    
+                    <!-- Book Summary -->
+                    <div class="mb-4">
+                        <h4 class="text-lg font-semibold text-cyan-400 mb-2">Overview</h4>
+                        <p id="popup-book-blurb" class="text-gray-300 leading-relaxed"></p>
+                    </div>
+                    
+                    <!-- Key Ideas -->
+                    <div id="popup-book-ideas" class="mb-4">
+                        <h4 class="text-lg font-semibold text-cyan-400 mb-2">Key Ideas</h4>
+                        <ul id="popup-ideas-list" class="list-disc list-inside text-gray-300 space-y-1"></ul>
+                    </div>
+                    
+                    <!-- Famous Quote -->
+                    <div id="popup-book-quote" class="mb-4 p-4 bg-amber-400/10 rounded-lg border-l-4 border-amber-400">
+                        <p id="popup-quote-text" class="text-amber-200 italic"></p>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-2 mt-6">
+                        <button onclick="discussBook()" class="bg-cyan-500 hover:bg-cyan-600 px-6 py-2 rounded-lg font-medium text-white">Discuss with AI</button>
+                        <button onclick="getRelatedQuotes()" class="bg-purple-500 hover:bg-purple-600 px-6 py-2 rounded-lg font-medium text-white">Related Quotes</button>
+                        <button onclick="closeBookPopup()" class="bg-gray-600 hover:bg-gray-700 px-6 py-2 rounded-lg font-medium">Close</button>
                     </div>
                 </div>
             </div>
@@ -761,14 +782,80 @@
             `).join('');
         }
 
+        let currentBookTitle = '';
+        
+        const bookKeyIdeas = {
+            "Meditations by Marcus Aurelius": {
+                ideas: ["Control what you can, accept what you cannot", "Your thoughts shape your reality", "Practice virtue daily through action", "Death gives life meaning"],
+                quote: "You have power over your mind - not outside events. Realize this, and you will find strength."
+            },
+            "The Republic by Plato": {
+                ideas: ["Justice is harmony in the soul", "Philosopher-kings should rule", "The Allegory of the Cave shows illusion vs truth", "Education is the key to a just society"],
+                quote: "The measure of a man is what he does with power."
+            },
+            "The Book of Five Rings by Miyamoto Musashi": {
+                ideas: ["Master one art to understand all arts", "Strategy applies to all of life", "Timing is everything in combat", "The void mind sees clearly"],
+                quote: "Do nothing that is of no use."
+            },
+            "The Tao Te Ching by Laozi": {
+                ideas: ["The Tao that can be told is not the eternal Tao", "Act without forcing, achieve without striving", "Softness overcomes hardness", "Empty yourself and be filled"],
+                quote: "The journey of a thousand miles begins with a single step."
+            },
+            "Thus Spoke Zarathustra by Friedrich Nietzsche": {
+                ideas: ["God is dead - we must create our own meaning", "The Übermensch overcomes human limitations", "Eternal recurrence as ultimate affirmation", "Will to power drives all life"],
+                quote: "He who has a why to live can bear almost any how."
+            },
+            "The Stranger by Albert Camus": {
+                ideas: ["Life is absurd but must be lived", "Society punishes those who don't conform", "Authenticity over social expectations", "Finding peace in acceptance of meaninglessness"],
+                quote: "In the midst of winter, I found there was, within me, an invincible summer."
+            },
+            "Being and Nothingness by Jean-Paul Sartre": {
+                ideas: ["Existence precedes essence", "We are condemned to be free", "Bad faith is self-deception", "The Other defines our identity"],
+                quote: "Man is condemned to be free; because once thrown into the world, he is responsible for everything he does."
+            }
+        };
+        
+        const defaultIdeas = {
+            ideas: ["Foundational philosophical concepts", "Insights on human nature and virtue", "Timeless wisdom for modern life", "Practical applications for daily reflection"],
+            quote: "The unexamined life is not worth living. - Socrates"
+        };
+
         function showBookPopup(title, blurb) {
-            document.getElementById('popup-book-title').textContent = title;
+            currentBookTitle = title;
+            const parts = title.split(' by ');
+            const bookName = parts[0] || title;
+            const author = parts[1] || 'Unknown Author';
+            
+            document.getElementById('popup-book-title').textContent = bookName;
+            document.getElementById('popup-book-author').textContent = `by ${author}`;
             document.getElementById('popup-book-blurb').textContent = blurb;
+            
+            const bookData = bookKeyIdeas[title] || defaultIdeas;
+            const ideasList = document.getElementById('popup-ideas-list');
+            ideasList.innerHTML = bookData.ideas.map(idea => `<li>${idea}</li>`).join('');
+            document.getElementById('popup-quote-text').textContent = `"${bookData.quote}"`;
+            
             document.getElementById('book-popup').classList.remove('hidden');
         }
 
         function closeBookPopup() {
             document.getElementById('book-popup').classList.add('hidden');
+        }
+        
+        function discussBook() {
+            closeBookPopup();
+            switchTab('chat');
+            const input = document.getElementById('message-input');
+            input.value = `Tell me more about "${currentBookTitle}" - what are its main teachings and how can I apply them?`;
+            input.focus();
+        }
+        
+        function getRelatedQuotes() {
+            closeBookPopup();
+            switchTab('chat');
+            const input = document.getElementById('message-input');
+            input.value = `Share some wisdom quotes related to the themes in "${currentBookTitle}"`;
+            input.focus();
         }
 
         // ========== SETTINGS FUNCTIONS ==========
