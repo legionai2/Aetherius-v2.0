@@ -339,26 +339,32 @@ body.dyslexia-friendly h3 {
   }
 }
 
-/* Theme Toggle Button - Fixed position, consistent size */
+/* Toggle Buttons Container - side by side below chat */
+.toggle-buttons-container {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 0 4px;
+}
+
+/* Theme Toggle Button */
 .theme-toggle {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
   background: rgba(13, 21, 32, 0.95);
   border: 2px solid var(--cyber-primary, #00d4ff);
   color: var(--cyber-primary, #00d4ff);
-  padding: 10px 15px;
-  min-width: 120px;
-  height: 42px;
+  padding: 8px 12px;
+  min-width: 100px;
+  height: 36px;
   cursor: pointer;
   font-family: 'Orbitron', monospace;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
   transition: background 0.3s ease, color 0.3s ease;
   box-sizing: border-box;
   text-align: center;
   backdrop-filter: blur(10px);
+  border-radius: 4px;
 }
 
 .theme-toggle:hover {
@@ -368,17 +374,26 @@ body.dyslexia-friendly h3 {
 
 /* Accessibility Toggle */
 .accessibility-toggle {
-  position: fixed;
-  top: 70px;
-  right: 20px;
-  z-index: 9999;
-  background: var(--cyber-bg-medium);
-  border: 2px solid var(--amethyst-primary);
-  color: var(--amethyst-primary);
-  padding: 10px 15px;
+  background: rgba(13, 21, 32, 0.95);
+  border: 2px solid var(--amethyst-primary, #a855f7);
+  color: var(--amethyst-primary, #a855f7);
+  padding: 8px 12px;
+  min-width: 100px;
+  height: 36px;
   cursor: pointer;
-  font-size: 12px;
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
   transition: all 0.3s ease;
+  box-sizing: border-box;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  border-radius: 4px;
+}
+
+.accessibility-toggle:hover {
+  background: var(--amethyst-primary, #a855f7);
+  color: #0a0e17;
 }
 
 /* Loading Spinner - Cyber Style */

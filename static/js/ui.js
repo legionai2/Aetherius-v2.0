@@ -68,7 +68,22 @@ const AetheriusUI = {
       btn.className = 'theme-toggle';
       btn.innerHTML = '🎨 Theme';
       btn.onclick = () => this.toggle();
-      document.body.appendChild(btn);
+      this.getOrCreateContainer().appendChild(btn);
+    },
+    
+    getOrCreateContainer() {
+      let container = document.querySelector('.toggle-buttons-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.className = 'toggle-buttons-container';
+        const chatForm = document.querySelector('#content-chat form');
+        if (chatForm) {
+          chatForm.parentNode.insertBefore(container, chatForm.nextSibling);
+        } else {
+          document.body.appendChild(container);
+        }
+      }
+      return container;
     }
   },
   
@@ -94,9 +109,9 @@ const AetheriusUI = {
     createToggleButton() {
       const btn = document.createElement('button');
       btn.className = 'accessibility-toggle';
-      btn.innerHTML = '♿ A11y';
+      btn.innerHTML = '♿ A11Y';
       btn.onclick = () => this.toggleDyslexiaMode();
-      document.body.appendChild(btn);
+      AetheriusUI.themes.getOrCreateContainer().appendChild(btn);
     }
   },
   
