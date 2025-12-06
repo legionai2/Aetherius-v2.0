@@ -235,16 +235,8 @@
                     <h2 class="text-2xl font-bold text-blue-400 mb-4">👤 Account Settings</h2>
                     <div class="grid gap-4">
                         <div>
-                            <label class="block text-gray-400 text-sm mb-1">Username</label>
+                            <label class="block text-gray-400 text-sm mb-1">Display Name</label>
                             <input type="text" id="settings-username" class="w-full bg-gray-900/50 border border-blue-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-400" placeholder="Username" />
-                        </div>
-                        <div>
-                            <label class="block text-gray-400 text-sm mb-1">New Password (leave blank to keep current)</label>
-                            <input type="password" id="settings-password" class="w-full bg-gray-900/50 border border-blue-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-400" placeholder="••••••••" />
-                        </div>
-                        <div>
-                            <label class="block text-gray-400 text-sm mb-1">XAI API Key</label>
-                            <input type="password" id="settings-api-key" class="w-full bg-gray-900/50 border border-blue-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-400" placeholder="xai-••••••••" />
                         </div>
                         <div>
                             <label class="block text-gray-400 text-sm mb-1">Track</label>
@@ -252,6 +244,9 @@
                                 <option value="personal">Personal</option>
                                 <option value="enterprise">Enterprise</option>
                             </select>
+                        </div>
+                        <div class="bg-blue-900/20 border border-blue-400/30 rounded-lg p-4 mt-2">
+                            <p class="text-blue-300 text-sm"><span class="font-bold">Security Note:</span> Password and API keys are managed via environment secrets for maximum security. Update them in the Secrets tab.</p>
                         </div>
                     </div>
                 </div>
@@ -598,8 +593,6 @@
         async function saveSettings() {
             const settings = {
                 username: document.getElementById('settings-username').value,
-                password: document.getElementById('settings-password').value || null,
-                api_key: document.getElementById('settings-api-key').value || null,
                 track: document.getElementById('settings-track').value,
                 formality: parseInt(document.getElementById('settings-formality').value),
                 warrior_sage: parseInt(document.getElementById('settings-warrior-sage').value),
@@ -624,14 +617,12 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert('✅ Settings saved successfully!');
-                    document.getElementById('settings-password').value = '';
-                    document.getElementById('settings-api-key').value = '';
+                    alert('Settings saved successfully!');
                 } else {
-                    alert('❌ Failed to save: ' + (data.error || 'Unknown error'));
+                    alert('Failed to save: ' + (data.error || 'Unknown error'));
                 }
             } catch (e) {
-                alert('❌ Error saving settings: ' + e.message);
+                alert('Error saving settings: ' + e.message);
             }
         }
 
