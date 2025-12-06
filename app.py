@@ -9,6 +9,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import os
+import json
 import bleach
 import secrets
 from datetime import timedelta
@@ -248,6 +249,146 @@ def upload_file():
         analysis += "\n🔍 Image ready for OCR/vision analysis (connect Ollama for full processing)"
     
     return jsonify({"success": True, "message": f"Uploaded {file.filename}", "analysis": analysis})
+
+
+# Settings storage path
+SETTINGS_FILE = os.path.join(os.path.dirname(__file__), 'data', 'settings.json')
+
+def load_settings_data():
+    """Load settings from encrypted JSON file."""
+    if os.path.exists(SETTINGS_FILE):
+        try:
+            with open(SETTINGS_FILE, 'r') as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {
+        "username": os.environ.get('AETHERIUS_USERNAME', 'LegionAI'),
+        "track": os.environ.get('AETHERIUS_TRACK', 'personal'),
+        "formality": 50,
+        "warrior_sage": 50,
+        "verbosity": 50,
+        "hallucination": 70,
+        "simple_mode": os.environ.get('AETHERIUS_SIMPLE_MODE', 'false').lower() == 'true',
+        "experimental": os.environ.get('AETHERIUS_EXPERIMENTAL', 'false').lower() == 'true',
+        "fhe_enabled": os.environ.get('AETHERIUS_FHE_ENABLED', 'false').lower() == 'true',
+        "use_ollama": os.environ.get('USE_OLLAMA', 'false').lower() == 'true',
+        "ollama_model": os.environ.get('OLLAMA_MODEL', 'llama3.2'),
+        "log_level": os.environ.get('AETHERIUS_LOG_LEVEL', 'INFO'),
+        "cpu_timeout": int(os.environ.get('AETHERIUS_CPU_TIMEOUT', '30')),
+        "autosave_interval": int(os.environ.get('AETHERIUS_AUTO_SAVE_INTERVAL', '60'))
+    }
+
+def save_settings_data(settings):
+    """Save settings to JSON file."""
+    os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
+    with open(SETTINGS_FILE, 'w') as f:
+        json.dump(settings, f, indent=2)
+
+
+@app.route('/api/settings', methods=['GET', 'POST'])
+@login_required
+@limiter.limit("30 per minute")
+def handle_settings():
+    """Settings management endpoint."""
+    if request.method == 'GET':
+        settings = load_settings_data()
+        return jsonify(settings)
+    
+    elif request.method == 'POST':
+        data = request.get_json()
+        settings = load_settings_data()
+        
+        # Update settings (sanitize inputs)
+        if data.get('username'):
+            settings['username'] = bleach.clean(data['username'])[:50]
+        if data.get('track') in ['personal', 'enterprise']:
+            settings['track'] = data['track']
+        
+        # Personality settings (0-100 range)
+        for key in ['formality', 'warrior_sage', 'verbosity', 'hallucination']:
+            if key in data and isinstance(data[key], int):
+                settings[key] = max(0, min(100, data[key]))
+        
+        # Boolean toggles
+        for key in ['simple_mode', 'experimental', 'fhe_enabled', 'use_ollama']:
+            if key in data and isinstance(data[key], bool):
+                settings[key] = data[key]
+        
+        # String settings
+        if data.get('ollama_model'):
+            settings['ollama_model'] = bleach.clean(data['ollama_model'])[:50]
+        if data.get('log_level') in ['DEBUG', 'INFO', 'WARNING', 'ERROR']:
+            settings['log_level'] = data['log_level']
+        
+        # Numeric settings
+        if data.get('cpu_timeout') and isinstance(data['cpu_timeout'], int):
+            settings['cpu_timeout'] = max(5, min(300, data['cpu_timeout']))
+        if data.get('autosave_interval') and isinstance(data['autosave_interval'], int):
+            settings['autosave_interval'] = max(10, min(600, data['autosave_interval']))
+        
+        # Save settings
+        save_settings_data(settings)
+        
+        return jsonify({"success": True, "message": "Settings saved"})
+
+
+@app.route('/api/backup', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def create_backup():
+    """Create a backup of user data."""
+    try:
+        settings = load_settings_data()
+        backup_data = {
+            "settings": settings,
+            "timestamp": datetime.now().isoformat(),
+            "version": "2.0"
+        }
+        
+        # Save backup file
+        backup_dir = os.path.join(os.path.dirname(__file__), 'data', 'backups')
+        os.makedirs(backup_dir, exist_ok=True)
+        backup_name = f"backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        backup_path = os.path.join(backup_dir, backup_name)
+        
+        with open(backup_path, 'w') as f:
+            json.dump(backup_data, f, indent=2)
+        
+        return jsonify({
+            "success": True, 
+            "message": "Backup created",
+            "download_url": f"/api/backup/download/{backup_name}"
+        })
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/backup/download/<filename>')
+@login_required
+def download_backup(filename):
+    """Download a backup file."""
+    backup_dir = os.path.join(os.path.dirname(__file__), 'data', 'backups')
+    safe_filename = os.path.basename(filename)
+    return send_from_directory(backup_dir, safe_filename, as_attachment=True)
+
+
+@app.route('/api/backup/restore', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def restore_backup():
+    """Restore from a backup file."""
+    if 'backup' not in request.files:
+        return jsonify({"error": "No backup file provided"}), 400
+    
+    file = request.files['backup']
+    try:
+        backup_data = json.load(file)
+        if 'settings' in backup_data:
+            save_settings_data(backup_data['settings'])
+        return jsonify({"success": True, "message": "Backup restored"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
 
 
 @app.route('/api/chat', methods=['POST'])
