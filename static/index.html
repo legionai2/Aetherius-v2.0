@@ -772,14 +772,24 @@
                 return;
             }
             
-            grid.innerHTML = books.map(book => `
+            grid.innerHTML = books.map((book, index) => `
                 <div class="book-card aetherius-card rounded-lg p-4 border border-amber-400/20 hover:border-amber-400/60"
-                     onclick="showBookPopup('${book.title.replace(/'/g, "\\'")}', '${book.blurb.replace(/'/g, "\\'")}')">
+                     data-book-index="${index}" style="cursor: pointer;">
                     <h3 class="text-lg font-bold text-amber-400 mb-2">📖 ${book.title}</h3>
                     <p class="text-gray-400 text-sm line-clamp-2">${book.blurb}</p>
                     <p class="text-amber-300 text-xs mt-2">Click to read more →</p>
                 </div>
             `).join('');
+            
+            grid.querySelectorAll('.book-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.bookIndex);
+                    const book = philosophyBooksCache[index];
+                    if (book) {
+                        showBookPopup(book.title, book.blurb);
+                    }
+                });
+            });
         }
 
         let currentBookTitle = '';
