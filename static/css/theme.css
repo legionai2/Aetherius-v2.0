@@ -797,10 +797,7 @@ body.theme-amethyst::before {
    CHAT BUTTONS - Consistent sizing across all themes
    These override theme-specific button styles
    ============================================ */
-.chat-input-box .chat-btn,
-.chat-input-box .chat-btn-send,
-.chat-input-box button.chat-btn,
-.chat-input-box button.chat-btn-send {
+.chat-input-box .chat-btn {
   padding: 6px 10px !important;
   min-width: 36px !important;
   height: 32px !important;
@@ -813,21 +810,61 @@ body.theme-amethyst::before {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  overflow: visible !important;
 }
 
 .chat-input-box .chat-btn:hover {
   background: rgba(255, 255, 255, 0.1) !important;
 }
 
-.chat-input-box .chat-btn-send {
-  background: var(--accent-color, #38bdf8) !important;
-  color: #000 !important;
-  min-width: 40px !important;
+/* Send button - must have visible background */
+.chat-input-box .chat-btn-send,
+.chat-input-box button.chat-btn-send,
+.chat-input-box #send-btn {
+  padding: 8px 14px !important;
+  min-width: 44px !important;
   height: 36px !important;
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border: none !important;
+  background: #38bdf8 !important;
+  color: #000 !important;
+  border-radius: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  cursor: pointer !important;
 }
 
-.chat-input-box .chat-btn-send:hover {
-  filter: brightness(1.1);
+body.theme-amber .chat-input-box .chat-btn-send,
+body.theme-amber .chat-input-box #send-btn {
+  background: #f59e0b !important;
+}
+
+body.theme-cyber .chat-input-box .chat-btn-send,
+body.theme-cyber .chat-input-box #send-btn,
+body.theme-tron .chat-input-box .chat-btn-send,
+body.theme-tron .chat-input-box #send-btn {
+  background: #00d4ff !important;
+}
+
+body.theme-purple .chat-input-box .chat-btn-send,
+body.theme-purple .chat-input-box #send-btn,
+body.theme-amethyst .chat-input-box .chat-btn-send,
+body.theme-amethyst .chat-input-box #send-btn {
+  background: #a855f7 !important;
+}
+
+body.theme-hacker .chat-input-box .chat-btn-send,
+body.theme-hacker .chat-input-box #send-btn {
+  background: #22c55e !important;
+}
+
+.chat-input-box .chat-btn-send:hover,
+.chat-input-box #send-btn:hover {
+  filter: brightness(1.15) !important;
 }
 
 /* Toggle buttons - consistent across themes */
