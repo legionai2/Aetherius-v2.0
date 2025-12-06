@@ -468,7 +468,9 @@ const AetheriusUI = {
   }
 };
 
-// Chat Action Functions
+// Chat Action Functions - Pending file attachment
+window.pendingAttachment = null;
+
 function handleFileUpload(event) {
   const file = event.target.files[0];
   const status = document.getElementById('file-status');
@@ -479,34 +481,45 @@ function handleFileUpload(event) {
     if (statusText) statusText.textContent = '⚠️ No file selected';
     status.classList.remove('hidden');
     if (removeBtn) removeBtn.classList.add('hidden');
+    window.pendingAttachment = null;
     return;
   }
   
+  // Store file for later upload (when message is sent)
+  window.pendingAttachment = file;
+  
+  // Show pending status with remove button
+  if (statusText) statusText.textContent = `📎 Attached: ${file.name}`;
+  status.classList.remove('hidden');
+  if (removeBtn) removeBtn.classList.remove('hidden');
+}
+
+// Upload the pending attachment
+async function uploadPendingAttachment() {
+  if (!window.pendingAttachment) return null;
+  
+  const file = window.pendingAttachment;
   const formData = new FormData();
   formData.append('file', file);
   
-  if (statusText) statusText.textContent = `📎 Uploading: ${file.name}...`;
-  status.classList.remove('hidden');
-  if (removeBtn) removeBtn.classList.add('hidden');
-  
-  fetch('/api/upload', { method: 'POST', body: formData, credentials: 'include' })
-    .then(r => {
-      if (!r.ok) {
-        return r.json().then(data => { throw new Error(data.error || `HTTP ${r.status}`); });
-      }
-      return r.json();
-    })
-    .then(data => {
-      if (statusText) statusText.textContent = data.success ? `✅ Uploaded: ${file.name}` : `❌ ${data.error || 'Unknown error'}`;
-      // Show remove button on success
-      if (data.success && removeBtn) removeBtn.classList.remove('hidden');
-      if (data.analysis && typeof addMessage === 'function') addMessage('assistant', data.analysis);
-    })
-    .catch(err => {
-      console.error('Upload error:', err);
-      if (statusText) statusText.textContent = `❌ Upload failed: ${err.message || 'Network error'}`;
-      if (removeBtn) removeBtn.classList.add('hidden');
+  try {
+    const response = await fetch('/api/upload', { 
+      method: 'POST', 
+      body: formData, 
+      credentials: 'include' 
     });
+    
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || `HTTP ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return data;
+  } catch (err) {
+    console.error('Upload error:', err);
+    return { success: false, error: err.message || 'Upload failed' };
+  }
 }
 
 // Remove attachment function
@@ -515,6 +528,9 @@ function removeAttachment() {
   const statusText = document.getElementById('file-status-text');
   const removeBtn = document.getElementById('file-remove-btn');
   const fileInput = document.getElementById('file-upload');
+  
+  // Clear the pending file
+  window.pendingAttachment = null;
   
   // Clear the file input
   if (fileInput) fileInput.value = '';

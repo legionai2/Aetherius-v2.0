@@ -407,31 +407,53 @@
             e.preventDefault();
             const input = document.getElementById('message-input');
             const message = input.value.trim();
-            if (!message) return;
+            if (!message && !window.pendingAttachment) return;
             window.lastMessage = message;
             input.value = '';
             input.style.height = 'auto'; // Reset height after send
-            // Clear file attachment status after sending
-            removeAttachment();
-            addMessage('user', message);
+            
+            // Show user message
+            if (message) addMessage('user', message);
             showLoading();
+            
             try {
-                const res = await fetch(`${API_URL}/chat`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message }),
-                    credentials: 'include'
-                });
-                const data = await res.json();
-                hideLoading();
-                if (res.status === 401) {
-                    location.reload();
+                // Upload attachment first if there is one
+                if (window.pendingAttachment) {
+                    const uploadResult = await uploadPendingAttachment();
+                    if (uploadResult) {
+                        if (uploadResult.success) {
+                            addMessage('assistant', uploadResult.analysis || `📎 Received: ${window.pendingAttachment.name}`);
+                        } else {
+                            addMessage('assistant', `❌ Upload failed: ${uploadResult.error}`);
+                        }
+                    }
+                }
+                
+                // Clear attachment after upload attempt
+                removeAttachment();
+                
+                // Send chat message if there is one
+                if (message) {
+                    const res = await fetch(`${API_URL}/chat`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message }),
+                        credentials: 'include'
+                    });
+                    const data = await res.json();
+                    hideLoading();
+                    if (res.status === 401) {
+                        location.reload();
+                    } else {
+                        addMessage('assistant', data.response || data.error || 'No response');
+                    }
                 } else {
-                    addMessage('assistant', data.response || data.error || 'No response');
+                    hideLoading();
                 }
             } catch (error) {
                 hideLoading();
-                addMessage('assistant', '⚠️ Error connecting to Atherius');
+                removeAttachment();
+                addMessage('assistant', '⚠️ Error connecting to Aetherius');
             }
         }
 
