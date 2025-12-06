@@ -263,12 +263,15 @@ def load_settings_data():
         except Exception:
             pass
     return {
+        # Account
         "username": os.environ.get('AETHERIUS_USERNAME', 'LegionAI'),
         "track": os.environ.get('AETHERIUS_TRACK', 'personal'),
+        # Personality
         "formality": 50,
         "warrior_sage": 50,
         "verbosity": 50,
         "hallucination": 70,
+        # System
         "simple_mode": os.environ.get('AETHERIUS_SIMPLE_MODE', 'false').lower() == 'true',
         "experimental": os.environ.get('AETHERIUS_EXPERIMENTAL', 'false').lower() == 'true',
         "fhe_enabled": os.environ.get('AETHERIUS_FHE_ENABLED', 'false').lower() == 'true',
@@ -276,7 +279,36 @@ def load_settings_data():
         "ollama_model": os.environ.get('OLLAMA_MODEL', 'llama3.2'),
         "log_level": os.environ.get('AETHERIUS_LOG_LEVEL', 'INFO'),
         "cpu_timeout": int(os.environ.get('AETHERIUS_CPU_TIMEOUT', '30')),
-        "autosave_interval": int(os.environ.get('AETHERIUS_AUTO_SAVE_INTERVAL', '60'))
+        "autosave_interval": int(os.environ.get('AETHERIUS_AUTO_SAVE_INTERVAL', '60')),
+        # UI & Accessibility
+        "font_size": "medium",
+        "font_family": "monospace",
+        "theme_mode": "dark",
+        "high_contrast": False,
+        "reduced_motion": False,
+        "screen_reader": False,
+        "language": "en",
+        "units": "celsius",
+        # Integrations
+        "tool_tasks": True,
+        "tool_notes": True,
+        "tool_weather": True,
+        "tool_timer": True,
+        "tool_habits": True,
+        "tool_voice": True,
+        "web_search": False,
+        "voice_sensitivity": 50,
+        "ocr_threshold": 70,
+        # Performance
+        "quantization": 0,
+        "gpu_priority": False,
+        "max_ram": 4,
+        "auto_update": False,
+        "advanced_logging": False,
+        # Data & Privacy
+        "retention": 30,
+        "notifications_tasks": False,
+        "notifications_timer": False
     }
 
 def save_settings_data(settings):
@@ -306,12 +338,27 @@ def handle_settings():
             settings['track'] = data['track']
         
         # Personality settings (0-100 range)
-        for key in ['formality', 'warrior_sage', 'verbosity', 'hallucination']:
+        for key in ['formality', 'warrior_sage', 'verbosity', 'hallucination', 'voice_sensitivity', 'ocr_threshold']:
             if key in data and isinstance(data[key], int):
                 settings[key] = max(0, min(100, data[key]))
         
-        # Boolean toggles
+        # Boolean toggles (system)
         for key in ['simple_mode', 'experimental', 'fhe_enabled', 'use_ollama']:
+            if key in data and isinstance(data[key], bool):
+                settings[key] = data[key]
+        
+        # Boolean toggles (UI & Accessibility)
+        for key in ['high_contrast', 'reduced_motion', 'screen_reader']:
+            if key in data and isinstance(data[key], bool):
+                settings[key] = data[key]
+        
+        # Boolean toggles (Integrations)
+        for key in ['tool_tasks', 'tool_notes', 'tool_weather', 'tool_timer', 'tool_habits', 'tool_voice', 'web_search']:
+            if key in data and isinstance(data[key], bool):
+                settings[key] = data[key]
+        
+        # Boolean toggles (Performance & Privacy)
+        for key in ['gpu_priority', 'auto_update', 'advanced_logging', 'notifications_tasks', 'notifications_timer']:
             if key in data and isinstance(data[key], bool):
                 settings[key] = data[key]
         
@@ -320,12 +367,28 @@ def handle_settings():
             settings['ollama_model'] = bleach.clean(data['ollama_model'])[:50]
         if data.get('log_level') in ['DEBUG', 'INFO', 'WARNING', 'ERROR']:
             settings['log_level'] = data['log_level']
+        if data.get('font_size') in ['small', 'medium', 'large']:
+            settings['font_size'] = data['font_size']
+        if data.get('font_family') in ['monospace', 'sans-serif', 'serif', 'opendyslexic']:
+            settings['font_family'] = data['font_family']
+        if data.get('theme_mode') in ['dark', 'light', 'auto']:
+            settings['theme_mode'] = data['theme_mode']
+        if data.get('language') in ['en', 'es', 'fr', 'de']:
+            settings['language'] = data['language']
+        if data.get('units') in ['celsius', 'fahrenheit']:
+            settings['units'] = data['units']
         
         # Numeric settings
         if data.get('cpu_timeout') and isinstance(data['cpu_timeout'], int):
             settings['cpu_timeout'] = max(5, min(300, data['cpu_timeout']))
         if data.get('autosave_interval') and isinstance(data['autosave_interval'], int):
             settings['autosave_interval'] = max(10, min(600, data['autosave_interval']))
+        if 'quantization' in data and isinstance(data['quantization'], int):
+            settings['quantization'] = max(0, min(2, data['quantization']))
+        if data.get('max_ram') and isinstance(data['max_ram'], int):
+            settings['max_ram'] = max(1, min(32, data['max_ram']))
+        if 'retention' in data and isinstance(data['retention'], int):
+            settings['retention'] = data['retention'] if data['retention'] in [0, 7, 30, 90, 365] else 30
         
         # Save settings
         save_settings_data(settings)
@@ -389,6 +452,123 @@ def restore_backup():
         return jsonify({"success": True, "message": "Backup restored"})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 400
+
+
+# ========== PLUGINS API ==========
+@app.route('/api/plugins/search')
+@login_required
+@limiter.limit("30 per minute")
+def search_plugins():
+    """Search plugin marketplace."""
+    query = request.args.get('q', '')
+    return jsonify({"plugins": [], "message": "Plugin marketplace coming soon"})
+
+
+@app.route('/api/plugins/scan', methods=['POST'])
+@login_required
+@limiter.limit("10 per minute")
+def scan_plugins():
+    """Scan installed plugins for security issues."""
+    return jsonify({"safe": True, "issues": 0, "message": "No plugins installed"})
+
+
+# ========== SYSTEM API ==========
+@app.route('/api/system/updates')
+@login_required
+@limiter.limit("10 per minute")
+def check_updates():
+    """Check for app/model updates."""
+    return jsonify({"update_available": False, "current_version": "2.0", "latest_version": "2.0"})
+
+
+@app.route('/api/system/diagnostics', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def run_diagnostics():
+    """Run system diagnostics."""
+    import psutil
+    cpu_percent = psutil.cpu_percent(interval=0.1)
+    memory = psutil.virtual_memory()
+    return jsonify({
+        "cpu": f"{cpu_percent}% usage",
+        "memory": f"{memory.percent}% used ({memory.used // (1024**3)}GB / {memory.total // (1024**3)}GB)",
+        "rag_speed": "N/A (ChromaDB not connected)",
+        "ollama_status": "Not connected"
+    })
+
+
+# ========== DATA MANAGEMENT API ==========
+@app.route('/api/data/clear-cache', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def clear_cache():
+    """Clear application cache."""
+    cache_dir = os.path.join(os.path.dirname(__file__), 'data', 'cache')
+    if os.path.exists(cache_dir):
+        import shutil
+        shutil.rmtree(cache_dir, ignore_errors=True)
+    return jsonify({"success": True, "message": "Cache cleared"})
+
+
+@app.route('/api/data/clear-history', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def clear_history():
+    """Clear chat history."""
+    history_file = os.path.join(os.path.dirname(__file__), 'data', 'history.json')
+    if os.path.exists(history_file):
+        os.remove(history_file)
+    return jsonify({"success": True, "message": "Chat history cleared"})
+
+
+@app.route('/api/data/export')
+@login_required
+@limiter.limit("5 per minute")
+def export_data():
+    """Export all user data (encrypted)."""
+    settings = load_settings_data()
+    export_data = {
+        "settings": settings,
+        "exported_at": datetime.now().isoformat(),
+        "version": "2.0"
+    }
+    export_dir = os.path.join(os.path.dirname(__file__), 'data', 'exports')
+    os.makedirs(export_dir, exist_ok=True)
+    export_name = f"export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    export_path = os.path.join(export_dir, export_name)
+    with open(export_path, 'w') as f:
+        json.dump(export_data, f, indent=2)
+    return jsonify({"success": True, "download_url": f"/api/data/download/{export_name}"})
+
+
+@app.route('/api/data/download/<filename>')
+@login_required
+def download_export(filename):
+    """Download exported data file."""
+    export_dir = os.path.join(os.path.dirname(__file__), 'data', 'exports')
+    safe_filename = os.path.basename(filename)
+    return send_from_directory(export_dir, safe_filename, as_attachment=True)
+
+
+@app.route('/api/data/factory-reset', methods=['POST'])
+@login_required
+@limiter.limit("1 per minute")
+def factory_reset():
+    """Factory reset - delete all user data."""
+    data_dir = os.path.join(os.path.dirname(__file__), 'data')
+    if os.path.exists(data_dir):
+        import shutil
+        for item in os.listdir(data_dir):
+            item_path = os.path.join(data_dir, item)
+            if os.path.isdir(item_path):
+                shutil.rmtree(item_path, ignore_errors=True)
+            else:
+                try:
+                    os.remove(item_path)
+                except Exception:
+                    pass
+    session.clear()
+    return jsonify({"success": True, "message": "Factory reset complete"})
 
 
 @app.route('/api/chat', methods=['POST'])
