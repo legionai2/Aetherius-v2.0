@@ -772,24 +772,28 @@
                 return;
             }
             
+            window.philosophyBooksData = books;
+            
             grid.innerHTML = books.map((book, index) => `
                 <div class="book-card aetherius-card rounded-lg p-4 border border-amber-400/20 hover:border-amber-400/60"
-                     data-book-index="${index}" style="cursor: pointer;">
+                     onclick="openBook(${index})" style="cursor: pointer;">
                     <h3 class="text-lg font-bold text-amber-400 mb-2">📖 ${book.title}</h3>
                     <p class="text-gray-400 text-sm line-clamp-2">${book.blurb}</p>
                     <p class="text-amber-300 text-xs mt-2">Click to read more →</p>
                 </div>
             `).join('');
-            
-            grid.querySelectorAll('.book-card').forEach(card => {
-                card.addEventListener('click', function() {
-                    const index = parseInt(this.dataset.bookIndex);
-                    const book = philosophyBooksCache[index];
-                    if (book) {
-                        showBookPopup(book.title, book.blurb);
-                    }
-                });
-            });
+        }
+        
+        function openBook(index) {
+            console.log('openBook called with index:', index);
+            const book = window.philosophyBooksData[index];
+            if (book) {
+                console.log('Opening book:', book.title);
+                showBookPopup(book.title, book.blurb);
+            } else {
+                console.error('Book not found at index:', index);
+                alert('Error: Book data not found. Please refresh the page.');
+            }
         }
 
         let currentBookTitle = '';
@@ -831,6 +835,7 @@
         };
 
         function showBookPopup(title, blurb) {
+            console.log('showBookPopup called with:', title);
             currentBookTitle = title;
             const parts = title.split(' by ');
             const bookName = parts[0] || title;
@@ -845,7 +850,10 @@
             ideasList.innerHTML = bookData.ideas.map(idea => `<li>${idea}</li>`).join('');
             document.getElementById('popup-quote-text').textContent = `"${bookData.quote}"`;
             
-            document.getElementById('book-popup').classList.remove('hidden');
+            const popup = document.getElementById('book-popup');
+            console.log('Popup element:', popup);
+            popup.classList.remove('hidden');
+            console.log('Popup should now be visible, classes:', popup.className);
         }
 
         function closeBookPopup() {
