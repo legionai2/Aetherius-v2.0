@@ -615,7 +615,7 @@
         </main>
         
         <!-- Book Pop-up Modal (outside main for visibility) -->
-        <div id="book-popup" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeBookPopup()" style="display: none;">
+        <div id="book-popup" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="closeBookPopup()" style="display: none;">
             <div class="aetherius-card rounded-lg p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto relative amber-glow" onclick="event.stopPropagation()" style="background: #1a1a2e; border: 1px solid rgba(255,152,0,0.4);">
                 <button onclick="closeBookPopup()" class="absolute top-4 right-4 text-amber-400 hover:text-amber-300 text-2xl">&times;</button>
                 <h3 id="popup-book-title" class="text-2xl font-bold text-amber-400 mb-2"></h3>
@@ -649,7 +649,7 @@
         </div>
         
         <!-- Full-Screen Book Reader -->
-        <div id="book-reader" class="hidden fixed inset-0 bg-gray-900 z-[60] flex flex-col" style="display: none;">
+        <div id="book-reader" class="fixed inset-0 bg-gray-900 z-[60] flex flex-col" style="display: none;">
             <!-- Reader Header -->
             <div class="bg-gray-800 px-4 py-3 flex items-center justify-between border-b border-amber-400/30">
                 <button onclick="closeBookReader()" class="text-amber-400 text-2xl p-2">←</button>
@@ -825,7 +825,8 @@
         }
         
         function handleReadNow(title, blurb) {
-            console.log('handleReadNow:', title);
+            console.log('handleReadNow called:', title);
+            alert('Opening book: ' + title);
             showBookPopup(title, blurb);
         }
 
@@ -883,16 +884,12 @@
             ideasList.innerHTML = bookData.ideas.map(idea => `<li>${idea}</li>`).join('');
             document.getElementById('popup-quote-text').textContent = `"${bookData.quote}"`;
             
-            const popup = document.getElementById('book-popup');
-            popup.style.display = 'flex';
-            popup.classList.remove('hidden');
+            document.getElementById('book-popup').style.display = 'flex';
             console.log('Popup now visible');
         }
 
         function closeBookPopup() {
-            const popup = document.getElementById('book-popup');
-            popup.style.display = 'none';
-            popup.classList.add('hidden');
+            document.getElementById('book-popup').style.display = 'none';
         }
         
         function discussBook() {
@@ -1004,12 +1001,12 @@
             
             document.getElementById('reader-title').textContent = readerBookTitle.split(' by ')[0];
             renderPage();
-            document.getElementById('book-reader').classList.remove('hidden');
+            document.getElementById('book-reader').style.display = 'flex';
             document.body.style.overflow = 'hidden';
         }
         
         function closeBookReader() {
-            document.getElementById('book-reader').classList.add('hidden');
+            document.getElementById('book-reader').style.display = 'none';
             document.body.style.overflow = '';
             displayPhilosophyBooks(window.philosophyBooksData || []);
         }
