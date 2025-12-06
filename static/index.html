@@ -809,26 +809,32 @@
             
             window.philosophyBooksData = books;
             
-            grid.innerHTML = books.map((book, index) => {
-                const safeTitle = book.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                const safeBlurb = book.blurb.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                return `
+            grid.innerHTML = books.map((book, index) => `
                 <div class="book-card aetherius-card rounded-lg p-4 border border-amber-400/20 hover:border-amber-400/60">
                     <h3 class="text-lg font-bold text-amber-400 mb-2">📖 ${book.title}</h3>
                     <p class="text-gray-400 text-sm line-clamp-2 mb-3">${book.blurb}</p>
-                    <button onclick="handleReadNow('${safeTitle}', '${safeBlurb}')" 
-                            class="bg-amber-500 hover:bg-amber-600 text-black font-bold px-4 py-2 rounded-lg w-full">
+                    <button class="read-book-btn bg-amber-500 hover:bg-amber-600 text-black font-bold px-4 py-2 rounded-lg w-full" 
+                            data-index="${index}">
                         📖 Read Now
                     </button>
                 </div>
-            `}).join('');
+            `).join('');
         }
         
-        function handleReadNow(title, blurb) {
-            console.log('handleReadNow called:', title);
-            alert('Opening book: ' + title);
-            showBookPopup(title, blurb);
-        }
+        // Use event delegation on document for book buttons
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.read-book-btn');
+            if (btn && btn.dataset.index !== undefined) {
+                e.preventDefault();
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.index);
+                const book = window.philosophyBooksData ? window.philosophyBooksData[idx] : null;
+                if (book) {
+                    console.log('Opening book:', book.title);
+                    showBookPopup(book.title, book.blurb);
+                }
+            }
+        });
 
         let currentBookTitle = '';
         
