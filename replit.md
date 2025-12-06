@@ -37,6 +37,14 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
+- 2025-12-06: **SETTINGS TAB IMPLEMENTATION**
+  - Full Settings tab with Account, Personality, System, and Backup sections
+  - Personality sliders: Formality, Warrior-Sage Balance, Verbosity, Hallucination Detection
+  - System flags: Simple Mode, Experimental, FHE Privacy, Ollama toggle
+  - Backend /api/settings (GET/POST) with input validation and sanitization
+  - Backup/Restore: /api/backup, /api/backup/restore with rate limiting
+  - Settings persistence to data/settings.json
+  - Security note for password/API key management via secrets
 - 2025-12-05: **V2.0 IMPROVEMENT CATEGORIES IMPLEMENTED**
   - **Category 1: Privacy & Security**
     - privacy_proxy.py: FHE simulator, RateLimiter, PrivacyProxy with local routing
