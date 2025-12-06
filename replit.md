@@ -37,14 +37,17 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable to gate advanced features, providing a streamlined experience for new users with guided walkthroughs and dynamic help.
 
 ## Recent Changes
-- 2025-12-06: **SETTINGS TAB IMPLEMENTATION**
-  - Full Settings tab with Account, Personality, System, and Backup sections
-  - Personality sliders: Formality, Warrior-Sage Balance, Verbosity, Hallucination Detection
-  - System flags: Simple Mode, Experimental, FHE Privacy, Ollama toggle
-  - Backend /api/settings (GET/POST) with input validation and sanitization
-  - Backup/Restore: /api/backup, /api/backup/restore with rate limiting
-  - Settings persistence to data/settings.json
-  - Security note for password/API key management via secrets
+- 2025-12-06: **EXPANDED SETTINGS TAB (7 SECTIONS)**
+  - **Account Section:** Username, track selection (personal/enterprise)
+  - **Personality Section:** Formality, Warrior-Sage Balance, Verbosity, Hallucination Detection sliders
+  - **System Section:** Simple Mode, Experimental, FHE Privacy, Ollama toggle, log level, timeouts
+  - **UI & Accessibility Section:** Font size/family, theme mode, high contrast, reduced motion, screen reader, OpenDyslexic font, language/locale
+  - **Integrations & Tools Section:** Productivity tool toggles (tasks/notes/weather/timer/habits/voice), plugin marketplace search, security scanning, web search toggle, voice/OCR sensitivity
+  - **Performance & Hardware Section:** Quantization slider (Q4/Q5/Q8), GPU priority, RAM limit, auto-update, advanced logging, system diagnostics
+  - **Data & Privacy Section:** Data retention, notifications, cache/history clear, encrypted export, factory reset
+  - **New API Endpoints:** /api/plugins/search, /api/plugins/scan, /api/system/updates, /api/system/diagnostics, /api/data/clear-cache, /api/data/clear-history, /api/data/export, /api/data/factory-reset
+  - **Backend Validation:** All 35+ settings fields validated/sanitized with bleach, bounds checking, enum validation
+  - **Test Suite:** tests/test_settings_api.py with 29 passing tests for settings/plugins/diagnostics/data management
 - 2025-12-05: **V2.0 IMPROVEMENT CATEGORIES IMPLEMENTED**
   - **Category 1: Privacy & Security**
     - privacy_proxy.py: FHE simulator, RateLimiter, PrivacyProxy with local routing
