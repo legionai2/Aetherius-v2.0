@@ -890,6 +890,14 @@
 
         function showBookPopup(title, blurb) {
             console.log('showBookPopup called with:', title);
+            
+            // Debug: check if popup element exists
+            const popup = document.getElementById('book-popup');
+            if (!popup) {
+                alert('ERROR: book-popup element not found!');
+                return;
+            }
+            
             currentBookTitle = title;
             const parts = title.split(' by ');
             const bookName = parts[0] || title;
@@ -904,8 +912,13 @@
             ideasList.innerHTML = bookData.ideas.map(idea => `<li>${idea}</li>`).join('');
             document.getElementById('popup-quote-text').textContent = `"${bookData.quote}"`;
             
-            document.getElementById('book-popup').style.display = 'flex';
-            console.log('Popup now visible');
+            // Show the popup
+            popup.style.display = 'flex';
+            popup.style.visibility = 'visible';
+            popup.style.opacity = '1';
+            popup.style.zIndex = '9999';
+            
+            alert('Popup should now be visible. Display=' + popup.style.display);
         }
 
         function closeBookPopup() {
