@@ -220,6 +220,12 @@
                                oninput="searchPhilosophyBooks(this.value)" />
                         <button onclick="searchPhilosophyBooks('')" class="bg-amber-400 hover:bg-amber-500 px-6 py-3 rounded-lg font-medium text-black">Show All</button>
                     </div>
+                    
+                    <!-- Debug Test Button -->
+                    <button onclick="alert('JavaScript is working! Now testing book popup...'); testOpenBook();" 
+                            class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-medium text-white mb-4">
+                        🔧 Test Book Reader
+                    </button>
                 </div>
 
                 <!-- Books Grid -->
@@ -837,6 +843,14 @@
         });
 
         let currentBookTitle = '';
+        
+        // Debug test function
+        function testOpenBook() {
+            console.log('testOpenBook called');
+            const testTitle = 'Meditations by Marcus Aurelius';
+            const testBlurb = 'Ancient Stoic wisdom for navigating modern life with clarity and purpose.';
+            showBookPopup(testTitle, testBlurb);
+        }
         
         const bookKeyIdeas = {
             "Meditations by Marcus Aurelius": {
