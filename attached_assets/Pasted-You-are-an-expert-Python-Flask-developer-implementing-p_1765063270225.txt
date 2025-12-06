@@ -1,0 +1,15 @@
+You are an expert Python/Flask developer implementing project organization and shell features in Aetherius v2.0, a privacy-first AI assistant PWA. Build on existing tabs (e.g., Chat/Tasks/Notes) and modules (e.g., storage.py for encrypted data, handlers.py for file ops, shell_handler.py for commands).
+Goal: Add “Projects” tab for organizing built projects with Replit-like docs system; enable smooth uploads of ongoing projects; fix empty “Shell” tab with functional sandboxed terminal.
+Features:
+•  Projects Tab: List/view/create projects as folders (encrypted in data/projects/ via storage.py). Each project has sub-docs (MD/JSON) for notes/code/logs; Replit-style viewer/editor with search/export (JSON/ZIP download).
+•  Docs System: Per-project docs pane (like Replit’s sidebar) for easy access/export; auto-gen from code/comments if possible.
+•  Upload Ongoing Project: Button/command to upload ZIP/folder; extract, encrypt, integrate into RAG/KnowledgeManager for continuation; verify smooth resume (e.g., load state, continue building).
+•  Shell Tab Fix: Implement sandboxed terminal (use shell_handler.py); support basic commands (ls/cd/mkdir) with security (no root/external); output in real-time console UI.
+Guidelines:
+•  Frontend: templates/projects.html and update shell.html; JS for uploads (fetch to /projects/upload), real-time shell (WebSocket or polling).
+•  Backend: New routes /projects (GET/POST), /shell (POST for commands) in app.py; handle ZIP uploads in handlers.py (unzip, encrypt).
+•  Integration: Tie projects to WorkflowEngine for builds; use OODA for error handling; persist via encrypted SQLite/JSON.
+•  Security: Sanitize all inputs/uploads; rate-limit shell; offline-first.
+•  Testing: Add 50+ pytest tests in test_projects.py/test_shell.py (uploads, exports, shell cmds, tab functionality with mocks); run pytest tests/ -v --cov=jarvis; ensure 100% pass, coverage 80%+.
+•  Docs: Update README with Projects/Shell sections; add to API.md/UPGRADE.md.
+Proceed step-by-step: Plan UI, implement frontend/backend, integrations, tests, docs. Provide diffs/snippets, rationale, test logs proving functionality (e.g., “Uploaded ZIP—project loaded”, “Ran ls in shell—output shown”). Output: End with “Projects and Shell implemented—coverage at X%. Ready for review.”

@@ -9,6 +9,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 import os
+import io
 import json
 import bleach
 import secrets
@@ -1351,6 +1352,184 @@ def config_export():
     """Export full configuration."""
     export = config_mgr.export_config()
     return jsonify({"config": sanitize_output(export)})
+
+
+# === PROJECTS ENDPOINTS ===
+
+from jarvis.classes.project_manager import ProjectManager
+project_mgr = ProjectManager(encryption_key=utils.get_key())
+
+
+@app.route('/api/projects', methods=['GET'])
+@login_required
+def projects_list():
+    """List all projects."""
+    projects = project_mgr.list_projects()
+    return jsonify({"projects": projects})
+
+
+@app.route('/api/projects', methods=['POST'])
+@login_required
+def projects_create():
+    """Create a new project."""
+    data = request.get_json()
+    name = bleach.clean(data.get('name', '').strip())
+    description = bleach.clean(data.get('description', '').strip())
+    
+    if not name:
+        return jsonify({"error": "Project name required"}), 400
+    
+    if len(name) > 100:
+        return jsonify({"error": "Name too long (max 100 chars)"}), 400
+    
+    project = project_mgr.create_project(name, description)
+    analytics.log_event('project_create', {'name': name})
+    return jsonify({"project": project})
+
+
+@app.route('/api/projects/<project_id>', methods=['GET'])
+@login_required
+def projects_get(project_id):
+    """Get a project with its files."""
+    project = project_mgr.get_project(project_id)
+    if not project:
+        return jsonify({"error": "Project not found"}), 404
+    return jsonify({"project": project})
+
+
+@app.route('/api/projects/<project_id>', methods=['PUT'])
+@login_required
+def projects_update(project_id):
+    """Update project metadata."""
+    data = request.get_json()
+    name = data.get('name')
+    description = data.get('description')
+    
+    if name:
+        name = bleach.clean(name.strip())
+    if description is not None:
+        description = bleach.clean(description.strip())
+    
+    success = project_mgr.update_project(project_id, name, description)
+    if not success:
+        return jsonify({"error": "Project not found"}), 404
+    
+    return jsonify({"success": True})
+
+
+@app.route('/api/projects/<project_id>', methods=['DELETE'])
+@login_required
+def projects_delete(project_id):
+    """Delete a project."""
+    success = project_mgr.delete_project(project_id)
+    if not success:
+        return jsonify({"error": "Project not found"}), 404
+    
+    analytics.log_event('project_delete', {'id': project_id})
+    return jsonify({"success": True})
+
+
+@app.route('/api/projects/upload', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def projects_upload():
+    """Upload a project from a ZIP file."""
+    if 'file' not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    
+    file = request.files['file']
+    if not file.filename or not file.filename.endswith('.zip'):
+        return jsonify({"error": "ZIP file required"}), 400
+    
+    try:
+        zip_data = file.read()
+        project_name = Path(file.filename).stem
+        result = project_mgr.import_zip(zip_data, project_name)
+        
+        if result['success']:
+            analytics.log_event('project_upload', {'files': result['files_imported']})
+            return jsonify(result)
+        else:
+            return jsonify({"error": "Import failed", "details": result['errors']}), 400
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/projects/<project_id>/files/<path:filename>', methods=['GET'])
+@login_required
+def projects_file_get(project_id, filename):
+    """Get file content."""
+    content = project_mgr.get_file(project_id, filename)
+    if content is None:
+        return jsonify({"error": "File not found"}), 404
+    return jsonify({"filename": filename, "content": content})
+
+
+@app.route('/api/projects/<project_id>/files', methods=['POST'])
+@login_required
+def projects_file_add(project_id):
+    """Add a file to a project."""
+    data = request.get_json()
+    filename = bleach.clean(data.get('filename', '').strip())
+    content = data.get('content', '')
+    
+    if not filename:
+        return jsonify({"error": "Filename required"}), 400
+    
+    success = project_mgr.add_file(project_id, filename, content)
+    if not success:
+        return jsonify({"error": "Failed to add file"}), 400
+    
+    project = project_mgr.get_project(project_id)
+    return jsonify({"success": True, "project": project})
+
+
+@app.route('/api/projects/<project_id>/files/<path:filename>', methods=['DELETE'])
+@login_required
+def projects_file_delete(project_id, filename):
+    """Delete a file from a project."""
+    success = project_mgr.delete_file(project_id, filename)
+    if not success:
+        return jsonify({"error": "File not found"}), 404
+    return jsonify({"success": True})
+
+
+@app.route('/api/projects/<project_id>/export/zip', methods=['GET'])
+@login_required
+def projects_export_zip(project_id):
+    """Export project as ZIP."""
+    zip_data = project_mgr.export_zip(project_id)
+    if not zip_data:
+        return jsonify({"error": "Project not found"}), 404
+    
+    project = project_mgr.get_project(project_id)
+    filename = f"{project['name'].replace(' ', '_')}.zip"
+    
+    return send_file(
+        io.BytesIO(zip_data),
+        mimetype='application/zip',
+        as_attachment=True,
+        download_name=filename
+    )
+
+
+@app.route('/api/projects/<project_id>/export/json', methods=['GET'])
+@login_required
+def projects_export_json(project_id):
+    """Export project as JSON."""
+    export = project_mgr.export_json(project_id)
+    if not export:
+        return jsonify({"error": "Project not found"}), 404
+    
+    project = project_mgr.get_project(project_id)
+    filename = f"{project['name'].replace(' ', '_')}.json"
+    
+    return send_file(
+        io.BytesIO(json.dumps(export, indent=2).encode()),
+        mimetype='application/json',
+        as_attachment=True,
+        download_name=filename
+    )
 
 
 # === AETHER SHELL ENDPOINTS ===
