@@ -810,37 +810,24 @@
             window.philosophyBooksData = books;
             
             grid.innerHTML = books.map((book, index) => {
-                const savedPage = getBookmark(book.title);
-                const bookmarkBadge = savedPage > 0 ? `<span class="text-xs bg-amber-500 text-black px-2 py-1 rounded-full ml-2">Page ${savedPage + 1}</span>` : '';
+                const safeTitle = book.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                const safeBlurb = book.blurb.replace(/'/g, "\\'").replace(/"/g, "&quot;");
                 return `
                 <div class="book-card aetherius-card rounded-lg p-4 border border-amber-400/20 hover:border-amber-400/60">
-                    <h3 class="text-lg font-bold text-amber-400 mb-2">📖 ${book.title}${bookmarkBadge}</h3>
+                    <h3 class="text-lg font-bold text-amber-400 mb-2">📖 ${book.title}</h3>
                     <p class="text-gray-400 text-sm line-clamp-2 mb-3">${book.blurb}</p>
-                    <button class="read-now-btn bg-amber-500 hover:bg-amber-600 text-black font-bold px-4 py-2 rounded-lg w-full" 
-                            data-book-index="${index}">
+                    <button onclick="handleReadNow('${safeTitle}', '${safeBlurb}')" 
+                            class="bg-amber-500 hover:bg-amber-600 text-black font-bold px-4 py-2 rounded-lg w-full">
                         📖 Read Now
                     </button>
                 </div>
             `}).join('');
         }
         
-        document.addEventListener('DOMContentLoaded', function() {
-            const grid = document.getElementById('philosophy-books-grid');
-            if (grid) {
-                grid.addEventListener('click', function(e) {
-                    const btn = e.target.closest('.read-now-btn');
-                    if (btn) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const index = parseInt(btn.dataset.bookIndex);
-                        const book = window.philosophyBooksData[index];
-                        if (book) {
-                            showBookPopup(book.title, book.blurb);
-                        }
-                    }
-                });
-            }
-        });
+        function handleReadNow(title, blurb) {
+            console.log('handleReadNow:', title);
+            showBookPopup(title, blurb);
+        }
 
         let currentBookTitle = '';
         
