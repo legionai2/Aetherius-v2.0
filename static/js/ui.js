@@ -111,7 +111,7 @@ const AetheriusUI = {
       btn.className = 'accessibility-toggle';
       btn.innerHTML = '♿ A11Y';
       btn.onclick = () => this.toggleDyslexiaMode();
-      AetheriusUI.themes.getOrCreateContainer().appendChild(btn);
+      AetheriusUI.theme.getOrCreateContainer().appendChild(btn);
     }
   },
   
@@ -472,18 +472,22 @@ const AetheriusUI = {
 function handleFileUpload(event) {
   const file = event.target.files[0];
   const status = document.getElementById('file-status');
+  const statusText = document.getElementById('file-status-text');
+  const removeBtn = document.getElementById('file-remove-btn');
   
   if (!file) {
-    status.textContent = '⚠️ No file selected';
+    if (statusText) statusText.textContent = '⚠️ No file selected';
     status.classList.remove('hidden');
+    if (removeBtn) removeBtn.classList.add('hidden');
     return;
   }
   
   const formData = new FormData();
   formData.append('file', file);
   
-  status.textContent = `📎 Uploading: ${file.name}...`;
+  if (statusText) statusText.textContent = `📎 Uploading: ${file.name}...`;
   status.classList.remove('hidden');
+  if (removeBtn) removeBtn.classList.add('hidden');
   
   fetch('/api/upload', { method: 'POST', body: formData, credentials: 'include' })
     .then(r => {
@@ -493,20 +497,37 @@ function handleFileUpload(event) {
       return r.json();
     })
     .then(data => {
-      status.textContent = data.success ? `✅ ${data.message}` : `❌ ${data.error || 'Unknown error'}`;
+      if (statusText) statusText.textContent = data.success ? `✅ Uploaded: ${file.name}` : `❌ ${data.error || 'Unknown error'}`;
+      // Show remove button on success
+      if (data.success && removeBtn) removeBtn.classList.remove('hidden');
       if (data.analysis && typeof addMessage === 'function') addMessage('assistant', data.analysis);
     })
     .catch(err => {
       console.error('Upload error:', err);
-      status.textContent = `❌ Upload failed: ${err.message || 'Network error'}`;
+      if (statusText) statusText.textContent = `❌ Upload failed: ${err.message || 'Network error'}`;
+      if (removeBtn) removeBtn.classList.add('hidden');
     });
+}
+
+// Remove attachment function
+function removeAttachment() {
+  const status = document.getElementById('file-status');
+  const statusText = document.getElementById('file-status-text');
+  const removeBtn = document.getElementById('file-remove-btn');
+  const fileInput = document.getElementById('file-upload');
+  
+  // Clear the file input
+  if (fileInput) fileInput.value = '';
+  
+  // Hide the status and remove button
+  if (status) status.classList.add('hidden');
+  if (statusText) statusText.textContent = '';
+  if (removeBtn) removeBtn.classList.add('hidden');
 }
 
 function clearChat() {
   document.getElementById('message-input').value = '';
-  document.getElementById('file-status')?.classList.add('hidden');
-  const fileInput = document.getElementById('file-upload');
-  if (fileInput) fileInput.value = '';
+  removeAttachment();
   window.lastMessage = '';
 }
 

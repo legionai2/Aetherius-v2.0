@@ -116,7 +116,10 @@
                         </div>
                     </div>
                     <div id="voice-status" class="text-sm text-gray-400 mt-2 hidden"></div>
-                    <div id="file-status" class="text-sm text-green-400 mt-2 hidden"></div>
+                    <div id="file-status" class="text-sm text-green-400 mt-2 hidden flex items-center gap-2">
+                        <span id="file-status-text"></span>
+                        <button type="button" id="file-remove-btn" onclick="removeAttachment()" class="text-red-400 hover:text-red-300 text-xs px-2 py-0.5 border border-red-400/50 rounded hidden">✕ Remove</button>
+                    </div>
                 </form>
             </div>
 
@@ -408,6 +411,8 @@
             window.lastMessage = message;
             input.value = '';
             input.style.height = 'auto'; // Reset height after send
+            // Clear file attachment status after sending
+            removeAttachment();
             addMessage('user', message);
             showLoading();
             try {
