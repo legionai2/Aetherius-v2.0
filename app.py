@@ -139,7 +139,8 @@ _password_hash = bcrypt.hashpw(AUTH_PASSWORD.encode(), bcrypt.gensalt())
 init_auth(AUTH_USERNAME, _password_hash)
 init_chat(utils.ask_grok, memory)
 init_tasks(tasks)
-init_projects(None)  # ProjectManager not initialized here, uses lazy loading
+project_manager = ProjectManager()
+init_projects(project_manager)
 init_settings(config_mgr)
 
 # Register blueprints with the Flask app
