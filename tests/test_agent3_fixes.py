@@ -37,7 +37,9 @@ class TestDynamicUserAddressing:
     
     def test_fallback_to_user_when_no_env(self):
         """Should fallback to 'User' when AETHERIUS_USERNAME not set."""
-        with patch.dict(os.environ, {"AETHERIUS_USERNAME": "", "AETHERIUS_LOCATION": ""}):
+        # Clear both old and new env vars
+        env_clear = {"AETHERIUS_USERNAME": "", "AETHERIUS_LOCATION": "", "JARVIS_USERNAME": "", "JARVIS_LOCATION": ""}
+        with patch.dict(os.environ, env_clear, clear=False):
             import importlib
             import jarvis.utils as utils_module
             importlib.reload(utils_module)
