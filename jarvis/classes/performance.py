@@ -17,7 +17,7 @@ from typing import Dict, Any, Optional, List, Callable, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
 
-from ..logger import get_logger, safe_execute
+from ..logger import get_logger
 
 logger = get_logger(__name__)
 

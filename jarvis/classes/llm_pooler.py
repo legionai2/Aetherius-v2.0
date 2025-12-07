@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 from datetime import datetime
 from typing import List, Dict, Optional
-from ..logger import get_logger
+from ..logger import get_logger, ooda_retry
 
 logger = get_logger(__name__)
 
@@ -38,13 +38,15 @@ def _call_llm(name: str, prompt: str) -> dict:
         logger.debug(f"[OODA:ORIENT] Missing API key for {name}")
         return {"provider": name, "error": f"Missing {config['key_env']}", "response": None}
     try:
+        url = config["url"]
         if name == "anthropic":
             payload = {"model": config["model"], "max_tokens": 256, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}]}
         elif name == "gemini":
-            payload, url = {"contents": [{"parts": [{"text": prompt}]}]}, f"{config['url']}?key={api_key}"
+            payload = {"contents": [{"parts": [{"text": prompt}]}]}
+            url = f"{config['url']}?key={api_key}"
         else:
             payload = {"model": config["model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": 256}
-        headers, url = config["header"](api_key), config["url"] if name != "gemini" else url
+        headers = config["header"](api_key)
         resp = requests.post(url, headers=headers, json=payload, timeout=30)
         resp.raise_for_status()
         data = resp.json()
@@ -77,7 +79,7 @@ def _score_response(response: dict) -> int:
 
 
 @ooda_retry(max_attempts=2, delay=0.5, fallback={"error": "Pool failed after retries", "responses": []})
-def pool_llms(prompt: str, providers: list = None) -> dict:
+def pool_llms(prompt: str, providers: Optional[list] = None) -> dict:
     """Send prompt to multiple LLMs and return ranked aggregated responses."""
     if providers is None:
         providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
@@ -103,7 +105,7 @@ async def _call_llm_async(name: str, prompt: str) -> dict:
     return await loop.run_in_executor(None, _call_llm, name, prompt)
 
 
-async def pool_llms_async(prompt: str, providers: List[str] = None) -> dict:
+async def pool_llms_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
     """
     Async version of pool_llms using asyncio.gather for concurrent requests.
     Falls back to sync version if event loop issues.

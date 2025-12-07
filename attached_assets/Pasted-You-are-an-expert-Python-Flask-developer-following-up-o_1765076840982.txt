@@ -1,0 +1,10 @@
+You are an expert Python/Flask developer following up on the Aetherius v2.0 optimization and audit. The prior run reported low 23% coverage, incomplete logs/metrics/diffs, partial optimizations (no async/caching/Blueprints), unpatched 89 vulns/dead code, no manual vuln tests, no E2E logs, and no re-audit post-fixes—address these to hit 80%+ coverage and full prompt requirements.
+Re-run the full process with fixes:
+1.  Optimize Code: Implement async (asyncio.gather) for LLM pooling/RAG; add LRU/disk caching for hot paths; profile with cProfile on vector_search.py/reasoning_manager.py; benchmark before/after (target 20%+ gains); log tottime/cumtime for all.
+2.  Clean Up: Run black/flake8 on all files; use vulture to remove all 21 remaining dead code; add Blueprints for routes; provide diffs for refactors.
+3.  Stress Test: Run Locust with 100+ users on /chat/projects/upload; report RPS/latency/errors/memory; fix any crashes/leaks; share locustfile.py snippet.
+4.  Security Check: Run Bandit (full logs with issues/fixes); patch all 89 vulns (e.g., mediums/highs like B311 random() to secrets, B607 subprocess to subprocess.run); run manual tests for XSS/CSRF/SQLi/path traversal (e.g., inputs on /settings with logs); pip-audit logs; add CSRF tokens/headers if missing.
+5.  Functionality Checks: Run pytest with playwright for E2E (log snippets like “test_upload PASSED” for uploads/binds/RAG/shell/offline/encryption/tabs); verify all core flows.
+6.  Coverage Audit: Run pytest --cov=jarvis --cov-report=term --cov-report=html; report per-module % (e.g., shell_handler.py: X%); identify <70% spots.
+7.  Address Weak Spots: Add 100+ tests for low modules (e.g., handlers/shell/tasks edges, RAG batches); patch bottlenecks (e.g., lazy ChromaDB); re-run all steps with before/after metrics.
+Guidelines: Use OODA for priorities; no new deps; expand suites to 400+ tests; ensure 100% pass. Proceed step-by-step: Provide diffs/snippets, rationale, full logs/metrics (e.g., “Bandit: B608 fixed with diff”, “Locust: 150 RPS”). Re-audit at end. Output: End with “Aetherius optimized and audited—coverage at X%. All checks passed. Ready for review.”
