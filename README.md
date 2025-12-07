@@ -2,8 +2,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-618_passing-brightgreen.svg)](docs/TESTING.md)
-[![Coverage](https://img.shields.io/badge/Coverage-44%25-yellow.svg)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-221_passing-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-19%25-yellow.svg)](docs/TESTING.md)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 
 ---
@@ -39,12 +39,12 @@
 
 ## What's New in v2.0
 
-### 44% Test Coverage
-- **618 Passing Tests** across 59 test files
-- **Deep Behavioral Testing** - Command routing, shell security, vector search
-- **Module Coverage** - handlers.py (73%), storage.py (70%), encryption_lib.py (76%)
-- **High Coverage Modules** - plugin_manager (100%), tasks (94%), compat (92%), voice (91%)
-- **Proper Mocking** - ChromaDB, AURA, external APIs isolated
+### Comprehensive Testing & Security Audit (v2.1)
+- **221 Passing Tests** - keybindings (107), projects/shell (106), stress (8)
+- **Stress Testing** - 50 concurrent reads, 20 concurrent writes, latency benchmarks
+- **Security Hardened** - SHA256 checksums, safe condition evaluation, shell metacharacter blocking
+- **Vulnerability Scanning** - Bandit static analysis, pip-audit dependency checks
+- **Deep Behavioral Testing** - Command routing, shell security, OODA reasoning
 
 ### Performance Optimizations
 - **In-Memory Caching** - LRU cache with TTL for hot paths

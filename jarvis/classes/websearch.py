@@ -3,6 +3,7 @@ Web Searcher - DuckDuckGo search with top results (no API key required).
 """
 
 import requests
+from functools import lru_cache
 from urllib.parse import quote_plus
 
 
@@ -16,6 +17,9 @@ class WebSearcher:
         self.offline_mode = offline_mode
         self.api_url = "https://api.duckduckgo.com/"
         self.html_search_url = "https://html.duckduckgo.com/html/"
+        self._cache = {}
+        self._cache_hits = 0
+        self._cache_misses = 0
     
     def search(self, query, num_results=3):
         """
