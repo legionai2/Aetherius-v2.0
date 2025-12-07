@@ -1,776 +1,5 @@
 [
   {
-    "timestamp": "2025-12-07T00:32:39.060073",
-    "type": "philosophy_quote",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.074857",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.089487",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.106181",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.123833",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.142056",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.157939",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.176673",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.192023",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.205834",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.224086",
-    "type": "task_added",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.721929",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.738950",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.754083",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.770047",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.785088",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.798091",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.810669",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.826736",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.846281",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.869294",
-    "type": "habit_logged",
-    "data": {
-      "hour": 8
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.897757",
-    "type": "timer_started",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.910439",
-    "type": "timer_started",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.923326",
-    "type": "timer_started",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.938718",
-    "type": "timer_started",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:32:39.954973",
-    "type": "timer_started",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.772186",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.833766",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.856199",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.912567",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_delete_target",
-      "bind": "ctrl+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.945459",
-    "type": "keybind_delete",
-    "data": {
-      "action": "test_delete_target"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:21.973511",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:34:22.035359",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:23.467322",
-    "type": "project_create",
-    "data": {
-      "name": "API Test Project"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:23.556021",
-    "type": "shell_execute",
-    "data": {
-      "command": "echo test",
-      "success": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:23.868056",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:23.945489",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:23.994929",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:24.039440",
-    "type": "docs_generated",
-    "data": {
-      "project_id": "9c82bb35"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:24.073664",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:24.132269",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:24.225475",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:24.262654",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:34:29.976417",
-    "type": "project_create",
-    "data": {
-      "name": "EmptyProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:38.953879",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.006357",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.030307",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.072857",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_delete_target",
-      "bind": "ctrl+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.089927",
-    "type": "keybind_delete",
-    "data": {
-      "action": "test_delete_target"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.115587",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:35:39.184629",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.421071",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.466180",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.493242",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.547704",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_delete_target",
-      "bind": "ctrl+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.568262",
-    "type": "keybind_delete",
-    "data": {
-      "action": "test_delete_target"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.598988",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:46:49.672138",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:50.972332",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_1",
-      "bind": "ctrl+shift+b"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:51.000547",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_3",
-      "bind": "ctrl+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:46:51.034414",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_4",
-      "bind": "ctrl+shift+e"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:41.943377",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:41.990272",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.015114",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.335630",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.390075",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.947489",
-    "type": "keybind_set",
-    "data": {
-      "action": "api_multikey",
-      "bind": "ctrl+shift+j"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.976864",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_0",
-      "bind": "alt+shift+a"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:42.993450",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_1",
-      "bind": "alt+shift+b"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:43.018410",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_2",
-      "bind": "alt+shift+c"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:43.040582",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_3",
-      "bind": "alt+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:47:43.060315",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_4",
-      "bind": "alt+shift+e"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:14.354287",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:14.407008",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:14.434442",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:14.488344",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:48:14.586753",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.263302",
-    "type": "keybind_set",
-    "data": {
-      "action": "api_multikey",
-      "bind": "ctrl+shift+j"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.325640",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_0",
-      "bind": "alt+shift+a"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.351629",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_1",
-      "bind": "alt+shift+b"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.379901",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_2",
-      "bind": "alt+shift+c"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.405424",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_3",
-      "bind": "alt+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:15.425646",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_4",
-      "bind": "alt+shift+e"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:30.722387",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:30.789065",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:30.819439",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:30.883184",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:48:30.947551",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.623843",
-    "type": "keybind_set",
-    "data": {
-      "action": "api_multikey",
-      "bind": "ctrl+shift+j"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.678488",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_0",
-      "bind": "alt+shift+a"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.712206",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_1",
-      "bind": "alt+shift+b"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.737314",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_2",
-      "bind": "alt+shift+c"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.766122",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_3",
-      "bind": "alt+shift+d"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:31.798039",
-    "type": "keybind_set",
-    "data": {
-      "action": "batch_test_4",
-      "bind": "alt+shift+e"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:32.818614",
-    "type": "project_create",
-    "data": {
-      "name": "API Test Project"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:32.891431",
-    "type": "shell_execute",
-    "data": {
-      "command": "echo test",
-      "success": true
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.191093",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.257742",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.343602",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.386481",
-    "type": "docs_generated",
-    "data": {
-      "project_id": "6400ef20"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.470751",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.527489",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.594415",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:33.639030",
-    "type": "project_create",
-    "data": {
-      "name": "TestProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:48:38.696742",
-    "type": "project_create",
-    "data": {
-      "name": "EmptyProject"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:50:50.170413",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_create_api",
-      "bind": "ctrl+shift+z"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:50:50.228999",
-    "type": "keybind_set",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+u"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:50:50.261944",
-    "type": "keybind_update",
-    "data": {
-      "action": "test_update_target",
-      "bind": "ctrl+shift+y"
-    }
-  },
-  {
-    "timestamp": "2025-12-07T00:50:50.322446",
-    "type": "keybinds_reset",
-    "data": {}
-  },
-  {
-    "timestamp": "2025-12-07T00:50:50.390600",
-    "type": "keybinds_import",
-    "data": {
-      "merge": true
-    }
-  },
-  {
     "timestamp": "2025-12-07T00:50:51.082339",
     "type": "keybind_set",
     "data": {
@@ -6543,6 +5772,816 @@
   },
   {
     "timestamp": "2025-12-07T03:09:19.807418",
+    "type": "project_create",
+    "data": {
+      "name": "EmptyProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:53.415661",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_create_api",
+      "bind": "ctrl+shift+z"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:53.473329",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+u"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:53.516894",
+    "type": "keybind_update",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+y"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:53.608931",
+    "type": "keybinds_reset",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-12-07T03:13:53.703542",
+    "type": "keybinds_import",
+    "data": {
+      "merge": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.407981",
+    "type": "keybind_set",
+    "data": {
+      "action": "api_multikey",
+      "bind": "ctrl+shift+j"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.484254",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_0",
+      "bind": "alt+shift+a"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.532557",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_1",
+      "bind": "alt+shift+b"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.576466",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_2",
+      "bind": "alt+shift+c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.639932",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_3",
+      "bind": "alt+shift+d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:54.678820",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_4",
+      "bind": "alt+shift+e"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:57.494735",
+    "type": "project_create",
+    "data": {
+      "name": "API Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:57.597173",
+    "type": "shell_execute",
+    "data": {
+      "command": "echo test",
+      "success": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:57.907819",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:57.973057",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.020211",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.075395",
+    "type": "docs_generated",
+    "data": {
+      "project_id": "6255125d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.123286",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.195077",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.252094",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:13:58.302382",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:03.382312",
+    "type": "project_create",
+    "data": {
+      "name": "EmptyProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:48.711947",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_create_api",
+      "bind": "ctrl+shift+z"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:48.778488",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+u"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:48.815521",
+    "type": "keybind_update",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+y"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:48.884500",
+    "type": "keybinds_reset",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-12-07T03:14:48.952331",
+    "type": "keybinds_import",
+    "data": {
+      "merge": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.582377",
+    "type": "keybind_set",
+    "data": {
+      "action": "api_multikey",
+      "bind": "ctrl+shift+j"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.661212",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_0",
+      "bind": "alt+shift+a"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.705020",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_1",
+      "bind": "alt+shift+b"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.745319",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_2",
+      "bind": "alt+shift+c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.781085",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_3",
+      "bind": "alt+shift+d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:49.808497",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_4",
+      "bind": "alt+shift+e"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:52.641425",
+    "type": "project_create",
+    "data": {
+      "name": "API Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:52.720033",
+    "type": "shell_execute",
+    "data": {
+      "command": "echo test",
+      "success": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:52.999820",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.075351",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.129139",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.214399",
+    "type": "docs_generated",
+    "data": {
+      "project_id": "b131443c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.262092",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.325700",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.398691",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:53.445658",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:14:58.547718",
+    "type": "project_create",
+    "data": {
+      "name": "EmptyProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:42.951538",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_create_api",
+      "bind": "ctrl+shift+z"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.019101",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+u"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.061166",
+    "type": "keybind_update",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+y"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.131522",
+    "type": "keybinds_reset",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.218790",
+    "type": "keybinds_import",
+    "data": {
+      "merge": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.839730",
+    "type": "keybind_set",
+    "data": {
+      "action": "api_multikey",
+      "bind": "ctrl+shift+j"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:43.968129",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_0",
+      "bind": "alt+shift+a"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:44.015794",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_1",
+      "bind": "alt+shift+b"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:44.055174",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_2",
+      "bind": "alt+shift+c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:44.095531",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_3",
+      "bind": "alt+shift+d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:44.133945",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_4",
+      "bind": "alt+shift+e"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:46.960402",
+    "type": "project_create",
+    "data": {
+      "name": "API Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.057089",
+    "type": "shell_execute",
+    "data": {
+      "command": "echo test",
+      "success": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.366917",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.447215",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.493169",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.551567",
+    "type": "docs_generated",
+    "data": {
+      "project_id": "4b3fb1cb"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.603853",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.670707",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.740391",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:47.792620",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:15:52.881579",
+    "type": "project_create",
+    "data": {
+      "name": "EmptyProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:28.945657",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_create_api",
+      "bind": "ctrl+shift+z"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.026160",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+u"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.076639",
+    "type": "keybind_update",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+y"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.143444",
+    "type": "keybinds_reset",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.213465",
+    "type": "keybinds_import",
+    "data": {
+      "merge": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.828843",
+    "type": "keybind_set",
+    "data": {
+      "action": "api_multikey",
+      "bind": "ctrl+shift+j"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.877330",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_0",
+      "bind": "alt+shift+a"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.914834",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_1",
+      "bind": "alt+shift+b"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:29.951561",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_2",
+      "bind": "alt+shift+c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:30.000254",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_3",
+      "bind": "alt+shift+d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:30.049398",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_4",
+      "bind": "alt+shift+e"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:32.986206",
+    "type": "project_create",
+    "data": {
+      "name": "API Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.069113",
+    "type": "shell_execute",
+    "data": {
+      "command": "echo test",
+      "success": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.378087",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.438616",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.486470",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.532938",
+    "type": "docs_generated",
+    "data": {
+      "project_id": "8f044569"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.578580",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.645480",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.714185",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:33.779265",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:16:38.793728",
+    "type": "project_create",
+    "data": {
+      "name": "EmptyProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:40.868424",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_create_api",
+      "bind": "ctrl+shift+z"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:40.939185",
+    "type": "keybind_set",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+u"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:40.980983",
+    "type": "keybind_update",
+    "data": {
+      "action": "test_update_target",
+      "bind": "ctrl+shift+y"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.062773",
+    "type": "keybinds_reset",
+    "data": {}
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.153909",
+    "type": "keybinds_import",
+    "data": {
+      "merge": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.846748",
+    "type": "keybind_set",
+    "data": {
+      "action": "api_multikey",
+      "bind": "ctrl+shift+j"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.911881",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_0",
+      "bind": "alt+shift+a"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.951024",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_1",
+      "bind": "alt+shift+b"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:41.991876",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_2",
+      "bind": "alt+shift+c"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:42.033359",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_3",
+      "bind": "alt+shift+d"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:42.070457",
+    "type": "keybind_set",
+    "data": {
+      "action": "batch_test_4",
+      "bind": "alt+shift+e"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:44.923187",
+    "type": "project_create",
+    "data": {
+      "name": "API Test Project"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.003027",
+    "type": "shell_execute",
+    "data": {
+      "command": "echo test",
+      "success": true
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.303138",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.360706",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.412184",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.460945",
+    "type": "docs_generated",
+    "data": {
+      "project_id": "b4c397db"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.520101",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.581595",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.654405",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:45.717521",
+    "type": "project_create",
+    "data": {
+      "name": "TestProject"
+    }
+  },
+  {
+    "timestamp": "2025-12-07T03:17:51.073128",
     "type": "project_create",
     "data": {
       "name": "EmptyProject"
