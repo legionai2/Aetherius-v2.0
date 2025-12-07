@@ -156,10 +156,13 @@ class DailyBriefing:
         """
         briefing = f"🌅 **Quick Briefing** - {datetime.now().strftime('%A, %b %d')}\n"
         
+        import logging
+        _logger = logging.getLogger(__name__)
+        
         try:
             briefing += f"📋 Tasks: {self.tasks.get_pending_count()} pending\n"
-        except Exception:
-            pass
+        except Exception as e:
+            _logger.debug(f"Tasks unavailable: {e}")
         
         try:
             weather_report = self.weather.get_weather()
@@ -169,14 +172,14 @@ class DailyBriefing:
                 if 'Current:' in line:
                     briefing += f"🌤️ {line.strip()}\n"
                     break
-        except Exception:
-            pass
+        except Exception as e:
+            _logger.debug(f"Weather unavailable: {e}")
         
         try:
             quote = self.pc.get_quote()
             briefing += f'📜 "{quote["quote"][:80]}..." - {quote["author"]}\n'
-        except Exception:
-            pass
+        except Exception as e:
+            _logger.debug(f"Quote unavailable: {e}")
         
         return briefing
     
@@ -191,6 +194,9 @@ class DailyBriefing:
         """
         actions = []
         
+        import logging
+        _log = logging.getLogger(__name__)
+        
         # Task actions
         try:
             pending_count = self.tasks.get_pending_count()
@@ -201,8 +207,8 @@ class DailyBriefing:
                 "endpoint": "/api/tasks/add",
                 "method": "POST"
             })
-        except Exception:
-            pass
+        except Exception as e:
+            _log.debug(f"Tasks actions unavailable: {e}")
         
         # Habit actions
         try:
@@ -215,8 +221,8 @@ class DailyBriefing:
                     "endpoint": "/api/habits/check",
                     "method": "POST"
                 })
-        except Exception:
-            pass
+        except Exception as e:
+            _log.debug(f"Habit actions unavailable: {e}")
         
         # Timer actions
         try:
@@ -229,8 +235,8 @@ class DailyBriefing:
                     "endpoint": "/api/timer/pomodoro",
                     "method": "POST"
                 })
-        except Exception:
-            pass
+        except Exception as e:
+            _log.debug(f"Timer actions unavailable: {e}")
         
         # Weather refresh
         actions.append({

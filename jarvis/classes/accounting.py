@@ -144,7 +144,8 @@ Payment Due: Net 30
             try:
                 secure_channel.send_email_notification("JARVIS Invoice", invoice)
             except Exception as e:
-                pass  # B110: Email notification is non-critical, invoice still returned
+                import logging
+                logging.getLogger(__name__).debug(f"Email notification failed (non-critical): {e}")
         
         return invoice
     

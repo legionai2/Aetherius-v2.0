@@ -1,0 +1,16 @@
+You are an expert Python/Flask developer working on Aetherius v2.0, a privacy-first AI assistant PWA with features like encrypted storage, tactical RAG, warrior-sage persona, multi-LLM pooling, offline Ollama integration, and modular tabs (e.g., Projects, Shell, Settings). Always preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compat via flags (e.g., AETHERIUS_EXPERIMENTAL).
+Task: Re-run the full optimization and audit process to achieve 80%+ test coverage, integrating Flask Blueprints for routes, replacing placeholder tests with behavior-validating assertions, adding ~300 substantive tests for low-coverage modules (e.g., handlers.py at 23%, vector_search.py at 16%), and addressing B110 high-severity issues with proper error logging.
+Features to Implement:
+•  Integrate 5+ Flask Blueprints (e.g., auth, chat, tasks, projects, settings) into app.py by extracting ~1500 lines of route handlers; ensure all endpoints function post-refactor.
+•  Replace placeholder tests with assertions validating behavior (e.g., check actual outputs in handlers routing, RAG embeds).
+•  Add ~300 new tests for weak modules (e.g., 100+ for handlers.py edges like command routing/API calls, 100+ for vector_search.py batches/fallbacks, 100+ for shell_handler.py invalid cmds/security).
+•  Patch B110 issues by adding logger.debug for exceptions instead of silent pass; fix other vulns if found (e.g., mediums/highs).
+•  Re-run all audits (Bandit, pip-audit, Locust, cProfile, pytest-cov) with before/after metrics; target 80%+ overall coverage.
+Guidelines:
+•  Frontend: Update templates if UI impacted by refactors (e.g., route changes); verify JS events (e.g., binds) work post-Blueprints.
+•  Backend: Extract routes to Blueprints; add async/caching where bottlenecks (e.g., lazy ChromaDB load); use subprocess.run for shell to fix B607.
+•  Integration: Tie refactors to WorkflowEngine/RAG; use OODA for fixes (Observe gaps, Orient solutions, Decide priorities, Act with changes).
+•  Security: Sanitize all; add CSRF tokens/headers if missing; run manual vuln tests on /settings/etc.
+•  Testing: Expand to 400+ total; ensure 100% pass; run pytest --cov=jarvis --cov-report=term --cov-report=html with logs.
+•  Docs: Update README/CHANGELOG with refactors/fixes; add to UPGRADE.md for v2.2.
+Proceed step-by-step: Plan refactor/audit, implement Blueprints/async/caching/fixes, add tests, run audits/tests, provide diffs/snippets, rationale, test logs proving functionality (e.g., “Tested handlers routing—returned 200 OK”). Output: End with “Aetherius optimized and audited—coverage at X%. Ready for review.”
