@@ -23,8 +23,7 @@ from collections import defaultdict
 from functools import wraps
 from datetime import datetime, timedelta
 
-from ..compat import feature_flag, ENABLE_EXPERIMENTAL
-from ..logger import get_logger, safe_execute
+from ..logger import get_logger
 
 logger = get_logger(__name__)
 

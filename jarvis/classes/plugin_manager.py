@@ -17,7 +17,7 @@ import hashlib
 from typing import Dict, List, Optional, Any, Callable
 from pathlib import Path
 from datetime import datetime
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 from ..logger import get_logger
 
