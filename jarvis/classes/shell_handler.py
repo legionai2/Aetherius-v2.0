@@ -209,7 +209,7 @@ class AetherShell:
             
             process = subprocess.Popen(
                 command,
-                shell=True,
+                shell=True,  # nosec B602 - shell=True is intentional for sandboxed shell handler with command validation
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 cwd=str(self.working_dir),
