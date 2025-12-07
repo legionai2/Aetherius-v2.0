@@ -1,0 +1,16 @@
+You are an expert Python/Flask developer optimizing and auditing Aetherius v2.0, a privacy-first AI assistant PWA. Work on the full codebase (e.g., app.py, handlers.py, storage.py, vector_search.py, etc.), preserving zero-trust architecture, offline-first design, and backward compat.
+Goal: Optimize code for performance/efficiency, clean up (refactor/remove redundancy), stress test for load/resilience, check security vulnerabilities, run functionality checks across the app, perform test coverage audit, then address weak spots (e.g., low coverage, vulns, bottlenecks).
+Steps:
+1.  Optimize Code: Profile hot paths (e.g., RAG embeds, LLM pooling) with cProfile; apply async (asyncio.gather), caching (LRU/disk), query optimization; reduce RAM/CPU via quantization; target 20%+ speed gains.
+2.  Clean Up: Refactor redundant code (e.g., consolidate utils/handlers); enforce PEP8 with black/autopep8; remove dead code/comments; modularize further (e.g., blueprints for routes).
+3.  Stress Test: Use locust for load testing (simulate 100+ users on endpoints like /chat, /projects/upload); check for crashes, memory leaks, timeouts; report metrics (RPS, latency, errors).
+4.  Security Vulnerabilities Check: Scan for common Flask vulns (XSS/CSRF/SQLi/SSTI via bleach/escaping); use Bandit for static analysis; test injections/path traversal; audit deps with pip-audit.
+5.  Functionality Checks: Run end-to-end tests (e.g., pytest with playwright for UI; simulate uploads, binds, RAG queries, shell cmds); verify offline mode, encryption, tabs (Projects/Shell/Settings).
+6.  Test Coverage Audit: Run pytest tests/ -v --cov=jarvis --cov-report=html; report per-module % (target 80%+ overall); identify weak spots (e.g., <70% modules).
+7.  Address Weak Spots: Fix low coverage with new tests; patch vulns/bottlenecks; re-run audits/tests to confirm improvements.
+Guidelines:
+•  Use OODA for fixes (Observe issues, Orient solutions, Decide priorities, Act with changes).
+•  Security: Fix any found vulns (e.g., add CSRF tokens if missing); no new deps without need.
+•  Testing: Expand suites if needed; ensure 100% pass post-fixes.
+•  Docs: Update README/CHANGELOG with optimizations/fixes.
+Proceed step-by-step: Run each phase, provide diffs/snippets, rationale, logs/metrics (e.g., “Stress test: 150 RPS, 50ms latency”). Re-run full audit at end. Output: End with “Aetherius optimized and audited—coverage at X%. All checks passed. Ready for review.”
