@@ -1,6 +1,7 @@
 /**
  * Key Bindings Manager - Frontend
  * Handles keyboard shortcuts, recording, and runtime execution
+ * Supports multi-key combos (Ctrl+Shift+K), conflict popups, real-time previews
  */
 
 const KeyBindingsManager = {
@@ -10,6 +11,26 @@ const KeyBindingsManager = {
     recording: false,
     recordingTarget: null,
     recordedKeys: [],
+    actionLog: [],
+    debugMode: false,
+    
+    log(message, data = null) {
+        const timestamp = new Date().toISOString();
+        const logEntry = { timestamp, message, data };
+        this.actionLog.push(logEntry);
+        if (this.actionLog.length > 100) this.actionLog.shift();
+        if (this.debugMode) {
+            console.log(`[KeyBindings ${timestamp}]`, message, data || '');
+        }
+    },
+    
+    getActionLog() {
+        return [...this.actionLog];
+    },
+    
+    clearActionLog() {
+        this.actionLog = [];
+    },
     
     async init() {
         try {
@@ -107,29 +128,134 @@ const KeyBindingsManager = {
         return null;
     },
     
-    executeAction(actionId) {
-        console.log('[KeyBindings] Executing:', actionId);
+    showConflictPopup(conflicts, onConfirm, onCancel) {
+        const existingPopup = document.getElementById('keybind-conflict-popup');
+        if (existingPopup) existingPopup.remove();
+        
+        const conflictList = conflicts.map(c => 
+            `<li class="text-yellow-400">${c.action}: ${c.description || 'No description'}</li>`
+        ).join('');
+        
+        const popup = document.createElement('div');
+        popup.id = 'keybind-conflict-popup';
+        popup.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-[100]';
+        popup.innerHTML = `
+            <div class="bg-gray-900 border border-yellow-500/50 rounded-lg p-6 max-w-md shadow-lg shadow-yellow-500/20">
+                <h3 class="text-xl font-bold text-yellow-400 mb-3">Binding Conflict Detected</h3>
+                <p class="text-gray-300 mb-3">This key binding conflicts with:</p>
+                <ul class="list-disc list-inside mb-4 space-y-1">${conflictList}</ul>
+                <p class="text-gray-400 text-sm mb-4">Override will clear the conflicting bindings.</p>
+                <div class="flex justify-end gap-3">
+                    <button id="conflict-cancel" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Cancel</button>
+                    <button id="conflict-override" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white rounded">Override</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(popup);
+        
+        document.getElementById('conflict-cancel').onclick = () => {
+            popup.remove();
+            if (onCancel) onCancel();
+        };
+        document.getElementById('conflict-override').onclick = () => {
+            popup.remove();
+            if (onConfirm) onConfirm();
+        };
+        
+        this.log('Conflict popup shown', { conflicts: conflicts.map(c => c.action) });
+    },
+    
+    showPreviewToast(message, type = 'info') {
+        const existingToast = document.getElementById('keybind-preview-toast');
+        if (existingToast) existingToast.remove();
+        
+        const colors = {
+            info: 'bg-blue-600',
+            success: 'bg-green-600',
+            error: 'bg-red-600',
+            warning: 'bg-yellow-600'
+        };
+        
+        const toast = document.createElement('div');
+        toast.id = 'keybind-preview-toast';
+        toast.className = `fixed bottom-4 right-4 ${colors[type]} text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-pulse`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => toast.remove(), 2000);
+    },
+    
+    async testBindPreview(bind, actionId) {
+        this.log('Testing bind preview', { bind, actionId });
+        this.showPreviewToast(`Testing: ${bind} → ${actionId}`, 'info');
+        
+        await new Promise(resolve => setTimeout(resolve, 500));
+        this.executeAction(actionId, true);
+        
+        this.showPreviewToast(`Executed: ${actionId}`, 'success');
+        return true;
+    },
+    
+    formatBindDisplay(bind) {
+        if (!bind) return 'Not set';
+        return bind.split('+').map(key => {
+            const keyMap = {
+                'ctrl': '⌃',
+                'alt': '⌥',
+                'shift': '⇧',
+                'meta': '⌘',
+                'arrowup': '↑',
+                'arrowdown': '↓',
+                'arrowleft': '←',
+                'arrowright': '→',
+                'enter': '↵',
+                'escape': 'Esc',
+                'backspace': '⌫',
+                'delete': '⌦',
+                'space': '␣'
+            };
+            return `<kbd class="bg-gray-700 px-1.5 py-0.5 rounded text-xs">${keyMap[key] || key.toUpperCase()}</kbd>`;
+        }).join(' + ');
+    },
+    
+    executeAction(actionId, isPreview = false) {
+        const binding = this.bindings[actionId];
+        const bindKey = binding ? binding.bind : 'unknown';
+        const logPrefix = isPreview ? '[PREVIEW]' : '[ACTION]';
+        
+        this.log(`${logPrefix} Executing: ${actionId}`, { bind: bindKey, preview: isPreview });
+        console.log(`[KeyBindings] ${logPrefix} Executing:`, actionId, 'via', bindKey);
+        
+        if (!isPreview) {
+            this.showPreviewToast(`${bindKey} → ${actionId}`, 'success');
+        }
         
         const actions = {
             'quick_chat': () => {
                 if (typeof switchTab === 'function') switchTab('chat');
                 const input = document.getElementById('message-input');
                 if (input) input.focus();
+                this.log('Opened Chat tab, focused message input');
             },
             'open_tasks': () => {
                 if (typeof switchTab === 'function') switchTab('tasks');
+                this.log('Opened Tasks tab');
             },
             'open_notes': () => {
                 if (typeof switchTab === 'function') switchTab('notes');
+                this.log('Opened Notes tab');
             },
             'open_settings': () => {
                 if (typeof switchTab === 'function') switchTab('settings');
+                this.log('Opened Settings tab');
             },
             'open_shell': () => {
                 if (typeof switchTab === 'function') switchTab('shell');
+                this.log('Opened Shell tab');
             },
             'open_projects': () => {
                 if (typeof switchTab === 'function') switchTab('projects');
+                this.log('Opened Projects tab');
             },
             'toggle_sidebar': () => {
                 const sidebar = document.querySelector('.sidebar, #sidebar');
@@ -159,23 +285,29 @@ const KeyBindingsManager = {
             'voice_input': () => {
                 if (typeof toggleVoiceInput === 'function') {
                     toggleVoiceInput();
+                    this.log('Toggled voice input');
                 }
             },
             'clear_chat': () => {
                 const chatMessages = document.getElementById('chat-messages');
                 if (chatMessages) {
                     chatMessages.innerHTML = '<div class="text-center text-gray-400 mt-20"><p class="text-xl mb-2">Chat cleared</p></div>';
+                    this.log('Cleared chat history');
                 }
             },
             'send_message': () => {
                 const form = document.querySelector('form[onsubmit*="sendMessage"]');
                 if (form) {
                     form.dispatchEvent(new Event('submit', { cancelable: true }));
+                    this.log('Sent message');
                 }
             },
             'focus_input': () => {
                 const input = document.getElementById('message-input');
-                if (input) input.focus();
+                if (input) {
+                    input.focus();
+                    this.log('Focused message input');
+                }
             }
         };
         
@@ -235,16 +367,30 @@ const KeyBindingsManager = {
         }
         
         if (validation.conflicts && validation.conflicts.length > 0) {
-            const conflictNames = validation.conflicts.map(c => c.action).join(', ');
-            const confirmOverride = confirm(`This binding conflicts with: ${conflictNames}. Override?`);
+            const conflicts = validation.conflicts;
+            const target = this.recordingTarget;
+            const actionId = this.recordingActionId;
             
-            if (!confirmOverride) {
-                this.cancelRecording();
-                return;
-            }
+            this.showConflictPopup(
+                conflicts,
+                async () => {
+                    const success = await this.updateBinding(actionId, bind, true);
+                    if (success) {
+                        target.classList.remove('recording');
+                        target.textContent = validation.normalized;
+                        target.classList.add('success');
+                        setTimeout(() => target.classList.remove('success'), 1000);
+                        this.log('Binding updated with force override', { actionId, bind });
+                    }
+                },
+                () => {
+                    this.cancelRecording();
+                }
+            );
+            return;
         }
         
-        const success = await this.updateBinding(this.recordingActionId, bind, validation.conflicts?.length > 0);
+        const success = await this.updateBinding(this.recordingActionId, bind, false);
         
         if (success) {
             this.recordingTarget.classList.remove('recording');
@@ -427,12 +573,13 @@ const KeyBindingsManager = {
         let html = `
             <div class="keybindings-header flex justify-between items-center mb-4">
                 <div class="text-sm text-gray-400">
-                    Click on a binding to record a new shortcut. Press Escape to cancel.
+                    Click on a binding to record a new shortcut. Press Escape to cancel. Multi-key combos supported (Ctrl+Shift+K).
                 </div>
-                <div class="flex gap-2">
+                <div class="flex gap-2 flex-wrap">
                     <button onclick="KeyBindingsManager.showAddModal()" class="bg-green-500/20 hover:bg-green-500/30 text-green-400 px-3 py-1 rounded text-sm">+ Add Custom</button>
                     <button onclick="KeyBindingsManager.exportBindings()" class="bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-3 py-1 rounded text-sm">Export</button>
                     <button onclick="document.getElementById('keybind-import-file').click()" class="bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 px-3 py-1 rounded text-sm">Import</button>
+                    <button onclick="KeyBindingsManager.showActionLog()" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 px-3 py-1 rounded text-sm">View Log</button>
                     <button onclick="KeyBindingsManager.confirmReset()" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 px-3 py-1 rounded text-sm">Reset All</button>
                     <input type="file" id="keybind-import-file" accept=".json" class="hidden" onchange="KeyBindingsManager.handleImportFile(event)">
                 </div>
@@ -452,7 +599,7 @@ const KeyBindingsManager = {
                 const isCustom = binding.custom ? true : false;
                 
                 html += `
-                    <div class="keybinding-row flex items-center justify-between bg-gray-800/50 rounded px-3 py-2 hover:bg-gray-800/70 transition-colors">
+                    <div class="keybinding-row flex items-center justify-between bg-gray-800/50 rounded px-3 py-2 hover:bg-gray-800/70 transition-colors group">
                         <div class="flex-1">
                             <span class="text-white">${binding.description || binding.actionId}</span>
                             <span class="text-gray-500 text-xs ml-2">${binding.actionId}</span>
@@ -461,7 +608,13 @@ const KeyBindingsManager = {
                             <button 
                                 class="keybind-button bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded text-sm font-mono min-w-[100px] text-center transition-all"
                                 onclick="KeyBindingsManager.startRecording(this, '${binding.actionId}')"
+                                title="Click to record new shortcut"
                             >${binding.bind || 'Not set'}</button>
+                            <button 
+                                onclick="KeyBindingsManager.testBindPreview('${binding.bind}', '${binding.actionId}')"
+                                class="opacity-0 group-hover:opacity-100 text-blue-400 hover:text-blue-300 text-sm px-2 transition-opacity"
+                                title="Test this binding"
+                            >Test</button>
                             ${isCustom ? `
                                 <button onclick="KeyBindingsManager.deleteBinding('${binding.actionId}')" class="text-red-400 hover:text-red-300 text-sm px-2">Delete</button>
                             ` : ''}
@@ -576,6 +729,35 @@ const KeyBindingsManager = {
                 this.renderSettingsUI(document.getElementById('keybindings-container'));
             });
         }
+    },
+    
+    showActionLog() {
+        const logs = this.getActionLog();
+        const existingModal = document.getElementById('keybind-log-modal');
+        if (existingModal) existingModal.remove();
+        
+        const logHtml = logs.length > 0 
+            ? logs.slice(-20).map(l => `<div class="text-xs text-gray-300 py-1 border-b border-gray-700"><span class="text-gray-500">${l.timestamp.split('T')[1].split('.')[0]}</span> ${l.message}</div>`).join('')
+            : '<div class="text-gray-500 text-center py-4">No actions logged yet. Use keyboard shortcuts to see logs.</div>';
+        
+        const modal = document.createElement('div');
+        modal.id = 'keybind-log-modal';
+        modal.className = 'fixed inset-0 bg-black/70 flex items-center justify-center z-50';
+        modal.innerHTML = `
+            <div class="aetherius-card rounded-lg p-6 w-full max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-cyan-400">Action Log</h3>
+                    <span class="text-gray-500 text-sm">${logs.length} entries</span>
+                </div>
+                <div class="flex-1 overflow-y-auto bg-gray-900/50 rounded p-3 max-h-[50vh]">${logHtml}</div>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button onclick="KeyBindingsManager.clearActionLog(); KeyBindingsManager.showActionLog();" class="px-4 py-2 rounded bg-red-700 hover:bg-red-600 text-white text-sm">Clear</button>
+                    <button onclick="document.getElementById('keybind-log-modal').remove()" class="px-4 py-2 rounded bg-gray-700 hover:bg-gray-600 text-white">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        this.log('Opened action log viewer');
     },
     
     async handleImportFile(event) {

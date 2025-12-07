@@ -1,5 +1,42 @@
 # Upgrade Guide
 
+## v2.0 → v2.1
+
+### New Features
+
+#### Key Bindings System
+Customizable keyboard shortcuts with encrypted storage.
+
+**Setup:**
+```bash
+# Enable (default)
+export AETHERIUS_KEYBINDS_ENABLED=1
+
+# Disable if needed
+export AETHERIUS_KEYBINDS_ENABLED=0
+```
+
+**Default Shortcuts:**
+| Binding | Action |
+|---------|--------|
+| Ctrl+K | Quick chat (focus input) |
+| Ctrl+1-5 | Switch tabs |
+| Ctrl+Shift+T | New task |
+| Ctrl+Shift+N | New note |
+| Ctrl+M | Voice input |
+| Ctrl+Enter | Send message |
+
+**API Endpoints:**
+- `GET/POST /api/settings/keybinds` - CRUD operations
+- `POST /api/settings/keybinds/validate` - Validate binds
+- `GET /api/settings/keybinds/export` - Export JSON
+- `POST /api/settings/keybinds/import` - Import JSON
+
+**Migration:**
+No migration needed. Key bindings initialize with safe defaults on first use.
+
+---
+
 ## v1.x → v2.0
 
 ### Breaking Changes

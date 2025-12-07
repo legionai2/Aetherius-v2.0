@@ -330,6 +330,130 @@ Update onboarding progress.
 
 ---
 
+## Key Bindings (v2.1)
+
+Customizable keyboard shortcuts with encrypted storage, conflict detection, and import/export.
+
+### GET /api/settings/keybinds
+Get all key bindings.
+
+**Response:**
+```json
+{
+  "bindings": {
+    "quick_chat": {
+      "action": "quick_chat",
+      "bind": "ctrl+k",
+      "description": "Open chat and focus input",
+      "category": "navigation"
+    }
+  },
+  "categories": {
+    "navigation": "Navigation",
+    "actions": "Actions",
+    "custom": "Custom"
+  },
+  "enabled": true
+}
+```
+
+### POST /api/settings/keybinds
+Create a new key binding.
+
+**Request Body:**
+```json
+{
+  "action_id": "my_action",
+  "bind": "ctrl+shift+m",
+  "description": "My custom action",
+  "category": "custom"
+}
+```
+
+### PUT /api/settings/keybinds/:action_id
+Update an existing binding.
+
+**Request Body:**
+```json
+{
+  "bind": "ctrl+shift+n",
+  "force": false
+}
+```
+
+### DELETE /api/settings/keybinds/:action_id
+Delete a binding (defaults reset to original).
+
+### POST /api/settings/keybinds/validate
+Validate a bind without saving.
+
+**Request Body:**
+```json
+{
+  "bind": "ctrl+shift+k",
+  "exclude_action": "quick_chat"
+}
+```
+
+**Response:**
+```json
+{
+  "valid": true,
+  "normalized": "ctrl+shift+k",
+  "conflicts": []
+}
+```
+
+### POST /api/settings/keybinds/reset
+Reset all bindings to defaults.
+
+### GET /api/settings/keybinds/export
+Export bindings as JSON file.
+
+### POST /api/settings/keybinds/import
+Import bindings from JSON.
+
+**Request Body:**
+```json
+{
+  "json": "{\"bindings\": {...}}",
+  "merge": true
+}
+```
+
+### Default Key Bindings
+
+| Action | Default Binding | Description |
+|--------|-----------------|-------------|
+| quick_chat | Ctrl+K | Open chat, focus input |
+| open_tasks | Ctrl+1 | Switch to Tasks tab |
+| open_notes | Ctrl+2 | Switch to Notes tab |
+| open_settings | Ctrl+3 | Switch to Settings tab |
+| open_shell | Ctrl+4 | Switch to Shell tab |
+| open_projects | Ctrl+5 | Switch to Projects tab |
+| search | Ctrl+/ | Focus search input |
+| new_task | Ctrl+Shift+T | Create new task |
+| new_note | Ctrl+Shift+N | Create new note |
+| voice_input | Ctrl+M | Toggle voice input |
+| send_message | Ctrl+Enter | Send chat message |
+
+### Reserved Browser Shortcuts
+
+Blocked to prevent browser interference:
+- `ctrl+t/n/w` - Tab/window management
+- `ctrl+c/v/x/z` - Clipboard operations
+- `ctrl+p/s/r` - Print/save/refresh
+- `f5/f11/f12` - Refresh/fullscreen/devtools
+
+### Feature Flag
+
+```bash
+AETHERIUS_KEYBINDS_ENABLED=0  # Disable
+AETHERIUS_KEYBINDS_ENABLED=1  # Enable (default)
+```
+
+---
+
 ## Advanced Features (v2.0)
 
 ### VPN Control
