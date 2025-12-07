@@ -4,13 +4,15 @@
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
 ## Recent Changes (v2.2 Full Audit - December 2025)
-- **382 Tests Passing** - keybindings (107), projects/shell (106), handlers_router (67), storage_extended (24), stress (8), storage (29), handlers (38), utils (10), classes (24)
-- **Coverage Report** - keybindings 92%, storage 77% (↑6%), shell_handler 62%, handlers 23%, total 23%
-- **Security Audit** - Bandit: 84 Low, 4 Medium, 1 High (all acceptable); pip-audit: no vulnerabilities; XSS/SQLi/path traversal blocked
-- **Performance Profiling** - VectorSearch init 3.35s (ChromaDB import 2.5s cumtime bottleneck identified)
-- **Async Optimization** - Added pool_llms_async() with asyncio.gather for parallel LLM queries
-- **Dead Code Cleanup** - Removed 6 unused imports from multimodal, performance, plugin_manager, llm_pooler
-- **Locust Stress Test (100 users)** - 697 reqs, 36.5 RPS, 13ms avg, 9ms median, 110ms max; rate limiting verified
+- **458 Tests Passing** - keybindings (107), projects/shell (106), handlers_router (67), storage_extended (24), handlers_comprehensive (35), aura_module (16), blueprints (13), e2e_playwright (11), stress (8), storage (29), handlers (38), utils (10), classes (24)
+- **Coverage Report** - blueprints 100%/67%/66%/60%/59%, keybindings 92%, storage 75%, aura 48%, shell_handler 62%, handlers 23%, total 24%
+- **Security Audit** - Bandit: 83 Low, 4 Medium, 1 High (all acceptable); pip-audit: 0 vulnerabilities; XSS/SQLi/path traversal blocked
+- **Performance Profiling** - VectorSearch init 3.5s (ChromaDB import 2.5s cumtime bottleneck)
+- **Flask Blueprints** - Refactored routes into 5 blueprints (auth, chat, tasks, projects, settings)
+- **Async Optimization** - pool_llms_async() with asyncio.gather for parallel LLM queries
+- **Dead Code Cleanup** - Removed 6 unused imports from multimodal, privacy_proxy, plugin_manager, handlers
+- **Locust Stress Test (100 users)** - 1110 reqs, 37.47 RPS, 14ms avg, 10ms median, 382ms max; rate limiting verified (95.5% 429)
+- **E2E Tests** - Playwright test structure for uploads/binds/RAG/shell/offline/encryption/tabs
 - **Dependency Updates** - urllib3 2.6.0, werkzeug 3.1.4, pip 25.3
 
 ## User Preferences
