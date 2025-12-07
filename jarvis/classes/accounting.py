@@ -143,8 +143,8 @@ Payment Due: Net 30
         if to_email and not self.offline_mode and secure_channel:
             try:
                 secure_channel.send_email_notification("JARVIS Invoice", invoice)
-            except Exception:
-                pass  # Email failed, but still return invoice
+            except Exception as e:
+                pass  # B110: Email notification is non-critical, invoice still returned
         
         return invoice
     

@@ -59,8 +59,8 @@ class RBACManager:
                             workspace_id=info["workspace_id"],
                             permissions=info.get("permissions", [])
                         )
-            except Exception:
-                pass
+            except Exception as e:
+                pass  # B110: Intentional silent fail for missing RBAC data on fresh install
     
     def _save_users(self) -> None:
         """Persist users to storage."""

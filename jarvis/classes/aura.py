@@ -10,6 +10,9 @@ import os
 import json
 import random
 from .philosophy import PhilosophyCorner
+from ..logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def _get_storage_manager():
@@ -65,8 +68,8 @@ class AURA:
                 stored = storage.get_all_preferences()
                 if stored:
                     defaults.update(stored)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"[AURA] Failed to load preferences: {e}")
         
         return defaults
     
@@ -80,8 +83,8 @@ class AURA:
                 self._storage = _get_storage_manager()
             if self._storage:
                 self._storage.set_preference(key, value)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"[AURA] Failed to save preference {key}: {e}")
     
     def set_username(self, name: str) -> str:
         """
