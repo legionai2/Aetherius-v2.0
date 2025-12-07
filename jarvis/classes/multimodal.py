@@ -47,7 +47,7 @@ class MediaAsset:
             self.metadata = {}
         if not self.checksum and os.path.exists(self.path):
             with open(self.path, "rb") as f:
-                self.checksum = hashlib.md5(f.read()).hexdigest()
+                self.checksum = hashlib.sha256(f.read()).hexdigest()
 
 
 class ImageAnalyzer:

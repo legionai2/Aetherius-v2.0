@@ -3,11 +3,13 @@
 import os
 import json
 import logging
+import tempfile
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
-USAGE_LOG = "/tmp/aetherius_usage.json"
-FIRST_RUN_FLAG = "/tmp/.aetherius_welcomed"
+_TEMP_DIR = tempfile.gettempdir()
+USAGE_LOG = os.path.join(_TEMP_DIR, "aetherius_usage.json")
+FIRST_RUN_FLAG = os.path.join(_TEMP_DIR, ".aetherius_welcomed")
 SIMPLE_MODE = os.getenv("AETHERIUS_SIMPLE_MODE", "true").lower() == "true"
 
 ALIASES = {
