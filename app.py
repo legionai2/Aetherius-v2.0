@@ -102,6 +102,13 @@ config_mgr = ConfigManager()
 privacy_controls = PrivacyControls()
 aether_shell = AetherShell(encryption_key=utils.get_key())
 
+# Import and configure Flask Blueprints for modular route organization
+from jarvis.blueprints.auth import auth_bp, init_auth
+from jarvis.blueprints.chat import chat_bp, init_chat
+from jarvis.blueprints.tasks import tasks_bp, init_tasks
+from jarvis.blueprints.projects import projects_bp, init_projects
+from jarvis.blueprints.settings import settings_bp, init_settings
+
 # Simple authentication credentials (MUST be set via environment variables)
 # Support both legacy JARVIS_* and new AETHERIUS_* env vars for backwards compatibility
 import warnings
@@ -125,6 +132,24 @@ if AUTH_USERNAME in ['jarvis', 'aetherius'] and AUTH_PASSWORD == 'changeme123':
         "Please set secure AETHERIUS_USERNAME and AETHERIUS_PASSWORD values.\n"
         "See SECURITY.md for setup instructions."
     )
+
+# Initialize and register Flask Blueprints
+import bcrypt
+_password_hash = bcrypt.hashpw(AUTH_PASSWORD.encode(), bcrypt.gensalt())
+init_auth(AUTH_USERNAME, _password_hash)
+init_chat(utils.ask_grok, memory)
+init_tasks(tasks)
+init_projects(None)  # ProjectManager not initialized here, uses lazy loading
+init_settings(config_mgr)
+
+# Register blueprints with the Flask app
+app.register_blueprint(auth_bp)
+app.register_blueprint(chat_bp)
+app.register_blueprint(tasks_bp)
+app.register_blueprint(projects_bp)
+app.register_blueprint(settings_bp)
+
+logger.info("Flask Blueprints registered: auth, chat, tasks, projects, settings")
 
 
 def login_required(f):

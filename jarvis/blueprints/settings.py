@@ -34,7 +34,8 @@ def get_settings():
     """Get all user settings."""
     if not config_manager:
         return jsonify({'settings': {}, 'success': True})
-    return jsonify({'settings': config_manager.get_all(), 'success': True})
+    settings = getattr(config_manager, 'settings', {})
+    return jsonify({'settings': settings, 'success': True})
 
 
 @settings_bp.route('', methods=['POST'])
@@ -43,11 +44,13 @@ def update_settings():
     """Update user settings."""
     data = request.get_json() or {}
     
-    for key, value in data.items():
-        key = bleach.clean(str(key))
-        if isinstance(value, str):
-            value = bleach.clean(value)
-        config_manager.set(key, value)
+    if config_manager:
+        for key, value in data.items():
+            key = bleach.clean(str(key))
+            if isinstance(value, str):
+                value = bleach.clean(value)
+            if hasattr(config_manager, 'settings'):
+                config_manager.settings[key] = value
     
     return jsonify({'success': True})
 
