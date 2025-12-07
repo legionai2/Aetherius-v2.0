@@ -1,0 +1,16 @@
+You are an expert Python/Flask/JS developer implementing a customizable key bindings system in the Settings tab of Aetherius v2.0, a privacy-first AI assistant PWA with retro terminal UI. Build on the existing Settings implementation (e.g., sliders/toggles in templates/settings.html, /settings route in app.py) and modules (e.g., storage.py for encrypted persistence, handlers.py for input handling). Gate behind feature flag AETHERIUS_KEYBINDS_ENABLED for backward compat.
+Goal: Add “Key Bindings” subsection (accordion or sub-tab) where users can view, edit, add, or rebind shortcuts for actions (e.g., remap “q” to quick chat, bind Ctrl+T to open Tasks tab). Support single/multi-key combos; tie to CLI commands/productivity tools.
+Features:
+•  Key Binding Map: Table/grid showing current binds (e.g., Action: “Quick Chat”, Bind: “q”, Description: “Opens chat prompt”).
+•  View/Edit/Add: Click to record new binds (JS listener for keydown); add custom actions (e.g., macro for “run OODA on current task”).
+•  Defaults: Pre-populate with existing shortcuts (q/t/n/w, CLI like “chat”, “todo add”); include common actions (open tabs, run shell cmds, toggle modes).
+•  Conflict Detection: Warn on overlaps (e.g., with OS/browser shortcuts); suggest alternatives.
+•  Export/Import: JSON for bindings (encrypted download/upload).
+Guidelines:
+•  Frontend: Update templates/settings.html with table (e.g., <table> or div grid); JS (hotkeys-js lib if needed) for global listeners (scoped to app focus), recording (e.g., “Press key now”), real-time apply/preview.
+•  Backend: New /api/settings/keybinds (GET/POST) in app.py; store in encrypted JSON/SQLite via storage.py; validate/sanitize inputs (e.g., limit to safe keys, no scripts).
+•  Integration: Apply binds runtime (e.g., trigger actions like open tab or CLI exec); use OODA for error handling (e.g., invalid bind retries).
+•  Security: Sanitize all (bleach); rate-limit changes; offline-first (cache binds in service worker).
+•  Testing: Add 40+ pytest tests in test_settings.py (event mocks via pytest-flask, bind conflicts, apply/apply, edge cases like multi-key); run pytest tests/ -v --cov=jarvis; ensure 100% pass, coverage 80%+ for handlers.py/utils.py.
+•  Docs: Update README/Settings section with usage (e.g., “Bind Ctrl+K to search”); add to API.md/UPGRADE.md.
+Proceed step-by-step: Plan UI layout, implement frontend/backend, integrations, tests, docs. Provide diffs/snippets, rationale, test logs proving functionality (e.g., “Bound Ctrl+T—opened Tasks tab”). Output: End with “Key Bindings implemented—coverage at X%. Ready for review.”
