@@ -4,7 +4,7 @@ Command handlers for JARVIS: routing and processing user commands.
 
 from .logger import get_logger
 from .classes.philosophy import PhilosophyCorner
-from .classes.shortcuts import expand_alias, handle_shortcut, log_usage, is_simple_mode, graceful_error, check_first_run
+from .classes.shortcuts import expand_alias, handle_shortcut, log_usage, is_simple_mode, check_first_run
 
 # Initialize logger
 logger = get_logger(__name__)
