@@ -34,8 +34,8 @@ class ProjectManager:
         '.sh', '.jar', '.class', '.pyc', '.pyo'
     }
     
-    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB per file
-    MAX_PROJECT_SIZE = 100 * 1024 * 1024  # 100MB per project
+    MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB per file
+    MAX_PROJECT_SIZE = 200 * 1024 * 1024  # 200MB per project (for batch alignment)
     
     def __init__(self, data_dir: str = "data/projects", encryption_key: Optional[bytes] = None):
         self.data_dir = Path(data_dir)
@@ -381,3 +381,132 @@ class ProjectManager:
                 export['files'][filename] = content
         
         return export
+    
+    def get_all_content(self, project_id: str) -> Optional[Dict[str, str]]:
+        """Get all file contents for RAG embedding."""
+        if project_id not in self.projects_index:
+            return None
+        
+        project = self.get_project(project_id)
+        if not project:
+            return None
+        
+        contents = {}
+        for file_info in project['files']:
+            filename = file_info['name']
+            content = self.get_file(project_id, filename)
+            if content:
+                contents[filename] = content
+        
+        return contents
+    
+    def extract_docstrings(self, project_id: str) -> Dict[str, List[Dict[str, str]]]:
+        """Extract docstrings from Python files using ast module."""
+        import ast
+        
+        results = {}
+        contents = self.get_all_content(project_id)
+        
+        if not contents:
+            return results
+        
+        for filename, content in contents.items():
+            if not filename.endswith('.py'):
+                continue
+            
+            try:
+                tree = ast.parse(content)
+                docs = []
+                
+                module_doc = ast.get_docstring(tree)
+                if module_doc:
+                    docs.append({'type': 'module', 'name': filename, 'docstring': module_doc})
+                
+                for node in ast.walk(tree):
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        doc = ast.get_docstring(node)
+                        if doc:
+                            docs.append({'type': 'function', 'name': node.name, 'docstring': doc})
+                    elif isinstance(node, ast.ClassDef):
+                        doc = ast.get_docstring(node)
+                        if doc:
+                            docs.append({'type': 'class', 'name': node.name, 'docstring': doc})
+                
+                if docs:
+                    results[filename] = docs
+                    
+            except SyntaxError:
+                continue
+        
+        return results
+    
+    def generate_docs(self, project_id: str) -> Optional[str]:
+        """Auto-generate markdown documentation from code docstrings."""
+        docstrings = self.extract_docstrings(project_id)
+        project = self.get_project(project_id)
+        
+        if not project:
+            return None
+        
+        lines = [
+            f"# {project['name']} - API Documentation",
+            f"",
+            f"*Auto-generated from source code*",
+            f"",
+        ]
+        
+        for filename, docs in sorted(docstrings.items()):
+            lines.append(f"## {filename}")
+            lines.append("")
+            
+            for doc in docs:
+                if doc['type'] == 'module':
+                    lines.append(f"### Module Documentation")
+                    lines.append(f"```")
+                    lines.append(doc['docstring'])
+                    lines.append(f"```")
+                elif doc['type'] == 'class':
+                    lines.append(f"### Class: `{doc['name']}`")
+                    lines.append(f"```")
+                    lines.append(doc['docstring'])
+                    lines.append(f"```")
+                elif doc['type'] == 'function':
+                    lines.append(f"#### Function: `{doc['name']}`")
+                    lines.append(f"```")
+                    lines.append(doc['docstring'])
+                    lines.append(f"```")
+                lines.append("")
+        
+        return "\n".join(lines)
+    
+    def search_files(self, project_id: str, query: str) -> List[Dict[str, Any]]:
+        """Search files within a project by content or filename."""
+        results = []
+        contents = self.get_all_content(project_id)
+        
+        if not contents:
+            return results
+        
+        query_lower = query.lower()
+        
+        for filename, content in contents.items():
+            score = 0
+            matches = []
+            
+            if query_lower in filename.lower():
+                score += 10
+            
+            lines = content.split('\n')
+            for i, line in enumerate(lines):
+                if query_lower in line.lower():
+                    score += 1
+                    matches.append({'line': i + 1, 'text': line.strip()[:100]})
+            
+            if score > 0:
+                results.append({
+                    'filename': filename,
+                    'score': score,
+                    'matches': matches[:5]
+                })
+        
+        return sorted(results, key=lambda x: x['score'], reverse=True)

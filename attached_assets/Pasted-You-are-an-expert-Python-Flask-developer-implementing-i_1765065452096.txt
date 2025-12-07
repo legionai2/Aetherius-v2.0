@@ -1,0 +1,27 @@
+You are an expert Python/Flask developer implementing immediate tweaks to the Projects tab in Aetherius v2.0, building on the existing backend (e.g., ProjectManager in jarvis/classes/project_manager.py, API endpoints like /api/projects/upload). Focus on frontend/UI polish, integrations, and docs to match the full vision: Replit-style docs system, smooth project continuation via RAG, and enhanced usability/security.
+Goal: Apply these tweaks without a full rebuild; ensure button/tab functionality (e.g., JS events for uploads/exports) remains verified.
+Tweaks to Implement:
+1.  Frontend UI Enhancements
+	•  Add Replit-like sidebar for project file tree (e.g., list docs/code/logs) and main pane for viewer/editor (MD/JSON support with simple text editor/preview).
+	•  Implement search bar in tab for filtering docs/files (offline, via SQLite query).
+	•  Ensure JS events for all buttons (e.g., “Upload ZIP” fetch to /api/projects/upload with progress bar).
+2.  RAG/KnowledgeManager Integration
+	•  On ZIP upload/extract, auto-chunk/embed files into vector_search.py (ChromaDB/SQLite fallback) for RAG queries.
+	•  Enable “continue building” flow: Load project state, tie to WorkflowEngine for automation; use multi-LLM pooler for code suggestions based on embedded docs.
+3.  Docs System Refinements
+	•  Auto-gen docs from code/comments (e.g., extract docstrings to MD via ast module).
+	•  Enhance per-project docs pane/sidebar with edit/save (encrypt changes).
+4.  Edge Case Tweaks
+	•  Boost size limits (e.g., 200MB/project for batch alignment); add JS progress bars for uploads/exports.
+	•  Test offline persistence (service worker caching for lists/files).
+5.  Documentation Updates
+	•  Update README with detailed Projects section (usage, CLI aliases like “projects create my_app”).
+	•  Add to API.md (endpoint docs) and UPGRADE.md (v2.1 notes).
+Guidelines:
+•  Frontend: Update templates/projects.html; JS for real-time (e.g., WebSocket/polling for edits).
+•  Backend: Extend endpoints if needed (e.g., POST /api/projects/<id>/embed for RAG).
+•  Integration: Use OODA retries for uploads; preserve encryption/sanitization.
+•  Security: Re-validate inputs; extend rate-limits if adding features.
+•  Testing: Add 30+ pytest tests in test_projects.py (UI mocks via pytest-flask, RAG embeds, offline scenarios); run pytest tests/ -v --cov=jarvis; ensure 100% pass, coverage 85%+ for project_manager.py/handlers.py.
+•  Docs: Commit changes to README/API.md/UPGRADE.md.
+Proceed category-by-category: Implement code/UI, integrations, tests. Provide diffs/snippets, rationale, test logs proving functionality (e.g., “Uploaded ZIP—embedded to RAG”, “Searched docs—results shown”). Output: End with “Projects tweaks implemented—coverage at X%. Ready for review.”

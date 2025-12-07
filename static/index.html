@@ -237,25 +237,35 @@
                 <div id="project-viewer" class="hidden mt-4">
                     <div class="aetherius-card rounded-lg p-6">
                         <div class="flex justify-between items-center mb-4">
-                            <div>
-                                <button onclick="closeProjectViewer()" class="text-gray-400 hover:text-white mr-2">← Back</button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="closeProjectViewer()" class="text-gray-400 hover:text-white">← Back</button>
                                 <span id="project-viewer-title" class="text-xl font-bold text-green-400"></span>
                             </div>
-                            <div class="flex gap-2">
-                                <button onclick="exportProjectZip()" class="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded text-sm">📥 Export ZIP</button>
-                                <button onclick="exportProjectJson()" class="bg-purple-500 hover:bg-purple-600 px-3 py-1 rounded text-sm">📄 Export JSON</button>
+                            <div class="flex gap-2 flex-wrap justify-end">
+                                <button onclick="ProjectsManager.generateDocs()" class="bg-amber-500 hover:bg-amber-600 px-3 py-1 rounded text-sm text-black" title="Auto-generate docs from code">📝 Gen Docs</button>
+                                <button onclick="ProjectsManager.embedToRAG()" class="bg-purple-500 hover:bg-purple-600 px-3 py-1 rounded text-sm" title="Embed to RAG for AI context">🧠 Embed RAG</button>
+                                <button onclick="exportProjectZip()" class="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded text-sm">📥 ZIP</button>
+                                <button onclick="exportProjectJson()" class="bg-cyan-500 hover:bg-cyan-600 px-3 py-1 rounded text-sm">📄 JSON</button>
                             </div>
                         </div>
                         
-                        <div class="grid grid-cols-4 gap-4">
-                            <div class="col-span-1 border-r border-gray-700 pr-4">
-                                <h3 class="text-sm font-bold text-gray-400 mb-2">📂 Files</h3>
-                                <div id="project-files-list" class="space-y-1 text-sm max-h-96 overflow-y-auto"></div>
-                                <button onclick="showAddDocModal()" class="mt-3 text-green-400 hover:text-green-300 text-sm">+ Add Document</button>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="md:col-span-1 border-b md:border-b-0 md:border-r border-gray-700 pb-4 md:pb-0 md:pr-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-sm font-bold text-gray-400">📂 Files</h3>
+                                </div>
+                                <input type="text" id="project-file-search" placeholder="Search files..." 
+                                       class="w-full bg-gray-900/50 border border-gray-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-green-400 mb-2" />
+                                <div id="project-files-list" class="space-y-1 text-sm max-h-80 overflow-y-auto"></div>
+                                <button onclick="showAddDocModal()" class="mt-3 text-green-400 hover:text-green-300 text-sm w-full text-left">+ Add Document</button>
                             </div>
-                            <div class="col-span-3">
-                                <div id="project-doc-viewer" class="bg-gray-900/50 rounded-lg p-4 min-h-96 font-mono text-sm whitespace-pre-wrap overflow-auto">
-                                    Select a file to view its contents
+                            <div class="md:col-span-3">
+                                <div id="project-doc-viewer" class="bg-gray-900/50 rounded-lg p-4 min-h-96 font-mono text-sm overflow-auto">
+                                    <div class="text-center text-gray-500 py-12">
+                                        <div class="text-4xl mb-4">📂</div>
+                                        <p>Select a file to view its contents</p>
+                                        <p class="text-xs mt-2">Or use the search to find specific content</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2537,6 +2547,9 @@
     
     <!-- Aetherius UI Controller (Theme, Onboarding, Accessibility) -->
     <script src="/static/js/ui.js"></script>
+    
+    <!-- Projects Manager (Enhanced file tree, editor, RAG) -->
+    <script src="/static/js/projects.js"></script>
     
     <!-- Book Pop-up Modal (MUST be direct child of body) -->
     <div id="book-popup" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:99999; justify-content:center; align-items:center; padding:20px;">

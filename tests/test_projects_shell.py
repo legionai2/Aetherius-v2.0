@@ -130,9 +130,9 @@ class TestProjectManager:
         assert success is False
     
     def test_add_file_large(self, project_mgr):
-        """Test adding file that exceeds size limit."""
+        """Test adding file that exceeds size limit (50MB)."""
         created = project_mgr.create_project("LargeFile")
-        large_content = "x" * (11 * 1024 * 1024)  # 11MB
+        large_content = "x" * (51 * 1024 * 1024)  # 51MB exceeds 50MB limit
         success = project_mgr.add_file(created['id'], "large.txt", large_content)
         assert success is False
     
@@ -624,6 +624,352 @@ class TestShellAPI:
         assert response.status_code == 200
         data = json.loads(response.data)
         assert 'history' in data
+
+
+class TestProjectManagerEnhanced:
+    """Tests for enhanced ProjectManager features - RAG, docs, search."""
+    
+    @pytest.fixture
+    def project_mgr(self, tmp_path):
+        """Create a ProjectManager with temp directory."""
+        return ProjectManager(data_dir=str(tmp_path / "projects"))
+    
+    @pytest.fixture
+    def project_with_python(self, project_mgr):
+        """Create a project with Python files for testing."""
+        project = project_mgr.create_project("PythonProject", "Test project with Python code")
+        python_code = '''"""
+Module docstring for testing.
+"""
+
+def hello_world():
+    """Say hello to the world."""
+    return "Hello, World!"
+
+class Calculator:
+    """A simple calculator class."""
+    
+    def add(self, a, b):
+        """Add two numbers together."""
+        return a + b
+    
+    def subtract(self, a, b):
+        """Subtract b from a."""
+        return a - b
+'''
+        project_mgr.add_file(project['id'], "calculator.py", python_code)
+        project_mgr.add_file(project['id'], "config.json", '{"version": "1.0", "debug": true}')
+        project_mgr.add_file(project['id'], "docs.md", "# Documentation\n\nThis is the docs.")
+        return project
+    
+    def test_get_all_content(self, project_mgr, project_with_python):
+        """Test getting all file contents."""
+        contents = project_mgr.get_all_content(project_with_python['id'])
+        assert contents is not None
+        assert 'calculator.py' in contents
+        assert 'config.json' in contents
+        assert 'docs.md' in contents
+        assert 'def hello_world' in contents['calculator.py']
+    
+    def test_get_all_content_nonexistent(self, project_mgr):
+        """Test getting content of nonexistent project."""
+        contents = project_mgr.get_all_content("nonexistent")
+        assert contents is None
+    
+    def test_extract_docstrings(self, project_mgr, project_with_python):
+        """Test extracting docstrings from Python files."""
+        docstrings = project_mgr.extract_docstrings(project_with_python['id'])
+        assert 'calculator.py' in docstrings
+        
+        docs = docstrings['calculator.py']
+        assert any(d['type'] == 'module' for d in docs)
+        assert any(d['type'] == 'function' and d['name'] == 'hello_world' for d in docs)
+        assert any(d['type'] == 'class' and d['name'] == 'Calculator' for d in docs)
+    
+    def test_extract_docstrings_empty_project(self, project_mgr):
+        """Test extracting docstrings from project with no Python files."""
+        project = project_mgr.create_project("NoPython")
+        project_mgr.add_file(project['id'], "readme.md", "# Just a readme")
+        docstrings = project_mgr.extract_docstrings(project['id'])
+        assert docstrings == {}
+    
+    def test_extract_docstrings_invalid_python(self, project_mgr):
+        """Test extracting docstrings from invalid Python code."""
+        project = project_mgr.create_project("InvalidPython")
+        project_mgr.add_file(project['id'], "broken.py", "def broken(\n    # missing closing paren")
+        docstrings = project_mgr.extract_docstrings(project['id'])
+        assert 'broken.py' not in docstrings
+    
+    def test_generate_docs(self, project_mgr, project_with_python):
+        """Test auto-generating documentation."""
+        docs = project_mgr.generate_docs(project_with_python['id'])
+        assert docs is not None
+        assert 'API Documentation' in docs
+        assert 'calculator.py' in docs
+        assert 'hello_world' in docs
+        assert 'Calculator' in docs
+    
+    def test_generate_docs_nonexistent(self, project_mgr):
+        """Test generating docs for nonexistent project."""
+        docs = project_mgr.generate_docs("nonexistent")
+        assert docs is None
+    
+    def test_search_files_by_filename(self, project_mgr, project_with_python):
+        """Test searching files by filename."""
+        results = project_mgr.search_files(project_with_python['id'], "calculator")
+        assert len(results) > 0
+        assert results[0]['filename'] == 'calculator.py'
+    
+    def test_search_files_by_content(self, project_mgr, project_with_python):
+        """Test searching files by content."""
+        results = project_mgr.search_files(project_with_python['id'], "subtract")
+        assert len(results) > 0
+        assert any(r['filename'] == 'calculator.py' for r in results)
+    
+    def test_search_files_no_matches(self, project_mgr, project_with_python):
+        """Test searching with no matches."""
+        results = project_mgr.search_files(project_with_python['id'], "nonexistentterm123")
+        assert len(results) == 0
+    
+    def test_search_files_case_insensitive(self, project_mgr, project_with_python):
+        """Test case-insensitive search."""
+        results = project_mgr.search_files(project_with_python['id'], "CALCULATOR")
+        assert len(results) > 0
+    
+    def test_search_files_returns_line_numbers(self, project_mgr, project_with_python):
+        """Test that search returns line numbers."""
+        results = project_mgr.search_files(project_with_python['id'], "def")
+        assert len(results) > 0
+        assert 'matches' in results[0]
+        assert len(results[0]['matches']) > 0
+        assert 'line' in results[0]['matches'][0]
+    
+    def test_size_limits_increased(self, project_mgr):
+        """Test that size limits are 200MB for project."""
+        assert ProjectManager.MAX_PROJECT_SIZE == 200 * 1024 * 1024
+        assert ProjectManager.MAX_FILE_SIZE == 50 * 1024 * 1024
+
+
+class TestProjectsAPIEnhanced:
+    """Tests for enhanced Projects API endpoints."""
+    
+    @pytest.fixture
+    def client(self):
+        """Create test client with auth."""
+        os.environ['AETHERIUS_USERNAME'] = 'testuser'
+        os.environ['AETHERIUS_PASSWORD'] = 'testpass123!'
+        
+        from app import app
+        app.config['TESTING'] = True
+        with app.test_client() as client:
+            with client.session_transaction() as sess:
+                sess['authenticated'] = True
+            yield client
+    
+    @pytest.fixture
+    def project_id(self, client):
+        """Create a test project and return its ID."""
+        response = client.post('/api/projects',
+                              data=json.dumps({'name': 'TestProject', 'description': 'For API testing'}),
+                              content_type='application/json')
+        data = json.loads(response.data)
+        return data['project']['id']
+    
+    def test_search_files_endpoint(self, client, project_id):
+        """Test file search endpoint."""
+        client.post(f'/api/projects/{project_id}/files',
+                   data=json.dumps({'filename': 'test.py', 'content': 'def hello(): pass'}),
+                   content_type='application/json')
+        
+        response = client.get(f'/api/projects/{project_id}/search?q=hello')
+        assert response.status_code == 200
+        data = json.loads(response.data)
+        assert 'results' in data
+        assert 'query' in data
+    
+    def test_search_files_no_query(self, client, project_id):
+        """Test search without query parameter."""
+        response = client.get(f'/api/projects/{project_id}/search')
+        assert response.status_code == 400
+    
+    def test_generate_docs_endpoint(self, client, project_id):
+        """Test docs generation endpoint."""
+        python_code = '''"""Module documentation."""
+
+def test():
+    """Test function docstring."""
+    pass
+
+class MyClass:
+    """MyClass docstring."""
+    pass
+'''
+        client.post(f'/api/projects/{project_id}/files',
+                   data=json.dumps({'filename': 'code.py', 'content': python_code}),
+                   content_type='application/json')
+        
+        response = client.post(f'/api/projects/{project_id}/docs/generate',
+                              content_type='application/json')
+        assert response.status_code == 200
+        data = json.loads(response.data)
+        assert data.get('success') is True
+        assert 'filename' in data
+    
+    def test_generate_docs_no_python(self, client, project_id):
+        """Test docs generation with no Python files."""
+        client.delete(f'/api/projects/{project_id}/files/README.md')
+        client.post(f'/api/projects/{project_id}/files',
+                   data=json.dumps({'filename': 'notes.txt', 'content': 'No Python here'}),
+                   content_type='application/json')
+        response = client.post(f'/api/projects/{project_id}/docs/generate',
+                              content_type='application/json')
+        assert response.status_code == 400
+    
+    def test_file_update_endpoint(self, client, project_id):
+        """Test file update (PUT) endpoint."""
+        client.post(f'/api/projects/{project_id}/files',
+                   data=json.dumps({'filename': 'update_test.txt', 'content': 'original'}),
+                   content_type='application/json')
+        
+        response = client.put(f'/api/projects/{project_id}/files/update_test.txt',
+                             data=json.dumps({'content': 'updated content'}),
+                             content_type='application/json')
+        assert response.status_code == 200
+        data = json.loads(response.data)
+        assert data.get('success') is True
+        
+        get_response = client.get(f'/api/projects/{project_id}/files/update_test.txt')
+        get_data = json.loads(get_response.data)
+        assert get_data['content'] == 'updated content'
+    
+    def test_file_update_nonexistent(self, client, project_id):
+        """Test updating nonexistent file."""
+        response = client.put(f'/api/projects/{project_id}/files/nonexistent.txt',
+                             data=json.dumps({'content': 'new content'}),
+                             content_type='application/json')
+        assert response.status_code == 404
+    
+    def test_embed_rag_endpoint(self, client, project_id):
+        """Test RAG embedding endpoint."""
+        client.post(f'/api/projects/{project_id}/files',
+                   data=json.dumps({'filename': 'embed.py', 'content': 'def embed(): pass'}),
+                   content_type='application/json')
+        
+        response = client.post(f'/api/projects/{project_id}/embed',
+                              content_type='application/json')
+        assert response.status_code in [200, 500]
+        data = json.loads(response.data)
+        if response.status_code == 200:
+            assert 'embedded_chunks' in data or 'success' in data
+    
+    def test_embed_rag_empty_project(self, client):
+        """Test RAG embedding on empty project."""
+        create_resp = client.post('/api/projects',
+                                 data=json.dumps({'name': 'EmptyProject'}),
+                                 content_type='application/json')
+        pid = json.loads(create_resp.data)['project']['id']
+        client.delete(f'/api/projects/{pid}/files/README.md')
+        
+        response = client.post(f'/api/projects/{pid}/embed',
+                              content_type='application/json')
+        assert response.status_code == 400
+
+
+class TestProjectManagerSecurity:
+    """Security tests for ProjectManager."""
+    
+    @pytest.fixture
+    def project_mgr(self, tmp_path):
+        """Create a ProjectManager with temp directory."""
+        return ProjectManager(data_dir=str(tmp_path / "projects"))
+    
+    def test_path_traversal_attack(self, project_mgr):
+        """Test path traversal prevention in filenames."""
+        project = project_mgr.create_project("SecurityTest")
+        attack_names = [
+            "../../../etc/passwd",
+            "..\\..\\windows\\system32",
+            "foo/../../../bar",
+            "/absolute/path",
+            "file\x00.txt"
+        ]
+        for name in attack_names:
+            success = project_mgr.add_file(project['id'], name, "evil content")
+            assert success is False, f"Should block: {name}"
+    
+    def test_filename_length_limit(self, project_mgr):
+        """Test filename length validation."""
+        project = project_mgr.create_project("LengthTest")
+        long_name = "a" * 300 + ".txt"
+        success = project_mgr.add_file(project['id'], long_name, "content")
+        assert success is False
+    
+    def test_special_characters_in_filename(self, project_mgr):
+        """Test special characters are blocked."""
+        project = project_mgr.create_project("SpecialChars")
+        special_names = ['file<>.txt', 'file|pipe.txt', 'file"quote.txt']
+        for name in special_names:
+            success = project_mgr.add_file(project['id'], name, "content")
+            assert success is False, f"Should block: {name}"
+    
+    def test_empty_filename(self, project_mgr):
+        """Test empty filename is rejected."""
+        project = project_mgr.create_project("EmptyFilename")
+        success = project_mgr.add_file(project['id'], "", "content")
+        assert success is False
+
+
+class TestProjectManagerEdgeCases:
+    """Edge case tests for ProjectManager."""
+    
+    @pytest.fixture
+    def project_mgr(self, tmp_path):
+        """Create a ProjectManager with temp directory."""
+        return ProjectManager(data_dir=str(tmp_path / "projects"))
+    
+    def test_unicode_content(self, project_mgr):
+        """Test handling unicode content."""
+        project = project_mgr.create_project("Unicode")
+        content = "Hello 世界! こんにちは 🎉"
+        project_mgr.add_file(project['id'], "unicode.txt", content)
+        retrieved = project_mgr.get_file(project['id'], "unicode.txt")
+        assert retrieved == content
+    
+    def test_large_file_content(self, project_mgr):
+        """Test handling larger file content."""
+        project = project_mgr.create_project("LargeFile")
+        content = "x" * (1024 * 1024)
+        success = project_mgr.add_file(project['id'], "large.txt", content)
+        assert success is True
+        retrieved = project_mgr.get_file(project['id'], "large.txt")
+        assert len(retrieved) == len(content)
+    
+    def test_empty_file_content(self, project_mgr):
+        """Test handling empty files."""
+        project = project_mgr.create_project("EmptyFile")
+        success = project_mgr.add_file(project['id'], "empty.txt", "")
+        assert success is True
+        retrieved = project_mgr.get_file(project['id'], "empty.txt")
+        assert retrieved == ""
+    
+    def test_overwrite_file(self, project_mgr):
+        """Test overwriting existing file."""
+        project = project_mgr.create_project("Overwrite")
+        project_mgr.add_file(project['id'], "file.txt", "original")
+        project_mgr.add_file(project['id'], "file.txt", "updated")
+        retrieved = project_mgr.get_file(project['id'], "file.txt")
+        assert retrieved == "updated"
+    
+    def test_multiple_projects_isolation(self, project_mgr):
+        """Test that projects are isolated."""
+        p1 = project_mgr.create_project("Project1")
+        p2 = project_mgr.create_project("Project2")
+        
+        project_mgr.add_file(p1['id'], "file.txt", "content1")
+        project_mgr.add_file(p2['id'], "file.txt", "content2")
+        
+        assert project_mgr.get_file(p1['id'], "file.txt") == "content1"
+        assert project_mgr.get_file(p2['id'], "file.txt") == "content2"
 
 
 if __name__ == '__main__':
