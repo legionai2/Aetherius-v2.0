@@ -8,12 +8,14 @@ import logging.handlers
 import os
 import traceback
 import time
+import tempfile
 from pathlib import Path
 from functools import wraps
 from typing import Callable, Tuple, Any
 from cryptography.fernet import Fernet
 
-LOGS_DIR = Path(os.getenv("AETHERIUS_LOGS_DIR", "/tmp/aetherius_logs"))
+_DEFAULT_LOGS_DIR = os.path.join(tempfile.gettempdir(), "aetherius_logs")
+LOGS_DIR = Path(os.getenv("AETHERIUS_LOGS_DIR", _DEFAULT_LOGS_DIR))
 LOGS_DIR.mkdir(exist_ok=True)
 LOG_LEVEL = os.getenv("AETHERIUS_LOG_LEVEL", "ERROR").upper()
 LEVEL_MAP = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR, "CRITICAL": logging.CRITICAL}
