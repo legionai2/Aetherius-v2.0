@@ -16,7 +16,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from enum import Enum
 
-from ..logger import get_logger, safe_execute
+from ..logger import get_logger
 from ..compat import feature_flag
 
 logger = get_logger(__name__)
