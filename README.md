@@ -67,6 +67,23 @@
 - **Response Scoring** - Ranks by length, keywords, structure
 - **Zero-Trust Keys** - API keys via environment variables only
 
+### Key Bindings System (v2.1)
+- **Customizable Shortcuts** - 20+ default bindings, fully customizable
+- **Multi-Key Combos** - Ctrl+Shift+K, Alt+Ctrl+F, etc.
+- **Encrypted Storage** - Bindings stored in `data/keybinds.enc`
+- **Conflict Detection** - Visual popup warnings for binding conflicts
+- **Import/Export** - Share bindings as JSON files
+- **Real-Time Preview** - Test bindings without saving
+- **Browser Safety** - Reserved shortcuts blocked (Ctrl+T, Ctrl+W, etc.)
+
+**Quick Reference:**
+| Shortcut | Action |
+|----------|--------|
+| Ctrl+K | Quick chat |
+| Ctrl+1-5 | Switch tabs |
+| Ctrl+Shift+T | New task |
+| Ctrl+M | Voice input |
+
 ### Simplification Mode
 - **AETHERIUS_SIMPLE_MODE** - Toggle for everyday users (default: on)
 - **Quick Shortcuts** - q/p/t/n/w/walk command aliases
