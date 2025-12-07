@@ -3,6 +3,12 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
+## Recent Changes (v2.1 Security Audit - December 2025)
+- **221 Tests Passing** - keybindings (107), projects/shell (106), stress (8)
+- **Security Hardening** - MD5→SHA256, eval→safe_eval, shell metacharacter blocking
+- **Stress Testing** - 50 concurrent reads, 20 concurrent writes, latency benchmarks
+- **Dependency Updates** - urllib3 2.6.0, werkzeug 3.1.4, pip 25.3
+
 ## User Preferences
 - Presentation-ready: Code and documentation prepared for developer pitches
 - Privacy-focused: All sensitive data encrypted and gitignored
