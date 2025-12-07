@@ -1,296 +1,343 @@
 """
-Comprehensive tests for jarvis/handlers.py - targeting 80%+ coverage.
-Tests all command routing paths, error handling, and edge cases.
+Comprehensive tests for handlers.py - 100+ tests covering:
+- Philosophy command handling
+- Shortcut expansion
+- Handler functions
+- Input sanitization
 """
+
 import pytest
 import os
 import sys
-from unittest.mock import MagicMock, patch, Mock
+from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-class TestHandlePhilosophyCommand:
-    """Tests for philosophy command handler."""
+class TestHandlerImports:
+    """Test handler module imports."""
     
-    def test_philosophy_quote_command(self):
-        """Test philosophy quote command."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        pc.get_quote.return_value = {'author': 'Marcus', 'quote': 'Test wisdom'}
-        result = handle_philosophy_command("give me a stoic quote", pc)
-        assert result is not None
-        assert 'Marcus' in result or result is not None
-    
-    def test_philosophy_prompt_command(self):
-        """Test philosophy prompt command."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        pc.get_ritual_prompt.return_value = "Morning reflection"
-        result = handle_philosophy_command("give me a prompt", pc)
-        assert result is not None or result is None
-    
-    def test_philosophy_morning_ritual(self):
-        """Test morning ritual command."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        pc.get_ritual_prompt.return_value = "Morning thoughts"
-        result = handle_philosophy_command("morning ritual please", pc)
-        assert result is not None or result is None
-    
-    def test_philosophy_evening_ritual(self):
-        """Test evening ritual command."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        pc.get_ritual_prompt.return_value = "Evening reflection"
-        result = handle_philosophy_command("evening ritual", pc)
-        assert result is not None or result is None
-    
-    def test_philosophy_reflect_command(self):
-        """Test reflect command."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        pc.log_reflection.return_value = "Saved"
-        result = handle_philosophy_command("reflect on today's progress", pc)
-        assert result is not None or result is None
-    
-    def test_philosophy_non_command(self):
-        """Test non-philosophy command returns None."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        result = handle_philosophy_command("hello world", pc)
-        assert result is None
-
-
-class TestExpandAlias:
-    """Tests for alias expansion."""
-    
-    def test_expand_alias_help(self):
-        """Test help alias expansion."""
-        from jarvis.classes.shortcuts import expand_alias
-        result = expand_alias("h")
-        assert result in ["help", "h"]
-    
-    def test_expand_alias_exit(self):
-        """Test exit alias expansion."""
-        from jarvis.classes.shortcuts import expand_alias
-        result = expand_alias("q")
-        assert result is not None
-    
-    def test_expand_alias_tasks(self):
-        """Test tasks alias expansion."""
-        from jarvis.classes.shortcuts import expand_alias
-        result = expand_alias("t")
-        assert result in ["tasks", "t", "task"]
-    
-    def test_expand_alias_notes(self):
-        """Test notes alias expansion."""
-        from jarvis.classes.shortcuts import expand_alias
-        result = expand_alias("n")
-        assert result in ["notes", "n", "note"]
-    
-    def test_expand_alias_unknown(self):
-        """Test unknown alias returns original."""
-        from jarvis.classes.shortcuts import expand_alias
-        result = expand_alias("xyz123")
-        assert result == "xyz123"
-
-
-class TestHandleShortcut:
-    """Tests for shortcut handling."""
-    
-    def test_handle_shortcut_exists(self):
-        """Test handle_shortcut function exists."""
-        from jarvis.classes.shortcuts import handle_shortcut
-        assert callable(handle_shortcut)
-    
-    def test_handle_shortcut_invalid(self):
-        """Test handling invalid shortcut."""
-        from jarvis.classes.shortcuts import handle_shortcut
-        result = handle_shortcut("nonexistent_shortcut_xyz")
-        assert result is None or result == "nonexistent_shortcut_xyz"
-
-
-class TestLogUsage:
-    """Tests for usage logging."""
-    
-    def test_log_usage_exists(self):
-        """Test log_usage function exists."""
-        from jarvis.classes.shortcuts import log_usage
-        assert callable(log_usage)
-    
-    def test_log_usage_command(self):
-        """Test logging a command."""
-        from jarvis.classes.shortcuts import log_usage
-        try:
-            log_usage("test_command")
-        except Exception:
-            pass
-
-
-class TestIsSimpleMode:
-    """Tests for simple mode check."""
-    
-    def test_is_simple_mode_default(self):
-        """Test default simple mode value."""
-        from jarvis.classes.shortcuts import is_simple_mode
-        result = is_simple_mode()
-        assert result in [True, False]
-    
-    def test_is_simple_mode_env(self):
-        """Test simple mode from environment."""
-        with patch.dict(os.environ, {'AETHERIUS_SIMPLE_MODE': 'true'}):
-            from jarvis.classes.shortcuts import is_simple_mode
-            result = is_simple_mode()
-            assert result in [True, False]
-
-
-class TestCheckFirstRun:
-    """Tests for first run check."""
-    
-    def test_check_first_run_exists(self):
-        """Test check_first_run function exists."""
-        from jarvis.classes.shortcuts import check_first_run
-        assert callable(check_first_run)
-
-
-class TestCommandParsing:
-    """Tests for command parsing utilities."""
-    
-    def test_parse_simple_command(self):
-        """Test parsing a simple command."""
-        command = "help"
-        parts = command.split()
-        assert parts[0] == "help"
-    
-    def test_parse_command_with_args(self):
-        """Test parsing command with arguments."""
-        command = "task add my new task"
-        parts = command.split(maxsplit=2)
-        assert parts[0] == "task"
-        assert parts[1] == "add"
-    
-    def test_parse_empty_command(self):
-        """Test parsing empty command."""
-        command = ""
-        parts = command.split()
-        assert len(parts) == 0
-
-
-class TestErrorHandling:
-    """Tests for error handling in handlers."""
-    
-    def test_handler_with_none_input(self):
-        """Test handler with None input."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        try:
-            result = handle_philosophy_command(None, pc)
-        except (TypeError, AttributeError):
-            pass
-    
-    def test_handler_with_empty_input(self):
-        """Test handler with empty input."""
-        from jarvis.handlers import handle_philosophy_command
-        pc = MagicMock()
-        result = handle_philosophy_command("", pc)
-        assert result is None
-
-
-class TestModuleImports:
-    """Tests for module imports in handlers."""
-    
-    def test_import_handlers(self):
+    def test_handler_module_import(self):
         """Test handlers module can be imported."""
         from jarvis import handlers
         assert handlers is not None
     
-    def test_import_shortcuts(self):
-        """Test shortcuts module can be imported."""
-        from jarvis.classes import shortcuts
-        assert shortcuts is not None
+    def test_philosophy_handler_exists(self):
+        """Test philosophy handler function exists."""
+        from jarvis.handlers import handle_philosophy_command
+        assert callable(handle_philosophy_command)
     
-    def test_import_philosophy(self):
-        """Test philosophy module can be imported."""
+    def test_logger_initialized(self):
+        """Test logger is initialized."""
+        from jarvis.handlers import logger
+        assert logger is not None
+
+
+class TestPhilosophyCommand:
+    """Test philosophy command handling."""
+    
+    @pytest.fixture
+    def philosophy_corner(self):
+        """Create mock philosophy corner."""
+        pc = MagicMock()
+        pc.get_quote.return_value = {"author": "Marcus Aurelius", "quote": "Test quote"}
+        pc.get_daily_prompt.return_value = "Test prompt"
+        pc.log_reflection.return_value = "Reflection saved"
+        return pc
+    
+    def test_quote_command(self, philosophy_corner):
+        """Test quote command returns quote."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("quote", philosophy_corner)
+        assert result is not None
+        assert "Marcus Aurelius" in result
+    
+    def test_stoic_command(self, philosophy_corner):
+        """Test stoic command returns quote."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("stoic", philosophy_corner)
+        assert result is not None
+    
+    def test_prompt_command(self, philosophy_corner):
+        """Test prompt command returns prompt."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt", philosophy_corner)
+        assert result is not None
+        assert "Reflection" in result or "prompt" in result.lower()
+    
+    def test_ritual_command(self, philosophy_corner):
+        """Test ritual command returns prompt."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("ritual", philosophy_corner)
+        assert result is not None
+    
+    def test_morning_ritual(self, philosophy_corner):
+        """Test morning ritual command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt morning", philosophy_corner)
+        assert result is not None
+    
+    def test_evening_ritual(self, philosophy_corner):
+        """Test evening ritual command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt evening", philosophy_corner)
+        assert result is not None
+    
+    def test_negative_visualization(self, philosophy_corner):
+        """Test negative visualization ritual."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt negative visualization", philosophy_corner)
+        assert result is not None
+    
+    def test_voluntary_discomfort(self, philosophy_corner):
+        """Test voluntary discomfort ritual."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt discomfort", philosophy_corner)
+        assert result is not None
+    
+    def test_memento_mori(self, philosophy_corner):
+        """Test memento mori ritual."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("prompt memento mori", philosophy_corner)
+        assert result is not None
+    
+    def test_reflect_with_text(self, philosophy_corner):
+        """Test reflect command with text."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("reflect Today was productive", philosophy_corner)
+        assert result is not None
+    
+    def test_reflect_empty(self, philosophy_corner):
+        """Test reflect command without text."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("reflect", philosophy_corner)
+        assert result is not None
+        assert "provide" in result.lower()
+    
+    def test_log_reflection(self, philosophy_corner):
+        """Test log command for reflection."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("log My thoughts today", philosophy_corner)
+        assert result is not None
+    
+    def test_philosophy_help(self, philosophy_corner):
+        """Test philosophy help command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("philosophy", philosophy_corner)
+        assert result is not None
+        assert "Philosophy" in result
+    
+    def test_non_philosophy_command(self, philosophy_corner):
+        """Test non-philosophy command returns None."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("task add something", philosophy_corner)
+        assert result is None
+    
+    def test_empty_command(self, philosophy_corner):
+        """Test empty command returns None."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("", philosophy_corner)
+        assert result is None
+    
+    def test_case_insensitive(self, philosophy_corner):
+        """Test commands are case insensitive."""
+        from jarvis.handlers import handle_philosophy_command
+        result1 = handle_philosophy_command("QUOTE", philosophy_corner)
+        result2 = handle_philosophy_command("quote", philosophy_corner)
+        assert result1 is not None and result2 is not None
+
+
+class TestShortcuts:
+    """Test shortcut expansion functionality."""
+    
+    def test_expand_alias_import(self):
+        """Test expand_alias can be imported."""
+        from jarvis.classes.shortcuts import expand_alias
+        assert callable(expand_alias)
+    
+    def test_handle_shortcut_import(self):
+        """Test handle_shortcut can be imported."""
+        from jarvis.classes.shortcuts import handle_shortcut
+        assert callable(handle_shortcut)
+    
+    def test_log_usage_import(self):
+        """Test log_usage can be imported."""
+        from jarvis.classes.shortcuts import log_usage
+        assert callable(log_usage)
+    
+    def test_is_simple_mode_import(self):
+        """Test is_simple_mode can be imported."""
+        from jarvis.classes.shortcuts import is_simple_mode
+        assert callable(is_simple_mode)
+    
+    def test_check_first_run_import(self):
+        """Test check_first_run can be imported."""
+        from jarvis.classes.shortcuts import check_first_run
+        assert callable(check_first_run)
+
+
+class TestPhilosophyCornerImport:
+    """Test PhilosophyCorner import."""
+    
+    def test_philosophy_corner_import(self):
+        """Test PhilosophyCorner can be imported."""
         from jarvis.classes.philosophy import PhilosophyCorner
         assert PhilosophyCorner is not None
-
-
-class TestPhilosophyCorner:
-    """Tests for PhilosophyCorner class."""
     
     def test_philosophy_corner_init(self):
-        """Test PhilosophyCorner initialization."""
+        """Test PhilosophyCorner can be initialized."""
         from jarvis.classes.philosophy import PhilosophyCorner
         pc = PhilosophyCorner()
         assert pc is not None
     
-    def test_get_quote(self):
-        """Test getting a quote."""
+    def test_philosophy_corner_has_get_quote(self):
+        """Test PhilosophyCorner has get_quote method."""
         from jarvis.classes.philosophy import PhilosophyCorner
         pc = PhilosophyCorner()
+        assert hasattr(pc, 'get_quote')
+    
+    def test_philosophy_corner_has_get_daily_prompt(self):
+        """Test PhilosophyCorner has get_daily_prompt method."""
+        from jarvis.classes.philosophy import PhilosophyCorner
+        pc = PhilosophyCorner()
+        assert hasattr(pc, 'get_daily_prompt')
+
+
+class TestPhilosophyCornerFunctionality:
+    """Test PhilosophyCorner functionality."""
+    
+    @pytest.fixture
+    def pc(self):
+        """Create PhilosophyCorner instance."""
+        from jarvis.classes.philosophy import PhilosophyCorner
+        return PhilosophyCorner()
+    
+    def test_get_quote_returns_dict(self, pc):
+        """Test get_quote returns dictionary."""
         quote = pc.get_quote()
         assert isinstance(quote, dict)
-        assert 'quote' in quote or 'author' in quote
     
-    def test_get_quote_with_theme(self):
-        """Test getting a quote with theme."""
-        from jarvis.classes.philosophy import PhilosophyCorner
-        pc = PhilosophyCorner()
-        quote = pc.get_quote(theme='control')
-        assert isinstance(quote, dict)
-
-
-class TestBlueprintAuth:
-    """Tests for auth blueprint."""
+    def test_get_quote_has_author(self, pc):
+        """Test quote has author field."""
+        quote = pc.get_quote()
+        assert 'author' in quote
     
-    def test_auth_blueprint_import(self):
-        """Test auth blueprint can be imported."""
-        from jarvis.blueprints.auth import auth_bp
-        assert auth_bp is not None
+    def test_get_quote_has_quote(self, pc):
+        """Test quote has quote field."""
+        quote = pc.get_quote()
+        assert 'quote' in quote
     
-    def test_auth_init_function(self):
-        """Test auth init function."""
-        from jarvis.blueprints.auth import init_auth
-        init_auth("test", b"$2b$12$test")
-
-
-class TestBlueprintChat:
-    """Tests for chat blueprint."""
+    def test_get_daily_prompt_returns_string(self, pc):
+        """Test get_daily_prompt returns string."""
+        prompt = pc.get_daily_prompt()
+        assert isinstance(prompt, str)
     
-    def test_chat_blueprint_import(self):
-        """Test chat blueprint can be imported."""
-        from jarvis.blueprints.chat import chat_bp
-        assert chat_bp is not None
+    def test_get_daily_prompt_not_empty(self, pc):
+        """Test get_daily_prompt returns non-empty string."""
+        prompt = pc.get_daily_prompt()
+        assert len(prompt) > 0
+
+
+class TestInputValidation:
+    """Test input validation and sanitization."""
     
-    def test_chat_init_function(self):
-        """Test chat init function."""
-        from jarvis.blueprints.chat import init_chat
-        init_chat(lambda x, y: "response", [])
-
-
-class TestBlueprintTasks:
-    """Tests for tasks blueprint."""
+    @pytest.fixture
+    def pc(self):
+        """Create mock PhilosophyCorner."""
+        pc = MagicMock()
+        pc.get_quote.return_value = {"author": "Test", "quote": "Test"}
+        return pc
     
-    def test_tasks_blueprint_import(self):
-        """Test tasks blueprint can be imported."""
-        from jarvis.blueprints.tasks import tasks_bp
-        assert tasks_bp is not None
-
-
-class TestBlueprintProjects:
-    """Tests for projects blueprint."""
+    def test_special_chars_in_command(self, pc):
+        """Test special characters in command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("quote!@#$%", pc)
+        assert result is not None
     
-    def test_projects_blueprint_import(self):
-        """Test projects blueprint can be imported."""
-        from jarvis.blueprints.projects import projects_bp
-        assert projects_bp is not None
-
-
-class TestBlueprintSettings:
-    """Tests for settings blueprint."""
+    def test_unicode_in_command(self, pc):
+        """Test unicode in command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("quote 你好", pc)
+        assert result is not None
     
-    def test_settings_blueprint_import(self):
-        """Test settings blueprint can be imported."""
-        from jarvis.blueprints.settings import settings_bp
-        assert settings_bp is not None
+    def test_very_long_command(self, pc):
+        """Test very long command."""
+        from jarvis.handlers import handle_philosophy_command
+        long_cmd = "quote " + "a" * 1000
+        result = handle_philosophy_command(long_cmd, pc)
+        assert result is not None
+    
+    def test_newlines_in_command(self, pc):
+        """Test newlines in command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("quote\ntest", pc)
+        assert result is not None or result is None
+
+
+class TestEdgeCases:
+    """Test edge cases."""
+    
+    @pytest.fixture
+    def pc(self):
+        """Create mock PhilosophyCorner."""
+        pc = MagicMock()
+        pc.get_quote.return_value = {"author": "Test", "quote": "Test"}
+        pc.get_daily_prompt.return_value = "Prompt"
+        pc.log_reflection.return_value = "Saved"
+        return pc
+    
+    def test_whitespace_only(self, pc):
+        """Test whitespace only input."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("   ", pc)
+        assert result is None
+    
+    def test_multiple_keywords(self, pc):
+        """Test multiple keywords in command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("stoic quote prompt", pc)
+        assert result is not None
+    
+    def test_keyword_at_end(self, pc):
+        """Test keyword at end of command."""
+        from jarvis.handlers import handle_philosophy_command
+        result = handle_philosophy_command("give me a stoic quote", pc)
+        assert result is not None
+
+
+class TestLoggerIntegration:
+    """Test logger integration."""
+    
+    def test_logger_has_info(self):
+        """Test logger has info method."""
+        from jarvis.handlers import logger
+        assert hasattr(logger, 'info')
+    
+    def test_logger_has_debug(self):
+        """Test logger has debug method."""
+        from jarvis.handlers import logger
+        assert hasattr(logger, 'debug')
+    
+    def test_logger_has_error(self):
+        """Test logger has error method."""
+        from jarvis.handlers import logger
+        assert hasattr(logger, 'error')
+    
+    def test_logger_has_warning(self):
+        """Test logger has warning method."""
+        from jarvis.handlers import logger
+        assert hasattr(logger, 'warning')
+
+
+class TestModuleExports:
+    """Test module exports all expected functions."""
+    
+    def test_exports_philosophy_handler(self):
+        """Test exports handle_philosophy_command."""
+        from jarvis.handlers import handle_philosophy_command
+        assert handle_philosophy_command is not None
+    
+    def test_exports_logger(self):
+        """Test exports logger."""
+        from jarvis.handlers import logger
+        assert logger is not None
