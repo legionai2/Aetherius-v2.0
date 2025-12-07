@@ -55,23 +55,3 @@ def update_settings():
     return jsonify({'success': True})
 
 
-@settings_bp.route('/keybinds', methods=['GET'])
-@require_auth
-def get_keybinds():
-    """Get keybindings."""
-    if not keybinds_manager:
-        return jsonify({'keybinds': {}, 'success': True})
-    return jsonify({'keybinds': keybinds_manager.get_all_bindings(), 'success': True})
-
-
-@settings_bp.route('/keybinds', methods=['POST'])
-@require_auth
-def update_keybinds():
-    """Update keybindings."""
-    data = request.get_json() or {}
-    
-    if keybinds_manager:
-        for action, keys in data.items():
-            keybinds_manager.set_binding(action, keys)
-    
-    return jsonify({'success': True})
