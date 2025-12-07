@@ -704,6 +704,15 @@
                     </div>
                 </div>
 
+                <!-- Key Bindings Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4">
+                    <h2 class="text-2xl font-bold text-cyan-400 mb-4">⌨️ Key Bindings</h2>
+                    <p class="text-gray-400 text-sm mb-4">Customize keyboard shortcuts for quick access to features. Click a binding to change it.</p>
+                    <div id="keybindings-container" class="space-y-4">
+                        <div class="text-gray-500 text-center py-8">Loading key bindings...</div>
+                    </div>
+                </div>
+
                 <!-- Backup Section -->
                 <div class="aetherius-card rounded-lg p-6 mb-4">
                     <h2 class="text-2xl font-bold text-green-400 mb-4">💾 Backup & Restore</h2>
@@ -744,6 +753,46 @@
         
         .book-card:active {
             transform: translateY(-2px);
+        }
+        
+        /* Key Bindings Styles */
+        .keybind-button {
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.2s ease;
+        }
+        
+        .keybind-button:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+        }
+        
+        .keybind-button.recording {
+            animation: pulse-cyan 1s infinite;
+            background: rgba(0, 255, 255, 0.2) !important;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+        }
+        
+        .keybind-button.success {
+            background: rgba(0, 255, 0, 0.2) !important;
+            border-color: rgba(0, 255, 0, 0.5);
+        }
+        
+        .keybind-button.error {
+            background: rgba(255, 0, 0, 0.2) !important;
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+        
+        @keyframes pulse-cyan {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(0, 255, 255, 0.8); }
+        }
+        
+        .keybinding-row {
+            transition: all 0.2s ease;
+        }
+        
+        .keybinding-row:hover {
+            background: rgba(0, 255, 255, 0.05) !important;
         }
     </style>
 
@@ -1644,6 +1693,12 @@
                     // Apply previews
                     if (data.font_size) previewFontSize(data.font_size);
                     if (data.font_family) previewFontFamily(data.font_family);
+                }
+                
+                // Load key bindings UI
+                if (typeof KeyBindingsManager !== 'undefined') {
+                    await KeyBindingsManager.init();
+                    KeyBindingsManager.renderSettingsUI(document.getElementById('keybindings-container'));
                 }
             } catch (e) {
                 console.error('Failed to load settings:', e);
@@ -2550,6 +2605,7 @@
     
     <!-- Projects Manager (Enhanced file tree, editor, RAG) -->
     <script src="/static/js/projects.js"></script>
+    <script src="/static/js/keybindings.js"></script>
     
     <!-- Book Pop-up Modal (MUST be direct child of body) -->
     <div id="book-popup" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:99999; justify-content:center; align-items:center; padding:20px;">

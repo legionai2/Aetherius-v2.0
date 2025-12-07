@@ -3,7 +3,7 @@ Atherius Web API - Production-Hardened Flask Backend
 Mobile-responsive web interface with enterprise-grade security.
 """
 
-from flask import Flask, request, jsonify, session, send_from_directory, send_file, redirect, url_for
+from flask import Flask, request, jsonify, session, send_from_directory, send_file, redirect, url_for, Response
 from datetime import datetime
 from flask_cors import CORS
 from flask_limiter import Limiter
@@ -1344,6 +1344,188 @@ def config_export():
     """Export full configuration."""
     export = config_mgr.export_config()
     return jsonify({"config": sanitize_output(export)})
+
+
+# === KEY BINDINGS ENDPOINTS ===
+
+from jarvis.classes.keybindings import KeyBindingsManager, KEYBINDS_ENABLED, CATEGORIES
+
+keybindings_mgr = KeyBindingsManager()
+
+
+@app.route('/api/settings/keybinds', methods=['GET'])
+@login_required
+def keybinds_list():
+    """Get all key bindings."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    bindings = keybindings_mgr.get_all()
+    categories = keybindings_mgr.get_categories()
+    return jsonify({
+        "bindings": bindings,
+        "categories": categories,
+        "enabled": True
+    })
+
+
+@app.route('/api/settings/keybinds/<action_id>', methods=['GET'])
+@login_required
+def keybinds_get(action_id):
+    """Get a specific key binding."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    binding = keybindings_mgr.get(action_id)
+    if not binding:
+        return jsonify({"error": "Binding not found"}), 404
+    return jsonify({"binding": binding})
+
+
+@app.route('/api/settings/keybinds', methods=['POST'])
+@login_required
+@limiter.limit("30 per minute")
+def keybinds_create():
+    """Create or update a key binding."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    data = request.get_json()
+    action_id = data.get('action_id', '').strip()
+    bind = data.get('bind', '').strip()
+    description = data.get('description', '').strip()
+    category = data.get('category', 'custom')
+    force = data.get('force', False)
+    
+    if not action_id or not bind:
+        return jsonify({"error": "action_id and bind are required"}), 400
+    
+    success, message = keybindings_mgr.set(action_id, bind, description, category, force)
+    if success:
+        analytics.log_event('keybind_set', {'action': action_id, 'bind': bind})
+        return jsonify({"success": True, "message": message})
+    else:
+        return jsonify({"error": message}), 400
+
+
+@app.route('/api/settings/keybinds/<action_id>', methods=['PUT'])
+@login_required
+@limiter.limit("30 per minute")
+def keybinds_update(action_id):
+    """Update an existing key binding."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    data = request.get_json()
+    bind = data.get('bind', '').strip()
+    description = data.get('description')
+    force = data.get('force', False)
+    
+    if not bind:
+        return jsonify({"error": "bind is required"}), 400
+    
+    existing = keybindings_mgr.get(action_id)
+    if not existing:
+        return jsonify({"error": "Binding not found"}), 404
+    
+    desc = description if description is not None else existing.get('description', '')
+    category = existing.get('category', 'custom')
+    
+    success, message = keybindings_mgr.set(action_id, bind, desc, category, force)
+    if success:
+        analytics.log_event('keybind_update', {'action': action_id, 'bind': bind})
+        return jsonify({"success": True, "message": message})
+    else:
+        return jsonify({"error": message}), 400
+
+
+@app.route('/api/settings/keybinds/<action_id>', methods=['DELETE'])
+@login_required
+@limiter.limit("30 per minute")
+def keybinds_delete(action_id):
+    """Delete or reset a key binding."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    success, message = keybindings_mgr.delete(action_id)
+    if success:
+        analytics.log_event('keybind_delete', {'action': action_id})
+        return jsonify({"success": True, "message": message})
+    else:
+        return jsonify({"error": message}), 400
+
+
+@app.route('/api/settings/keybinds/reset', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def keybinds_reset():
+    """Reset all bindings to defaults."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    success, message = keybindings_mgr.reset_all()
+    analytics.log_event('keybinds_reset', {})
+    return jsonify({"success": success, "message": message})
+
+
+@app.route('/api/settings/keybinds/validate', methods=['POST'])
+@login_required
+def keybinds_validate():
+    """Validate a key binding before saving."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    data = request.get_json()
+    bind = data.get('bind', '').strip()
+    exclude_action = data.get('exclude_action')
+    
+    is_valid, error = keybindings_mgr.validate_bind(bind)
+    conflicts = keybindings_mgr.check_conflicts(bind, exclude_action) if is_valid else []
+    
+    return jsonify({
+        "valid": is_valid,
+        "error": error if not is_valid else None,
+        "conflicts": conflicts,
+        "normalized": keybindings_mgr.normalize_bind(bind) if is_valid else None
+    })
+
+
+@app.route('/api/settings/keybinds/export', methods=['GET'])
+@login_required
+def keybinds_export():
+    """Export all bindings as JSON."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    export_json = keybindings_mgr.export_json()
+    return Response(
+        export_json,
+        mimetype='application/json',
+        headers={'Content-Disposition': 'attachment; filename=keybindings.json'}
+    )
+
+
+@app.route('/api/settings/keybinds/import', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def keybinds_import():
+    """Import bindings from JSON."""
+    if not KEYBINDS_ENABLED:
+        return jsonify({"error": "Key bindings feature is disabled"}), 403
+    
+    data = request.get_json()
+    json_str = data.get('json', '')
+    merge = data.get('merge', False)
+    
+    if not json_str:
+        return jsonify({"error": "JSON data required"}), 400
+    
+    success, message = keybindings_mgr.import_json(json_str, merge)
+    if success:
+        analytics.log_event('keybinds_import', {'merge': merge})
+        return jsonify({"success": True, "message": message})
+    else:
+        return jsonify({"error": message}), 400
 
 
 # === PROJECTS ENDPOINTS ===
