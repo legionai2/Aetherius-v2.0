@@ -49,6 +49,27 @@ class WorkflowEngine:
         self.execution_log: List[Dict] = []
         self.actions = self._register_actions()
 
+    def _safe_eval_condition(self, condition: str, data: Dict) -> bool:
+        """Safely evaluate condition without eval() - uses simple key comparisons."""
+        try:
+            condition = condition.strip()
+            if not condition:
+                return True
+            if '==' in condition:
+                parts = condition.split('==', 1)
+                left = parts[0].strip().replace('data.get("', '').replace('data["', '').replace('"]', '').replace('")', '').replace("'", '')
+                right = parts[1].strip().strip('"').strip("'")
+                return str(data.get(left, '')) == right
+            if 'in data' in condition:
+                key = condition.split()[0].strip('"').strip("'")
+                return key in data
+            if condition.startswith('data.get('):
+                key = condition.split('(')[1].split(')')[0].strip('"').strip("'").split(',')[0]
+                return bool(data.get(key))
+            return bool(data.get(condition, False))
+        except Exception:
+            return False
+
     def _register_actions(self) -> Dict[str, Callable]:
         """Register available workflow actions."""
         return {
@@ -112,7 +133,7 @@ class WorkflowEngine:
         merged_data = {**node.data, **context}
 
         if node.condition:
-            if not eval(node.condition, {"data": merged_data}):
+            if not self._safe_eval_condition(node.condition, merged_data):
                 return {"skipped": True, "reason": "condition_false"}
 
         result = action_fn(merged_data)

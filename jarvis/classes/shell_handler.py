@@ -55,6 +55,8 @@ class AetherShell:
         r'\beval\b.*\$', r'\bexec\b.*\$',
         r'\.\./', r'/etc/passwd', r'/etc/shadow',
         r'\bchroot\b', r'\bunshare\b', r'\bnsenter\b',
+        r'&&\s*\w+\s+.*\brm\b', r'\|\|\s*\brm\b',
+        r'`[^`]*`', r'\$\([^)]*\)', r'\$\{[^}]*\}',
     ]
     
     SENSITIVE_COMMANDS = {
