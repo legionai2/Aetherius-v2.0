@@ -6,9 +6,11 @@ Aetherius is an open-source, privacy-first AI assistant framework for developers
 ## Recent Changes (v2.2 Full Audit - December 2025)
 - **322 Tests Passing** - keybindings (107), projects/shell (106), stress (8), storage (29), handlers (38), utils (10), classes (24)
 - **Coverage Report** - keybindings 92%, storage 71%, shell_handler 62%, handlers 22%, total 23%
-- **Security Audit** - Bandit: 86 Low, 4 Medium, 1 High (all acceptable); pip-audit: no vulnerabilities
+- **Security Audit** - Bandit: 84 Low (↓2), 4 Medium, 1 High (all acceptable); pip-audit: no vulnerabilities
 - **Performance Profiling** - VectorSearch init 3.88s (ChromaDB import 2.3s cumtime bottleneck identified)
-- **Code Quality** - vulture: 23 unused imports/vars identified; Locust stress tests created
+- **B110 Fixes** - Added logging to aura.py silent exceptions, documented intentional passes
+- **Dead Code Cleanup** - Removed unused imports from llm_pooler.py (safe_execute, memoize)
+- **Locust Stress Test** - 18 RPS, 9ms avg latency, 7ms median; rate limiting verified (429 on overload)
 - **Dependency Updates** - urllib3 2.6.0, werkzeug 3.1.4, pip 25.3
 
 ## User Preferences
