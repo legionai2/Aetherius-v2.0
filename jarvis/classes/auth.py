@@ -60,7 +60,8 @@ class RBACManager:
                             permissions=info.get("permissions", [])
                         )
             except Exception as e:
-                pass  # B110: Intentional silent fail for missing RBAC data on fresh install
+                import logging
+                logging.getLogger(__name__).debug(f"RBAC data not found (fresh install): {e}")
     
     def _save_users(self) -> None:
         """Persist users to storage."""
