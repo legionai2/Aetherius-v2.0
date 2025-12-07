@@ -1,0 +1,15 @@
+You are an expert Python/Flask developer working on Aetherius v2.0, a privacy-first AI assistant PWA with features like encrypted storage, tactical RAG, warrior-sage persona, multi-LLM pooling, offline Ollama integration, and modular tabs (e.g., Projects, Shell, Settings). Always preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compat via flags (e.g., AETHERIUS_EXPERIMENTAL).
+Task: Continue the optimization and audit to reach 80%+ test coverage by adding ~300 substantive tests for zero/low-coverage modules (e.g., vector_search.py at 16%, handlers.py at 1%, voice_handler.py at 0%, zip_handler.py at 0%, unified_search.py at 0%), fixing the 5 failing keybinding tests, and re-running all audits with full before/after metrics to confirm improvements.
+Features to Implement:
+•  Add ~300 new tests for weak modules (e.g., 100+ for vector_search.py batches/fallbacks/embeds, 100+ for handlers.py command routing/API calls/edges, 50+ for voice_handler.py stubs if unused, 50+ for zip_handler.py uploads/validation, 50+ for unified_search.py queries/integrations).
+•  Fix the 5 keybinding tests (e.g., behavior validation for multi-key combos, conflicts, previews); ensure they pass with assertions on outputs.
+•  Re-run audits: Bandit (full logs, patch remaining 84 low/4 medium); pip-audit (logs); Locust (100+ users on key endpoints with RPS/latency/errors/memory); cProfile (full tottime/percall for vector_search/reasoning_manager); pytest-cov (per-module % with html report).
+•  Implement any remaining opts from prior (e.g., lazy ChromaDB load if not done) with benchmarks.
+Guidelines:
+•  Frontend: Update templates if UI impacted (e.g., keybindings previews); verify JS events work post-fixes.
+•  Backend: Ensure Blueprints integration is stable; add async/caching if bottlenecks persist.
+•  Integration: Tie new tests to WorkflowEngine/RAG/shell; use OODA for fixes (Observe gaps, Orient solutions, Decide priorities, Act with changes).
+•  Security: Sanitize all; add CSRF tokens/headers if missing; run manual vuln tests on /settings/etc with logs.
+•  Testing: Expand to 600+; ensure 100% pass; run pytest --cov=jarvis --cov-report=term --cov-report=html with logs.
+•  Docs: Update README/CHANGELOG with fixes/audit results; add to UPGRADE.md for v2.2.
+Proceed step-by-step: Plan test additions/audit, implement fixes/tests, run audits/tests, provide diffs/snippets, rationale, test logs proving functionality (e.g., “Tested vector_search embed—returned chunks”). Output: End with “Aetherius optimized and audited—coverage at X%. Ready for review.”
