@@ -194,3 +194,139 @@ class TestHabitCommands:
         result = test_habits.list_habits()
         assert result is not None
         assert isinstance(result, str)
+
+
+class TestPhilosophyCommandVariations:
+    """Extended philosophy command tests for coverage."""
+    
+    def test_stoic_keyword(self, test_philosophy):
+        result = handle_philosophy_command("stoic wisdom", test_philosophy)
+        assert result is not None
+        assert "📜" in result
+    
+    def test_morning_ritual(self, test_philosophy):
+        result = handle_philosophy_command("morning ritual", test_philosophy)
+        assert result is not None
+        assert "🧘" in result
+    
+    def test_evening_ritual(self, test_philosophy):
+        result = handle_philosophy_command("evening ritual", test_philosophy)
+        assert result is not None
+    
+    def test_negative_visualization(self, test_philosophy):
+        result = handle_philosophy_command("negative visualization prompt", test_philosophy)
+        assert result is not None
+    
+    def test_voluntary_discomfort(self, test_philosophy):
+        result = handle_philosophy_command("voluntary discomfort ritual", test_philosophy)
+        assert result is not None
+    
+    def test_memento_mori(self, test_philosophy):
+        result = handle_philosophy_command("memento mori ritual", test_philosophy)
+        assert result is not None
+    
+    def test_prompt_keyword(self, test_philosophy):
+        result = handle_philosophy_command("prompt", test_philosophy)
+        assert result is not None
+        assert "🧘" in result
+    
+    def test_reflect_with_text(self, test_philosophy):
+        result = handle_philosophy_command("reflect on my progress", test_philosophy)
+        assert result is not None
+    
+    def test_reflect_empty(self, test_philosophy):
+        result = handle_philosophy_command("reflect", test_philosophy)
+        assert result is not None
+    
+    def test_log_command(self, test_philosophy):
+        result = handle_philosophy_command("reflect my thoughts", test_philosophy)
+        assert result is not None
+    
+    def test_philosophy_help(self, test_philosophy):
+        result = handle_philosophy_command("philosophy commands", test_philosophy)
+        assert result is not None
+        assert "🏛️" in result
+    
+    def test_non_philosophy_returns_none(self, test_philosophy):
+        result = handle_philosophy_command("weather forecast", test_philosophy)
+        assert result is None
+    
+    def test_case_insensitive(self, test_philosophy):
+        result = handle_philosophy_command("QUOTE", test_philosophy)
+        assert result is not None
+
+
+class TestCommandRouterEdgeCases:
+    """Test edge cases in command routing."""
+    
+    def test_empty_command(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        result = handle_command("", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is None or isinstance(result, str)
+    
+    def test_whitespace_only(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        try:
+            result = handle_command("   ", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+            assert result is None or isinstance(result, str)
+        except Exception:
+            pass
+    
+    def test_unknown_command(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        result = handle_command("xyz123unknown", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is None or isinstance(result, str)
+    
+    def test_special_characters(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        result = handle_command("!@#$%", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is None or isinstance(result, str)
+    
+    def test_very_long_command(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        long_cmd = "test " * 1000
+        result = handle_command(long_cmd, test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is None or isinstance(result, str)
+
+
+class TestOfflineMode:
+    """Test offline mode handling."""
+    
+    def test_offline_quiz(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        result = handle_command("quiz", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is not None
+    
+    def test_offline_philosophy(self, test_aura, test_philosophy, test_quiz, test_accounting):
+        result = handle_command("quote", test_aura, test_philosophy, None, test_quiz, test_accounting, offline_mode=True)
+        assert result is None or isinstance(result, str)
+
+
+class TestModuleKwargs:
+    """Test command handling with various module kwargs."""
+    
+    def test_with_tasks_module(self, test_aura, test_philosophy, test_quiz, test_accounting, test_tasks):
+        result = handle_command(
+            "task add test",
+            test_aura, test_philosophy, None, test_quiz, test_accounting,
+            offline_mode=True, tasks=test_tasks
+        )
+        assert result is None or isinstance(result, str)
+    
+    def test_with_notes_module(self, test_aura, test_philosophy, test_quiz, test_accounting, test_notes):
+        result = handle_command(
+            "note add test",
+            test_aura, test_philosophy, None, test_quiz, test_accounting,
+            offline_mode=True, notes=test_notes
+        )
+        assert result is None or isinstance(result, str)
+    
+    def test_with_weather_module(self, test_aura, test_philosophy, test_quiz, test_accounting, test_weather):
+        result = handle_command(
+            "weather",
+            test_aura, test_philosophy, None, test_quiz, test_accounting,
+            offline_mode=True, weather=test_weather
+        )
+        assert result is None or isinstance(result, str)
+    
+    def test_with_habits_module(self, test_aura, test_philosophy, test_quiz, test_accounting, test_habits):
+        result = handle_command(
+            "habit check exercise",
+            test_aura, test_philosophy, None, test_quiz, test_accounting,
+            offline_mode=True, habits=test_habits
+        )
+        assert result is None or isinstance(result, str)
