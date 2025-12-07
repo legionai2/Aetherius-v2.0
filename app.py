@@ -1523,6 +1523,128 @@ def projects_export_json(project_id):
     )
 
 
+@app.route('/api/projects/<project_id>/search', methods=['GET'])
+@login_required
+def projects_search_files(project_id):
+    """Search files within a project."""
+    query = request.args.get('q', '').strip()
+    if not query:
+        return jsonify({"error": "Query parameter 'q' required"}), 400
+    
+    results = project_mgr.search_files(project_id, query)
+    
+    for result in results:
+        if 'matches' in result:
+            for match in result['matches']:
+                if 'text' in match:
+                    match['text'] = bleach.clean(match['text'][:100])
+    
+    return jsonify({"results": results, "query": bleach.clean(query)})
+
+
+@app.route('/api/projects/<project_id>/docs/generate', methods=['POST'])
+@login_required
+def projects_generate_docs(project_id):
+    """Auto-generate documentation from code docstrings."""
+    project = project_mgr.get_project(project_id)
+    if not project:
+        return jsonify({"error": "Project not found"}), 404
+    
+    docstrings = project_mgr.extract_docstrings(project_id)
+    if not docstrings:
+        return jsonify({"error": "No Python files with docstrings found"}), 400
+    
+    docs = project_mgr.generate_docs(project_id)
+    if not docs:
+        return jsonify({"error": "No documentation could be generated"}), 400
+    
+    filename = "API_DOCS.md"
+    project_mgr.add_file(project_id, filename, docs)
+    
+    analytics.log_event('docs_generated', {'project_id': project_id})
+    return jsonify({"success": True, "filename": filename, "content": docs})
+
+
+@app.route('/api/projects/<project_id>/embed', methods=['POST'])
+@login_required
+@limiter.limit("5 per minute")
+def projects_embed_rag(project_id):
+    """Embed project files into RAG vector database for semantic search."""
+    project = project_mgr.get_project(project_id)
+    if not project:
+        return jsonify({"error": "Project not found"}), 404
+    
+    contents = project_mgr.get_all_content(project_id)
+    if not contents:
+        return jsonify({"error": "No files to embed"}), 400
+    
+    ALLOWED_EMBED_EXTS = {'.py', '.js', '.ts', '.md', '.txt', '.json', '.yaml', '.yml', '.html', '.css'}
+    MAX_CHUNKS_PER_PROJECT = 500
+    
+    embedded_count = 0
+    try:
+        from jarvis.classes.vector_search import VectorSearch
+        vs = VectorSearch()
+        
+        for filename, content in contents.items():
+            ext = '.' + filename.split('.')[-1].lower() if '.' in filename else ''
+            if ext not in ALLOWED_EMBED_EXTS:
+                continue
+            
+            if len(content) > 1024 * 1024:
+                content = content[:1024 * 1024]
+            
+            chunks = []
+            lines = content.split('\n')
+            chunk_size = 50
+            for i in range(0, len(lines), chunk_size):
+                chunk = '\n'.join(lines[i:i+chunk_size])
+                if chunk.strip():
+                    chunks.append(chunk)
+            
+            for i, chunk in enumerate(chunks):
+                if embedded_count >= MAX_CHUNKS_PER_PROJECT:
+                    break
+                doc_id = f"project:{project_id}:{filename}:chunk{i}"
+                vs.add(doc_id, chunk, filename, f"Project file chunk from {filename}")
+                embedded_count += 1
+            
+            if embedded_count >= MAX_CHUNKS_PER_PROJECT:
+                break
+        
+        analytics.log_event('project_embedded', {'project_id': project_id, 'chunks': embedded_count})
+        return jsonify({"success": True, "embedded_chunks": embedded_count, "files_processed": len(contents)})
+    except Exception as e:
+        return jsonify({"error": f"Embedding failed: {str(e)}"}), 500
+
+
+@app.route('/api/projects/<project_id>/files/<path:filename>', methods=['PUT'])
+@login_required
+def projects_file_update(project_id, filename):
+    """Update file content (edit/save)."""
+    from jarvis.classes.project_manager import ProjectManager
+    
+    data = request.get_json()
+    content = data.get('content', '')
+    
+    if len(content.encode('utf-8')) > ProjectManager.MAX_FILE_SIZE:
+        return jsonify({"error": f"File too large. Max size: {ProjectManager.MAX_FILE_SIZE // (1024*1024)}MB"}), 400
+    
+    filename = bleach.clean(filename)
+    if not project_mgr._is_safe_filename(filename):
+        return jsonify({"error": "Invalid filename"}), 400
+    
+    existing = project_mgr.get_file(project_id, filename)
+    if existing is None:
+        return jsonify({"error": "File not found"}), 404
+    
+    success = project_mgr.add_file(project_id, filename, content)
+    if not success:
+        return jsonify({"error": "Failed to update file"}), 400
+    
+    return jsonify({"success": True, "filename": filename})
+
+
 # === AETHER SHELL ENDPOINTS ===
 
 pending_confirmations = {}
