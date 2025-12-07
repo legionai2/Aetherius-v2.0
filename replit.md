@@ -31,6 +31,7 @@ Aetherius is built with a modular Python architecture, featuring a Command Line 
 -   **Simplified Mode:** `AETHERIUS_SIMPLE_MODE` environment variable for a streamlined experience with guided walkthroughs.
 
 ### Feature Specifications
+-   **Key Bindings System:** Customizable keyboard shortcuts with encrypted storage (`data/keybinds.enc`), conflict detection, browser shortcut blocking, import/export functionality, 20+ default bindings, and feature flag (`AETHERIUS_KEYBINDS_ENABLED`).
 -   **Core AI:** Interactive chatbot, encrypted memory, conversation history, personalized context.
 -   **Productivity Tools:** Task, notes, password, clipboard managers, timer, weather, habit tracker, file/web search, document summarizer, memory search, daily briefing, email digest, GitHub manager.
 -   **Advanced AI/System:** AI Personality, proactive routines, rich terminal dashboard, multi-tasking holographic UI, IoT control (simulation), vision system, system monitoring.
