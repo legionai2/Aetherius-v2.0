@@ -187,3 +187,103 @@ class WorkflowEngine:
     def get_execution_log(self) -> List[Dict]:
         """Return recent execution history."""
         return self.execution_log[-20:]
+
+    def create_ide_chain(self) -> str:
+        """
+        Create IDE code generation chain.
+        Chain: prompt -> generate -> debug -> explain -> output
+        Feature flag: AETHERIUS_DYAD_ENABLED
+        """
+        ide_steps = [
+            {
+                "node_id": "prompt",
+                "type": "trigger",
+                "action": "log",
+                "next": ["generate"],
+                "data": {"stage": "prompt"}
+            },
+            {
+                "node_id": "generate",
+                "type": "action",
+                "action": "ide_generate",
+                "next": ["debug"],
+                "data": {"stage": "generate"}
+            },
+            {
+                "node_id": "debug",
+                "type": "action",
+                "action": "ide_debug",
+                "next": ["explain"],
+                "condition": "enable_debug",
+                "data": {"stage": "debug"}
+            },
+            {
+                "node_id": "explain",
+                "type": "action",
+                "action": "ide_explain",
+                "next": ["output"],
+                "condition": "enable_explain",
+                "data": {"stage": "explain"}
+            },
+            {
+                "node_id": "output",
+                "type": "output",
+                "action": "log",
+                "next": [],
+                "data": {"stage": "output"}
+            }
+        ]
+        return self.create_workflow("ide_chain", ide_steps)
+
+    def register_ide_actions(self, ide_chain=None):
+        """
+        Register IDE chain actions with optional IDEChain instance.
+        
+        Args:
+            ide_chain: Optional IDEChain instance for code generation
+        """
+        if ide_chain is None:
+            try:
+                from jarvis.ide import IDEChain
+                ide_chain = IDEChain()
+            except ImportError:
+                ide_chain = None
+        
+        if ide_chain:
+            self.actions["ide_generate"] = lambda data: {
+                "code": ide_chain.generate(data.get("prompt", "")).code,
+                "success": True
+            }
+            self.actions["ide_debug"] = lambda data: {
+                "debug_info": ide_chain.dyad.debug(data.get("code", "")).debug_info
+            }
+            self.actions["ide_explain"] = lambda data: {
+                "explanation": ide_chain.dyad.explain(data.get("code", ""))
+            }
+        else:
+            self.actions["ide_generate"] = lambda data: {"code": "", "error": "IDE not available"}
+            self.actions["ide_debug"] = lambda data: {"debug_info": {}}
+            self.actions["ide_explain"] = lambda data: {"explanation": ""}
+
+    async def run_ide_chain(self, prompt: str, enable_debug: bool = True, enable_explain: bool = True) -> List[Dict]:
+        """
+        Run the IDE code generation chain.
+        
+        Args:
+            prompt: Natural language code request
+            enable_debug: Whether to run debug node
+            enable_explain: Whether to run explain node
+            
+        Returns:
+            List of chain execution results
+        """
+        if "ide_chain" not in self.workflows:
+            self.create_ide_chain()
+        
+        context = {
+            "prompt": prompt,
+            "enable_debug": enable_debug,
+            "enable_explain": enable_explain
+        }
+        
+        return await self.workflow_chain("ide_chain", context)
