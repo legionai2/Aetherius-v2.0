@@ -141,7 +141,11 @@ init_chat(utils.ask_grok, memory)
 init_tasks(tasks)
 project_manager = ProjectManager()
 init_projects(project_manager)
-init_settings(config_mgr)
+
+# Initialize GuardrailsManager for content safety
+from jarvis.classes.guardrails import GuardrailsManager
+guardrails_mgr = GuardrailsManager()
+init_settings(config_mgr, guardrails_mgr=guardrails_mgr)
 
 # Register blueprints with the Flask app
 app.register_blueprint(auth_bp)
