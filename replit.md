@@ -14,13 +14,13 @@ Aetherius is an open-source, privacy-first AI assistant framework for developers
 ## Previous Changes (v2.2 Full Audit - December 2025)
 - **3067 Tests Collected** - Test suite expanded with comprehensive test files for all zero-coverage modules
 - **Flask Blueprint Integration Complete** - 5 blueprints (auth, chat, tasks, projects, settings) fully integrated with proper dependency injection
-- **Security Audit Clean** - Bandit: 76 Low, 4 Medium, 0 High; pip-audit: 0 vulnerabilities
+- **Security Audit Clean** - Bandit: 82 Low, 4 Medium, 0 High; pip-audit: 0 vulnerabilities
 - **New Comprehensive Test Files**:
-  - test_handlers_comprehensive.py (50+ philosophy command and shortcut tests)
-  - test_vector_search_comprehensive.py (90+ SQLite fallback, caching, query tests)
-  - test_voice_handler_comprehensive.py (50+ voice recognition tests)
-  - test_zip_handler_comprehensive.py (50+ file handling tests)
-  - test_unified_search_comprehensive.py (60+ multi-source search tests)
+  - test_handlers_comprehensive.py (140 tests) - handlers.py at 59% coverage
+  - test_vector_search_comprehensive.py (90+ tests)
+  - test_voice_handler_comprehensive.py (50+ tests)
+  - test_zip_handler_comprehensive.py (50+ tests)
+  - test_unified_search_comprehensive.py (60+ tests)
 - **274+ Core Tests Passing** - keybindings, blueprints, storage, aura, encryption, handlers all passing
 - **Async Optimization** - pool_llms_async() with asyncio.gather for parallel LLM queries
 - **Locust Stress Test (100 users)** - 1110 reqs, 37.47 RPS, 14ms avg, 10ms median, 382ms max
