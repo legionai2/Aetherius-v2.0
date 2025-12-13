@@ -3,7 +3,15 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Workflow Orchestration - December 2025)
+## Recent Changes (v2.3 Context Engineering - December 2025)
+- **Context Compression** - compress_context() function with token-aware sentence extraction, preserves critical keywords
+- **Query Complexity Analysis** - compute_query_complexity() with TF-IDF-inspired metrics (0.0-1.0 scoring)
+- **Dynamic Threshold** - dynamic_threshold() adjusts similarity based on query complexity (0.10-0.30 bounds, can be disabled via AETHERIUS_DYNAMIC_THRESHOLD=false)
+- **TacticalRAG Enhancements** - hybrid_search combining keyword + vector scores, batch_add_tactics for bulk operations, search() returns threshold_used and query_complexity
+- **VectorSearch Optimizations** - batch_add_conversations(), search_cached with LRU caching, parallel_similarity_search() with multiprocessing
+- **32 Tests** - Comprehensive test coverage for context engineering features
+
+## Previous Changes (v2.3 Workflow Orchestration - December 2025)
 - **Workflow Orchestration with Chaining** - Multi-step AI workflows with retry logic and human-in-the-loop escalation
   - NodeStatus enum: PENDING, RUNNING, SUCCESS, FAILED, ESCALATED
   - ChainNode class: Retry logic with exponential backoff, escalation support
