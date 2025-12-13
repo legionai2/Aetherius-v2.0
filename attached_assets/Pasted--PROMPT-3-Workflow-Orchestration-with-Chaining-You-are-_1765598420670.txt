@@ -1,0 +1,701 @@
+### **PROMPT 3: Workflow Orchestration with Chaining**
+
+You are an expert Python/Flask developer working on Aetherius v2.2, a privacy-first AI assistant PWA. Always preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compatibility.
+TASK: Enhance WorkflowEngine to support full agent chaining (sequence tools like RAG → LLM → verify), looping with retry logic, and human escalation for high-stakes tasks, building on existing OODA loops.
+WORKFLOW ARCHITECTURE:
+┌─────────────────────────────────────────────────┐
+│ WorkflowEngine: Orchestrate Multi-Step Tasks   │
+│                                                 │
+│ 1. Chain Nodes: RAG → LLM → FactCheck → Output │
+│ 2. Loop: Retry on low confidence (max 3x)      │
+│ 3. Escalate: Pause for human approval          │
+│ 4. Resume: Continue after user input           │
+└─────────────────────────────────────────────────┘
+
+CHAINING EXAMPLES:
+	1.	Research Flow:
+User Query 
+  ↓
+[RAG Search] → Find relevant docs
+  ↓
+[Multi-LLM] → Generate answer from docs
+  ↓
+[Summarizer] → Condense to key points
+  ↓
+[Output] → Return to user
+
+1.	Code Generation Flow:
+Spec ("Build a login form")
+  ↓
+[LLM Generate] → Create HTML/CSS/JS
+  ↓
+[Validator] → Check syntax, security
+  ↓
+[Test] → Run basic tests (if applicable)
+  ↓
+[FactCheck] → Verify best practices
+  ↓
+If Valid: [Output]
+If Invalid: [Loop back to Generate with feedback]
+
+1.	Data Export Flow (High-Stakes):
+Export Request
+  ↓
+[Validate] → Check permissions
+  ↓
+[Backup] → Create backup first
+  ↓
+[Escalate] → Ask user: "Export 1,247 notes?" ⚠️
+  ↓
+User Approves → [Encrypt] → [Export] → [Log]
+User Denies → [Cancel] → [Log reason]
+
+IMPLEMENTATION:
+# jarvis/classes/workflow.py (Enhanced)
+from typing import List, Dict, Any, Callable, Optional
+from enum import Enum
+import asyncio
+from ..logger import get_logger
+
+logger = get_logger(__name__)
+
+class NodeStatus(Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SUCCESS = "success"
+    FAILED = "failed"
+    ESCALATED = "escalated"
+
+class WorkflowNode:
+    """Single step in a workflow chain."""
+    
+    def __init__(
+        self,
+        name: str,
+        func: Callable,
+        retry_on_fail: bool = False,
+        max_retries: int = 3,
+        escalate_on_fail: bool = False
+    ):
+        self.name = name
+        self.func = func
+        self.retry_on_fail = retry_on_fail
+        self.max_retries = max_retries
+        self.escalate_on_fail = escalate_on_fail
+        self.status = NodeStatus.PENDING
+        self.output = None
+        self.error = None
+        self.retries = 0
+    
+    async def execute(self, input_data: Any) -> Dict[str, Any]:
+        """Execute node function with retry logic."""
+        self.status = NodeStatus.RUNNING
+        
+        while self.retries <= self.max_retries:
+            try:
+                # Execute function (sync or async)
+                if asyncio.iscoroutinefunction(self.func):
+                    self.output = await self.func(input_data)
+                else:
+                    self.output = self.func(input_data)
+                
+                self.status = NodeStatus.SUCCESS
+                logger.info(f"Node '{self.name}' succeeded")
+                return {"success": True, "output": self.output}
+            
+            except Exception as e:
+                self.error = str(e)
+                self.retries += 1
+                logger.warning(f"Node '{self.name}' failed (attempt {self.retries}/{self.max_retries}): {e}")
+                
+                if self.retries > self.max_retries:
+                    self.status = NodeStatus.FAILED
+                    
+                    if self.escalate_on_fail:
+                        self.status = NodeStatus.ESCALATED
+                        return {
+                            "success": False,
+                            "escalate": True,
+                            "error": self.error,
+                            "node": self.name
+                        }
+                    
+                    return {"success": False, "error": self.error}
+                
+                if not self.retry_on_fail:
+                    self.status = NodeStatus.FAILED
+                    return {"success": False, "error": self.error}
+                
+                # Exponential backoff
+                await asyncio.sleep(2 ** self.retries)
+        
+        return {"success": False, "error": "Max retries exceeded"}
+
+class WorkflowChain:
+    """Chain of workflow nodes with conditional execution."""
+    
+    def __init__(self, name: str):
+        self.name = name
+        self.nodes: List[WorkflowNode] = []
+        self.escalation_callback: Optional[Callable] = None
+        self.current_node_index = 0
+        self.paused = False
+        self.history = []
+    
+    def add_node(self, node: WorkflowNode):
+        """Add node to chain."""
+        self.nodes.append(node)
+    
+    def set_escalation_callback(self, callback: Callable):
+        """Set callback for human escalation."""
+        self.escalation_callback = callback
+    
+    async def execute(self, initial_input: Any) -> Dict[str, Any]:
+        """Execute entire chain."""
+        current_input = initial_input
+        
+        for i, node in enumerate(self.nodes):
+            self.current_node_index = i
+            
+                       logger.info(f"Executing node {i+1}/{len(self.nodes)}: {node.name}")
+            
+            result = await node.execute(current_input)
+            self.history.append({
+                "node": node.name,
+                "input": current_input,
+                "result": result,
+                "timestamp": datetime.now().isoformat()
+            })
+            
+            if not result["success"]:
+                if result.get("escalate"):
+                    # Pause workflow for human intervention
+                    self.paused = True
+                    if self.escalation_callback:
+                        escalation_response = await self.escalation_callback(
+                            node=node.name,
+                            error=result["error"],
+                            chain=self.name,
+                            history=self.history
+                        )
+                        
+                        if escalation_response.get("approved"):
+                            # Resume with user-provided input
+                            current_input = escalation_response.get("input", current_input)
+                            self.paused = False
+                            continue
+                        else:
+                            # User denied, abort chain
+                            return {
+                                "success": False,
+                                "aborted": True,
+                                "reason": "User denied escalation",
+                                "completed_nodes": i
+                            }
+                    else:
+                        # No callback set, fail
+                        return {
+                            "success": False,
+                            "error": "Escalation required but no callback set",
+                            "node": node.name
+                        }
+                else:
+                    # Hard failure
+                    return {
+                        "success": False,
+                        "error": result["error"],
+                        "node": node.name,
+                        "completed_nodes": i
+                    }
+            
+            # Pass output to next node
+            current_input = result["output"]
+        
+        return {
+            "success": True,
+            "output": current_input,
+            "completed_nodes": len(self.nodes),
+            "history": self.history
+        }
+
+class WorkflowEngine:
+    """Enhanced workflow orchestrator with chaining and HITL."""
+    
+    def __init__(self):
+        self.chains: Dict[str, WorkflowChain] = {}
+        self.guardrails = None  # Set externally
+        self.escalation_queue = []
+    
+    def create_research_chain(self) -> WorkflowChain:
+        """Pre-built research workflow."""
+        chain = WorkflowChain("research")
+        
+        # Node 1: RAG Search
+        async def rag_search(query: str) -> List[Dict]:
+            from .vector_search import VectorSearch
+            vs = VectorSearch()
+            results = vs.search(query, top_k=5)
+            return results
+        
+        # Node 2: Multi-LLM Generation
+        async def generate_answer(docs: List[Dict]) -> str:
+            from .llm_pooler import LLMPooler
+            pooler = LLMPooler()
+            context = "\n".join([d["content"] for d in docs])
+            answer = await pooler.query(f"Based on: {context}\n\nAnswer the question.")
+            return answer
+        
+        # Node 3: Fact Check
+        def fact_check(answer: str) -> str:
+            if self.guardrails:
+                result = self.guardrails.check(answer)
+                if not result["passed"]:
+                    raise Exception(f"Fact check failed: {result['flagged']}")
+            return answer
+        
+        # Node 4: Summarize
+        def summarize(answer: str) -> str:
+            # Simple extractive summary (first 3 sentences)
+            sentences = answer.split(". ")
+            return ". ".join(sentences[:3]) + "."
+        
+        chain.add_node(WorkflowNode("rag_search", rag_search, retry_on_fail=True))
+        chain.add_node(WorkflowNode("generate", generate_answer, retry_on_fail=True, max_retries=2))
+        chain.add_node(WorkflowNode("fact_check", fact_check, escalate_on_fail=True))
+        chain.add_node(WorkflowNode("summarize", summarize))
+        
+        return chain
+    
+    def create_code_generation_chain(self) -> WorkflowChain:
+        """Pre-built code generation workflow."""
+        chain = WorkflowChain("code_generation")
+        
+        async def generate_code(spec: str) -> str:
+            from ..utils import ask_grok
+            prompt = f"Generate production-ready code for: {spec}\n\nInclude comments and error handling."
+            code = ask_grok(prompt)
+            return code
+        
+        def validate_code(code: str) -> str:
+            # Basic validation
+            dangerous_patterns = ["eval(", "exec(", "os.system(", "__import__"]
+            for pattern in dangerous_patterns:
+                if pattern in code:
+                    raise Exception(f"Dangerous pattern detected: {pattern}")
+            
+            # Check for basic syntax (Python only)
+            if "def " in code or "class " in code:
+                try:
+                    compile(code, "<string>", "exec")
+                except SyntaxError as e:
+                    raise Exception(f"Syntax error: {e}")
+            
+            return code
+        
+        def add_tests(code: str) -> str:
+            # Add basic test template
+            test_template = """
+
+# Basic Tests
+if __name__ == "__main__":
+    # TODO: Add your tests here
+    print("Tests passed!")
+"""
+            return code + test_template
+        
+        chain.add_node(WorkflowNode("generate", generate_code, retry_on_fail=True, max_retries=2))
+        chain.add_node(WorkflowNode("validate", validate_code, retry_on_fail=True))
+        chain.add_node(WorkflowNode("add_tests", add_tests))
+        
+        return chain
+    
+    def create_data_export_chain(self) -> WorkflowChain:
+        """High-stakes data export with mandatory HITL."""
+        chain = WorkflowChain("data_export")
+        
+        def validate_permissions(request: Dict) -> Dict:
+            # Check if user has export permissions
+            if not request.get("user_authenticated"):
+                raise Exception("User not authenticated")
+            return request
+        
+        def create_backup(request: Dict) -> Dict:
+            from .backup import BackupSync
+            backup = BackupSync()
+            backup_name = backup.create_local_backup()
+            request["backup_name"] = backup_name
+            logger.info(f"Backup created: {backup_name}")
+            return request
+        
+        # This node will ALWAYS escalate (requires human approval)
+        def request_approval(request: Dict) -> Dict:
+            # Intentionally raise to trigger escalation
+            raise Exception(f"Approval required: Export {request['item_count']} items")
+        
+        def encrypt_data(request: Dict) -> bytes:
+            from .encryption_lib import EncryptionManager
+            mgr = EncryptionManager()
+            encrypted = mgr.encrypt_json(request["data"])
+            return encrypted
+        
+        def export_file(encrypted_data: bytes) -> str:
+            import os
+            export_path = f"data/exports/export_{int(time.time())}.enc"
+            os.makedirs(os.path.dirname(export_path), exist_ok=True)
+            with open(export_path, "wb") as f:
+                f.write(encrypted_data)
+            logger.info(f"Exported to: {export_path}")
+            return export_path
+        
+        chain.add_node(WorkflowNode("validate", validate_permissions))
+        chain.add_node(WorkflowNode("backup", create_backup))
+        chain.add_node(WorkflowNode("approval", request_approval, escalate_on_fail=True))
+        chain.add_node(WorkflowNode("encrypt", encrypt_data))
+        chain.add_node(WorkflowNode("export", export_file))
+        
+        return chain
+    
+    async def run_chain(self, chain_name: str, input_data: Any) -> Dict[str, Any]:
+        """Execute a named workflow chain."""
+        if chain_name not in self.chains:
+            # Create chain if not exists
+            if chain_name == "research":
+                self.chains[chain_name] = self.create_research_chain()
+            elif chain_name == "code_generation":
+                self.chains[chain_name] = self.create_code_generation_chain()
+            elif chain_name == "data_export":
+                self.chains[chain_name] = self.create_data_export_chain()
+            else:
+                return {"success": False, "error": f"Unknown chain: {chain_name}"}
+        
+        chain = self.chains[chain_name]
+        result = await chain.execute(input_data)
+        
+        return result
+    
+    def add_to_escalation_queue(self, escalation: Dict):
+        """Queue escalation for user review."""
+        self.escalation_queue.append(escalation)
+    
+    def get_pending_escalations(self) -> List[Dict]:
+        """Get all pending escalations."""
+        return [e for e in self.escalation_queue if not e.get("resolved")]
+SETTINGS CONFIGURATION:
+# Add to storage.py or config.py
+WORKFLOW_CONFIG = {
+    "enable_chaining": True,
+    "max_chain_length": 10,  # Prevent infinite loops
+    "escalation_timeout": 300,  # 5 minutes to respond
+    "retry_backoff_factor": 2.0,
+    "max_retries_per_node": 3
+}
+
+FRONTEND (Settings UI):
+<!-- templates/settings.html - Orchestration section -->
+<div id="orchestration-settings">
+  <h3>🔗 Workflow Orchestration</h3>
+  
+  <label>
+    <input type="checkbox" id="enable-chaining" checked> Enable Agent Chaining
+  </label>
+  
+  <label>Max Chain Length (prevent loops)
+    <input type="number" id="max-chain-length" min="3" max="20" value="10">
+  </label>
+  
+  <label>Escalation Timeout (seconds)
+    <input type="number" id="escalation-timeout" min="60" max="600" value="300">
+  </label>
+  
+  <h4>Pre-built Workflows:</h4>
+  <ul>
+    <li>Research: RAG → Generate → FactCheck → Summarize</li>
+    <li>Code Gen: Generate → Validate → Add Tests</li>
+    <li>Data Export: Validate → Backup → Approve → Encrypt → Export</li>
+  </ul>
+  
+  <button id="test-workflow">Test Research Workflow</button>
+  <div id="workflow-preview"></div>
+</div>
+
+BACKEND ROUTES:
+# app.py
+from jarvis.classes.workflow import WorkflowEngine
+
+workflow_engine = WorkflowEngine()
+
+@app.route('/api/workflow/run', methods=['POST'])
+@login_required
+async def run_workflow():
+    """Execute a workflow chain."""
+    data = request.get_json()
+    chain_name = data.get('chain')
+    input_data = data.get('input')
+    
+    if not chain_name or not input_data:
+        return jsonify({"error": "chain and input required"}), 400
+    
+    # Set escalation callback
+    async def escalation_callback(node, error, chain, history):
+        # Store in session for user to approve
+        escalation_id = secrets.token_urlsafe(16)
+        workflow_engine.add_to_escalation_queue({
+            "id": escalation_id,
+            "node": node,
+            "error": error,
+            "chain": chain,
+            "history": history,
+            "timestamp": datetime.now().isoformat(),
+            "resolved": False
+        })
+        
+        # Return pending (frontend will poll for approval)
+        return {"approved": False, "escalation_id": escalation_id}
+    
+    workflow_engine.chains.get(chain_name, WorkflowChain(chain_name)).set_escalation_callback(escalation_callback)
+    
+    result = await workflow_engine.run_chain(chain_name, input_data)
+    
+    analytics.log_event('workflow_executed', {'chain': chain_name, 'success': result['success']})
+    
+    return jsonify(result)
+
+@app.route('/api/workflow/escalations', methods=['GET'])
+@login_required
+def get_escalations():
+    """Get pending escalations for user approval."""
+    pending = workflow_engine.get_pending_escalations()
+    return jsonify({"escalations": pending})
+
+@app.route('/api/workflow/escalations/<escalation_id>/approve', methods=['POST'])
+@login_required
+def approve_escalation(escalation_id):
+    """User approves an escalation."""
+    data = request.get_json()
+    
+    # Find escalation
+    escalation = next((e for e in workflow_engine.escalation_queue if e["id"] == escalation_id), None)
+    if not escalation:
+        return jsonify({"error": "Escalation not found"}), 404
+    
+    escalation["resolved"] = True
+    escalation["approved"] = True
+    escalation["user_input"] = data.get("input")
+    
+    # Resume workflow (handled by engine)
+    return jsonify({"success": True, "message": "Escalation approved"})
+
+@app.route('/api/workflow/escalations/<escalation_id>/deny', methods=['POST'])
+@login_required
+def deny_escalation(escalation_id):
+    """User denies an escalation."""
+    escalation = next((e for e in workflow_engine.escalation_queue if e["id"] == escalation_id), None)
+    if not escalation:
+        return jsonify({"error": "Escalation not found"}), 404
+    
+    escalation["resolved"] = True
+    escalation["approved"] = False
+    escalation["reason"] = request.get_json().get("reason", "User denied")
+    
+    return jsonify({"success": True, "message": "Escalation denied"})
+
+ESCALATION UI (Modal):
+// static/js/workflow.js
+async function checkEscalations() {
+  const response = await fetch('/api/workflow/escalations');
+  const data = await response.json();
+  
+  if (data.escalations.length > 0) {
+    showEscalationModal(data.escalations[0]);
+  }
+}
+
+function showEscalationModal(escalation) {
+  const modal = document.createElement('div');
+  modal.className = 'escalation-modal';
+  modal.innerHTML = `
+    <div class="modal-content">
+      <h3>⚠️ Approval Required</h3>
+      <p><strong>Workflow:</strong> ${escalation.chain}</p>
+      <p><strong>Node:</strong> ${escalation.node}</p>
+      <p><strong>Issue:</strong> ${escalation.error}</p>
+      
+      <h4>Workflow History:</h4>
+      <ul>
+        ${escalation.history.map(h => `<li>${h.node}: ${h.result.success ? '✅' : '❌'}</li>`).join('')}
+      </ul>
+      
+      <button onclick="approveEscalation('${escalation.id}')">✅ Approve</button>
+      <button onclick="denyEscalation('${escalation.id}')">❌ Deny</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+async function approveEscalation(id) {
+  await fetch(`/api/workflow/escalations/${id}/approve`, {method: 'POST'});
+  closeModal();
+}
+
+async function denyEscalation(id) {
+  const reason = prompt('Reason for denial (optional):');
+  await fetch(`/api/workflow/escalations/${id}/deny`, {
+    method: 'POST',
+    body: JSON.stringify({reason})
+  });
+  closeModal();
+}
+
+// Poll every 5 seconds
+setInterval(checkEscalations, 5000);
+
+TESTING (50+ tests):
+# tests/test_workflow.py
+import pytest
+from jarvis.classes.workflow import WorkflowNode, WorkflowChain, WorkflowEngine
+
+@pytest.mark.asyncio
+async def test_simple_chain_success():
+    """Test successful 2-node chain."""
+    def add_one(x):
+        return x + 1
+    
+    def multiply_two(x):
+        return x * 2
+    
+    chain = WorkflowChain("test")
+    chain.add_node(WorkflowNode("add", add_one))
+    chain.add_node(WorkflowNode("multiply", multiply_two))
+    
+    result = await chain.execute(5)
+    assert result["success"] is True
+    assert result["output"] == 12  # (5+1)*2
+
+@pytest.mark.asyncio
+async def test_node_retry_on_failure():
+    """Test node retries on failure."""
+    attempts = {"count": 0}
+    
+    def flaky_function(x):
+        attempts["count"] += 1
+        if attempts["count"] < 3:
+            raise Exception("Temporary failure")
+        return x * 2
+    
+    node = WorkflowNode("flaky", flaky_function, retry_on_fail=True, max_retries=3)
+    result = await node.execute(5)
+    
+    assert result["success"] is True
+    assert result["output"] == 10
+    assert attempts["count"] == 3
+
+@pytest.mark.asyncio
+async def test_escalation_triggered():
+    """Test escalation when node fails."""
+    def always_fails(x):
+        raise Exception("Intentional failure")
+    
+    node = WorkflowNode("fail", always_fails, escalate_on_fail=True)
+    result = await node.execute(5)
+    
+    assert result["success"] is False
+    assert result["escalate"] is True
+    assert "Intentional failure" in result["error"]
+
+@pytest.mark.asyncio
+async def test_workflow_engine_research_chain():
+    """Test pre-built research workflow."""
+    engine = WorkflowEngine()
+    
+    # Mock dependencies
+    from unittest.mock import AsyncMock, MagicMock
+    
+    # This would need proper mocking of VectorSearch, LLMPooler, etc.
+    # For now, test that chain is created
+    chain = engine.create_research_chain()
+    
+    assert len(chain.nodes) == 4
+    assert chain.nodes[0].name == "rag_search"
+    assert chain.nodes[3].name == "summarize"
+
+@pytest.mark.asyncio
+async def test_data_export_requires_approval():
+    """Test data export chain triggers escalation."""
+    engine = WorkflowEngine()
+    chain = engine.create_data_export_chain()
+    
+    # Find approval node
+    approval_node = next(n for n in chain.nodes if n.name == "approval")
+    assert approval_node.escalate_on_fail is True
+
+# ... 45 more tests for edge cases, async nodes, max retries, etc.
+
+INTEGRATION WITH EXISTING FEATURES:
+# Tie to Multi-LLM Pooling
+from jarvis.classes.llm_pooler import LLMPooler
+
+pooler = LLMPooler()
+workflow_engine.guardrails = guardrails_mgr  # Share guardrails instance
+
+# Add workflow trigger to chat endpoint
+@app.route('/api/chat', methods=['POST'])
+@login_required
+async def chat():
+    data = request.get_json()
+    message = data.get('message', '')
+    
+    # Detect if message needs workflow
+    if "research" in message.lower():
+        result = await workflow_engine.run_chain("research", message)
+        return jsonify(result)
+    elif "generate code" in message.lower():
+        result = await workflow_engine.run_chain("code_generation", message)
+        return jsonify(result)
+    else:
+        # Normal chat
+        response = utils.ask_grok(message)
+        return jsonify({"response": response})
+
+DOCUMENTATION:
+# Workflow Orchestration
+
+## Pre-built Chains
+
+### Research Chain
+RAG → Multi-LLM → Fact Check → Summarize
+
+Usage:
+```python
+result = await workflow_engine.run_chain("research", "What is quantum computing?")
+
+Code Generation Chain
+Generate → Validate → Add Tests
+Usage:
+result = await workflow_engine.run_chain("code_generation", "Create a login form")
+
+Data Export Chain (HITL)
+Validate → Backup → User Approval → Encrypt → Export
+⚠️ Always requires human approval for safety.
+Custom Chains
+chain = WorkflowChain("custom")
+chain.add_node(WorkflowNode("step1", my_function, retry_on_fail=True))
+chain.add_node(WorkflowNode("step2", another_function, escalate_on_fail=True))
+
+result = await chain.execute(input_data)
+
+Escalation Handling
+When a node fails with escalate_on_fail=True:
+	1.	Workflow pauses
+	2.	Escalation appears in UI modal
+	3.	User approves or denies
+	4.	Workflow resumes or aborts
+SUCCESS CRITERIA:
+✅ 50+ tests pass (chaining, retry, escalation, pre-built workflows)
+✅ Research/CodeGen/Export chains functional
+✅ Escalation UI works (modal, approve/deny)
+✅ Integration with existing features (LLM pooling, guardrails)
+✅ Coverage: 80%+ for workflow.py, reasoning_manager.py
+✅ Performance: <500ms for 3-node chain
+
+OUTPUT: "Runtime/Orchestration enhanced—coverage at X%. Ready for review."
+Provide diffs, test logs, example workflow executions with escalations.

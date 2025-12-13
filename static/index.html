@@ -701,6 +701,89 @@
                     </div>
                 </div>
 
+                <!-- Workflow Orchestration Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4" id="workflow-settings">
+                    <h2 class="text-2xl font-bold text-purple-400 mb-4">🔗 Workflow Orchestration</h2>
+                    <p class="text-gray-400 text-sm mb-4">Configure multi-step AI workflows with retry logic and human-in-the-loop escalation.</p>
+                    
+                    <!-- Enable Chaining Toggle -->
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <label class="text-purple-300 font-bold">Enable Agent Chaining</label>
+                            <p class="text-gray-400 text-xs mt-1">Allow multi-step workflows: RAG → LLM → Verify → Output</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="workflow-enable-chaining" checked class="sr-only peer" aria-label="Enable chaining toggle" />
+                            <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid gap-4">
+                        <!-- Max Chain Length -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Max Chain Length (prevent loops)</label>
+                            <input type="number" id="workflow-max-chain" value="10" min="3" max="20" class="w-full bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Max chain length" />
+                        </div>
+
+                        <!-- Escalation Timeout -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Escalation Timeout (seconds)</label>
+                            <input type="number" id="workflow-escalation-timeout" value="300" min="60" max="600" class="w-full bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Escalation timeout" />
+                            <p class="text-gray-500 text-xs mt-1">Time to respond to escalation requests</p>
+                        </div>
+
+                        <!-- Retry Settings -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Max Retries per Node</label>
+                                <input type="number" id="workflow-max-retries" value="3" min="1" max="10" class="w-full bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Max retries" />
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-1">Backoff Factor</label>
+                                <input type="number" id="workflow-backoff-factor" value="2.0" min="1.0" max="5.0" step="0.5" class="w-full bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Backoff factor" />
+                            </div>
+                        </div>
+
+                        <!-- Pre-built Workflows -->
+                        <div class="bg-purple-900/20 border border-purple-400/30 rounded-lg p-4">
+                            <h3 class="text-lg font-semibold text-purple-300 mb-3">Pre-built Workflows</h3>
+                            <ul class="text-sm text-gray-300 space-y-2">
+                                <li class="flex items-center"><span class="text-green-400 mr-2">📚</span> <strong>Research:</strong> RAG Search → Generate → Fact Check → Summarize</li>
+                                <li class="flex items-center"><span class="text-blue-400 mr-2">💻</span> <strong>Code Gen:</strong> Generate → Validate → Add Tests</li>
+                                <li class="flex items-center"><span class="text-red-400 mr-2">📤</span> <strong>Data Export:</strong> Validate → Backup → Approve → Encrypt → Export</li>
+                            </ul>
+                        </div>
+
+                        <!-- Test Workflow -->
+                        <div class="mt-4">
+                            <label class="block text-gray-400 text-sm mb-1">Test Workflow</label>
+                            <div class="flex gap-2">
+                                <select id="workflow-test-chain" class="flex-1 bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Select workflow">
+                                    <option value="research">Research</option>
+                                    <option value="code_generation">Code Generation</option>
+                                    <option value="data_export">Data Export</option>
+                                </select>
+                                <input type="text" id="workflow-test-input" placeholder="Test query or spec..." class="flex-1 bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-400" aria-label="Test input" />
+                                <button onclick="testWorkflow()" class="bg-purple-500 hover:bg-purple-600 px-4 py-2 rounded-lg font-medium">Test</button>
+                            </div>
+                            <div id="workflow-test-result" class="mt-2 text-sm text-gray-400 hidden"></div>
+                        </div>
+
+                        <!-- Pending Escalations -->
+                        <div class="bg-gray-800/50 border border-gray-600/30 rounded-lg p-4 mt-4" id="workflow-escalations">
+                            <h3 class="text-lg font-semibold text-gray-300 mb-2">Pending Escalations</h3>
+                            <div id="escalations-list" class="text-gray-400 text-sm">No pending escalations</div>
+                            <button onclick="checkEscalations()" class="mt-2 bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded text-sm">Refresh</button>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="saveWorkflowConfig()" class="flex-1 bg-purple-500 hover:bg-purple-600 px-4 py-3 rounded-lg font-medium">Save Workflow Settings</button>
+                            <button onclick="loadWorkflowConfig()" class="bg-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg font-medium">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- UI & Accessibility Section -->
                 <div class="aetherius-card rounded-lg p-6 mb-4">
                     <h2 class="text-2xl font-bold text-amber-400 mb-4">🎨 UI & Accessibility</h2>
@@ -2879,6 +2962,7 @@
     <script src="/static/js/message-actions.js"></script>
     <script src="/static/js/rich-content.js"></script>
     <script src="/static/js/responsive.js"></script>
+    <script src="/static/js/workflow.js"></script>
     
     <!-- Book Pop-up Modal (MUST be direct child of body) -->
     <div id="book-popup" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:99999; justify-content:center; align-items:center; padding:20px;">
