@@ -3,7 +3,15 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.2 Full Audit - December 2025)
+## Recent Changes (v2.3 UI Redesign - December 2025)
+- **VT320 Terminal UI Redesign Complete** - Full modular CSS/JS architecture for retro terminal aesthetic
+  - 6 CSS files: terminal-theme.css, sidebar.css, messages.css, command-bar.css, toast.css, responsive.css
+  - 6 JS files: sidebar.js, keyboard-commands.js, toast.js, message-actions.js, rich-content.js, responsive.js
+- **Responsive Sidebar Navigation** - Desktop: 80px collapsed / 240px expanded vertical sidebar; Mobile: horizontal top tabs
+- **Keyboard Shortcuts** - Ctrl+B toggle sidebar, Ctrl+1-9 section navigation, Ctrl+K command palette
+- **SidebarController Integration** - Seamless integration with existing switchTab() function
+
+## Previous Changes (v2.2 Full Audit - December 2025)
 - **3067 Tests Collected** - Test suite expanded with comprehensive test files for all zero-coverage modules
 - **Flask Blueprint Integration Complete** - 5 blueprints (auth, chat, tasks, projects, settings) fully integrated with proper dependency injection
 - **Security Audit Clean** - Bandit: 76 Low, 4 Medium, 0 High; pip-audit: 0 vulnerabilities
