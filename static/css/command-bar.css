@@ -1,0 +1,329 @@
+/**
+ * Command Bar / Input Styles
+ */
+
+.command-bar-container {
+  position: fixed;
+  bottom: 0;
+  left: 80px;
+  right: 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-default);
+  padding: var(--space-md) var(--space-lg);
+  z-index: var(--z-command-bar);
+  transition: left var(--transition-normal);
+}
+
+.sidebar.expanded ~ .main-content .command-bar-container,
+body.sidebar-expanded .command-bar-container {
+  left: 240px;
+}
+
+@media (max-width: 768px) {
+  .command-bar-container {
+    left: 0;
+    padding: var(--space-sm) var(--space-md);
+  }
+}
+
+.command-bar {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Command Input Wrapper */
+.command-input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-sm);
+  transition: all var(--transition-fast);
+}
+
+.command-input-wrapper:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+}
+
+/* Command Prompt */
+.command-prompt {
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  padding: var(--space-sm);
+  user-select: none;
+}
+
+/* Command Input */
+.command-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  padding: var(--space-sm);
+  resize: none;
+  min-height: 24px;
+  max-height: 150px;
+  line-height: 1.5;
+}
+
+.command-input:focus {
+  outline: none;
+}
+
+.command-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Command Actions */
+.command-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.command-action-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-md);
+}
+
+.command-action-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.command-action-btn.primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--bg-primary);
+}
+
+.command-action-btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.command-action-btn.recording {
+  background: #ff4444;
+  border-color: #ff4444;
+  color: white;
+  animation: recordPulse 1s infinite;
+}
+
+@keyframes recordPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 68, 68, 0); }
+}
+
+/* File Attachments Preview */
+.attachments-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+}
+
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.attachment-item .remove-btn {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+  border-radius: 50%;
+}
+
+.attachment-item .remove-btn:hover {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+}
+
+/* Command Hints */
+.command-hints {
+  display: flex;
+  gap: var(--space-md);
+  font-size: var(--font-size-xs);
+  color: var(--text-dim);
+  padding-top: var(--space-xs);
+}
+
+.command-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.command-hint kbd {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-size: var(--font-size-xs);
+  font-family: var(--font-mono);
+}
+
+/* Voice status */
+.voice-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.voice-status.active {
+  color: #ff4444;
+}
+
+.voice-status .waveform {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+}
+
+.voice-status .waveform-bar {
+  width: 3px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+  animation: waveform 0.5s ease-in-out infinite alternate;
+}
+
+.voice-status .waveform-bar:nth-child(1) { animation-delay: 0s; height: 8px; }
+.voice-status .waveform-bar:nth-child(2) { animation-delay: 0.1s; height: 16px; }
+.voice-status .waveform-bar:nth-child(3) { animation-delay: 0.2s; height: 12px; }
+.voice-status .waveform-bar:nth-child(4) { animation-delay: 0.3s; height: 20px; }
+.voice-status .waveform-bar:nth-child(5) { animation-delay: 0.4s; height: 10px; }
+
+@keyframes waveform {
+  from { height: 4px; }
+  to { height: 20px; }
+}
+
+/* Command palette overlay */
+.command-palette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 6, 5, 0.9);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 20vh;
+  z-index: var(--z-modal);
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-fast);
+}
+
+.command-palette.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.command-palette-inner {
+  width: 100%;
+  max-width: 600px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.command-palette-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  padding: var(--space-lg);
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.command-palette-input:focus {
+  outline: none;
+}
+
+.command-palette-results {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.command-palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.command-palette-item:hover,
+.command-palette-item.selected {
+  background: var(--bg-hover);
+}
+
+.command-palette-item .icon {
+  width: 24px;
+  text-align: center;
+  color: var(--accent-primary);
+}
+
+.command-palette-item .label {
+  flex: 1;
+  color: var(--text-primary);
+}
+
+.command-palette-item .shortcut {
+  font-size: var(--font-size-xs);
+  color: var(--text-dim);
+}
+
+.command-palette-item .shortcut kbd {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: 2px;
+  padding: 2px 6px;
+}

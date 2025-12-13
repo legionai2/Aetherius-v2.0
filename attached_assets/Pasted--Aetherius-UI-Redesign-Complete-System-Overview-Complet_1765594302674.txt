@@ -1,0 +1,1028 @@
+# Aetherius UI Redesign - Complete System
+
+## Overview
+
+Complete redesign implementing terminal aesthetic with vertical sidebar, context-aware actions, keyboard navigation, and responsive design.
+
+**Implementation Time Estimate**: 2-3 weeks
+**Files to Create/Modify**: 15 files
+
+-----
+
+## File Structure
+
+```
+/static/
+├── css/
+│   ├── terminal-theme.css         (NEW)
+│   ├── sidebar.css                (NEW)
+│   ├── messages.css               (NEW)
+│   ├── command-bar.css            (NEW)
+│   ├── toast.css                  (NEW)
+│   └── responsive.css             (NEW)
+├── js/
+│   ├── sidebar.js                 (NEW)
+│   ├── keyboard-commands.js       (NEW)
+│   ├── toast.js                   (NEW)
+│   ├── message-actions.js         (NEW)
+│   ├── rich-content.js            (NEW)
+│   └── responsive.js              (NEW)
+└── fonts/
+    └── IBMPlexMono/               (NEW)
+
+/templates/
+├── base.html                      (MODIFY)
+├── components/
+│   ├── sidebar.html               (NEW)
+│   ├── command-bar.html           (NEW)
+│   ├── message-card.html          (NEW)
+│   └── toast.html                 (NEW)
+```
+
+-----
+
+## Component 1: Terminal Theme CSS
+
+**File**: `static/css/terminal-theme.css`
+
+```css
+/**
+ * Aetherius Terminal Theme
+ * VT320-inspired dark terminal aesthetic
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Color Palette - Terminal Amber/Orange */
+  --bg-primary: #0a0605;
+  --bg-secondary: #1a0f0a;
+  --bg-tertiary: #2a1810;
+  --bg-hover: #3a2820;
+  
+  --accent-primary: #ff8c00;
+  --accent-hover: #ffa040;
+  --accent-dim: #cc7000;
+  
+  --text-primary: #ffa040;
+  --text-secondary: #cc8844;
+  --text-dim: #996633;
+  --text-muted: #664422;
+  
+  --border-default: rgba(255, 140, 0, 0.3);
+  --border-active: rgba(255, 140, 0, 0.6);
+  --border-hover: rgba(255, 140, 0, 0.5);
+  
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  
+  /* Typography */
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+  
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(255, 140, 0, 0.1);
+  --shadow-md: 0 4px 16px rgba(255, 140, 0, 0.15);
+  --shadow-lg: 0 8px 32px rgba(255, 140, 0, 0.2);
+  
+  /* Z-index layers */
+  --z-base: 1;
+  --z-sidebar: 100;
+  --z-command-bar: 200;
+  --z-toast: 300;
+  --z-modal: 400;
+}
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-dim);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--accent-primary);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+h1 { font-size: var(--font-size-xl); margin-bottom: var(--space-lg); }
+h2 { font-size: var(--font-size-lg); margin-bottom: var(--space-md); }
+h3 { font-size: var(--font-size-md); margin-bottom: var(--space-sm); }
+
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* Links with Terminal Style */
+a.terminal-link::before {
+  content: '[';
+  color: var(--text-dim);
+}
+
+a.terminal-link::after {
+  content: ']';
+  color: var(--text-dim);
+}
+
+/* Code Blocks */
+code {
+  font-family: var(--font-mono);
+  background: var(--bg-tertiary);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 2px;
+  border: 1px solid var(--border-default);
+  font-size: var(--font-size-sm);
+}
+
+pre {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-md);
+  overflow-x: auto;
+  margin: var(--space-md) 0;
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* Buttons */
+button, .btn {
+  font-family: var(--font-mono);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-sm);
+  border-radius: 2px;
+}
+
+button:hover, .btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--accent-hover);
+}
+
+button:active, .btn:active {
+  transform: translateY(1px);
+}
+
+button.primary, .btn-primary {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  border-color: var(--accent-primary);
+}
+
+button.primary:hover, .btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.danger, .btn-danger {
+  border-color: #ff4444;
+  color: #ff4444;
+}
+
+button.danger:hover, .btn-danger:hover {
+  background: rgba(255, 68, 68, 0.1);
+  border-color: #ff6666;
+  color: #ff6666;
+}
+
+/* Terminal Brackets for Buttons */
+button.terminal::before,
+.btn-terminal::before {
+  content: '[';
+  margin-right: var(--space-xs);
+  color: var(--text-dim);
+}
+
+button.terminal::after,
+.btn-terminal::after {
+  content: ']';
+  margin-left: var(--space-xs);
+  color: var(--text-dim);
+}
+
+/* Input Fields */
+input, textarea, select {
+  font-family: var(--font-mono);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-md);
+  border-radius: 2px;
+  transition: all var(--transition-fast);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* Cards */
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+  transition: all var(--transition-normal);
+}
+
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Utility Classes */
+.text-accent { color: var(--accent-primary); }
+.text-dim { color: var(--text-dim); }
+.text-muted { color: var(--text-muted); }
+
+.bg-secondary { background: var(--bg-secondary); }
+.bg-tertiary { background: var(--bg-tertiary); }
+
+.border-accent { border-color: var(--accent-primary); }
+
+.monospace { font-family: var(--font-mono); }
+
+.terminal-glow {
+  text-shadow: 0 0 10px rgba(255, 140, 0, 0.5);
+}
+
+/* Loading Indicator */
+.loading {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--border-default);
+  border-radius: 50%;
+  border-top-color: var(--accent-primary);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Fade In Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn var(--transition-normal) ease;
+}
+
+/* Status Indicator */
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: var(--space-sm);
+}
+
+.status-online {
+  background: #00ff00;
+  box-shadow: 0 0 8px #00ff00;
+}
+
+.status-offline {
+  background: #ff4444;
+  box-shadow: 0 0 8px #ff4444;
+}
+
+.status-away {
+  background: #ffaa00;
+  box-shadow: 0 0 8px #ffaa00;
+}
+
+/* Hidden on Mobile/Desktop Classes */
+@media (max-width: 768px) {
+  .desktop-only { display: none !important; }
+}
+
+@media (min-width: 769px) {
+  .mobile-only { display: none !important; }
+}
+```
+
+-----
+
+## Component 2: Vertical Sidebar
+
+**File**: `static/css/sidebar.css`
+
+```css
+/**
+ * Vertical Sidebar Navigation
+ * Desktop: Vertical icon sidebar
+ * Mobile: Horizontal top tabs
+ */
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-md) 0;
+  z-index: var(--z-sidebar);
+  transition: width var(--transition-normal);
+}
+
+.sidebar.expanded {
+  width: 240px;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  text-align: center;
+  width: 100%;
+}
+
+.sidebar-logo {
+  font-size: var(--font-size-xl);
+  color: var(--accent-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.sidebar-title {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar.expanded .sidebar-title {
+  opacity: 1;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: var(--space-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.sidebar-item:hover {
+  background: var(--bg-hover);
+  color: var(--accent-hover);
+}
+
+.sidebar-item.active {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+  border-left: 3px solid var(--accent-primary);
+}
+
+.sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-primary);
+}
+
+/* Sidebar Icons */
+.sidebar-icon {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  margin-right: var(--space-md);
+}
+
+.sidebar-label {
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar.expanded .sidebar-label {
+  opacity: 1;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  width: 100%;
+  padding: var(--space-md);
+  border-top: 1px solid var(--border-default);
+  text-align: center;
+}
+
+.sidebar-toggle {
+  width: 100%;
+  padding: var(--space-sm);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sidebar-toggle:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* Tooltip for Collapsed State */
+.sidebar-item[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+  z-index: 1000;
+}
+
+.sidebar-item:hover::after {
+  opacity: 1;
+}
+
+.sidebar.expanded .sidebar-item::after {
+  display: none;
+}
+
+/* Mobile: Top Tabs */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--border-default);
+  }
+  
+  .sidebar-header,
+  .sidebar-footer,
+  .sidebar-toggle {
+    display: none;
+  }
+  
+  .sidebar-item {
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-sm);
+    flex: 1;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  
+  .sidebar-item.active {
+    border-left: none;
+    border-bottom-color: var(--accent-primary);
+  }
+  
+  .sidebar-item.active::before {
+    display: none;
+  }
+  
+  .sidebar-icon {
+    margin-right: 0;
+    margin-bottom: var(--space-xs);
+  }
+  
+  .sidebar-label {
+    opacity: 1;
+    font-size: var(--font-size-xs);
+  }
+  
+  .sidebar-item::after {
+    display: none;
+  }
+}
+```
+
+**File**: `templates/components/sidebar.html`
+
+```html
+<!-- Sidebar Component -->
+<nav class="sidebar desktop-only" id="sidebar">
+  <!-- Header -->
+  <div class="sidebar-header">
+    <div class="sidebar-logo">⚡</div>
+    <div class="sidebar-title">AETHERIUS</div>
+  </div>
+  
+  <!-- Navigation -->
+  <div class="sidebar-nav">
+    <a href="#chat" class="sidebar-item active" data-section="chat" data-tooltip="Chat">
+      <span class="sidebar-icon">💬</span>
+      <span class="sidebar-label">Chat</span>
+    </a>
+    
+    <a href="#tasks" class="sidebar-item" data-section="tasks" data-tooltip="Tasks">
+      <span class="sidebar-icon">✓</span>
+      <span class="sidebar-label">Tasks</span>
+    </a>
+    
+    <a href="#notes" class="sidebar-item" data-section="notes" data-tooltip="Notes">
+      <span class="sidebar-icon">📝</span>
+      <span class="sidebar-label">Notes</span>
+    </a>
+    
+    <a href="#projects" class="sidebar-item" data-section="projects" data-tooltip="Projects">
+      <span class="sidebar-icon">📁</span>
+      <span class="sidebar-label">Projects</span>
+    </a>
+    
+    <a href="#shell" class="sidebar-item" data-section="shell" data-tooltip="Shell">
+      <span class="sidebar-icon">⌘</span>
+      <span class="sidebar-label">Shell</span>
+    </a>
+    
+    <a href="#settings" class="sidebar-item" data-section="settings" data-tooltip="Settings">
+      <span class="sidebar-icon">⚙️</span>
+      <span class="sidebar-label">Settings</span>
+    </a>
+  </div>
+  
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    <button class="sidebar-toggle" id="sidebar-toggle">
+      <span class="toggle-icon">⇄</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Top Tabs -->
+<nav class="sidebar mobile-only" id="mobile-tabs">
+  <a href="#chat" class="sidebar-item active" data-section="chat">
+    <span class="sidebar-icon">💬</span>
+    <span class="sidebar-label">Chat</span>
+  </a>
+  
+  <a href="#tasks" class="sidebar-item" data-section="tasks">
+    <span class="sidebar-icon">✓</span>
+    <span class="sidebar-label">Tasks</span>
+  </a>
+  
+  <a href="#notes" class="sidebar-item" data-section="notes">
+    <span class="sidebar-icon">📝</span>
+    <span class="sidebar-label">Notes</span>
+  </a>
+  
+  <a href="#projects" class="sidebar-item" data-section="projects">
+    <span class="sidebar-icon">📁</span>
+    <span class="sidebar-label">Projects</span>
+  </a>
+  
+  <a href="#settings" class="sidebar-item" data-section="settings">
+    <span class="sidebar-icon">⚙️</span>
+    <span class="sidebar-label">Settings</span>
+  </a>
+</nav>
+```
+
+**File**: `static/js/sidebar.js`
+
+```javascript
+/**
+ * Sidebar Navigation Controller
+ */
+
+class SidebarController {
+  constructor() {
+    this.sidebar = document.getElementById('sidebar');
+    this.toggle = document.getElementById('sidebar-toggle');
+    this.items = document.querySelectorAll('.sidebar-item');
+    this.currentSection = 'chat';
+    
+    this.init();
+  }
+  
+  init() {
+    // Toggle sidebar expansion
+    if (this.toggle) {
+      this.toggle.addEventListener('click', () => this.toggleExpanded());
+    }
+    
+    // Navigation click handlers
+    this.items.forEach(item => {
+      item.addEventListener('click', (e) => this.handleNavigation(e, item));
+    });
+    
+    // Load saved expansion state
+    const expanded = localStorage.getItem('sidebar-expanded') === 'true';
+    if (expanded && this.sidebar) {
+      this.sidebar.classList.add('expanded');
+    }
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+  }
+  
+  toggleExpanded() {
+    if (!this.sidebar) return;
+    
+    this.sidebar.classList.toggle('expanded');
+    const isExpanded = this.sidebar.classList.contains('expanded');
+    localStorage.setItem('sidebar-expanded', isExpanded);
+  }
+  
+  handleNavigation(e, item) {
+    e.preventDefault();
+    
+    const section = item.dataset.section;
+    if (section === this.currentSection) return;
+    
+    // Update active state
+    this.items.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    
+    // Show section
+    this.showSection(section);
+    this.currentSection = section;
+    
+    // Update URL hash
+    window.location.hash = section;
+  }
+  
+  showSection(section) {
+    // Hide all sections
+    document.querySelectorAll('[data-section-content]').forEach(el => {
+      el.style.display = 'none';
+    });
+    
+    // Show target section
+    const target = document.querySelector(`[data-section-content="${section}"]`);
+    if (target) {
+      target.style.display = 'block';
+      target.classList.add('fade-in');
+    }
+  }
+  
+  handleKeyboard(e) {
+    // Only on desktop
+    if (window.innerWidth <= 768) return;
+    
+    // Ctrl/Cmd + Number for quick navigation
+    if ((e.ctrlKey || e.metaKey) && e.key >= '1' && e.key <= '6') {
+      e.preventDefault();
+      const index = parseInt(e.key) - 1;
+      const item = this.items[index];
+      if (item) {
+        item.click();
+      }
+    }
+    
+    // Ctrl/Cmd + B to toggle sidebar
+    if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+      e.preventDefault();
+      this.toggleExpanded();
+    }
+  }
+}
+
+// Initialize on DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+  window.sidebarController = new SidebarController();
+});
+```
+
+-----
+
+## Component 3: Message Cards with Context-Aware Actions
+
+**File**: `static/css/messages.css`
+
+```css
+/**
+ * Message Cards with Context-Aware Actions
+ */
+
+.messages-container {
+  padding: var(--space-lg);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.message-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+  transition: all var(--transition-normal);
+  animation: fadeIn var(--transition-normal) ease;
+}
+
+.message-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Message Header */
+.message-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.message-author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.message-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+}
+
+.message-name {
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.message-role {
+  font-size: var(--font-size-sm);
+  color: var(--text-dim);
+  margin-left: var(--space-sm);
+}
+
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-dim);
+}
+
+.message-time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.message-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Message Content */
+.message-content {
+  color: var(--text-primary);
+  line-height: 1.7;
+  margin-bottom: var(--space-md);
+}
+
+.message-content p {
+  margin-bottom: var(--space-md);
+}
+
+.message-content p:last-child {
+  margin-bottom: 0;
+}
+
+.message-content ul,
+.message-content ol {
+  margin-left: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+.message-content li {
+  margin-bottom: var(--space-sm);
+}
+
+.message-content a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.message-content a:hover {
+  color: var(--accent-hover);
+}
+
+/* Code Blocks in Messages */
+.message-content pre {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: var(--space-md);
+  overflow-x: auto;
+  margin: var(--space-md) 0;
+  position: relative;
+}
+
+.message-content pre code {
+  background: none;
+  padding: 0;
+  border: none;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm);
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-default);
+  margin: calc(var(--space-md) * -1);
+  margin-bottom: var(--space-md);
+}
+
+.code-language {
+  font-size: var(--font-size-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.code-copy {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--font-size-xs);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.code-copy:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* Message Actions */
+.message-actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-default);
+}
+
+.action-btn {
+  padding: var(--space-sm) var(--space-md);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.action-btn::before {
+  content: '[';
+  color: var(--text-dim);
+}
+
+.action-btn::after {
+  content: ']';
+  color: var(--text-dim);
+}
+
+.action-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.action-btn .icon {
+  font-size: var(--font-size-md);
+}
+
+/* Action Button Variants */
+.action-btn.save {
+  border-color: #4caf50;
+  color: #4caf50;
+}
+
+.action-btn.save:hover {
+```
