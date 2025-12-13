@@ -3,10 +3,24 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 UI Redesign - December 2025)
+## Recent Changes (v2.3 Workflow Orchestration - December 2025)
+- **Workflow Orchestration with Chaining** - Multi-step AI workflows with retry logic and human-in-the-loop escalation
+  - NodeStatus enum: PENDING, RUNNING, SUCCESS, FAILED, ESCALATED
+  - ChainNode class: Retry logic with exponential backoff, escalation support
+  - WorkflowChain class: Node chaining with history tracking, escalation callbacks
+  - OrchestrationEngine: Pre-built chains and escalation queue management
+- **Pre-built Workflow Chains**:
+  - Research: RAG Search → Generate → Fact Check → Summarize
+  - Code Generation: Generate → Validate → Add Tests
+  - Data Export: Validate → Backup → Approve (HITL) → Encrypt → Export
+- **Backend API Routes** (/api/settings/workflow/*): config, chains, run, escalations, approve/deny
+- **Frontend Settings UI**: Orchestration settings panel with escalation modal
+- **52 Tests**: Comprehensive test coverage for workflow orchestration
+
+## Previous Changes (v2.3 UI Redesign - December 2025)
 - **VT320 Terminal UI Redesign Complete** - Full modular CSS/JS architecture for retro terminal aesthetic
   - 6 CSS files: terminal-theme.css, sidebar.css, messages.css, command-bar.css, toast.css, responsive.css
-  - 6 JS files: sidebar.js, keyboard-commands.js, toast.js, message-actions.js, rich-content.js, responsive.js
+  - 6 JS files: sidebar.js, keyboard-commands.js, toast.js, message-actions.js, rich-content.js, responsive.js, workflow.js
 - **Responsive Sidebar Navigation** - Desktop: 80px collapsed / 240px expanded vertical sidebar; Mobile: horizontal top tabs
 - **Keyboard Shortcuts** - Ctrl+B toggle sidebar, Ctrl+1-9 section navigation, Ctrl+K command palette
 - **SidebarController Integration** - Seamless integration with existing switchTab() function
