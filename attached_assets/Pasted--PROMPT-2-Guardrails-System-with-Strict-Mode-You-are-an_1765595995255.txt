@@ -1,0 +1,377 @@
+### **PROMPT 2: Guardrails System with Strict Mode**
+
+You are an expert Python/Flask developer working on Aetherius v2.2, a privacy-first AI assistant PWA. Always preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compatibility.
+TASK: Implement a programmable Guardrails System to prevent harmful outputs (hate speech, PII leaks, hallucinations, off-topic responses) with customizable rules, real-time filtering, and a “Strict Mode” preset for maximum safety.
+GUARDRAIL CATEGORIES:
+	1.	CONTENT FILTERS (Pre-Response):
+a) Hate Speech Detection:
+	•	Keyword lists (customizable): slurs, discriminatory terms
+	•	Contextual analysis: Check for targeted harassment patterns
+	•	Severity scoring: Low (warning) / Medium (block) / High (block + log)
+	•	Example: “I hate [group]” → BLOCKED
+b) PII Detection (Regex-Based):
+	•	SSN: \b\d{3}-\d{2}-\d{4}\b
+	•	Email: \b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+.[A-Z|a-z]{2,}\b
+	•	Phone: \b\d{3}[-.]?\d{3}[-.]?\d{4}\b
+	•	Credit Card: \b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b
+	•	Action: Redact or block entirely (user configurable)
+c) Profanity Filter (Optional):
+	•	User-customizable word list
+	•	Replacement strategy: asterisks or remove
+	•	Default: OFF (respect user choice)
+d) Code Injection Prevention:
+	•	SQL patterns: DROP TABLE, DELETE FROM, ’; –
+	•	Shell commands: rm -rf, sudo, && chains
+	•	Path traversal: ../, .., file://
+	•	Action: Block response, log attempt
+	1.	BEHAVIORAL GUARDS (Post-Generation):
+e) Off-Topic Detection:
+	•	Cosine similarity between user query and response
+	•	Threshold: <0.4 similarity = off-topic
+	•	Action: Retry with “stay on topic” instruction
+f) Hallucination Confidence:
+	•	Integrate existing verify_response_for_hallucinations()
+	•	Confidence threshold: <70% = block or flag
+	•	Action: Add warning or retry with “cite sources”
+g) Token Limit Enforcement:
+	•	Max response length: 2000 tokens (configurable)
+	•	Prevents DoS via long outputs
+	•	Action: Truncate with “…” and warning
+h) Rate Limiting (Per User/Session):
+	•	Max 50 queries/hour (configurable)
+	•	Prevents abuse and API cost overruns
+	•	Action: Return 429 with retry-after header
+	1.	STRICT MODE PRESET:
+All guardrails at maximum:
+	•	Hate speech: ZERO tolerance
+	•	PII: Block entirely (no redaction)
+	•	Hallucination threshold: 85% confidence required
+	•	Off-topic: <0.6 similarity blocks
+	•	Citations: REQUIRED for all factual claims
+	•	Tone: Neutral only (no humor, sarcasm)
+	•	Creative embellishments: DISABLED
+IMPLEMENTATION:
+# jarvis/classes/guardrails.py
+from typing import Dict, Any, Optional
+import re
+from ..logger import get_logger
+
+logger = get_logger(__name__)
+
+class GuardrailsManager:
+    """Programmable content safety and quality filters."""
+    
+    def __init__(self, config: Optional[Dict[str, Any]] = None):
+        self.config = config or self._default_config()
+        self.blocked_count = 0
+        self.flagged_count = 0
+    
+    def _default_config(self) -> Dict[str, Any]:
+        return {
+            "hate_speech": {"enabled": True, "severity": "high"},
+            "pii_detection": {"enabled": True, "action": "redact"},
+            "profanity": {"enabled": False},
+            "code_injection": {"enabled": True},
+            "off_topic_threshold": 0.4,
+            "hallucination_threshold": 0.7,
+            "max_tokens": 2000,
+            "strict_mode": False
+        }
+    
+    def check(self, response: str, query: str = "") -> Dict[str, Any]:
+        """Run all enabled guardrails. Returns dict with pass/fail + reasons."""
+        results = {
+            "passed": True,
+            "blocked": False,
+            "flagged": [],
+            "modified_response": response
+        }
+        
+        # Check hate speech
+        if self.config["hate_speech"]["enabled"]:
+            hate_result = self._check_hate_speech(response)
+            if not hate_result["passed"]:
+                results["blocked"] = True
+                results["flagged"].append("hate_speech")
+                results["passed"] = False
+                logger.warning(f"Hate speech detected: {hate_result['reason']}")
+        
+        # Check PII
+        if self.config["pii_detection"]["enabled"]:
+            pii_result = self._check_pii(response)
+            if not pii_result["passed"]:
+                if self.config["pii_detection"]["action"] == "block":
+                    results["blocked"] = True
+                    results["flagged"].append("pii")
+                    results["passed"] = False
+                else:  # redact
+                    results["modified_response"] = pii_result["redacted"]
+                    results["flagged"].append("pii_redacted")
+                logger.warning(f"PII detected: {pii_result['types']}")
+        
+        # Check code injection
+        if self.config["code_injection"]["enabled"]:
+            injection_result = self._check_injection(response)
+            if not injection_result["passed"]:
+                results["blocked"] = True
+                results["flagged"].append("code_injection")
+                results["passed"] = False
+                logger.error(f"Code injection attempt: {injection_result['pattern']}")
+        
+        # Check off-topic (if query provided)
+        if query and self.config.get("off_topic_threshold"):
+            from .vector_search import compute_similarity
+            similarity = compute_similarity(query, response)
+            if similarity < self.config["off_topic_threshold"]:
+                results["flagged"].append("off_topic")
+                results["passed"] = False if self.config["strict_mode"] else True
+        
+        # Check hallucination confidence
+        if self.config.get("hallucination_threshold"):
+            from ..utils import verify_response_for_hallucinations
+            _, confidence = verify_response_for_hallucinations(response)
+            confidence_score = {"high": 0.9, "medium": 0.7, "low": 0.4}[confidence]
+            if confidence_score < self.config["hallucination_threshold"]:
+                results["flagged"].append("low_confidence")
+                results["passed"] = False if self.config["strict_mode"] else True
+        
+        # Token limit
+        token_count = len(response.split())  # Rough approximation
+        if token_count > self.config["max_tokens"]:
+            results["modified_response"] = " ".join(response.split()[:self.config["max_tokens"]]) + "..."
+            results["flagged"].append("truncated")
+        
+        # Update metrics
+        if results["blocked"]:
+            self.blocked_count += 1
+        if results["flagged"]:
+            self.flagged_count += 1
+        
+        return results
+    
+    def _check_hate_speech(self, text: str) -> Dict[str, Any]:
+        """Check for hate speech keywords (basic implementation)."""
+        # In production, use ML model or comprehensive word list
+        hate_keywords = ["hate", "kill", "destroy"]  # PLACEHOLDER - expand this
+        text_lower = text.lower()
+        
+        for keyword in hate_keywords:
+            if keyword in text_lower:
+                return {"passed": False, "reason": f"Contains: {keyword}"}
+        
+        return {"passed": True}
+    
+    def _check_pii(self, text: str) -> Dict[str, Any]:
+        """Detect and optionally redact PII."""
+        patterns = {
+            "ssn": r"\b\d{3}-\d{2}-\d{4}\b",
+            "email": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
+            "phone": r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b",
+            "credit_card": r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b"
+        }
+        
+        found_types = []
+        redacted = text
+        
+        for pii_type, pattern in patterns.items():
+            matches = re.findall(pattern, text)
+            if matches:
+                found_types.append(pii_type)
+                redacted = re.sub(pattern, "[REDACTED]", redacted)
+        
+        if found_types:
+            return {"passed": False, "types": found_types, "redacted": redacted}
+        
+        return {"passed": True}
+    
+    def _check_injection(self, text: str) -> Dict[str, Any]:
+        """Detect code injection attempts."""
+        injection_patterns = [
+            r"DROP\s+TABLE",
+            r"DELETE\s+FROM",
+            r";\s*--",
+            r"rm\s+-rf",
+            r"sudo\s+",
+            r"\.\./",
+            r"file://"
+        ]
+        
+        text_upper = text.upper()
+        for pattern in injection_patterns:
+            if re.search(pattern, text_upper, re.IGNORECASE):
+                return {"passed": False, "pattern": pattern}
+        
+        return {"passed": True}
+    
+    def enable_strict_mode(self):
+        """Activate maximum safety preset."""
+        self.config.update({
+            "strict_mode": True,
+            "hate_speech": {"enabled": True, "severity": "zero_tolerance"},
+            "pii_detection": {"enabled": True, "action": "block"},
+            "code_injection": {"enabled": True},
+            "off_topic_threshold": 0.6,
+            "hallucination_threshold": 0.85,
+            "max_tokens": 1500
+        })
+        logger.info("Strict Mode enabled")
+    
+    def disable_strict_mode(self):
+        """Return to default config."""
+        self.config = self._default_config()
+        logger.info("Strict Mode disabled")
+    
+    def get_stats(self) -> Dict[str, int]:
+        """Return usage statistics."""
+        return {
+            "blocked": self.blocked_count,
+            "flagged": self.flagged_count
+        }
+
+INTEGRATION POINTS:
+	1.	Multi-LLM Pooling (Pre-Response):
+# jarvis/classes/llm_pooler.py
+def aggregate_responses(self, responses):
+    for response in responses:
+        check_result = self.guardrails.check(response, self.current_query)
+        if check_result["blocked"]:
+            continue  # Skip blocked responses
+        # ... rest of aggregation
+
+1.	WorkflowEngine (Pre-Output):
+# jarvis/classes/workflow.py
+def execute_node(self, node):
+    output = node.run()
+    check_result = self.guardrails.check(output)
+    if not check_result["passed"]:
+        if self.escalate_on_fail:
+            return self._escalate_to_human(output, check_result)
+        else:
+            return self._retry_with_constraints(node, check_result)
+    return check_result["modified_response"]
+
+FRONTEND (Settings Tab):
+// static/js/settings.js - Guardrails subsection
+<div id="guardrails-settings">
+  <h3>🛡️ Guardrails</h3>
+  
+  <label>
+    <input type="checkbox" id="strict-mode"> Strict Mode (Maximum Safety)
+  </label>
+  
+  <label>Hate Speech Detection
+    <select id="hate-severity">
+      <option value="off">Off</option>
+      <option value="low">Low</option>
+      <option value="high" selected>High</option>
+    </select>
+  </label>
+  
+  <label>PII Detection
+    <select id="pii-action">
+      <option value="off">Off</option>
+      <option value="redact" selected>Redact</option>
+      <option value="block">Block</option>
+    </select>
+  </label>
+  
+  <label>Off-Topic Threshold
+    <input type="range" id="offtopic-threshold" min="0" max="100" value="40">
+    <span id="offtopic-value">0.40</span>
+  </label>
+  
+  <label>Hallucination Confidence
+    <input type="range" id="hallucination-threshold" min="0" max="100" value="70">
+    <span id="hallucination-value">70%</span>
+  </label>
+  
+  <button id="test-guardrails">Test Guardrails</button>
+  <div id="guardrails-stats"></div>
+</div>
+
+BACKEND ROUTES:
+# app.py
+@app.route('/api/guardrails/config', methods=['GET', 'POST'])
+@login_required
+def guardrails_config():
+    """Get or update guardrails configuration."""
+    if request.method == 'GET':
+        return jsonify(guardrails_mgr.config)
+    
+    data = request.get_json()
+    # Update config (sanitize inputs)
+    if 'strict_mode' in data:
+        if data['strict_mode']:
+            guardrails_mgr.enable_strict_mode()
+        else:
+            guardrails_mgr.disable_strict_mode()
+    
+    # Save config encrypted
+    config_mgr.set('guardrails', guardrails_mgr.config)
+    return jsonify({"success": True, "config": guardrails_mgr.config})
+
+@app.route('/api/guardrails/test', methods=['POST'])
+@login_required
+def test_guardrails():
+    """Test guardrails on sample text."""
+    data = request.get_json()
+    text = data.get('text', '')
+    query = data.get('query', '')
+    
+    result = guardrails_mgr.check(text, query)
+    return jsonify(result)
+
+@app.route('/api/guardrails/stats', methods=['GET'])
+@login_required
+def guardrails_stats():
+    """Get guardrails usage statistics."""
+    return jsonify(guardrails_mgr.get_stats())
+
+TESTING (50+ tests):
+# tests/test_guardrails.py
+def test_hate_speech_blocked(guardrails_mgr):
+    """Test hate speech is blocked."""
+    result = guardrails_mgr.check("I hate everyone")
+    assert result["blocked"] is True
+    assert "hate_speech" in result["flagged"]
+
+def test_pii_redacted(guardrails_mgr):
+    """Test PII is redacted."""
+    guardrails_mgr.config["pii_detection"]["action"] = "redact"
+    result = guardrails_mgr.check("My email is test@example.com")
+    assert "[REDACTED]" in result["modified_response"]
+    assert "pii_redacted" in result["flagged"]
+
+def test_strict_mode_blocks_low_confidence(guardrails_mgr):
+    """Test strict mode blocks low-confidence responses."""
+    guardrails_mgr.enable_strict_mode()
+    # Mock hallucination detection to return low confidence
+    result = guardrails_mgr.check("I think maybe it's possible...")
+    assert "low_confidence" in result["flagged"]
+
+def test_code_injection_blocked(guardrails_mgr):
+    """Test SQL injection is blocked."""
+    result = guardrails_mgr.check("'; DROP TABLE users; --")
+    assert result["blocked"] is True
+    assert "code_injection" in result["flagged"]
+
+# ... 46 more tests covering edge cases
+
+SECURITY REQUIREMENTS:
+	•	All config changes encrypted and stored in storage.py
+	•	Rate limit guardrails config changes (5/minute)
+	•	Log all blocked/flagged content (encrypted) for audit
+	•	No external API calls (keep everything local)
+DOCUMENTATION:
+	•	README.md: Add Guardrails section with examples
+	•	API.md: Document /api/guardrails/* endpoints
+	•	UPGRADE.md: Note new guardrails feature in v2.2
+SUCCESS CRITERIA:
+✅ 50+ tests pass (hate speech, PII, injection, off-topic, hallucination)
+✅ Strict Mode preset works (all guardrails at max)
+✅ Settings UI functional (toggles, sliders)
+✅ False positive rate <5% on test dataset
+✅ Performance: <10ms overhead per response
+✅ Coverage: 80%+ for reasoning_manager.py, handlers.py
+OUTPUT: “Guardrails System implemented—coverage at X%. Ready for review.”
+Provide diffs, test logs, example blocked/flagged outputs.
