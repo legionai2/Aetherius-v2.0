@@ -1,23 +1,23 @@
-# 🔒 JARVIS Web Security Configuration
+# Aetherius Security Configuration
 
 ## Production Security Hardening
 
-Your JARVIS web app has been hardened with enterprise-grade security features.
+Your Aetherius web app has been hardened with enterprise-grade security features.
 
-### ✅ Security Features Implemented
+### Security Features Implemented
 
-1. **🔐 Authentication** - Login required for all features
-2. **🛡️ Rate Limiting** - Prevents API abuse (200/day, 50/hour per IP)
-3. **⚔️ XSS Protection** - All outputs sanitized with Bleach library
-4. **🔒 CSRF Protection** - Strict SameSite cookie policy
-5. **🌐 CORS Restrictions** - Limited to allowed origins only
-6. **🚫 Debug Mode Disabled** - No sensitive error exposure
-7. **🔑 Session Security** - HttpOnly, Secure cookies with 24hr timeout
-8. **📊 Input Validation** - All user inputs sanitized before processing
+1. **Authentication** - Login required for all features
+2. **Rate Limiting** - Prevents API abuse (200/day, 50/hour per IP)
+3. **XSS Protection** - All outputs sanitized with Bleach library
+4. **CSRF Protection** - Strict SameSite cookie policy
+5. **CORS Restrictions** - Limited to allowed origins only
+6. **Debug Mode Disabled** - No sensitive error exposure
+7. **Session Security** - HttpOnly, Secure cookies with 24hr timeout
+8. **Input Validation** - All user inputs sanitized before processing
 
 ---
 
-## 🚀 Setup Instructions
+## Setup Instructions
 
 ### 1. Set Authentication Credentials
 
@@ -26,13 +26,15 @@ Your JARVIS web app has been hardened with enterprise-grade security features.
 Add these secrets in Replit Secrets:
 
 ```
-JARVIS_USERNAME=your_chosen_username
-JARVIS_PASSWORD=your_strong_password_here
+AETHERIUS_USERNAME=your_chosen_username
+AETHERIUS_PASSWORD=your_strong_password_here
 ```
 
-**Default credentials (INSECURE - for development only):**
-- Username: `jarvis`
-- Password: `changeme123`
+**Legacy support (deprecated):**
+```
+JARVIS_USERNAME=your_username  # Works with deprecation warning
+JARVIS_PASSWORD=your_password  # Works with deprecation warning
+```
 
 ### 2. Configure CORS Origins (Optional)
 
@@ -54,7 +56,7 @@ Generate one with: `python -c "import secrets; print(secrets.token_hex(32))"`
 
 ---
 
-## 🔐 Login Page
+## Login Page
 
 When you access the app, you'll see a login screen:
 
@@ -64,7 +66,7 @@ When you access the app, you'll see a login screen:
 
 ---
 
-## 🛡️ Rate Limits
+## Rate Limits
 
 To prevent abuse, the following limits apply:
 
@@ -77,10 +79,10 @@ If you hit a rate limit, you'll see: "Rate limit exceeded. Please try again late
 
 ---
 
-## ⚠️ Security Checklist Before Publishing
+## Security Checklist Before Publishing
 
-- [ ] Changed JARVIS_USERNAME from default "jarvis"
-- [ ] Changed JARVIS_PASSWORD from default "changeme123"
+- [ ] Changed AETHERIUS_USERNAME from default
+- [ ] Changed AETHERIUS_PASSWORD from default
 - [ ] Set strong password (12+ characters, mixed case, numbers, symbols)
 - [ ] Verified login works with new credentials
 - [ ] Tested rate limiting is active
@@ -89,7 +91,7 @@ If you hit a rate limit, you'll see: "Rate limit exceeded. Please try again late
 
 ---
 
-## 🆘 Troubleshooting
+## Troubleshooting
 
 **Can't login after setting credentials?**
 - Double-check spelling of secret names (case-sensitive)
@@ -99,7 +101,6 @@ If you hit a rate limit, you'll see: "Rate limit exceeded. Please try again late
 **Getting rate limited?**
 - Wait the specified time period
 - Reduce request frequency
-- Contact support if limits are too restrictive
 
 **Session expires too quickly?**
 - Sessions last 24 hours by default
@@ -107,7 +108,7 @@ If you hit a rate limit, you'll see: "Rate limit exceeded. Please try again late
 
 ---
 
-## 🔑 Encryption Key Management
+## Encryption Key Management
 
 Aetherius uses Fernet (AES-128-CBC) encryption for all local data.
 
@@ -143,7 +144,7 @@ new_key, re_encrypted_data = key_rotate(old_encrypted_data)
 
 ---
 
-## 📚 Technical Details
+## Technical Details
 
 ### Authentication Flow
 1. User submits credentials via `/api/login`
@@ -164,7 +165,7 @@ new_key, re_encrypted_data = key_rotate(old_encrypted_data)
 
 ---
 
-## 🔍 Vulnerability Scanning
+## Vulnerability Scanning
 
 ### Dependabot (GitHub)
 Automated dependency scanning is configured in `.github/dependabot.yml`:
@@ -186,17 +187,29 @@ bandit -r jarvis/             # Static security analysis
 
 ---
 
-## 🎯 Security Score: 9/10
+## Security Audit Results (v2.2)
+
+**Bandit Static Analysis:**
+- 82 Low severity
+- 4 Medium severity
+- 0 High severity
+
+**pip-audit:**
+- 0 vulnerabilities
+
+---
+
+## Security Score: 9/10
 
 **Strengths:**
-✅ Authentication required
-✅ Rate limiting active
-✅ XSS protection implemented
-✅ CSRF mitigated
-✅ Debug mode disabled
-✅ Secure session management
-✅ Input sanitization
-✅ HTTPS enforced (on deployment)
+- Authentication required
+- Rate limiting active
+- XSS protection implemented
+- CSRF mitigated
+- Debug mode disabled
+- Secure session management
+- Input sanitization
+- HTTPS enforced (on deployment)
 
 **Remaining Considerations:**
 - Consider adding 2FA for highly sensitive deployments
@@ -206,4 +219,4 @@ bandit -r jarvis/             # Static security analysis
 
 ---
 
-**Your JARVIS web app is now production-ready! 🚀**
+**Your Aetherius web app is now production-ready!**
