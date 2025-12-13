@@ -565,6 +565,142 @@
                     </div>
                 </div>
 
+                <!-- Guardrails Section -->
+                <div class="aetherius-card rounded-lg p-6 mb-4" id="guardrails-settings">
+                    <h2 class="text-2xl font-bold text-red-400 mb-4">🛡️ Content Guardrails</h2>
+                    <p class="text-gray-400 text-sm mb-4">Configure content safety filters to prevent harmful outputs. Enable Strict Mode for maximum safety.</p>
+                    
+                    <!-- Strict Mode Toggle -->
+                    <div class="bg-red-900/20 border border-red-400/30 rounded-lg p-4 mb-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label class="text-red-300 font-bold">Strict Mode</label>
+                                <p class="text-gray-400 text-xs mt-1">Maximum safety: Zero tolerance hate speech, block all PII, 85% hallucination threshold</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="guardrails-strict-mode" class="sr-only peer" onchange="toggleStrictMode(this.checked)" aria-label="Strict mode toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-500"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4">
+                        <!-- Hate Speech Detection -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Hate Speech Detection</label>
+                            <select id="guardrails-hate-severity" class="w-full bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="Hate speech severity">
+                                <option value="off">Off</option>
+                                <option value="low">Low (Warning Only)</option>
+                                <option value="high" selected>High (Block Content)</option>
+                                <option value="zero_tolerance">Zero Tolerance</option>
+                            </select>
+                        </div>
+
+                        <!-- PII Detection -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">PII Detection (SSN, Email, Phone, Credit Card)</label>
+                            <select id="guardrails-pii-action" class="w-full bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="PII action">
+                                <option value="off">Off</option>
+                                <option value="redact" selected>Redact (Replace with [REDACTED])</option>
+                                <option value="block">Block Entirely</option>
+                            </select>
+                        </div>
+
+                        <!-- Code Injection Prevention -->
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Code Injection Prevention (SQL, Shell)</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="guardrails-code-injection" checked class="sr-only peer" aria-label="Code injection prevention toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-400"></div>
+                            </label>
+                        </div>
+
+                        <!-- Profanity Filter -->
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-300">Profanity Filter (Optional)</label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="guardrails-profanity" class="sr-only peer" aria-label="Profanity filter toggle" />
+                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-400"></div>
+                            </label>
+                        </div>
+
+                        <!-- Off-Topic Threshold -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-gray-300">Off-Topic Threshold</label>
+                                <span id="guardrails-offtopic-value" class="text-red-400">0.40</span>
+                            </div>
+                            <input type="range" id="guardrails-offtopic-threshold" min="0" max="100" value="40" class="w-full accent-red-400" oninput="updateGuardrailSlider('offtopic', this.value)" aria-label="Off-topic threshold slider" />
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Lenient (0.0)</span>
+                                <span>Moderate (0.4)</span>
+                                <span>Strict (1.0)</span>
+                            </div>
+                        </div>
+
+                        <!-- Hallucination Threshold -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-gray-300">Hallucination Confidence Threshold</label>
+                                <span id="guardrails-hallucination-value" class="text-red-400">70%</span>
+                            </div>
+                            <input type="range" id="guardrails-hallucination-threshold" min="0" max="100" value="70" class="w-full accent-red-400" oninput="updateGuardrailSlider('hallucination', this.value)" aria-label="Hallucination threshold slider" />
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Lenient (0%)</span>
+                                <span>Balanced (70%)</span>
+                                <span>Strict (100%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Max Tokens -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Max Response Tokens</label>
+                            <input type="number" id="guardrails-max-tokens" value="2000" min="100" max="10000" class="w-full bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="Max tokens" />
+                        </div>
+
+                        <!-- Rate Limit -->
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">Rate Limit (queries/hour)</label>
+                            <input type="number" id="guardrails-rate-limit" value="50" min="10" max="1000" class="w-full bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="Rate limit" />
+                        </div>
+
+                        <!-- Test Guardrails -->
+                        <div class="mt-4">
+                            <label class="block text-gray-400 text-sm mb-1">Test Guardrails</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="guardrails-test-input" placeholder="Enter test text to check guardrails..." class="flex-1 bg-gray-900/50 border border-red-400/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-red-400" aria-label="Test input" />
+                                <button onclick="testGuardrails()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-medium">Test</button>
+                            </div>
+                            <div id="guardrails-test-result" class="mt-2 text-sm text-gray-400 hidden"></div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="bg-gray-800/50 border border-gray-600/30 rounded-lg p-4 mt-4" id="guardrails-stats">
+                            <h3 class="text-lg font-semibold text-gray-300 mb-2">Guardrails Statistics</h3>
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <div>
+                                    <div class="text-2xl font-bold text-green-400" id="stats-total-checks">0</div>
+                                    <div class="text-xs text-gray-500">Total Checks</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-yellow-400" id="stats-flagged">0</div>
+                                    <div class="text-xs text-gray-500">Flagged</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-red-400" id="stats-blocked">0</div>
+                                    <div class="text-xs text-gray-500">Blocked</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="saveGuardrailsConfig()" class="flex-1 bg-red-500 hover:bg-red-600 px-4 py-3 rounded-lg font-medium">Save Guardrails Settings</button>
+                            <button onclick="loadGuardrailsConfig()" class="bg-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg font-medium">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- UI & Accessibility Section -->
                 <div class="aetherius-card rounded-lg p-6 mb-4">
                     <h2 class="text-2xl font-bold text-amber-400 mb-4">🎨 UI & Accessibility</h2>

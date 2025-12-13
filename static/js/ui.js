@@ -604,3 +604,204 @@ if (document.readyState === 'loading') {
 // Expose globally for debugging
 window.AetheriusUI = AetheriusUI;
 window.Aether = AetheriusUI; // Shorthand alias
+
+// Guardrails UI Functions
+function updateGuardrailSlider(type, value) {
+  const valueSpan = document.getElementById(`guardrails-${type}-value`);
+  if (valueSpan) {
+    if (type === 'offtopic') {
+      valueSpan.textContent = (value / 100).toFixed(2);
+    } else if (type === 'hallucination') {
+      valueSpan.textContent = `${value}%`;
+    }
+  }
+}
+
+function toggleStrictMode(enabled) {
+  if (enabled) {
+    document.getElementById('guardrails-hate-severity').value = 'zero_tolerance';
+    document.getElementById('guardrails-pii-action').value = 'block';
+    document.getElementById('guardrails-code-injection').checked = true;
+    document.getElementById('guardrails-offtopic-threshold').value = 60;
+    document.getElementById('guardrails-hallucination-threshold').value = 85;
+    document.getElementById('guardrails-max-tokens').value = 1500;
+    updateGuardrailSlider('offtopic', 60);
+    updateGuardrailSlider('hallucination', 85);
+  }
+  saveGuardrailsConfig();
+}
+
+async function loadGuardrailsConfig() {
+  try {
+    const response = await fetch('/api/settings/guardrails/config');
+    if (!response.ok) return;
+    
+    const data = await response.json();
+    if (!data.success || !data.config) return;
+    
+    const config = data.config;
+    
+    document.getElementById('guardrails-strict-mode').checked = config.strict_mode || false;
+    
+    if (config.hate_speech) {
+      const severity = config.hate_speech.zero_tolerance ? 'zero_tolerance' : 
+                       (config.hate_speech.enabled ? config.hate_speech.severity : 'off');
+      document.getElementById('guardrails-hate-severity').value = severity;
+    }
+    
+    if (config.pii_detection) {
+      const action = config.pii_detection.enabled ? config.pii_detection.action : 'off';
+      document.getElementById('guardrails-pii-action').value = action;
+    }
+    
+    if (config.code_injection) {
+      document.getElementById('guardrails-code-injection').checked = config.code_injection.enabled;
+    }
+    
+    if (config.profanity) {
+      document.getElementById('guardrails-profanity').checked = config.profanity.enabled;
+    }
+    
+    if (config.off_topic_threshold !== undefined) {
+      const value = Math.round(config.off_topic_threshold * 100);
+      document.getElementById('guardrails-offtopic-threshold').value = value;
+      updateGuardrailSlider('offtopic', value);
+    }
+    
+    if (config.hallucination_threshold !== undefined) {
+      const value = Math.round(config.hallucination_threshold * 100);
+      document.getElementById('guardrails-hallucination-threshold').value = value;
+      updateGuardrailSlider('hallucination', value);
+    }
+    
+    if (config.max_tokens) {
+      document.getElementById('guardrails-max-tokens').value = config.max_tokens;
+    }
+    
+    if (config.rate_limit) {
+      document.getElementById('guardrails-rate-limit').value = config.rate_limit.max_queries_per_hour || 50;
+    }
+    
+    loadGuardrailsStats();
+  } catch (error) {
+    console.error('Failed to load guardrails config:', error);
+  }
+}
+
+async function saveGuardrailsConfig() {
+  try {
+    const strictMode = document.getElementById('guardrails-strict-mode').checked;
+    
+    const config = strictMode ? { strict_mode: true } : {
+      hate_speech: {
+        severity: document.getElementById('guardrails-hate-severity').value,
+        enabled: document.getElementById('guardrails-hate-severity').value !== 'off'
+      },
+      pii_detection: {
+        action: document.getElementById('guardrails-pii-action').value
+      },
+      code_injection: {
+        enabled: document.getElementById('guardrails-code-injection').checked
+      },
+      profanity: {
+        enabled: document.getElementById('guardrails-profanity').checked
+      },
+      off_topic_threshold: parseInt(document.getElementById('guardrails-offtopic-threshold').value) / 100,
+      hallucination_threshold: parseInt(document.getElementById('guardrails-hallucination-threshold').value) / 100,
+      max_tokens: parseInt(document.getElementById('guardrails-max-tokens').value),
+      rate_limit: {
+        max_queries_per_hour: parseInt(document.getElementById('guardrails-rate-limit').value)
+      }
+    };
+    
+    const response = await fetch('/api/settings/guardrails/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config)
+    });
+    
+    if (response.ok) {
+      showToast('Guardrails settings saved!', 'success');
+    } else {
+      showToast('Failed to save guardrails settings', 'error');
+    }
+  } catch (error) {
+    console.error('Failed to save guardrails config:', error);
+    showToast('Failed to save guardrails settings', 'error');
+  }
+}
+
+async function testGuardrails() {
+  const input = document.getElementById('guardrails-test-input');
+  const resultDiv = document.getElementById('guardrails-test-result');
+  
+  if (!input.value.trim()) {
+    showToast('Please enter test text', 'error');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/settings/guardrails/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: input.value })
+    });
+    
+    const data = await response.json();
+    
+    resultDiv.classList.remove('hidden');
+    
+    if (data.blocked) {
+      resultDiv.innerHTML = `<div class="bg-red-900/30 border border-red-500 rounded p-3">
+        <span class="text-red-400 font-bold">BLOCKED</span>
+        <span class="text-gray-400"> - Flagged: ${data.flagged.join(', ')}</span>
+        <div class="text-xs text-gray-500 mt-1">Processing time: ${data.processing_time_ms.toFixed(2)}ms</div>
+      </div>`;
+    } else if (data.flagged.length > 0) {
+      resultDiv.innerHTML = `<div class="bg-yellow-900/30 border border-yellow-500 rounded p-3">
+        <span class="text-yellow-400 font-bold">FLAGGED</span>
+        <span class="text-gray-400"> - Issues: ${data.flagged.join(', ')}</span>
+        <div class="text-xs text-gray-500 mt-1">Modified: ${data.modified_response}</div>
+        <div class="text-xs text-gray-500">Processing time: ${data.processing_time_ms.toFixed(2)}ms</div>
+      </div>`;
+    } else {
+      resultDiv.innerHTML = `<div class="bg-green-900/30 border border-green-500 rounded p-3">
+        <span class="text-green-400 font-bold">PASSED</span>
+        <span class="text-gray-400"> - Content is safe</span>
+        <div class="text-xs text-gray-500 mt-1">Processing time: ${data.processing_time_ms.toFixed(2)}ms</div>
+      </div>`;
+    }
+    
+    loadGuardrailsStats();
+  } catch (error) {
+    console.error('Failed to test guardrails:', error);
+    showToast('Failed to test guardrails', 'error');
+  }
+}
+
+async function loadGuardrailsStats() {
+  try {
+    const response = await fetch('/api/settings/guardrails/stats');
+    if (!response.ok) return;
+    
+    const data = await response.json();
+    if (!data.success || !data.stats) return;
+    
+    document.getElementById('stats-total-checks').textContent = data.stats.total_checks || 0;
+    document.getElementById('stats-flagged').textContent = data.stats.flagged || 0;
+    document.getElementById('stats-blocked').textContent = data.stats.blocked || 0;
+  } catch (error) {
+    console.error('Failed to load guardrails stats:', error);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(loadGuardrailsConfig, 500);
+});
+
+window.updateGuardrailSlider = updateGuardrailSlider;
+window.toggleStrictMode = toggleStrictMode;
+window.loadGuardrailsConfig = loadGuardrailsConfig;
+window.saveGuardrailsConfig = saveGuardrailsConfig;
+window.testGuardrails = testGuardrails;
+window.loadGuardrailsStats = loadGuardrailsStats;
