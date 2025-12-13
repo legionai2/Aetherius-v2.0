@@ -136,7 +136,8 @@ def dynamic_threshold(query: str, base_threshold: float = DEFAULT_MIN_SCORE) -> 
     Returns:
         float: Adjusted threshold (range: 0.10 to 0.30)
     """
-    if not DYNAMIC_THRESHOLD_ENABLED:
+    dynamic_enabled = os.getenv("AETHERIUS_DYNAMIC_THRESHOLD", "true").lower() == "true"
+    if not dynamic_enabled:
         return base_threshold
     
     complexity = compute_query_complexity(query)
