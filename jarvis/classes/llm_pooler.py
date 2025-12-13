@@ -158,7 +158,7 @@ async def pool_llms_async(prompt: str, providers: Optional[List[str]] = None) ->
     return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
 
 
-def run_pool_async(prompt: str, providers: List[str] = None) -> dict:
+def run_pool_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
     """
     Helper to run async pool from sync code.
     
