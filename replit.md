@@ -3,7 +3,19 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Mobile UI Fixes - December 2025)
+## Recent Changes (v2.3 Security Hardening - December 2025)
+- **PBKDF2 Key Derivation** - Password-derived encryption with 600,000 iterations, 32-byte salt (OWASP 2023 compliant)
+- **JWT Authentication** - Optional JWT tokens (15-min access, 7-day refresh), feature flag controlled
+- **TOTP 2FA** - Two-factor authentication with pyotp, 10 single-use backup codes (bcrypt hashed)
+- **RedactingFormatter** - Automatic PII/secret redaction in logs (passwords, API keys, emails, phone numbers)
+- **Session Timeout** - 30-minute idle timeout with 1-minute warning, auto-logout
+- **Security Headers** - X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Cache-Control
+- **CSP Headers** - Content Security Policy via Flask-Talisman (optional)
+- **User-Based Rate Limiting** - Rate limits by username for authenticated users, IP for guests
+- **Pydantic Validation** - Input validation models for all API endpoints
+- **42 Security Tests** - Comprehensive test coverage for all security features
+
+## Previous Changes (v2.3 Mobile UI Fixes - December 2025)
 - **Mobile Navigation Fix** - Removed duplicate nav-tabs on mobile, single navigation bar now shows
 - **Mobile Header Cleanup** - App header hidden on mobile, mobile tabs serve as primary navigation
 - **Mobile Input Buttons** - Improved touch target sizes (44px+) and button positioning
