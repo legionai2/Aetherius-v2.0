@@ -1,6 +1,6 @@
-# Contributing to Atherius
+# Contributing to Aetherius
 
-Thank you for your interest in contributing to Atherius! We welcome contributions from the community.
+Thank you for your interest in contributing to Aetherius! We welcome contributions from the community.
 
 ## Getting Started
 
@@ -51,7 +51,7 @@ When contributing, ensure backward compatibility:
 ## Pull Request Process
 
 1. **Update documentation** - README.md, TESTING.md if applicable
-2. **Ensure tests pass** - All 97 tests must pass
+2. **Ensure tests pass** - All tests must pass
 3. **Describe your changes** - Clear PR description with context
 4. **Link related issues** - Reference issue numbers if applicable
 5. **Wait for review** - Maintainers will review and provide feedback
@@ -87,4 +87,4 @@ Open a GitHub Issue with:
 - Search existing issues and discussions
 - Open a new issue with the "question" label
 
-Thank you for contributing to Atherius!
+Thank you for contributing to Aetherius!

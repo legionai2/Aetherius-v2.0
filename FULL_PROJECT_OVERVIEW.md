@@ -1,12 +1,12 @@
-# JARVIS v1.2 - Production-Ready AI Assistant
+# Aetherius v2.3 - Production-Ready AI Assistant
 
-> A comprehensive personal AI assistant powered by x.ai's Grok API with enterprise-grade security, mobile-responsive web interface, and 27 productivity modules.
+> A privacy-first AI assistant powered by x.ai's Grok API with enterprise-grade security, VT320 terminal UI, and 9 productivity modules. Supports local Ollama for 100% offline AI.
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
-**JARVIS** is a feature-rich, production-ready personal AI assistant that combines the power of x.ai's Grok-3 language model with advanced productivity tools, encrypted memory storage, and a secure mobile-responsive web interface. Built with Python and Flask, it's designed for both command-line power users and mobile web accessibility.
+**Aetherius** is a feature-rich, production-ready personal AI assistant that combines the power of x.ai's Grok language model with advanced productivity tools, encrypted memory storage, and a secure mobile-responsive web interface. Built with Python and Flask, it's designed for both command-line power users and mobile web accessibility.
 
 ### Key Stats
 - **27 Feature Modules** across 3,700+ lines of modular code

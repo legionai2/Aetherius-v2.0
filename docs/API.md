@@ -1,7 +1,7 @@
-# Atherius Web API Documentation
+# Aetherius Web API Documentation
 
 ## Overview
-Atherius provides a RESTful API for interacting with your AI assistant via HTTP requests. All endpoints require authentication via session cookies.
+Aetherius provides a RESTful API for interacting with your AI assistant via HTTP requests. All endpoints require authentication via session cookies.
 
 **Base URL:** `http://localhost:5000` (Development)  
 **Authentication:** Session-based (login required)  
@@ -42,7 +42,7 @@ Login to establish an authenticated session.
 ## Chat & AI
 
 ### POST /api/chat
-Send a message to Atherius AI.
+Send a message to Aetherius AI.
 
 **Headers:** `Content-Type: application/json`
 
@@ -612,7 +612,7 @@ curl -X POST http://localhost:5000/api/chat \
 
 ## Progressive Web App (PWA)
 
-Atherius supports PWA functionality:
+Aetherius supports PWA functionality:
 - **Offline mode** via service worker caching
 - **Installable** on mobile devices
 - **Push notifications** for timers and reminders
@@ -678,7 +678,7 @@ response = query_ai("Hello")
 ## Support
 
 For issues or questions:
-- **GitHub Issues:** [Create an issue](https://github.com/yourusername/atherius/issues)
+- **GitHub Issues:** [Create an issue](https://github.com/yourusername/aetherius/issues)
 - **Documentation:** See README.md and CONTRIBUTING.md
 - **Security Issues:** See SECURITY.md
 

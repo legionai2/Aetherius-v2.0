@@ -1,5 +1,91 @@
 # Upgrade Guide
 
+## v2.2 → v2.3
+
+### New Features
+
+#### VT320 Terminal UI Redesign
+Complete modular CSS/JS architecture for retro terminal aesthetic.
+
+**Files Added:**
+- CSS: terminal-theme.css, sidebar.css, messages.css, command-bar.css, toast.css, responsive.css
+- JS: sidebar.js, keyboard-commands.js, toast.js, message-actions.js, rich-content.js, responsive.js
+
+**Migration:**
+No migration needed. New UI loads automatically.
+
+#### Context Engineering
+Advanced context compression and query complexity analysis.
+
+**New Functions:**
+- `compress_context()` - Token-aware sentence extraction
+- `compute_query_complexity()` - TF-IDF-inspired metrics
+- `dynamic_threshold()` - Adjusts similarity based on query complexity
+
+**Environment Variables:**
+```bash
+AETHERIUS_DYNAMIC_THRESHOLD=true  # Enable (default)
+AETHERIUS_DYNAMIC_THRESHOLD=false # Disable
+```
+
+#### Workflow Orchestration
+Multi-step AI workflows with retry logic and human-in-the-loop escalation.
+
+**API Endpoints:**
+- `GET /api/settings/workflow/config`
+- `GET /api/settings/workflow/chains`
+- `POST /api/settings/workflow/run`
+- `GET /api/settings/workflow/escalations`
+- `POST /api/settings/workflow/approve`
+- `POST /api/settings/workflow/deny`
+
+---
+
+## v2.1 → v2.2
+
+### New Features
+
+#### Comprehensive Testing
+3,067 tests collected with comprehensive coverage across all modules.
+
+**New Test Files:**
+- test_handlers_comprehensive.py (140 tests)
+- test_vector_search_comprehensive.py (90+ tests)
+- test_voice_handler_comprehensive.py (50+ tests)
+- test_zip_handler_comprehensive.py (50+ tests)
+- test_unified_search_comprehensive.py (60+ tests)
+
+**Run Tests:**
+```bash
+pytest tests/ -v
+```
+
+#### Flask Blueprints
+5 modular blueprints with dependency injection.
+
+**Blueprints:**
+- auth_bp - Authentication routes
+- chat_bp - Chat and AI routes
+- tasks_bp - Task management routes
+- projects_bp - Project management routes
+- settings_bp - Settings and configuration routes
+
+#### Performance Optimizations
+
+**Async LLM Pooling:**
+```python
+from jarvis.classes.llm_pooler import pool_llms_async
+responses = await pool_llms_async(prompt, providers=['grok', 'ollama'])
+```
+
+**Caching:**
+```python
+from jarvis.utils.cache import cached_query
+result = cached_query(key, ttl=300)  # 5-minute TTL
+```
+
+---
+
 ## v2.0 → v2.1
 
 ### New Features
