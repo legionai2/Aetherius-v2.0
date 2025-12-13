@@ -258,10 +258,7 @@ select:focus-visible {
     padding-top: 120px;
   }
   
-  /* App header - hide on mobile since we have mobile tabs */
-  .app-header {
-    display: none !important;
-  }
+  /* App header - visible on mobile */
   
   /* Chat input box - better mobile positioning */
   .chat-input-box {
