@@ -1,0 +1,147 @@
+PROMPT 1: Core Optimization & Test Coverage to 80%
+You are an expert Python/Flask developer working on Aetherius v2.2, a privacy-first AI assistant PWA with encrypted storage, tactical RAG, warrior-sage persona, multi-LLM pooling, offline Ollama integration, and modular tabs (Projects, Shell, Settings). Always preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compatibility via AETHERIUS_EXPERIMENTAL flag.
+
+TASK: Achieve 80%+ test coverage by adding ~300 substantive tests, fixing 5 failing keybinding tests, implementing remaining optimizations (lazy ChromaDB load, async pooling), and re-running comprehensive audits with before/after metrics.
+
+PRIORITY ORDER:
+1. Fix 5 failing keybinding tests (foundation stability)
+2. Add 100+ tests for handlers.py (848 lines, currently 23% coverage)
+3. Add 100+ tests for vector_search.py (879 lines, currently 16% coverage)
+4. Run audits and capture baseline metrics (Bandit, pip-audit, Locust, cProfile)
+5. Add 50+ tests each for voice_handler.py, zip_handler.py, unified_search.py (all 0% coverage)
+6. Implement async optimizations (asyncio.gather for LLM pooling/RAG)
+7. Re-run audits and document improvements
+
+TEST COVERAGE TARGETS (Per Module):
+- handlers.py: 23% → 75%+ (add command routing, API call mocking, edge cases)
+- vector_search.py: 16% → 75%+ (batch operations, fallbacks, embeddings, ChromaDB)
+- voice_handler.py: 0% → 60%+ (stubs if unused, recognition mocking)
+- zip_handler.py: 0% → 70%+ (file uploads, validation, extraction)
+- unified_search.py: 0% → 70%+ (multi-source queries, integrations)
+- Overall: 11% → 80%+
+
+SECURITY AUDITS (Full Reports Required):
+1. Bandit Security Scan:
+   - Run: bandit -r jarvis/ -f json -o bandit_report.json
+   - Baseline: 76 Low, 4 Medium, 0 High
+   - Target: <50 Low, 0 Medium, 0 High
+   - Fix: Input sanitization, path traversal, SQL injection risks
+
+2. Dependency Vulnerabilities:
+   - Run: pip-audit --format json --output pip_audit.json
+   - Baseline: 0 vulnerabilities
+   - Maintain: 0 vulnerabilities (update if any found)
+
+3. Load Testing (Locust):
+   - Run: locust -f tests/load_test.py --headless -u 100 -r 10 -t 60s
+   - Baseline: 1110 reqs, 37.47 RPS, 14ms avg, 382ms max
+   - Target: 2000+ reqs, 50+ RPS, <20ms avg, <500ms max
+   - Test endpoints: /api/chat, /api/tasks, /api/projects
+
+4. Performance Profiling (cProfile):
+   - Run: python -m cProfile -o profile.stats app.py
+   - Analyze: python -c "import pstats; p = pstats.Stats('profile.stats'); p.sort_stats('cumtime'); p.print_stats(20)"
+   - Focus: vector_search.py, reasoning_manager.py, workflow.py
+   - Target: <100ms for RAG queries, <50ms for vector search
+
+OPTIMIZATIONS TO IMPLEMENT:
+1. Lazy ChromaDB Loading:
+   ```python
+   class VectorSearch:
+       def __init__(self):
+           self._client = None  # Don't init until first use
+       
+       @property
+       def client(self):
+           if self._client is None:
+               self._client = chromadb.Client(...)
+           return self._client
+
+1.	Async LLM Pooling:
+async def multi_llm_query(prompt):
+    tasks = [
+        asyncio.create_task(call_grok(prompt)),
+        asyncio.create_task(call_ollama(prompt)),
+        # ... other LLMs
+    ]
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    return aggregate_results(results)
+
+2.	Connection Pool Tuning:
+# tests/test_handlers_comprehensive.py
+def test_philosophy_command_quote(philosophy_corner):
+    """Test philosophy quote command routing."""
+    result = handle_philosophy_command("quote", philosophy_corner)
+    assert result is not None
+    assert "author" in result.lower() or "📜" in result
+    
+def test_philosophy_command_invalid(philosophy_corner):
+    """Test invalid philosophy command returns None."""
+    result = handle_philosophy_command("invalid", philosophy_corner)
+    assert result is None
+
+# tests/test_vector_search_comprehensive.py
+@pytest.mark.asyncio
+async def test_batch_embed_performance(vector_search):
+    """Test batch embedding performance."""
+    docs = ["test doc"] * 100
+    start = time.time()
+    embeddings = await vector_search.batch_embed(docs)
+    duration = time.time() - start
+    
+    assert len(embeddings) == 100
+    assert duration < 2.0  # <2s for 100 docs
+
+FRONTEND IMPACT:
+	•	Minimal: Only if keybinding fixes change UI behavior
+	•	Verify JS events still fire correctly after backend changes
+	•	Test Projects tab file upload after zip_handler changes
+BACKEND CHANGES:
+	•	No breaking changes to existing APIs
+	•	Add async endpoints only if needed (optional)
+	•	Ensure Blueprint integration remains stable
+INTEGRATION WITH EXISTING FEATURES:
+	•	Tie tests to WorkflowEngine, RAG, shell_handler
+	•	Use OODA methodology for test planning:
+	•	Observe: Identify coverage gaps
+	•	Orient: Prioritize high-impact modules
+	•	Decide: Write tests for critical paths first
+	•	Act: Implement, run, iterate
+SECURITY REQUIREMENTS:
+	•	Sanitize all test inputs (use bleach)
+	•	Add CSRF token tests for state-changing endpoints
+	•	Manual vuln testing on /api/settings, /api/shell/execute
+	•	Test rate limiting (verify 429 responses)
+DOCUMENTATION UPDATES:
+	•	README.md: Update coverage badge (11% → 80%+)
+	•	CHANGELOG.md: Add v2.2 section with audit results
+	•	TESTING.md: Document new test suites and how to run
+	•	UPGRADE.md: Note any breaking changes (unlikely)
+SUCCESS CRITERIA:
+✅ All 600+ tests pass (0 failures, 0 skips)
+✅ Coverage ≥80% overall, ≥75% for handlers.py and vector_search.py
+✅ Bandit: <50 Low, 0 Medium/High issues
+✅ pip-audit: 0 vulnerabilities
+✅ Locust: ≥50 RPS, <20ms avg latency at 100 users
+✅ cProfile: No functions >100ms in hot paths
+DELIVERABLES:
+	1.	test_handlers_comprehensive.py (100+ tests)
+	2.	test_vector_search_comprehensive.py (100+ tests)
+	3.	test_voice_handler_comprehensive.py (50+ tests)
+	4.	test_zip_handler_comprehensive.py (50+ tests)
+	5.	test_unified_search_comprehensive.py (50+ tests)
+	6.	Full audit reports (JSON + human-readable summaries)
+	7.	Performance benchmark comparison (before/after)
+	8.	Updated documentation (README, CHANGELOG, TESTING.md)
+OUTPUT FORMAT:
+Proceed step-by-step:
+	1.	Fix keybinding tests → Verify pass
+	2.	Add handlers.py tests → Run coverage
+	3.	Add vector_search.py tests → Run coverage
+	4.	Baseline audits → Capture metrics
+	5.	Add remaining tests → Verify 80%+
+	6.	Implement async opts → Benchmark
+	7.	Final audits → Compare deltas
+	8.	Update docs → Commit
+End with: “Aetherius optimized and audited—coverage at X%. Ready for review.”
+Provide diffs, test logs, audit reports proving functionality.
