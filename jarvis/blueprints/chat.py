@@ -40,7 +40,7 @@ def chat():
         return jsonify({'error': 'Message required'}), 400
     
     try:
-        response = ask_grok_fn(message, memory_store) if ask_grok_fn else "AI not configured"
+        response = ask_grok_fn(message, offline_mode=False) if ask_grok_fn else "AI not configured"
         return jsonify({'response': response, 'success': True})
     except Exception as e:
         return jsonify({'error': str(e), 'success': False}), 500
