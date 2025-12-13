@@ -1,4 +1,4 @@
-# Aetherius v2.2
+# Aetherius v2.3
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -39,19 +39,26 @@
 
 ---
 
-## What's New in v2.2
+## What's New in v2.3
 
-### Comprehensive Testing & Security Audit (v2.2)
+### VT320 Terminal UI Redesign (v2.3)
+- **Retro Terminal Aesthetic** - Modular CSS/JS architecture for VT320-style design
+- **6 CSS Files** - terminal-theme, sidebar, messages, command-bar, toast, responsive
+- **6 JS Files** - sidebar, keyboard-commands, toast, message-actions, rich-content, responsive
+- **Responsive Sidebar** - Desktop: 80px collapsed / 240px expanded; Mobile: horizontal tabs
+- **Keyboard Shortcuts** - Ctrl+B toggle sidebar, Ctrl+1-9 navigation, Ctrl+K command palette
+
+### Comprehensive Testing & Security Audit (v2.2+)
 - **3,067 Tests Collected** - Massive test suite expansion across all modules
 - **274+ Core Tests Passing** - keybindings (107), blueprints, storage, encryption, handlers
 - **5 Flask Blueprints** - auth, chat, tasks, projects, settings with dependency injection
-- **Security Audit Clean** - Bandit: 76 Low, 4 Medium, 0 High; pip-audit: 0 vulnerabilities
+- **Security Audit Clean** - Bandit: 82 Low, 4 Medium, 0 High; pip-audit: 0 vulnerabilities
 - **New Comprehensive Test Files**:
-  - test_handlers_comprehensive.py (50+ philosophy command tests)
-  - test_vector_search_comprehensive.py (90+ vector search tests)
-  - test_voice_handler_comprehensive.py (50+ voice recognition tests)
-  - test_zip_handler_comprehensive.py (50+ file handling tests)
-  - test_unified_search_comprehensive.py (60+ multi-source search tests)
+  - test_handlers_comprehensive.py (140 tests)
+  - test_vector_search_comprehensive.py (90+ tests)
+  - test_voice_handler_comprehensive.py (50+ tests)
+  - test_zip_handler_comprehensive.py (50+ tests)
+  - test_unified_search_comprehensive.py (60+ tests)
 - **Stress Testing** - Locust: 1110 reqs, 37.47 RPS, 14ms avg, 382ms max (100 users)
 
 ### Performance Optimizations
@@ -313,38 +320,29 @@ pytest tests/test_tactics.py -v
 pytest tests/test_cross_platform.py -v
 ```
 
-### Coverage by Module
+### Coverage by Module (v2.3 Verified)
 
 | Module | Coverage | Status |
 |--------|----------|--------|
-| plugin_manager.py | 100% | Excellent |
-| tasks.py | 94% | Excellent |
-| compat.py | 92% | Excellent |
-| voice.py | 91% | Excellent |
-| privacy.py | 86% | Good |
-| encryption_lib.py | 76% | Good |
-| summarizer.py | 76% | Good |
-| handlers.py | 73% | Good |
-| storage.py | 70% | Good |
-| logger.py | 70% | Good |
-| utils.py | 69% | Moderate |
-| workflow.py | 66% | Moderate |
-| vector_search.py | 61% | Moderate |
-| reasoning_manager.py | 61% | Moderate |
-| shell_handler.py | 60% | Moderate |
-| save_manager.py | 53% | Moderate |
-| **Overall** | **44%** | In Progress |
+| handlers.py | 59% | Good |
+| logger.py | 52% | Moderate |
+| workflow.py | 31% | In Progress |
+| utils.py | 27% | In Progress |
+| timer.py | 22% | In Progress |
+| voice.py | 17% | In Progress |
+| **Overall** | **11%** | In Progress |
 
-**Test Suites:** 3,067 tests collected across 90+ test files | **Target:** 80%
+**Test Suites:** 3,067 tests collected | **Target:** 80%
 
 ---
 
 ## Roadmap
 
-### v2.2 (Current)
+### v2.3 (Current)
+- **VT320 Terminal UI Redesign** - Modular CSS/JS architecture
 - **Flask Blueprint Architecture** - Modular route organization
 - **3,067 Test Suite** - Comprehensive coverage for all modules
-- **Security Hardened** - Bandit/pip-audit clean
+- **Security Hardened** - Bandit: 82 Low, 4 Medium, 0 High; pip-audit clean
 - **Async LLM Pooling** - asyncio.gather for parallel queries
 - **Key Bindings System** - 107 tests, encrypted storage
 - Warrior-sage persona
@@ -352,7 +350,7 @@ pytest tests/test_cross_platform.py -v
 - Tactics integration
 - AI productivity methods
 
-### v2.3 (Planned)
+### v2.4 (Planned)
 - Playwright E2E testing
 - 80%+ test coverage target
 - Plugin marketplace
