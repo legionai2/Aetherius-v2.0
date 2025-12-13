@@ -183,3 +183,55 @@ def key_clear_cache():
     global _cached_key
     with _key_lock:
         _cached_key = None
+
+
+def derive_key_from_password(password: str, salt: Optional[bytes] = None) -> Tuple[bytes, bytes]:
+    """
+    Derive a Fernet-compatible key from a password using PBKDF2.
+    OWASP 2023 compliant: 600,000 iterations, SHA-256, 32-byte salt.
+    Returns (derived_key, salt) for storage.
+    """
+    if not PASSWORD_DERIVED_KEYS_ENABLED:
+        logger.warning("Password-derived keys disabled. Enable with AETHERIUS_PASSWORD_DERIVED_KEYS=true")
+    
+    if salt is None:
+        salt = os.urandom(SALT_LENGTH)
+    
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=PBKDF2_ITERATIONS,
+    )
+    
+    derived = kdf.derive(password.encode('utf-8'))
+    fernet_key = base64.urlsafe_b64encode(derived)
+    
+    return fernet_key, salt
+
+
+def encrypt_with_password(data: bytes, password: str) -> bytes:
+    """
+    Encrypt data using a password-derived key.
+    Returns salt + ciphertext for storage.
+    """
+    key, salt = derive_key_from_password(password)
+    fernet = Fernet(key)
+    ciphertext = fernet.encrypt(data)
+    return salt + ciphertext
+
+
+def decrypt_with_password(encrypted_data: bytes, password: str) -> bytes:
+    """
+    Decrypt data that was encrypted with encrypt_with_password.
+    Expects salt (32 bytes) + ciphertext format.
+    """
+    if len(encrypted_data) < SALT_LENGTH:
+        raise ValueError("Invalid encrypted data: too short")
+    
+    salt = encrypted_data[:SALT_LENGTH]
+    ciphertext = encrypted_data[SALT_LENGTH:]
+    
+    key, _ = derive_key_from_password(password, salt)
+    fernet = Fernet(key)
+    return fernet.decrypt(ciphertext)

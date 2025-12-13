@@ -1,17 +1,19 @@
 """
-Centralized logging configuration for Aetherius v2.0.
+Centralized logging configuration for Aetherius v2.3.
 Privacy-first: Encrypted rotating logs with OODA retry decorator.
+Includes RedactingFormatter for automatic PII/secret redaction.
 """
 
 import logging
 import logging.handlers
 import os
+import re
 import traceback
 import time
 import tempfile
 from pathlib import Path
 from functools import wraps
-from typing import Callable, Tuple, Any
+from typing import Callable, Tuple, Any, List, Pattern
 from cryptography.fernet import Fernet
 
 _DEFAULT_LOGS_DIR = os.path.join(tempfile.gettempdir(), "aetherius_logs")
@@ -19,6 +21,38 @@ LOGS_DIR = Path(os.getenv("AETHERIUS_LOGS_DIR", _DEFAULT_LOGS_DIR))
 LOGS_DIR.mkdir(exist_ok=True)
 LOG_LEVEL = os.getenv("AETHERIUS_LOG_LEVEL", "ERROR").upper()
 LEVEL_MAP = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR, "CRITICAL": logging.CRITICAL}
+
+DEFAULT_REDACT_PATTERNS: List[Pattern] = [
+    re.compile(r'password["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
+    re.compile(r'api[_-]?key["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
+    re.compile(r'secret["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
+    re.compile(r'token["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
+    re.compile(r'bearer\s+[a-zA-Z0-9._-]+', re.IGNORECASE),
+    re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'),
+    re.compile(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b'),
+    re.compile(r'\b(?:\d{4}[-\s]?){3}\d{4}\b'),
+    re.compile(r'xai-[a-zA-Z0-9]{20,}', re.IGNORECASE),
+    re.compile(r'sk-[a-zA-Z0-9]{20,}', re.IGNORECASE),
+]
+
+
+class RedactingFormatter(logging.Formatter):
+    """Formatter that redacts sensitive information from log messages."""
+    
+    def __init__(self, fmt=None, datefmt=None, patterns: List[Pattern] = None):
+        super().__init__(fmt, datefmt)
+        self.patterns = patterns or DEFAULT_REDACT_PATTERNS
+    
+    def format(self, record: logging.LogRecord) -> str:
+        message = super().format(record)
+        return self._redact(message)
+    
+    def _redact(self, text: str) -> str:
+        """Apply all redaction patterns to text."""
+        for pattern in self.patterns:
+            text = pattern.sub('[REDACTED]', text)
+        return text
+
 
 def _get_encryption_key() -> bytes:
     """Get or generate Fernet key for log encryption."""
@@ -60,7 +94,7 @@ def decrypt_logs(filepath: str = "") -> list:
                 continue
     return lines
 
-def setup_logger(name="aetherius", level=None):
+def setup_logger(name="aetherius", level=None, use_redacting=True):
     """Configure logger with console, plain file, and encrypted secure handlers."""
     if level is None:
         level = LEVEL_MAP.get(LOG_LEVEL, logging.ERROR)
@@ -68,7 +102,15 @@ def setup_logger(name="aetherius", level=None):
     if logger.handlers:
         return logger
     logger.setLevel(logging.DEBUG)
-    fmt = logging.Formatter('%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
+    
+    fmt_str = '%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s'
+    datefmt = '%Y-%m-%d %H:%M:%S'
+    
+    if use_redacting:
+        fmt = RedactingFormatter(fmt_str, datefmt)
+    else:
+        fmt = logging.Formatter(fmt_str, datefmt)
+    
     console = logging.StreamHandler()
     console.setLevel(level)
     console.setFormatter(fmt)

@@ -3,7 +3,7 @@ Atherius Web API - Production-Hardened Flask Backend
 Mobile-responsive web interface with enterprise-grade security.
 """
 
-from flask import Flask, request, jsonify, session, send_from_directory, send_file, redirect, url_for, Response
+from flask import Flask, request, jsonify, session, send_from_directory, send_file, redirect, url_for, Response, g
 from datetime import datetime
 from flask_cors import CORS
 from flask_limiter import Limiter
@@ -13,10 +13,20 @@ import io
 import json
 import bleach
 import secrets
+import time
 from pathlib import Path
 from datetime import timedelta
 from cryptography.fernet import Fernet
 from functools import wraps
+
+try:
+    from flask_talisman import Talisman
+    TALISMAN_AVAILABLE = True
+except ImportError:
+    TALISMAN_AVAILABLE = False
+
+SESSION_TIMEOUT_SECONDS = int(os.getenv("AETHERIUS_SESSION_TIMEOUT", "1800"))
+SESSION_WARNING_SECONDS = int(os.getenv("AETHERIUS_SESSION_WARNING", "1740"))
 
 # Import logging system
 from jarvis.logger import get_logger
@@ -62,13 +72,37 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
 ALLOWED_ORIGINS = os.environ.get('ALLOWED_ORIGINS', 'http://localhost:5000,https://*.replit.dev,https://*.replit.app').split(',')
 CORS(app, supports_credentials=True, origins=ALLOWED_ORIGINS)
 
-# Rate limiting to prevent abuse
+def get_rate_limit_key():
+    """User-based rate limiting key function."""
+    if session.get('authenticated') and session.get('username'):
+        return f"user:{session.get('username')}"
+    return get_remote_address()
+
 limiter = Limiter(
-    get_remote_address,
+    get_rate_limit_key,
     app=app,
     default_limits=["200 per day", "50 per hour"],
     storage_uri="memory://"
 )
+
+if TALISMAN_AVAILABLE:
+    csp = {
+        'default-src': "'self'",
+        'script-src': ["'self'", "'unsafe-inline'"],
+        'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        'font-src': ["'self'", "https://fonts.gstatic.com"],
+        'img-src': ["'self'", "data:", "blob:"],
+        'connect-src': ["'self'"],
+        'frame-ancestors': "'none'",
+        'form-action': "'self'",
+    }
+    Talisman(
+        app,
+        content_security_policy=csp,
+        force_https=False,
+        strict_transport_security=False,
+        session_cookie_secure=False,
+    )
 
 # Initialize cipher and core modules
 cipher = Fernet(utils.get_key())
@@ -155,6 +189,32 @@ app.register_blueprint(projects_bp)
 app.register_blueprint(settings_bp)
 
 logger.info("Flask Blueprints registered: auth, chat, tasks, projects, settings")
+
+
+@app.before_request
+def check_session_timeout():
+    """Check session timeout and update last activity."""
+    if session.get('authenticated'):
+        last_activity = session.get('last_activity', 0)
+        now = time.time()
+        
+        if last_activity and (now - last_activity) > SESSION_TIMEOUT_SECONDS:
+            session.clear()
+            if request.path.startswith('/api/') and request.path != '/api/auth/status':
+                return jsonify({'error': 'Session expired', 'code': 'SESSION_TIMEOUT'}), 401
+        
+        session['last_activity'] = now
+
+
+@app.after_request
+def add_security_headers(response):
+    """Add security headers to all responses."""
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
 
 
 def login_required(f):
