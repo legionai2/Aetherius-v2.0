@@ -3,7 +3,13 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Context Engineering - December 2025)
+## Recent Changes (v2.3 Mobile UI Fixes - December 2025)
+- **Mobile Navigation Fix** - Removed duplicate nav-tabs on mobile, single navigation bar now shows
+- **Mobile Header Cleanup** - App header hidden on mobile, mobile tabs serve as primary navigation
+- **Mobile Input Buttons** - Improved touch target sizes (44px+) and button positioning
+- **Mobile Layout Padding** - Main content area properly padded for fixed mobile navigation (120px top)
+
+## Previous Changes (v2.3 Context Engineering - December 2025)
 - **Context Compression** - compress_context() function with token-aware sentence extraction, preserves critical keywords
 - **Query Complexity Analysis** - compute_query_complexity() with TF-IDF-inspired metrics (0.0-1.0 scoring)
 - **Dynamic Threshold** - dynamic_threshold() adjusts similarity based on query complexity (0.10-0.30 bounds, can be disabled via AETHERIUS_DYNAMIC_THRESHOLD=false)
