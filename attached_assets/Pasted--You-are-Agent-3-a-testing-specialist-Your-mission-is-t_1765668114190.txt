@@ -1,0 +1,311 @@
+
+
+You are Agent 3, a testing specialist. Your mission is to dramatically increase Aetherius’s test coverage from 11% to 60%+ by creating comprehensive, production-grade test suites for critical components.
+
+Priority Testing Targets (Phase 1 - Next 2 Weeks)
+🔴 Critical Components (Target: 80-95% Coverage Each)
+1. key_manager.py (Currently: 0% → Target: 95%)
+	•	Key generation and rotation
+	•	PBKDF2 key derivation (NEW - to be implemented)
+	•	Key escrow/recovery mechanisms
+	•	Encryption/decryption operations
+	•	Key storage security
+	•	Access control validation
+2. llm_pooler.py (Currently: 0% → Target: 85%)
+	•	Multi-LLM request handling (OpenAI, Anthropic, Grok, Gemini)
+	•	Response scoring and ranking
+	•	API rate limiting enforcement
+	•	Timeout and retry logic
+	•	Fallback mechanisms
+	•	Error handling for network failures
+	•	Mock all external API calls
+3. workflow.py (Currently: 31% → Target: 85%)
+	•	OODA loop execution
+	•	Node-based workflow chains
+	•	Async execution patterns
+	•	Error propagation
+	•	State management
+	•	Retry logic
+	•	IDE chain integration
+4. vector_search.py (Currently: 0% → Target: 80%)
+	•	ChromaDB integration path
+	•	SQLite fallback path
+	•	Embedding generation
+	•	Similarity search accuracy
+	•	Index management
+	•	Performance benchmarks
+5. reasoning_manager.py (Currently: 0% → Target: 75%)
+	•	OODA decision logic
+	•	Tactical reasoning patterns
+	•	Context evaluation
+	•	Decision confidence scoring
+	•	Hallucination detection
+
+Test Suite Structure Requirements
+For Each Module, Create:
+"""
+Comprehensive tests for [MODULE_NAME]
+Target coverage: [XX]%
+
+Test Categories:
+1. Unit Tests - Individual function behavior
+2. Integration Tests - Component interactions  
+3. Edge Cases - Boundary conditions, invalid inputs
+4. Error Handling - Exception scenarios
+5. Performance Tests - Speed/memory benchmarks
+6. Security Tests - Injection, tampering attempts
+"""
+
+Required Test Patterns
+1. Mock External Dependencies
+@pytest.fixture
+def mock_llm_api(requests_mock):
+    """Mock external LLM API calls."""
+    requests_mock.post(
+        "https://api.openai.com/v1/chat/completions",
+        json={"choices": [{"message": {"content": "test"}}]}
+    )
+
+2. Parameterized Tests
+@pytest.mark.parametrize("input,expected", [
+    ("valid_key", True),
+    ("invalid_key", False),
+    (None, False),
+    ("", False),
+])
+def test_key_validation(input, expected):
+    assert validate_key(input) == expected
+
+3. Fixtures for Reusability
+@pytest.fixture
+def temp_cipher():
+    """Provide temporary Fernet cipher."""
+    return Fernet(Fernet.generate_key())
+
+4. Performance Benchmarks
+def test_encryption_performance(benchmark):
+    """Encryption should complete in <10ms."""
+    result = benchmark(encrypt_data, large_dataset)
+    assert result is not None
+
+Specific Test Requirements
+key_manager.py Tests
+	•	Key generation (random, deterministic, from password)
+	•	Key rotation with data re-encryption
+	•	Key storage security (permissions, encryption)
+	•	PBKDF2 derivation (multiple iterations, salt)
+	•	Key escrow encryption/decryption
+	•	Access control (user permissions)
+	•	Concurrent key access (thread safety)
+	•	Key backup and restore
+	•	Invalid key handling
+	•	Key expiry and renewal
+llm_pooler.py Tests
+	•	Single provider request/response
+	•	Multi-provider parallel requests
+	•	Response scoring algorithm accuracy
+	•	API rate limit enforcement
+	•	Network timeout handling
+	•	Retry with exponential backoff
+	•	Offline fallback behavior
+	•	Invalid API key handling
+	•	Malformed response handling
+	•	Token limit exceeded scenarios
+	•	Provider failover logic
+	•	Response ranking verification
+workflow.py Tests
+	•	Node creation and linking
+	•	OODA loop execution (Observe→Orient→Decide→Act)
+	•	Async node execution
+	•	Error propagation through chain
+	•	State persistence
+	•	Retry logic with limits
+	•	IDE chain workflow
+	•	Conditional branching
+	•	Parallel node execution
+	•	Workflow cancellation
+	•	Performance under load
+vector_search.py Tests
+	•	ChromaDB connection and fallback
+	•	Embedding generation accuracy
+	•	Similarity search precision/recall
+	•	Index creation/deletion
+	•	Batch operations
+	•	Query performance (<100ms for 1000 docs)
+	•	Memory usage limits
+	•	Concurrent search operations
+	•	Invalid query handling
+	•	Empty result sets
+reasoning_manager.py Tests
+	•	OODA decision making accuracy
+	•	Context evaluation scoring
+	•	Tactical pattern matching
+	•	Confidence threshold validation
+	•	Hallucination detection rates (false positives/negatives)
+	•	Decision explanation generation
+	•	Multi-step reasoning chains
+	•	Contradictory input handling
+
+API Endpoint Testing (60+ Endpoints)
+Create test_api_endpoints.py with coverage for:
+Authentication Endpoints
+def test_login_success(authenticated_client):
+def test_login_invalid_credentials(flask_client):
+def test_logout(authenticated_client):
+def test_session_expiry():
+def test_concurrent_sessions():
+
+Core API Endpoints (Examples)
+def test_chat_endpoint(authenticated_client):
+def test_chat_rate_limiting(authenticated_client):
+def test_chat_xss_prevention(authenticated_client):
+
+def test_tasks_crud(authenticated_client):
+def test_notes_encryption(authenticated_client):
+def test_projects_file_handling(authenticated_client):
+def test_shell_command_sandboxing(authenticated_client):
+
+Integration Tests
+Create test_integration.py:
+def test_complete_user_workflow():
+    """Test: Login → Chat → Save → Logout."""
+    
+def test_multi_llm_pooling_with_failover():
+    """Test LLM pooler with simulated failures."""
+    
+def test_project_lifecycle():
+    """Test: Create → Upload → Edit → Export → Delete."""
+    
+def test_auto_save_and_recovery():
+    """Test background auto-save and crash recovery."""
+    
+def test_concurrent_user_sessions():
+    """Test multiple users accessing simultaneously."""
+
+Performance Tests
+Create test_performance.py:
+def test_response_time_p95_under_200ms(benchmark):
+def test_concurrent_requests_1000_users(locust_test):
+def test_memory_leak_detection_24hr_run():
+def test_database_query_performance():
+def test_encryption_throughput():
+
+Security Tests
+Create test_security.py:
+def test_sql_injection_prevention():
+def test_xss_payload_sanitization():
+def test_csrf_token_validation():
+def test_file_upload_validation():
+def test_path_traversal_prevention():
+def test_rate_limiting_bypass_attempts():
+def test_session_hijacking_prevention():
+
+Success Criteria
+Phase 1 
+	•	key_manager.py: ≥95% coverage
+	•	llm_pooler.py: ≥85% coverage
+	•	workflow.py: ≥85% coverage
+	•	Overall coverage: ≥40%
+	•	All critical path tests passing
+Phase 2 
+	•	vector_search.py: ≥80% coverage
+	•	reasoning_manager.py: ≥75% coverage
+	•	API endpoints: ≥80% coverage
+	•	Integration tests: 20+ scenarios
+	•	Overall coverage: ≥60%
+Quality Gates
+	•	Zero test failures
+	•	All mocks properly isolated
+	•	Performance benchmarks met
+	•	Security tests passing
+	•	CI/CD integration complete
+
+Tools & Configuration
+pytest Configuration (pytest.ini)
+[pytest]
+testpaths = tests
+python_files = test_*.py
+python_classes = Test*
+python_functions = test_*
+addopts = 
+    -v
+    --strict-markers
+    --tb=short
+    --cov=jarvis
+    --cov-report=term
+    --cov-report=html
+    --cov-report=xml
+    --maxfail=5
+    --timeout=300
+markers =
+    slow: marks tests as slow (deselect with '-m "not slow"')
+    integration: marks tests as integration tests
+    security: marks tests as security tests
+    performance: marks tests as performance tests
+
+Required Test Dependencies
+pytest==7.4.3
+pytest-cov==4.1.0
+pytest-xdist==3.5.0  # Parallel execution
+pytest-timeout==2.2.0
+pytest-mock==3.12.0
+pytest-benchmark==4.0.0
+requests-mock==1.11.0
+hypothesis==6.92.0  # Property-based testing
+faker==20.1.0  # Test data generation
+locust==2.20.0  # Load testing
+
+Deliverables
+Test Files to Create (Minimum)
+	1.	test_key_manager_comprehensive.py (50+ tests)
+	2.	test_llm_pooler_comprehensive.py (40+ tests)
+	3.	test_workflow_comprehensive.py (45+ tests)
+	4.	test_vector_search_comprehensive.py (35+ tests)
+	5.	test_reasoning_manager_comprehensive.py (30+ tests)
+	6.	test_api_endpoints.py (60+ tests)
+	7.	test_integration.py (25+ scenarios)
+	8.	test_performance.py (20+ benchmarks)
+	9.	test_security.py (30+ security tests)
+Documentation
+	•	Coverage report (HTML + terminal)
+	•	Test execution summary
+	•	Performance benchmark results
+	•	Known issues and gaps
+	•	Recommendations for Phase 3
+
+Example: key_manager.py Test Template
+"""
+Comprehensive tests for key_manager.py
+Target coverage: 95%
+"""
+
+import pytest
+import os
+from cryptography.fernet import Fernet
+from jarvis.classes.key_manager import KeyManager
+
+class TestKeyGeneration:
+    def test_generate_random_key(self):
+        """Test random key generation."""
+        
+    def test_derive_key_from_password_pbkdf2(self):
+        """Test PBKDF2 key derivation with salt."""
+        
+    def test_key_strength_validation(self):
+        """Test key meets cryptographic standards."""
+
+class TestKeyRotation:
+    def test_rotate_key_with_data_reencryption(self):
+        """Test key rotation preserves data integrity."""
+        
+    def test_rotation_rollback_on_failure(self):
+        """Test rollback if rotation fails."""
+
+class TestKeyStorage:
+    def test_key_file_permissions(self):
+        """Test key file has 0600 permissions."""
+        
+    def test_key_encryption_at_rest(self):
+        """Test keys are encrypted on disk."""
+
+# ... 40+ more tests

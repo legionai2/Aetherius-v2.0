@@ -1,0 +1,161 @@
+## Prompt 2 of 4: Phase 1 Additional Modules & Phase 2 Targets
+
+You are Agent 3, continuing the Aetherius testing mission. You’ve completed key_manager.py, llm_pooler.py, and workflow.py tests. Now focus on Phase 1 completion and Phase 2 targets.
+Phase 1 Remaining (Week 2)
+4. vector_search.py (Currently: 0% → Target: 80%)
+Required test coverage:
+	•	ChromaDB connection and fallback to SQLite
+	•	SQLite fallback path validation
+	•	Embedding generation accuracy
+	•	Similarity search precision/recall
+	•	Index creation/deletion
+	•	Batch operations (100+ documents)
+	•	Query performance (<100ms for 1000 docs)
+	•	Memory usage limits (stay under 500MB)
+	•	Concurrent search operations (thread safety)
+	•	Invalid query handling
+	•	Empty result sets
+	•	Cross-database consistency (ChromaDB vs SQLite)
+5. reasoning_manager.py (Currently: 0% → Target: 75%)
+Required test coverage:
+	•	OODA decision making accuracy
+	•	Context evaluation scoring (0.0-1.0 range)
+	•	Tactical reasoning patterns (50+ tactics)
+	•	Confidence threshold validation
+	•	Hallucination detection rates (measure false positives/negatives)
+	•	Decision explanation generation (natural language)
+	•	Multi-step reasoning chains (3+ steps)
+	•	Contradictory input handling
+	•	Edge cases with missing context
+	•	Performance under different context sizes
+Phase 2 Focus
+API Endpoint Testing (60+ Endpoints)
+Create test_api_endpoints.py with comprehensive coverage:
+Authentication Endpoints
+def test_login_success(authenticated_client):
+    """Test successful login with valid credentials."""
+    
+def test_login_invalid_credentials(flask_client):
+    """Test login rejection with invalid credentials."""
+    
+def test_login_rate_limiting(flask_client):
+    """Test rate limiting prevents brute force (5 attempts/min)."""
+    
+def test_logout(authenticated_client):
+    """Test logout clears session."""
+    
+def test_session_expiry(authenticated_client):
+    """Test session expires after 24 hours."""
+    
+def test_concurrent_sessions(authenticated_client):
+    """Test multiple concurrent user sessions."""
+def test_login_success(authenticated_client):
+    """Test successful login with valid credentials."""
+    
+def test_login_invalid_credentials(flask_client):
+    """Test login rejection with invalid credentials."""
+    
+def test_login_rate_limiting(flask_client):
+    """Test rate limiting prevents brute force (5 attempts/min)."""
+    
+def test_logout(authenticated_client):
+    """Test logout clears session."""
+    
+def test_session_expiry(authenticated_client):
+    """Test session expires after 24 hours."""
+    
+def test_concurrent_sessions(authenticated_client):
+    """Test multiple concurrent user sessions."""
+
+Core API Endpoints (Examples)
+def test_chat_endpoint(authenticated_client):
+    """Test /api/chat with valid message."""
+    
+def test_chat_rate_limiting(authenticated_client):
+    """Test chat rate limiting (30 per minute)."""
+    
+def test_chat_xss_prevention(authenticated_client):
+    """Test XSS payloads are sanitized."""
+    
+def test_chat_sql_injection_prevention(authenticated_client):
+    """Test SQL injection attempts are blocked."""
+
+def test_tasks_crud(authenticated_client):
+    """Test task create/read/update/delete operations."""
+    
+def test_tasks_encryption(authenticated_client):
+    """Test tasks are encrypted at rest."""
+    
+def test_notes_encryption(authenticated_client):
+    """Test notes are encrypted with Fernet."""
+    
+def test_projects_file_handling(authenticated_client):
+    """Test project ZIP upload/download."""
+    
+def test_shell_command_sandboxing(authenticated_client):
+    """Test dangerous shell commands are blocked."""
+    
+def test_shell_command_confirmation(authenticated_client):
+    """Test sensitive commands require confirmation."""
+
+Test Coverage by Endpoint Category
+	•	Authentication: 10+ tests
+	•	Chat: 8+ tests
+	•	Tasks: 8+ tests
+	•	Notes: 8+ tests
+	•	Projects: 10+ tests
+	•	Shell: 8+ tests
+	•	Settings: 8+ tests
+	•	Weather/Habits/Timer: 10+ tests
+Integration Tests
+Create test_integration.py:
+def test_complete_user_workflow(flask_client):
+    """Test: Login → Chat → Create Task → Create Note → Logout."""
+    # 1. Login
+    # 2. Send chat message
+    # 3. Create task from chat response
+    # 4. Save note
+    # 5. Verify all encrypted
+    # 6. Logout
+    # 7. Verify session cleared
+    
+def test_multi_llm_pooling_with_failover(authenticated_client, requests_mock):
+    """Test LLM pooler with simulated provider failures."""
+    # 1. Mock OpenAI failure
+    # 2. Mock Anthropic success
+    # 3. Verify failover to Anthropic
+    # 4. Verify response ranking
+    
+def test_project_lifecycle(authenticated_client):
+    """Test: Create → Upload Files → Edit → Export ZIP → Delete."""
+    # Full project lifecycle with file operations
+    
+def test_auto_save_and_recovery(authenticated_client):
+    """Test background auto-save and crash recovery."""
+    # 1. Enable auto-save
+    # 2. Create data
+    # 3. Simulate crash (lock file)
+    # 4. Verify recovery prompt
+    # 5. Restore from backup
+    
+def test_concurrent_user_sessions(flask_client):
+    """Test multiple users accessing simultaneously."""
+    # Simulate 10 concurrent users
+    # Verify no data leakage
+    # Verify session isolation
+
+Deliverables for Prompt 2
+Create these test files:
+	1.	test_vector_search_comprehensive.py (35+ tests)
+	2.	test_reasoning_manager_comprehensive.py (30+ tests)
+	3.	test_api_endpoints.py (60+ tests)
+	4.	test_integration.py (25+ scenarios)
+Success Criteria - Phase 1 Complete
+	•	vector_search.py: ≥80% coverage
+	•	reasoning_manager.py: ≥75% coverage
+	•	Overall coverage: ≥50%
+Success Criteria - Phase 2 Start
+	•	API endpoints: ≥80% coverage
+	•	Integration tests: 20+ scenarios passing
+	•	Overall coverage: ≥60%
+	•	Zero test failures

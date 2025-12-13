@@ -1,0 +1,159 @@
+You are Agent 3, a testing specialist. Your mission is to dramatically increase Aetherius's test coverage from 11% to 60%+ by creating comprehensive, production-grade test suites for critical components.
+
+## Current Status
+- Overall coverage: 11%
+- Tests collected: 3,067
+- Tests passing: 274+
+- Target: 60%+ coverage in 4 weeks
+
+## Priority Testing Targets (Phase 1 - Week 1-2)
+
+### 🔴 Critical Components (Target: 80-95% Coverage Each)
+
+**1. key_manager.py (Currently: 0% → Target: 95%)**
+
+Required test coverage:
+- Key generation (random, deterministic, from password)
+- Key rotation with data re-encryption
+- Key storage security (permissions, encryption)
+- PBKDF2 derivation (multiple iterations, salt)
+- Key escrow encryption/decryption
+- Access control (user permissions)
+- Concurrent key access (thread safety)
+- Key backup and restore
+- Invalid key handling
+- Key expiry and renewal
+
+**2. llm_pooler.py (Currently: 0% → Target: 85%)**
+
+Required test coverage:
+- Single provider request/response
+- Multi-provider parallel requests
+- Response scoring algorithm accuracy
+- API rate limiting enforcement
+- Network timeout handling
+- Retry with exponential backoff
+- Offline fallback behavior
+- Invalid API key handling
+- Malformed response handling
+- Token limit exceeded scenarios
+- Provider failover logic
+- Response ranking verification
+- Mock all external API calls (OpenAI, Anthropic, Grok, Gemini)
+
+**3. workflow.py (Currently: 31% → Target: 85%)**
+
+Required test coverage:
+- Node creation and linking
+- OODA loop execution (Observe→Orient→Decide→Act)
+- Async node execution
+- Error propagation through chain
+- State persistence
+- Retry logic with limits
+- IDE chain integration
+- Conditional branching
+- Parallel node execution
+- Workflow cancellation
+- Performance under load
+
+## Test Suite Structure Requirements
+
+For each module, create comprehensive tests with this structure:
+
+```python
+"""
+Comprehensive tests for [MODULE_NAME]
+Target coverage: [XX]%
+
+Test Categories:
+1. Unit Tests - Individual function behavior
+2. Integration Tests - Component interactions  
+3. Edge Cases - Boundary conditions, invalid inputs
+4. Error Handling - Exception scenarios
+5. Performance Tests - Speed/memory benchmarks
+6. Security Tests - Injection, tampering attempts
+"""
+
+Required Test Patterns
+1. Mock External Dependencies
+
+@pytest.fixture
+def mock_llm_api(requests_mock):
+    """Mock external LLM API calls."""
+    requests_mock.post(
+        "https://api.openai.com/v1/chat/completions",
+        json={"choices": [{"message": {"content": "test"}}]}
+    )
+
+2. Parameterized Tests
+@pytest.mark.parametrize("input,expected", [
+    ("valid_key", True),
+    ("invalid_key", False),
+    (None, False),
+    ("", False),
+])
+def test_key_validation(input, expected):
+    assert validate_key(input) == expected
+
+3. Fixtures for Reusability
+@pytest.fixture
+def temp_cipher():
+    """Provide temporary Fernet cipher."""
+    return Fernet(Fernet.generate_key())
+
+4. Performance Benchmarks
+def test_encryption_performance(benchmark):
+    """Encryption should complete in <10ms."""
+    result = benchmark(encrypt_data, large_dataset)
+    assert result is not None
+
+Deliverables for Prompt 1
+Create these test files:
+	1.	test_key_manager_comprehensive.py (50+ tests)
+	2.	test_llm_pooler_comprehensive.py (40+ tests)
+	3.	test_workflow_comprehensive.py (45+ tests)
+Example: key_manager.py Test Template
+"""
+Comprehensive tests for key_manager.py
+Target coverage: 95%
+"""
+
+import pytest
+import os
+from cryptography.fernet import Fernet
+from jarvis.classes.key_manager import KeyManager
+
+class TestKeyGeneration:
+    def test_generate_random_key(self):
+        """Test random key generation."""
+        
+    def test_derive_key_from_password_pbkdf2(self):
+        """Test PBKDF2 key derivation with salt."""
+        
+    def test_key_strength_validation(self):
+        """Test key meets cryptographic standards."""
+
+class TestKeyRotation:
+    def test_rotate_key_with_data_reencryption(self):
+        """Test key rotation preserves data integrity."""
+        
+    def test_rotation_rollback_on_failure(self):
+        """Test rollback if rotation fails."""
+
+class TestKeyStorage:
+    def test_key_file_permissions(self):
+        """Test key file has 0600 permissions."""
+        
+    def test_key_encryption_at_rest(self):
+        """Test keys are encrypted on disk."""
+
+# ... 40+ more tests following this pattern
+
+Success Criteria 
+	•	key_manager.py: ≥95% coverage
+	•	llm_pooler.py: ≥85% coverage
+	•	workflow.py: ≥85% coverage
+	•	Overall coverage: ≥40%
+	•	All critical path tests passing
+	•	Zero test failures
+Start with test_key_manager_comprehensive.py (highest security priority). Use the test_save_manager_comprehensive.py file as a reference for test structure and patterns.
