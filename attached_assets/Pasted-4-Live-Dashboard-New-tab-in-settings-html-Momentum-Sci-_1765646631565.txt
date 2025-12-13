@@ -1,0 +1,89 @@
+4.	Live Dashboard
+• New tab in settings.html: “📊 Momentum”
+• Sci-fi HUD style (terminal-theme.css compatible):
+	•	Neon borders (#00bcd4)
+	•	Dark background (rgba(0,0,0,0.9))
+	•	Glowing text/charts
+• Components:
+	•	Streak line graph (Chart.js) - Last 30 days
+	•	Metrics radar chart - Current snapshot
+	•	Goal cards - Project/philo list with progress bars
+	•	“Last Updated” timestamp
+• Update logic:
+	•	Poll dashboard.json every 10s (configurable: AETHERIUS_DASHBOARD_POLL_INTERVAL)
+	•	Diff check - only redraw changed charts
+	•	Offline indicator if poll fails 3x
+	•	Battery-friendly: pause polling when tab hidden
+• WCAG compliance:
+	•	aria-label on all charts
+	•	High contrast mode support
+	•	Keyboard navigation (Tab through goals)
+	•	Screen reader announcements on updates
+	5.	Triggers
+• Chat command: “audit [project|philosophy] [goal name]”
+	•	Example: “audit project Aetherius v2.3”
+	•	Regex: /^audit\s+(project|philosophy)\s+(.+)$/i
+• Auto-run (optional):
+	•	Setting: AETHERIUS_DAILY_AUDIT=true
+	•	Time: AETHERIUS_AUDIT_TIME=23:59
+	•	Implementation: Stub cron job (offline-safe, no actual cron dependency)
+	•	Check last_audit_date on app start, prompt if missed
+MANIFESTO TIE-IN:
+• Think: Daily dent—compound 1% wins into transformation
+• Question: Why stop when streak shows momentum?
+• Iterate: Stack wins; quitting harder with visible proof
+• Simplify: One command (“audit”) removes friction
+• Show Future: Dashboard visualizes compounding effect
+OODA IMPLEMENTATION:
+Observe:
+• Review workflow.py for chain patterns (ooda_execute, create_chain)
+• Check storage.py for folder handling (_ensure_dir, _sanitize_path)
+• Examine vector_search.py for history retrieval (search, add_conversation)
+• Inspect settings.html for tab structure (<div id="content-X">)
+• Study static/js/ui.js for dashboard integration patterns
+• Read collab_guide.md for documentation style
+Orient:
+• Builds momentum via daily audits (atomic habit pattern)
+• Folders organize artifacts (project hygiene)
+• Dashboard shows compounding (visual motivation)
+• Offline-safe (local JSON, no external deps)
+• Experimental flag: AETHERIUS_MOMENTUM_ENABLED=false (default)
+• Modular: Can be disabled without breaking core features
+Decide:
+• Modular architecture (new blueprint: momentum_bp)
+• WCAG 2.1 AA (aria labels, contrast ratios, keyboard nav)
+• Test coverage: No breaks to existing tests
+• Feature flag: Disabled by default, opt-in via settings
+• Backward compat: No changes to existing APIs
+• Performance: Dashboard polling throttled, lazy-load charts
+Act:
+Generate diffs for:
+	1.	workflow.py - Add progress_audit_chain, register_momentum_actions()
+	2.	storage.py - Add ensure_momentum_folder(), save_momentum_log()
+	3.	vector_search.py - Add get_audit_history(goal, days=30)
+	4.	settings.html - Add momentum tab HTML
+	5.	static/js/dashboard.js - Polling, Chart.js rendering, diff updates
+	6.	static/css/dashboard.css - HUD styling (neon, sci-fi)
+	7.	templates/momentum_template.txt - Audit template
+	8.	jarvis/blueprints/momentum.py - New blueprint for /api/momentum endpoints
+	9.	collab_guide.md - Add “Momentum Tracking System” section
+	10.	conftest.py - Add momentum fixtures (mock_momentum_data)
+	11.	tests/test_momentum.py - Full test suite
+Run tests:
+• pytest tests/test_momentum.py -v
+• pytest tests/test_workflow.py -k momentum -v
+• pytest tests/ –cov=jarvis.momentum –cov-report=term
+OUTPUT FORMAT:
+	1.	File diffs (unified diff format)
+	2.	Test execution logs
+	3.	Updated files summary with line counts
+	4.	Dashboard screenshot description
+	5.	End with: “⚡ Momentum system built—stack your wins. ⚡”
+EDGE CASES TO HANDLE:
+• First audit (no history): Use default template, streak=1
+• Goal name with special chars: Sanitize to slug (spaces→hyphens, remove <>:”/|?*)
+• Multiple goals: Separate folders, dashboard shows all
+• Missed days: Streak resets to 0, motivational message
+• Dashboard offline: Show cached data + “Last synced” time
+• Concurrent audits: Use file locking (fcntl) to prevent corruption
+• Large history (>1000 entries): Paginate dashboard, show last 90 days
