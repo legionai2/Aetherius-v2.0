@@ -18,6 +18,13 @@
     <link rel="stylesheet" href="/static/styles/offline-fallback.css">
     <!-- Tron Theme CSS -->
     <link rel="stylesheet" href="/static/css/theme.css">
+    <!-- Terminal UI Redesign CSS -->
+    <link rel="stylesheet" href="/static/css/terminal-theme.css">
+    <link rel="stylesheet" href="/static/css/sidebar.css">
+    <link rel="stylesheet" href="/static/css/messages.css">
+    <link rel="stylesheet" href="/static/css/command-bar.css">
+    <link rel="stylesheet" href="/static/css/toast.css">
+    <link rel="stylesheet" href="/static/css/responsive.css">
     <!-- Google Fonts for Tron theme -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 </head>
@@ -52,41 +59,121 @@
 
     <!-- Main App (Hidden until logged in) -->
     <div id="main-app" class="hidden">
-        <header class="border-b border-blue-400/20 backdrop-blur-sm">
-            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-                <div>
-                    <h1 class="text-3xl font-bold glow-text text-blue-400">⚡ AETHERIUS</h1>
-                    <p class="text-gray-400 text-sm flex items-center gap-2">
-                        Personal AI Assistant
-                        <span id="online-status" class="flex items-center gap-1 text-xs">
-                            <span class="w-2 h-2 rounded-full bg-green-400 pulse-dot"></span>
-                            <span class="text-green-400">Online</span>
-                        </span>
-                    </p>
-                </div>
-                <div class="flex gap-2">
-                    <button onclick="handleLogout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm">Logout</button>
-                </div>
+        <!-- Terminal Sidebar - Desktop -->
+        <nav class="sidebar desktop-only" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">⚡</div>
+                <div class="sidebar-title">AETHERIUS</div>
             </div>
-        </header>
-
-        <nav class="border-b border-blue-400/10">
-            <div class="container mx-auto px-4">
-                <div class="nav-tabs flex space-x-4 overflow-x-auto">
-                    <button onclick="switchTab('chat')" id="tab-chat" class="nav-tab px-4 py-3 border-b-2 border-blue-400 text-blue-400">Chat</button>
-                    <button onclick="switchTab('tasks')" id="tab-tasks" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Tasks</button>
-                    <button onclick="switchTab('notes')" id="tab-notes" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Notes</button>
-                    <button onclick="switchTab('projects')" id="tab-projects" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📁 Projects</button>
-                    <button onclick="switchTab('shell')" id="tab-shell" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">💻 Shell</button>
-                    <button onclick="switchTab('weather')" id="tab-weather" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Weather</button>
-                    <button onclick="switchTab('habits')" id="tab-habits" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Habits</button>
-                    <button onclick="switchTab('philosophy')" id="tab-philosophy" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📚 Books</button>
-                    <button onclick="switchTab('settings')" id="tab-settings" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">⚙️ Settings</button>
-                </div>
+            <div class="sidebar-nav">
+                <a href="#chat" class="sidebar-item active" data-section="chat" data-tooltip="Chat">
+                    <span class="sidebar-icon">💬</span>
+                    <span class="sidebar-label">Chat</span>
+                </a>
+                <a href="#tasks" class="sidebar-item" data-section="tasks" data-tooltip="Tasks">
+                    <span class="sidebar-icon">✓</span>
+                    <span class="sidebar-label">Tasks</span>
+                </a>
+                <a href="#notes" class="sidebar-item" data-section="notes" data-tooltip="Notes">
+                    <span class="sidebar-icon">📝</span>
+                    <span class="sidebar-label">Notes</span>
+                </a>
+                <a href="#projects" class="sidebar-item" data-section="projects" data-tooltip="Projects">
+                    <span class="sidebar-icon">📁</span>
+                    <span class="sidebar-label">Projects</span>
+                </a>
+                <a href="#shell" class="sidebar-item" data-section="shell" data-tooltip="Shell">
+                    <span class="sidebar-icon">⌘</span>
+                    <span class="sidebar-label">Shell</span>
+                </a>
+                <a href="#weather" class="sidebar-item" data-section="weather" data-tooltip="Weather">
+                    <span class="sidebar-icon">🌤️</span>
+                    <span class="sidebar-label">Weather</span>
+                </a>
+                <a href="#habits" class="sidebar-item" data-section="habits" data-tooltip="Habits">
+                    <span class="sidebar-icon">🎯</span>
+                    <span class="sidebar-label">Habits</span>
+                </a>
+                <a href="#philosophy" class="sidebar-item" data-section="philosophy" data-tooltip="Books">
+                    <span class="sidebar-icon">📚</span>
+                    <span class="sidebar-label">Books</span>
+                </a>
+                <a href="#settings" class="sidebar-item" data-section="settings" data-tooltip="Settings">
+                    <span class="sidebar-icon">⚙️</span>
+                    <span class="sidebar-label">Settings</span>
+                </a>
+            </div>
+            <div class="sidebar-footer">
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <span class="toggle-icon">⇄</span>
+                </button>
             </div>
         </nav>
 
-        <main class="container mx-auto px-4 py-6">
+        <!-- Mobile Top Tabs -->
+        <nav class="sidebar mobile-only" id="mobile-tabs">
+            <a href="#chat" class="sidebar-item active" data-section="chat">
+                <span class="sidebar-icon">💬</span>
+                <span class="sidebar-label">Chat</span>
+            </a>
+            <a href="#tasks" class="sidebar-item" data-section="tasks">
+                <span class="sidebar-icon">✓</span>
+                <span class="sidebar-label">Tasks</span>
+            </a>
+            <a href="#notes" class="sidebar-item" data-section="notes">
+                <span class="sidebar-icon">📝</span>
+                <span class="sidebar-label">Notes</span>
+            </a>
+            <a href="#projects" class="sidebar-item" data-section="projects">
+                <span class="sidebar-icon">📁</span>
+                <span class="sidebar-label">Projects</span>
+            </a>
+            <a href="#settings" class="sidebar-item" data-section="settings">
+                <span class="sidebar-icon">⚙️</span>
+                <span class="sidebar-label">Settings</span>
+            </a>
+        </nav>
+
+        <!-- Main Content Area (adjusts for sidebar) -->
+        <div class="main-content-area">
+            <header class="app-header border-b border-blue-400/20 backdrop-blur-sm">
+                <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold glow-text text-blue-400">⚡ AETHERIUS</h1>
+                        <p class="text-gray-400 text-sm flex items-center gap-2">
+                            Personal AI Assistant
+                            <span id="online-status" class="flex items-center gap-1 text-xs">
+                                <span class="w-2 h-2 rounded-full bg-green-400 pulse-dot"></span>
+                                <span class="text-green-400">Online</span>
+                            </span>
+                        </p>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <button onclick="toggleTerminalTheme()" class="terminal-theme-toggle px-3 py-2 rounded-lg text-sm border border-orange-400/30 text-orange-400 hover:bg-orange-400/10" title="Toggle Terminal Theme">
+                            🖥️ Terminal
+                        </button>
+                        <button onclick="handleLogout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="border-b border-blue-400/10 mobile-only">
+                <div class="container mx-auto px-4">
+                    <div class="nav-tabs flex space-x-4 overflow-x-auto">
+                        <button onclick="switchTab('chat')" id="tab-chat" class="nav-tab px-4 py-3 border-b-2 border-blue-400 text-blue-400">Chat</button>
+                        <button onclick="switchTab('tasks')" id="tab-tasks" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Tasks</button>
+                        <button onclick="switchTab('notes')" id="tab-notes" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Notes</button>
+                        <button onclick="switchTab('projects')" id="tab-projects" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📁 Projects</button>
+                        <button onclick="switchTab('shell')" id="tab-shell" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">💻 Shell</button>
+                        <button onclick="switchTab('weather')" id="tab-weather" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Weather</button>
+                        <button onclick="switchTab('habits')" id="tab-habits" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">Habits</button>
+                        <button onclick="switchTab('philosophy')" id="tab-philosophy" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">📚 Books</button>
+                        <button onclick="switchTab('settings')" id="tab-settings" class="nav-tab px-4 py-3 text-gray-400 hover:text-gray-200">⚙️ Settings</button>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="container mx-auto px-4 py-6">
             <!-- Chat Tab -->
             <div id="content-chat" class="max-w-4xl mx-auto">
                 <div class="aetherius-card rounded-lg p-4 mb-4 h-[60vh] overflow-y-auto" id="chat-messages">
@@ -733,9 +820,35 @@
             </div>
 
         </main>
+        </div><!-- End main-content-area -->
     </div>
 
     <style>
+        /* Main content area with sidebar offset */
+        .main-content-area {
+            margin-left: 80px;
+            transition: margin-left 0.25s ease;
+        }
+        .sidebar.expanded ~ .main-content-area {
+            margin-left: 240px;
+        }
+        @media (max-width: 768px) {
+            .main-content-area {
+                margin-left: 0;
+                margin-top: 60px;
+            }
+        }
+        /* Hide mobile nav tabs on desktop when sidebar is visible */
+        @media (min-width: 769px) {
+            .mobile-only {
+                display: none !important;
+            }
+        }
+        @media (max-width: 768px) {
+            .desktop-only {
+                display: none !important;
+            }
+        }
         .amber-glow {
             box-shadow: 0 0 20px rgba(255, 152, 0, 0.3);
         }
@@ -853,6 +966,22 @@
         function showMainApp() {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
+            // Restore terminal theme state
+            const terminalTheme = localStorage.getItem('terminal-theme') === 'true';
+            if (terminalTheme) {
+                document.body.classList.add('theme-terminal');
+            }
+        }
+
+        // Toggle terminal theme
+        function toggleTerminalTheme() {
+            document.body.classList.toggle('theme-terminal');
+            const isTerminal = document.body.classList.contains('theme-terminal');
+            localStorage.setItem('terminal-theme', isTerminal);
+            // Show toast notification
+            if (window.toastController) {
+                window.toastController.show(isTerminal ? 'Terminal theme enabled' : 'Terminal theme disabled', 'info');
+            }
         }
 
         function switchTab(tab) {
@@ -2606,6 +2735,14 @@
     <!-- Projects Manager (Enhanced file tree, editor, RAG) -->
     <script src="/static/js/projects.js"></script>
     <script src="/static/js/keybindings.js"></script>
+    
+    <!-- Terminal UI Redesign JS -->
+    <script src="/static/js/sidebar.js"></script>
+    <script src="/static/js/keyboard-commands.js"></script>
+    <script src="/static/js/toast.js"></script>
+    <script src="/static/js/message-actions.js"></script>
+    <script src="/static/js/rich-content.js"></script>
+    <script src="/static/js/responsive.js"></script>
     
     <!-- Book Pop-up Modal (MUST be direct child of body) -->
     <div id="book-popup" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:99999; justify-content:center; align-items:center; padding:20px;">

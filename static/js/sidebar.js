@@ -1,5 +1,6 @@
 /**
  * Sidebar Navigation Controller
+ * Integrates with existing switchTab() function from index.html
  */
 
 class SidebarController {
@@ -14,7 +15,11 @@ class SidebarController {
   
   init() {
     if (this.toggle) {
-      this.toggle.addEventListener('click', () => this.toggleExpanded());
+      this.toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.toggleExpanded();
+      });
     }
     
     this.items.forEach(item => {
@@ -24,7 +29,6 @@ class SidebarController {
     const expanded = localStorage.getItem('sidebar-expanded') === 'true';
     if (expanded && this.sidebar) {
       this.sidebar.classList.add('expanded');
-      document.body.classList.add('sidebar-expanded');
     }
     
     document.addEventListener('keydown', (e) => this.handleKeyboard(e));
@@ -39,13 +43,13 @@ class SidebarController {
     if (!this.sidebar) return;
     
     this.sidebar.classList.toggle('expanded');
-    document.body.classList.toggle('sidebar-expanded');
     const isExpanded = this.sidebar.classList.contains('expanded');
     localStorage.setItem('sidebar-expanded', isExpanded);
   }
   
   handleNavigation(e, item) {
     e.preventDefault();
+    e.stopPropagation();
     
     const section = item.dataset.section;
     if (!section) return;
@@ -54,49 +58,29 @@ class SidebarController {
   }
   
   navigateToSection(section) {
-    if (section === this.currentSection) return;
-    
     this.items.forEach(i => i.classList.remove('active'));
     
-    const targetItem = document.querySelector(`.sidebar-item[data-section="${section}"]`);
-    if (targetItem) {
-      targetItem.classList.add('active');
+    document.querySelectorAll(`.sidebar-item[data-section="${section}"]`).forEach(item => {
+      item.classList.add('active');
+    });
+    
+    if (typeof switchTab === 'function') {
+      switchTab(section);
+    } else {
+      this.showSection(section);
     }
     
-    this.showSection(section);
     this.currentSection = section;
-    
     window.location.hash = section;
-    
-    if (window.toastController) {
-      window.toastController.show({
-        type: 'info',
-        title: 'Navigation',
-        message: `Switched to ${section}`,
-        duration: 2000
-      });
-    }
   }
   
   showSection(section) {
-    document.querySelectorAll('[data-section-content]').forEach(el => {
-      el.style.display = 'none';
-      el.classList.remove('fade-in');
+    document.querySelectorAll('[id^="content-"]').forEach(el => {
+      el.classList.add('hidden');
     });
     
-    const target = document.querySelector(`[data-section-content="${section}"]`);
-    if (target) {
-      target.style.display = 'block';
-      requestAnimationFrame(() => {
-        target.classList.add('fade-in');
-      });
-    }
-    
     const legacyTarget = document.getElementById(`content-${section}`);
-    if (legacyTarget && !target) {
-      document.querySelectorAll('[id^="content-"]').forEach(el => {
-        el.classList.add('hidden');
-      });
+    if (legacyTarget) {
       legacyTarget.classList.remove('hidden');
       legacyTarget.classList.add('fade-in');
     }
@@ -105,21 +89,26 @@ class SidebarController {
   handleKeyboard(e) {
     if (window.innerWidth <= 768) return;
     
+    const tabs = ['chat', 'tasks', 'notes', 'projects', 'shell', 'weather', 'habits', 'philosophy', 'settings'];
+    
     if ((e.ctrlKey || e.metaKey) && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
       const index = parseInt(e.key) - 1;
-      const item = this.items[index];
-      if (item) {
-        const section = item.dataset.section;
-        if (section) {
-          this.navigateToSection(section);
-        }
+      if (index < tabs.length) {
+        this.navigateToSection(tabs[index]);
       }
     }
     
     if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
       e.preventDefault();
       this.toggleExpanded();
+    }
+    
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      if (window.keyboardCommands && typeof window.keyboardCommands.togglePalette === 'function') {
+        window.keyboardCommands.togglePalette();
+      }
     }
   }
   
@@ -131,6 +120,21 @@ class SidebarController {
     return this.currentSection;
   }
 }
+
+window.toggleSidebar = function() {
+  if (window.sidebarController) {
+    window.sidebarController.toggleExpanded();
+  }
+};
+
+window.updateSidebarActive = function(clickedItem) {
+  if (window.sidebarController) {
+    const section = clickedItem.dataset.section;
+    if (section) {
+      window.sidebarController.navigateToSection(section);
+    }
+  }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   window.sidebarController = new SidebarController();
