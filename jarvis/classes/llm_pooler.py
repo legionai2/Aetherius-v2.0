@@ -10,6 +10,47 @@ from ..logger import get_logger, ooda_retry
 
 logger = get_logger(__name__)
 
+_guardrails_manager = None
+
+
+def get_guardrails():
+    """Lazy load GuardrailsManager singleton."""
+    global _guardrails_manager
+    if _guardrails_manager is None:
+        try:
+            from .guardrails import GuardrailsManager
+            _guardrails_manager = GuardrailsManager()
+        except ImportError:
+            logger.warning("GuardrailsManager not available")
+            _guardrails_manager = None
+    return _guardrails_manager
+
+
+def apply_guardrails(response_text: str, query: str = "", user_id: str = "default") -> Dict:
+    """
+    Apply guardrails to an LLM response.
+    
+    Args:
+        response_text: The raw LLM response
+        query: Original user query for relevance checking
+        user_id: User ID for rate limiting
+        
+    Returns:
+        Dict with 'text' (possibly modified), 'passed', 'blocked', 'flagged' list
+    """
+    mgr = get_guardrails()
+    if mgr is None:
+        return {"text": response_text, "passed": True, "blocked": False, "flagged": []}
+    
+    result = mgr.check(response_text, query=query, user_id=user_id)
+    return {
+        "text": result.modified_response,
+        "passed": result.passed,
+        "blocked": result.blocked,
+        "flagged": result.flagged,
+        "processing_time_ms": result.processing_time_ms
+    }
+
 API_RATE_LIMIT = int(os.getenv("AETHERIUS_API_RATE_LIMIT", "100"))
 RATE_LIMIT_WINDOW = int(os.getenv("AETHERIUS_RATE_LIMIT_WINDOW", "60"))
 
@@ -176,3 +217,100 @@ def run_pool_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
         return loop.run_until_complete(pool_llms_async(prompt, providers))
     except RuntimeError:
         return asyncio.run(pool_llms_async(prompt, providers))
+
+
+def pool_llms_with_guardrails(prompt: str, providers: Optional[List[str]] = None, 
+                               user_id: str = "default", apply_to_all: bool = True) -> dict:
+    """
+    Pool LLMs with guardrails applied to responses.
+    
+    Args:
+        prompt: The query to send to LLMs
+        providers: List of provider names (defaults to all with API keys)
+        user_id: User ID for rate limiting
+        apply_to_all: If True, apply guardrails to all responses; if False, only top
+        
+    Returns:
+        dict: Aggregated responses with guardrail results
+    """
+    result = pool_llms(prompt, providers)
+    
+    if result.get("error") or not result.get("responses"):
+        return result
+    
+    for resp in result["responses"]:
+        if resp.get("response") and (apply_to_all or resp == result["responses"][0]):
+            gr_result = apply_guardrails(resp["response"], query=prompt, user_id=user_id)
+            resp["guardrails"] = {
+                "passed": gr_result["passed"],
+                "blocked": gr_result["blocked"],
+                "flagged": gr_result["flagged"]
+            }
+            resp["response"] = gr_result["text"]
+    
+    blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
+    result["guardrails_summary"] = {
+        "blocked_count": blocked_count,
+        "total_checked": len([r for r in result["responses"] if r.get("guardrails")])
+    }
+    
+    if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
+        for resp in result["responses"]:
+            if resp.get("response") and resp != result["top_response"]:
+                if not resp.get("guardrails"):
+                    gr_result = apply_guardrails(resp["response"], query=prompt, user_id=user_id)
+                    resp["guardrails"] = {
+                        "passed": gr_result["passed"],
+                        "blocked": gr_result["blocked"],
+                        "flagged": gr_result["flagged"]
+                    }
+                    resp["response"] = gr_result["text"]
+                if not resp.get("guardrails", {}).get("blocked"):
+                    result["top_response"] = resp
+                    break
+    
+    return result
+
+
+async def pool_llms_async_with_guardrails(prompt: str, providers: Optional[List[str]] = None,
+                                           user_id: str = "default") -> dict:
+    """
+    Async version of pool_llms with guardrails.
+    
+    Args:
+        prompt: The query to send to LLMs
+        providers: List of provider names
+        user_id: User ID for rate limiting
+        
+    Returns:
+        dict: Aggregated responses with guardrail results
+    """
+    result = await pool_llms_async(prompt, providers)
+    
+    if result.get("error") or not result.get("responses"):
+        return result
+    
+    for resp in result["responses"]:
+        if resp.get("response"):
+            gr_result = apply_guardrails(resp["response"], query=prompt, user_id=user_id)
+            resp["guardrails"] = {
+                "passed": gr_result["passed"],
+                "blocked": gr_result["blocked"],
+                "flagged": gr_result["flagged"]
+            }
+            resp["response"] = gr_result["text"]
+    
+    blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
+    result["guardrails_summary"] = {
+        "blocked_count": blocked_count,
+        "total_checked": len(result["responses"])
+    }
+    
+    if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
+        for resp in result["responses"]:
+            if resp.get("response") and resp != result["top_response"]:
+                if not resp.get("guardrails", {}).get("blocked"):
+                    result["top_response"] = resp
+                    break
+    
+    return result

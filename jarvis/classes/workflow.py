@@ -1,6 +1,6 @@
 """
 AI Workflow Automation with Node-Based Flows.
-Async execution with tactical triggers and OODA reasoning integration.
+Async execution with tactical triggers, OODA reasoning, and Guardrails integration.
 """
 
 import os
@@ -11,6 +11,20 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from .reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
+
+_guardrails_manager = None
+
+
+def _get_guardrails():
+    """Lazy load GuardrailsManager singleton for workflow engine."""
+    global _guardrails_manager
+    if _guardrails_manager is None:
+        try:
+            from .guardrails import GuardrailsManager
+            _guardrails_manager = GuardrailsManager()
+        except ImportError:
+            _guardrails_manager = None
+    return _guardrails_manager
 
 
 class NodeType(Enum):
@@ -79,7 +93,58 @@ class WorkflowEngine:
             "filter": lambda data: data if data.get("pass", True) else None,
             "aggregate": lambda data: {"count": len(data.get("items", []))},
             "tactical_advice": lambda data: self._get_tactical_advice(data),
+            "guardrails_check": lambda data: self._guardrails_check(data),
+            "guardrails_filter": lambda data: self._guardrails_filter(data),
         }
+    
+    def _guardrails_check(self, data: Dict) -> Dict:
+        """
+        Run guardrails check on text content.
+        
+        Args:
+            data: Dict with 'text' to check, optional 'query' and 'user_id'
+            
+        Returns:
+            Dict with check results
+        """
+        mgr = _get_guardrails()
+        if mgr is None:
+            return {"error": "Guardrails not available", "passed": True}
+        
+        text = data.get("text", data.get("message", ""))
+        query = data.get("query", "")
+        user_id = data.get("user_id", "workflow")
+        
+        result = mgr.check(text, query=query, user_id=user_id)
+        return {
+            "passed": result.passed,
+            "blocked": result.blocked,
+            "flagged": result.flagged,
+            "modified_text": result.modified_response,
+            "processing_time_ms": result.processing_time_ms
+        }
+    
+    def _guardrails_filter(self, data: Dict) -> Optional[Dict]:
+        """
+        Filter data through guardrails - returns None if blocked.
+        
+        Args:
+            data: Dict with content to filter
+            
+        Returns:
+            Modified data if passed, None if blocked
+        """
+        result = self._guardrails_check(data)
+        if result.get("blocked"):
+            return None
+        
+        if "modified_text" in result and result["modified_text"] != data.get("text"):
+            data["text"] = result["modified_text"]
+            data["guardrails_modified"] = True
+        
+        data["guardrails_passed"] = result.get("passed", True)
+        data["guardrails_flagged"] = result.get("flagged", [])
+        return data
 
     def _get_tactical_advice(self, data: Dict) -> str:
         """Get tactical advice based on trigger."""
