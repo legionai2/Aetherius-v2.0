@@ -253,9 +253,9 @@ select:focus-visible {
    MOBILE UI FIXES
    ============================================ */
 @media (max-width: 768px) {
-  /* Main content area - account for mobile header and tabs */
+  /* Main content area - account for mobile header (~100px) and nav-tabs (~50px) */
   .main-content-area {
-    padding-top: 120px;
+    padding-top: 160px;
   }
   
   /* App header - visible on mobile */
