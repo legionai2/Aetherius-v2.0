@@ -182,3 +182,163 @@ def guardrails_stats():
     })
 
 
+orchestration_engine = None
+
+
+def get_orchestration_engine():
+    """Lazy load OrchestrationEngine singleton."""
+    global orchestration_engine
+    if orchestration_engine is None:
+        from jarvis.classes.workflow import OrchestrationEngine, WORKFLOW_CONFIG
+        orchestration_engine = OrchestrationEngine()
+    return orchestration_engine
+
+
+@settings_bp.route('/workflow/config', methods=['GET', 'POST'])
+@require_auth
+def workflow_config():
+    """Get or update workflow orchestration configuration."""
+    from jarvis.classes.workflow import WORKFLOW_CONFIG
+    
+    if request.method == 'GET':
+        return jsonify({
+            'success': True,
+            'config': WORKFLOW_CONFIG
+        })
+    
+    data = request.get_json() or {}
+    
+    if 'enable_chaining' in data:
+        WORKFLOW_CONFIG['enable_chaining'] = bool(data['enable_chaining'])
+    if 'max_chain_length' in data:
+        WORKFLOW_CONFIG['max_chain_length'] = max(3, min(20, int(data['max_chain_length'])))
+    if 'escalation_timeout' in data:
+        WORKFLOW_CONFIG['escalation_timeout'] = max(60, min(600, int(data['escalation_timeout'])))
+    if 'retry_backoff_factor' in data:
+        WORKFLOW_CONFIG['retry_backoff_factor'] = max(1.0, min(5.0, float(data['retry_backoff_factor'])))
+    if 'max_retries_per_node' in data:
+        WORKFLOW_CONFIG['max_retries_per_node'] = max(1, min(10, int(data['max_retries_per_node'])))
+    
+    if config_manager:
+        config_manager.set('workflow', WORKFLOW_CONFIG)
+    
+    return jsonify({
+        'success': True,
+        'config': WORKFLOW_CONFIG
+    })
+
+
+@settings_bp.route('/workflow/chains', methods=['GET'])
+@require_auth
+def list_workflow_chains():
+    """List available workflow chains."""
+    engine = get_orchestration_engine()
+    return jsonify({
+        'success': True,
+        'chains': engine.list_available_chains(),
+        'active': list(engine.chains.keys())
+    })
+
+
+@settings_bp.route('/workflow/run', methods=['POST'])
+@require_auth
+def run_workflow():
+    """Execute a workflow chain."""
+    import asyncio
+    
+    engine = get_orchestration_engine()
+    data = request.get_json() or {}
+    
+    chain_name = bleach.clean(str(data.get('chain', '')))
+    input_data = data.get('input')
+    
+    if not chain_name:
+        return jsonify({'error': 'chain name required'}), 400
+    if input_data is None:
+        return jsonify({'error': 'input data required'}), 400
+    
+    async def escalation_callback(node, error, chain, history):
+        escalation_id = engine.add_to_escalation_queue({
+            'node': node,
+            'error': error,
+            'chain': chain,
+            'history': history
+        })
+        return {'approved': False, 'escalation_id': escalation_id}
+    
+    try:
+        result = asyncio.run(engine.run_chain(chain_name, input_data, escalation_callback))
+        return jsonify({
+            'success': result.get('success', False),
+            'result': result
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@settings_bp.route('/workflow/status/<chain_name>', methods=['GET'])
+@require_auth
+def workflow_chain_status(chain_name):
+    """Get status of a specific workflow chain."""
+    engine = get_orchestration_engine()
+    chain_name = bleach.clean(str(chain_name))
+    status = engine.get_chain_status(chain_name)
+    return jsonify({
+        'success': True,
+        'status': status
+    })
+
+
+@settings_bp.route('/workflow/escalations', methods=['GET'])
+@require_auth
+def get_escalations():
+    """Get pending escalations for user approval."""
+    engine = get_orchestration_engine()
+    pending = engine.get_pending_escalations()
+    return jsonify({
+        'success': True,
+        'escalations': pending,
+        'count': len(pending)
+    })
+
+
+@settings_bp.route('/workflow/escalations/<escalation_id>/approve', methods=['POST'])
+@require_auth
+def approve_escalation(escalation_id):
+    """User approves an escalation."""
+    engine = get_orchestration_engine()
+    escalation_id = bleach.clean(str(escalation_id))
+    data = request.get_json() or {}
+    
+    user_input = data.get('input')
+    result = engine.resolve_escalation(escalation_id, approved=True, user_input=user_input)
+    
+    if not result.get('success'):
+        return jsonify(result), 404
+    
+    return jsonify({
+        'success': True,
+        'message': 'Escalation approved'
+    })
+
+
+@settings_bp.route('/workflow/escalations/<escalation_id>/deny', methods=['POST'])
+@require_auth
+def deny_escalation(escalation_id):
+    """User denies an escalation."""
+    engine = get_orchestration_engine()
+    escalation_id = bleach.clean(str(escalation_id))
+    data = request.get_json() or {}
+    
+    reason = bleach.clean(str(data.get('reason', 'User denied')))
+    result = engine.resolve_escalation(escalation_id, approved=False, reason=reason)
+    
+    if not result.get('success'):
+        return jsonify(result), 404
+    
+    return jsonify({
+        'success': True,
+        'message': 'Escalation denied'
+    })
+
+
