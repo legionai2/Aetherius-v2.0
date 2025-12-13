@@ -1,19 +1,27 @@
 """
-Encryption Key Manager for Aetherius v2.0.
+Encryption Key Manager for Aetherius v2.3.
 Provides secure key generation, storage, rotation, and loading.
 Thread-safe for multiprocessing/threading environments.
+Supports PBKDF2 password-derived keys (OWASP 2023 compliant).
 """
 
 import os
+import base64
 import threading
 from pathlib import Path
 from datetime import datetime, timedelta
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Dict
 from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 from ..logger import get_logger
 
 logger = get_logger(__name__)
+
+PBKDF2_ITERATIONS = 600_000
+SALT_LENGTH = 32
+PASSWORD_DERIVED_KEYS_ENABLED = os.getenv("AETHERIUS_PASSWORD_DERIVED_KEYS", "false").lower() == "true"
 
 DATA_DIR = Path(os.getenv("AETHERIUS_DATA_DIR", "data"))
 KEY_FILE = DATA_DIR / ".master_key"

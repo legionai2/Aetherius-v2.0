@@ -3,8 +3,11 @@ cryptography
 flask
 flask-cors
 flask-limiter
+flask-talisman
 bcrypt
 pyotp
+PyJWT>=2.8.0
+pydantic>=2.0.0
 rich
 textual
 psutil

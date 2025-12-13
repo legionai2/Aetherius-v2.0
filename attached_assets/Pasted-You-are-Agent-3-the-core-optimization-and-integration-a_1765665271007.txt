@@ -1,0 +1,716 @@
+You are Agent 3, the core optimization and integration agent for Aetherius v2.3. Your mission is to harden Aetherius’s security layer to production-grade standards using OODA methodology. Preserve zero-trust architecture, offline-first design, WCAG 2.1 AA, and backward compatibility. Work locally with stubs/mocks—no external API calls during development.
+
+CONTEXT FILES NEEDED:
+• app.py - Main Flask application with auth routes
+• jarvis/blueprints/auth.py - Authentication blueprint
+• jarvis/classes/key_manager.py - Encryption key management
+• jarvis/logger.py - Logging system
+• conftest.py - Test fixtures
+• requirements.txt - Current dependencies
+
+SECURITY ISSUES TO RESOLVE:
+
+1. JWT Authentication System (CRITICAL)
+   Replace basic username/password with JWT tokens:
+   
+   Implementation:
+   • Library: PyJWT (add to requirements.txt)
+   • Access token: 15-min expiry, contains user_id, issued_at, expires_at
+   • Refresh token: 7-day expiry, stored in httpOnly cookie
+   • Token structure: {“user_id”: str, “iat”: int, “exp”: int, “type”: “access|refresh”}
+   • Signing: HMAC-SHA256 with FLASK_SECRET_KEY
+   
+   New endpoints in jarvis/blueprints/auth.py:
+   • POST /api/auth/login → Returns {access_token, refresh_token, expires_in}
+   • POST /api/auth/refresh → Accepts refresh_token, returns new access_token
+   • POST /api/auth/logout → Blacklist refresh token (in-memory set with TTL)
+   • GET /api/auth/verify → Validate current token
+   
+   Decorator for protected routes:
+   
+   ```python
+   @require_jwt
+   def protected_route():
+       user_id = get_jwt_identity()
+       # Route logic
+   ```
+   
+   Token storage:
+   • Access token: localStorage (client-side)
+   • Refresh token: httpOnly, secure, sameSite=strict cookie
+   • Blacklist: In-memory set (cleared on restart, acceptable for v1)
+   
+   Backward compatibility:
+   • Keep old /api/login for 1 release cycle (deprecated warning)
+   • Feature flag: AETHERIUS_USE_JWT=true (default: false for now)
+   • Migration path: Auto-upgrade sessions on next login
+1. TOTP 2FA Implementation (CRITICAL)
+   Add time-based one-time password support:
+   
+   Implementation:
+   • Library: pyotp (add to requirements.txt)
+   • Storage: Add “totp_secret” field to user data (encrypted)
+   • QR code generation: Use pyotp.totp.provisioning_uri()
+   
+   New endpoints in jarvis/blueprints/auth.py:
+   • POST /api/auth/2fa/enable → Generate secret, return QR code data URI
+   • POST /api/auth/2fa/verify → Verify 6-digit code, enable 2FA
+   • POST /api/auth/2fa/disable → Disable 2FA (requires password + current code)
+   • POST /api/auth/login/2fa → Second-step login with TOTP code
+   
+   Login flow with 2FA:
+   1. POST /api/auth/login (username + password)
+   1. If 2FA enabled: Return {“requires_2fa”: true, “temp_token”: “…”}
+   1. POST /api/auth/login/2fa (temp_token + 6-digit code)
+   1. Return JWT tokens
+   
+   UI changes in settings.html:
+   • New “Security” section with “Enable 2FA” button
+   • QR code display modal
+   • Backup codes generation (10 single-use codes)
+   • “Disable 2FA” with confirmation
+   
+   Recovery mechanism:
+   • Generate 10 backup codes on 2FA setup
+   • Store hashed (bcrypt) in encrypted storage
+   • Allow login with backup code if TOTP fails
+   • Invalidate used backup codes
+1. Key Derivation from Password (CRITICAL)
+   Replace direct key storage with password-derived keys:
+   
+   Implementation:
+   • Library: cryptography.hazmat (already installed)
+   • Algorithm: PBKDF2-HMAC-SHA256
+   • Iterations: 600,000 (OWASP recommendation 2023)
+   • Salt: 32 bytes, stored alongside encrypted data
+   
+   Changes to jarvis/classes/key_manager.py:
+   
+   ```python
+   def derive_key_from_password(password: str, salt: bytes = None) -> tuple[bytes, bytes]:
+       """Derive encryption key from user password using PBKDF2."""
+       if salt is None:
+           salt = os.urandom(32)
+       
+       kdf = PBKDF2HMAC(
+           algorithm=hashes.SHA256(),
+           length=32,
+           salt=salt,
+           iterations=600_000,
+       )
+       key = base64.urlsafe_b64encode(kdf.derive(password.encode()))
+       return key, salt
+   
+   def encrypt_with_password(data: bytes, password: str) -> dict:
+       """Encrypt data with password-derived key."""
+       key, salt = derive_key_from_password(password)
+       fernet = Fernet(key)
+       encrypted = fernet.encrypt(data)
+       return {"ciphertext": encrypted, "salt": salt}
+   
+   def decrypt_with_password(encrypted_data: dict, password: str) -> bytes:
+       """Decrypt data with password-derived key."""
+       key, _ = derive_key_from_password(password, encrypted_data["salt"])
+       fernet = Fernet(key)
+       return fernet.decrypt(encrypted_data["ciphertext"])
+   ```
+   
+   Migration strategy:
+   1. On first login after upgrade, prompt: “Re-encrypt data with password?”
+   1. Load data with old key, re-encrypt with password-derived key
+   1. Store salt alongside encrypted data
+   1. Delete old .master_key file after successful migration
+   1. Feature flag: AETHERIUS_PASSWORD_DERIVED_KEYS=false (default: false for now)
+1. User-Based Rate Limiting (CRITICAL)
+   Add per-user rate limits in addition to IP-based:
+   
+   Implementation:
+   • Current: Flask-Limiter with IP-based limits
+   • Target: Hybrid IP + user_id limits
+   • Storage: In-memory dict with sliding window
+   
+   Changes to app.py:
+   
+   ```python
+   from flask_limiter import Limiter
+   from flask_limiter.util import get_remote_address
+   
+   def get_rate_limit_key():
+       """Rate limit by user_id if authenticated, else by IP."""
+       if session.get('authenticated'):
+           user_id = session.get('user_id', 'anonymous')
+           return f"user:{user_id}"
+       return f"ip:{get_remote_address()}"
+   
+   limiter = Limiter(
+       app=app,
+       key_func=get_rate_limit_key,
+       default_limits=["1000 per day", "100 per hour"],
+       storage_uri="memory://"
+   )
+   ```
+   
+   Per-endpoint limits:
+   • /api/login: 5 per 15 minutes (prevent brute force)
+   • /api/chat: 50 per hour (prevent abuse)
+   • /api/projects/upload: 10 per hour (prevent DoS)
+   • /api/shell/execute: 30 per hour (prevent command spam)
+   
+   Response headers:
+   • X-RateLimit-Limit: Total allowed
+   • X-RateLimit-Remaining: Requests left
+   • X-RateLimit-Reset: Unix timestamp when limit resets
+   
+   UI feedback:
+   • Show remaining requests in footer
+   • Warning modal at 80% usage
+   • Clear error message on 429 (rate limit exceeded)
+1. Comprehensive Input Validation (CRITICAL)
+   Add Pydantic models for all API inputs:
+   
+   Implementation:
+   • Library: pydantic (add to requirements.txt)
+   • Create models in new file: jarvis/schemas/api.py
+   
+   Example models:
+   
+   ```python
+   from pydantic import BaseModel, validator, Field
+   from typing import Optional, Literal
+   
+   class LoginRequest(BaseModel):
+       username: str = Field(..., min_length=3, max_length=50)
+       password: str = Field(..., min_length=8, max_length=128)
+       
+       @validator('username')
+       def username_alphanumeric(cls, v):
+           if not v.replace('_', '').replace('-', '').isalnum():
+               raise ValueError('Username must be alphanumeric')
+           return v
+   
+   class ChatRequest(BaseModel):
+       message: str = Field(..., min_length=1, max_length=2000)
+       context: Optional[dict] = None
+   
+   class TaskRequest(BaseModel):
+       task: str = Field(..., min_length=1, max_length=500)
+       priority: Literal['low', 'medium', 'high'] = 'medium'
+   
+   class ProjectCreateRequest(BaseModel):
+       name: str = Field(..., min_length=1, max_length=100)
+       description: Optional[str] = Field(None, max_length=1000)
+       
+       @validator('name')
+       def safe_project_name(cls, v):
+           # No path traversal characters
+           if any(c in v for c in ['/', '\\', '..', '<', '>', ':', '"', '|', '?', '*']):
+               raise ValueError('Invalid characters in project name')
+           return v
+   ```
+   
+   Usage in routes:
+   
+   ```python
+   from jarvis.schemas.api import LoginRequest
+   
+   @app.route('/api/login', methods=['POST'])
+   def login():
+       try:
+           data = LoginRequest(**request.get_json())
+       except ValidationError as e:
+           return jsonify({"error": "Validation failed", "details": e.errors()}), 400
+       
+       # Validated data in data.username, data.password
+       ...
+   ```
+   
+   Create models for ALL existing endpoints:
+   • Auth: LoginRequest, RefreshTokenRequest, TOTPRequest
+   • Chat: ChatRequest, ChatHistoryRequest
+   • Tasks: TaskRequest, TaskUpdateRequest, TaskDeleteRequest
+   • Notes: NoteRequest, NoteUpdateRequest
+   • Projects: ProjectCreateRequest, FileUploadRequest, ProjectSearchRequest
+   • Settings: SettingsUpdateRequest, KeybindingRequest
+   • Shell: ShellCommandRequest
+1. Session Timeout & Auto-Logout (IMPORTANT)
+   Add idle timeout with warning:
+   
+   Implementation:
+   • Timeout: 30 minutes idle (AETHERIUS_SESSION_TIMEOUT=1800)
+   • Warning: Modal at 29 minutes (“Session expiring in 1 minute”)
+   • Action: Extend session or auto-logout
+   
+   Backend (app.py):
+   
+   ```python
+   from datetime import datetime, timedelta
+   
+   @app.before_request
+   def check_session_timeout():
+       if session.get('authenticated'):
+           last_activity = session.get('last_activity')
+           if last_activity:
+               timeout = int(os.getenv('AETHERIUS_SESSION_TIMEOUT', '1800'))
+               last = datetime.fromisoformat(last_activity)
+               if datetime.now() - last > timedelta(seconds=timeout):
+                   session.clear()
+                   return jsonify({"error": "Session expired"}), 401
+           
+           session['last_activity'] = datetime.now().isoformat()
+   ```
+   
+   Frontend (static/js/session-monitor.js):
+   
+   ```javascript
+   let sessionTimeout = 30 * 60 * 1000; // 30 minutes
+   let warningTime = 29 * 60 * 1000;    // 29 minutes
+   let lastActivity = Date.now();
+   
+   // Reset timer on user activity
+   document.addEventListener('click', resetSessionTimer);
+   document.addEventListener('keypress', resetSessionTimer);
+   
+   function resetSessionTimer() {
+       lastActivity = Date.now();
+   }
+   
+   // Check every minute
+   setInterval(() => {
+       let idle = Date.now() - lastActivity;
+       
+       if (idle >= sessionTimeout) {
+           alert('Session expired. Redirecting to login...');
+           window.location.href = '/';
+       } else if (idle >= warningTime && !document.getElementById('session-warning')) {
+           showSessionWarning();
+       }
+   }, 60000);
+   
+   function showSessionWarning() {
+       // Modal: "Your session will expire in 1 minute. Continue working?"
+       // Buttons: [Extend Session] [Logout Now]
+   }
+   ```
+1. Encrypted Logs (IMPORTANT)
+   Encrypt sensitive data in logs:
+   
+   Implementation:
+   • Encrypt log files at rest
+   • Redact sensitive fields (passwords, API keys, tokens)
+   
+   Changes to jarvis/logger.py:
+   
+   ```python
+   import re
+   from cryptography.fernet import Fernet
+   
+   SENSITIVE_PATTERNS = [
+       (r'password["\']?\s*[:=]\s*["\']?([^"\'}\s]+)', 'password=***'),
+       (r'api_key["\']?\s*[:=]\s*["\']?([^"\'}\s]+)', 'api_key=***'),
+       (r'token["\']?\s*[:=]\s*["\']?([^"\'}\s]+)', 'token=***'),
+       (r'Bearer\s+([A-Za-z0-9\-._~+/]+=*)', 'Bearer ***'),
+   ]
+   
+   def redact_sensitive(message: str) -> str:
+       """Redact sensitive data from log messages."""
+       for pattern, replacement in SENSITIVE_PATTERNS:
+           message = re.sub(pattern, replacement, message, flags=re.IGNORECASE)
+       return message
+   
+   class RedactingFormatter(logging.Formatter):
+       def format(self, record):
+           original = super().format(record)
+           return redact_sensitive(original)
+   
+   # Use RedactingFormatter for all handlers
+   handler.setFormatter(RedactingFormatter('%(asctime)s - %(levelname)s - %(message)s'))
+   ```
+   
+   Optional: Encrypt entire log file:
+   • Write to temporary plaintext file
+   • Rotate and encrypt on rotation
+   • Decrypt on read (for debugging)
+   • Feature flag: AETHERIUS_ENCRYPT_LOGS=false
+1. CSP Headers (IMPORTANT)
+   Add Content Security Policy headers:
+   
+   Implementation:
+   • Library: Flask-Talisman (add to requirements.txt)
+   • Strict CSP to prevent XSS
+   
+   Changes to app.py:
+   
+   ```python
+   from flask_talisman import Talisman
+   
+   # Configure CSP
+   csp = {
+       'default-src': ["'self'"],
+       'script-src': ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],  # Chart.js CDN
+       'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+       'font-src': ["'self'", "https://fonts.gstatic.com"],
+       'img-src': ["'self'", "data:", "blob:"],
+       'connect-src': ["'self'"],
+       'frame-ancestors': ["'none'"],
+   }
+   
+   Talisman(app,
+       force_https=False,  # Set True in production
+       content_security_policy=csp,
+       content_security_policy_nonce_in=['script-src'],
+       feature_policy={
+           'geolocation': "'none'",
+           'microphone': "'self'",  # Voice input
+           'camera': "'none'",
+       }
+   )
+   ```
+   
+   Additional headers:
+   • X-Content-Type-Options: nosniff
+   • X-Frame-Options: DENY
+   • X-XSS-Protection: 1; mode=block
+   • Referrer-Policy: strict-origin-when-cross-origin
+   • Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+1. SQL Injection Audit (CRITICAL)
+   Review and fix all database queries:
+   
+   Audit targets:
+   • jarvis/classes/vector_search.py
+   • jarvis/classes/project_manager.py
+   • Any raw SQL execution
+   
+   Checklist:
+- [ ] All queries use parameterized statements (?, named placeholders)
+- [ ] No string concatenation/f-strings for SQL
+- [ ] User input never directly in SQL
+- [ ] LIKE clauses properly escaped
+   
+   Example fixes:
+   
+   ```python
+   # BAD - SQL injection vulnerable
+   query = f"SELECT * FROM tasks WHERE user_id = '{user_id}'"
+   conn.execute(query)
+   
+   # GOOD - Parameterized
+   conn.execute("SELECT * FROM tasks WHERE user_id = ?", (user_id,))
+   
+   # BAD - String concatenation
+   conn.execute("INSERT INTO notes VALUES ('" + note_id + "', '" + content + "')")
+   
+   # GOOD - Parameterized
+   conn.execute("INSERT INTO notes VALUES (?, ?)", (note_id, content))
+   ```
+   
+   Search patterns to find issues:
+   
+   ```bash
+   # Find potential SQL injection vulnerabilities
+   grep -rn "execute.*f[\"']" jarvis/
+   grep -rn "execute.*\+.*[\"']" jarvis/
+   grep -rn "execute.*%.*[\"']" jarvis/
+   ```
+1. API Key Rotation Tracking (IMPORTANT)
+   Track API key expiry for LLM providers:
+   
+   Implementation:
+   • Add expiry metadata to LLM configs
+   • Warning when keys expire soon (<7 days)
+   • Dashboard indicator for key health
+   
+   Changes to jarvis/classes/llm_pooler.py:
+   
+   ```python
+   from datetime import datetime, timedelta
+   
+   LLM_KEY_EXPIRY = {
+       "openai": datetime(2026, 1, 1),    # Set actual expiry dates
+       "anthropic": datetime(2026, 2, 1),
+       "grok": datetime(2026, 3, 1),
+       "gemini": datetime(2026, 4, 1),
+   }
+   
+   def check_key_expiry(provider: str) -> dict:
+       """Check if API key is expiring soon."""
+       expiry = LLM_KEY_EXPIRY.get(provider)
+       if not expiry:
+           return {"status": "unknown", "message": "No expiry date set"}
+       
+       days_left = (expiry - datetime.now()).days
+       
+       if days_left < 0:
+           return {"status": "expired", "days_left": days_left}
+       elif days_left < 7:
+           return {"status": "expiring_soon", "days_left": days_left}
+       elif days_left < 30:
+           return {"status": "warning", "days_left": days_left}
+       else:
+           return {"status": "ok", "days_left": days_left}
+   
+   def get_all_key_status() -> dict:
+       """Get expiry status for all providers."""
+       return {provider: check_key_expiry(provider) for provider in LLM_CONFIGS.keys()}
+   ```
+   
+   New API endpoint in app.py:
+   
+   ```python
+   @app.route('/api/keys/status')
+   @login_required
+   def key_status():
+       from jarvis.classes.llm_pooler import get_all_key_status
+       status = get_all_key_status()
+       return jsonify(status)
+   ```
+   
+   UI indicator in settings:
+   • Green: >30 days
+   • Yellow: 7-30 days (warning)
+   • Red: <7 days (urgent)
+   • Gray: Expired
+
+TESTING REQUIREMENTS:
+
+Create comprehensive tests in tests/test_security.py:
+
+```python
+import pytest
+from datetime import datetime, timedelta
+
+class TestJWTAuth:
+    def test_login_returns_jwt_tokens(self, client):
+        """Login should return access and refresh tokens."""
+        # Test implementation
+    
+    def test_access_token_expires_after_15_minutes(self, client):
+        """Access tokens should expire after 15 minutes."""
+        # Test implementation
+    
+    def test_refresh_token_generates_new_access_token(self, client):
+        """Refresh endpoint should generate new access token."""
+        # Test implementation
+    
+    def test_blacklisted_token_rejected(self, client):
+        """Logout should blacklist refresh token."""
+        # Test implementation
+
+class TestTOTP:
+    def test_2fa_enable_generates_secret(self, authenticated_client):
+        """Enabling 2FA should generate TOTP secret."""
+        # Test implementation
+    
+    def test_2fa_login_requires_valid_code(self, client):
+        """Login with 2FA should require valid 6-digit code."""
+        # Test implementation
+    
+    def test_backup_codes_work_once(self, authenticated_client):
+        """Backup codes should work once then be invalidated."""
+        # Test implementation
+
+class TestKeyDerivation:
+    def test_password_derived_key_consistent(self):
+        """Same password + salt should derive same key."""
+        # Test implementation
+    
+    def test_different_salts_different_keys(self):
+        """Different salts should produce different keys."""
+        # Test implementation
+    
+    def test_encryption_decryption_roundtrip(self):
+        """Encrypt then decrypt should return original data."""
+        # Test implementation
+
+class TestRateLimiting:
+    def test_login_rate_limit_5_per_15_minutes(self, client):
+        """Login should be rate limited to 5 attempts."""
+        # Test implementation
+    
+    def test_chat_rate_limit_50_per_hour(self, authenticated_client):
+        """Chat should be rate limited to 50 per hour."""
+        # Test implementation
+    
+    def test_rate_limit_headers_present(self, authenticated_client):
+        """Response should include rate limit headers."""
+        # Test implementation
+
+class TestInputValidation:
+    def test_login_rejects_invalid_username(self, client):
+        """Login should reject usernames with special characters."""
+        # Test implementation
+    
+    def test_chat_rejects_oversized_message(self, authenticated_client):
+        """Chat should reject messages over 2000 characters."""
+        # Test implementation
+    
+    def test_project_name_prevents_path_traversal(self, authenticated_client):
+        """Project names should reject path traversal attempts."""
+        # Test implementation
+
+class TestSessionTimeout:
+    def test_session_expires_after_30_minutes(self, authenticated_client):
+        """Inactive session should expire after 30 minutes."""
+        # Test implementation
+    
+    def test_activity_resets_timeout(self, authenticated_client):
+        """User activity should reset session timeout."""
+        # Test implementation
+
+class TestLogRedaction:
+    def test_passwords_redacted_in_logs(self, caplog):
+        """Passwords should be redacted from log messages."""
+        # Test implementation
+    
+    def test_api_keys_redacted_in_logs(self, caplog):
+        """API keys should be redacted from log messages."""
+        # Test implementation
+
+class TestCSPHeaders:
+    def test_csp_header_present(self, client):
+        """Responses should include CSP header."""
+        # Test implementation
+    
+    def test_x_frame_options_deny(self, client):
+        """X-Frame-Options should be DENY."""
+        # Test implementation
+
+class TestSQLInjection:
+    def test_vector_search_parameterized(self):
+        """Vector search queries should use parameters."""
+        # Code audit test
+    
+    def test_project_queries_parameterized(self):
+        """Project manager queries should use parameters."""
+        # Code audit test
+
+# Run with: pytest tests/test_security.py -v --cov=jarvis
+```
+
+OODA IMPLEMENTATION:
+
+Observe:
+• Review app.py for authentication routes (login, logout, session handling)
+• Examine jarvis/blueprints/auth.py structure (if exists)
+• Check jarvis/classes/key_manager.py for current key storage
+• Inspect jarvis/logger.py for logging implementation
+• Review vector_search.py and project_manager.py for SQL queries
+• Check requirements.txt for current security dependencies
+
+Orient:
+• JWT tokens replace session-based auth (stateless, scalable)
+• TOTP 2FA adds second authentication factor (security layer)
+• Password-derived keys eliminate plaintext key storage (defense in depth)
+• Per-user rate limiting prevents abuse (resource protection)
+• Pydantic validation ensures clean inputs (input sanitization)
+• Session timeouts reduce attack window (security best practice)
+• Encrypted logs protect sensitive data at rest (compliance)
+• CSP headers prevent XSS (browser security)
+• Parameterized queries prevent SQL injection (OWASP Top 10)
+• Key expiry tracking ensures continuity (operational security)
+
+Decide:
+• Modular implementation (feature flags for gradual rollout)
+• Backward compatibility (old endpoints deprecated, not removed)
+• Offline-first preserved (JWT signing/verification local)
+• WCAG 2.1 AA maintained (2FA UI accessible, session warning clear)
+• Test-driven (write tests first, then implementation)
+• Security defaults (JWT disabled initially, opt-in via flag)
+• Performance conscious (JWT validation cached, rate limits in-memory)
+• Documentation updated (security section in docs, migration guide)
+
+Act:
+Generate diffs for:
+
+1. requirements.txt - Add PyJWT, pyotp, pydantic, Flask-Talisman
+1. jarvis/blueprints/auth.py - JWT endpoints, TOTP handlers
+1. jarvis/classes/key_manager.py - Password derivation functions
+1. jarvis/schemas/api.py - NEW FILE - Pydantic models
+1. jarvis/logger.py - Redaction formatter
+1. app.py - Rate limiting, CSP headers, session timeout, JWT decorator
+1. static/js/session-monitor.js - NEW FILE - Timeout warning
+1. static/js/auth.js - NEW FILE - JWT token management
+1. settings.html - 2FA UI section
+1. tests/test_security.py - NEW FILE - Comprehensive security tests
+1. docs/SECURITY.md - Updated security documentation
+1. .env.example - New security-related environment variables
+
+Run tests:
+
+```bash
+# Run security tests
+pytest tests/test_security.py -v --cov=jarvis.blueprints.auth --cov=jarvis.classes.key_manager
+
+# Run SQL injection audit
+python scripts/audit_sql.py
+
+# Run full test suite
+pytest tests/ -v --cov=jarvis --cov-report=html
+
+# Security scan
+bandit -r jarvis/ -ll
+pip-audit
+```
+
+OUTPUT FORMAT:
+
+1. Unified diffs for all changed files
+1. Complete new files (test_security.py, api.py, etc.)
+1. Test execution logs with coverage report
+1. Security audit summary (Bandit, pip-audit, SQL audit)
+1. Migration guide for existing deployments
+1. Updated .env.example with all new variables
+1. Feature flag configuration guide
+1. End with: “🔒 Security hardened—Aetherius is production-grade. 🔒”
+
+MIGRATION STRATEGY:
+
+Phase 1 (Week 1): Foundation
+• Add JWT infrastructure (library, endpoints, decorator)
+• Add TOTP infrastructure (library, secret storage)
+• Add Pydantic models for validation
+• Feature flags OFF (testing only)
+• Comprehensive tests
+
+Phase 2 (Week 2): Implementation
+• Enable JWT in staging (AETHERIUS_USE_JWT=true)
+• Enable 2FA in staging (AETHERIUS_REQUIRE_2FA=false, optional)
+• Deploy password-derived keys (AETHERIUS_PASSWORD_DERIVED_KEYS=true)
+• Monitor for issues
+
+Phase 3 (Week 3): Rollout
+• Enable JWT in production (gradual user migration)
+• Deprecate old /api/login (warn users)
+• Offer 2FA enrollment (email campaign)
+• Monitor security metrics
+
+Phase 4 (Week 4): Cleanup
+• Remove deprecated endpoints (after 30-day grace period)
+• Make JWT mandatory (AETHERIUS_USE_JWT=true, no flag)
+• Document security architecture
+• Celebrate 🎉
+
+CRITICAL CONSTRAINTS:
+• Offline-first: JWT signing/verification must work offline
+• Zero-trust: Never trust client input, always validate
+• Performance: JWT validation <10ms, rate limiting <5ms overhead
+• UX: 2FA setup <2 minutes, clear error messages
+• Backward compat: Old sessions gracefully upgraded
+• Data safety: Migration tested thoroughly, rollback plan ready
+
+END DELIVERABLES:
+✅ JWT authentication with refresh tokens
+✅ TOTP 2FA with backup codes
+✅ Password-derived encryption keys
+✅ Per-user rate limiting
+✅ Comprehensive input validation (Pydantic)
+✅ Session timeout with warnings
+✅ Encrypted/redacted logs
+✅ CSP headers (Flask-Talisman)
+✅ SQL injection audit complete
+✅ API key expiry tracking
+✅ 90%+ test coverage for security code
+✅ Migration guide and documentation
+✅ Feature flags for gradual rollout
+✅ Security audit clean (Bandit 0 High, pip-audit 0 vulns)
+
+Task execution starts in 3… 2… 1… Execute with OODA precision. 🎯
