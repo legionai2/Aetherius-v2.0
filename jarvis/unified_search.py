@@ -1,11 +1,139 @@
 """
 Unified Search - Cross-module search across tasks, notes, files, clipboard, emails.
 Phase 3: Leverages TF-IDF from Phase 1 for semantic matching.
+Enhanced with semantic RAG code search using dynamic_threshold.
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional, Tuple
 import os
 import re
+import math
+from collections import Counter
+
+
+def dynamic_threshold(query: str, result_count: int, base_threshold: float = 0.3) -> float:
+    """
+    Calculate dynamic similarity threshold based on query and results.
+    
+    Args:
+        query: Search query
+        result_count: Number of results found
+        base_threshold: Starting threshold value
+        
+    Returns:
+        Adjusted threshold value
+    """
+    query_length = len(query.split())
+    if query_length <= 2:
+        threshold = base_threshold * 0.8
+    elif query_length <= 5:
+        threshold = base_threshold
+    else:
+        threshold = base_threshold * 1.2
+    
+    if result_count == 0:
+        threshold = max(0.1, threshold * 0.5)
+    elif result_count > 50:
+        threshold = min(0.9, threshold * 1.3)
+    
+    return threshold
+
+
+class SemanticCodeSearch:
+    """
+    Semantic code search using TF-IDF with dynamic thresholding.
+    Optimized for code patterns and identifiers.
+    """
+    
+    def __init__(self):
+        self.document_vectors: Dict[str, Dict[str, float]] = {}
+        self.idf_cache: Dict[str, float] = {}
+        self.code_patterns = [
+            r'\bdef\s+(\w+)',
+            r'\bclass\s+(\w+)',
+            r'\bimport\s+(\w+)',
+            r'\bfrom\s+(\w+)',
+            r'(\w+)\s*=\s*',
+            r'\.(\w+)\(',
+        ]
+    
+    def _tokenize_code(self, code: str) -> List[str]:
+        """Tokenize code into meaningful tokens."""
+        tokens = []
+        
+        words = re.findall(r'\b\w+\b', code.lower())
+        tokens.extend(words)
+        
+        for pattern in self.code_patterns:
+            matches = re.findall(pattern, code)
+            tokens.extend([m.lower() for m in matches if isinstance(m, str)])
+        
+        camel_case = re.findall(r'[A-Z][a-z]+', code)
+        tokens.extend([c.lower() for c in camel_case])
+        
+        return tokens
+    
+    def _calculate_tf(self, tokens: List[str]) -> Dict[str, float]:
+        """Calculate term frequency for tokens."""
+        tf = Counter(tokens)
+        total = len(tokens) or 1
+        return {term: count / total for term, count in tf.items()}
+    
+    def _calculate_idf(self, term: str, documents: List[List[str]]) -> float:
+        """Calculate inverse document frequency for term."""
+        if term in self.idf_cache:
+            return self.idf_cache[term]
+        
+        doc_count = sum(1 for doc in documents if term in doc)
+        idf = math.log((len(documents) + 1) / (doc_count + 1)) + 1
+        self.idf_cache[term] = idf
+        return idf
+    
+    def index_code(self, doc_id: str, code: str):
+        """Index a code document for search."""
+        tokens = self._tokenize_code(code)
+        tf = self._calculate_tf(tokens)
+        self.document_vectors[doc_id] = {"tf": tf, "tokens": tokens, "code": code}
+    
+    def search(self, query: str, top_k: int = 10) -> List[Tuple[str, float, str]]:
+        """
+        Search indexed code with semantic matching.
+        
+        Args:
+            query: Search query
+            top_k: Maximum results to return
+            
+        Returns:
+            List of (doc_id, score, code_snippet) tuples
+        """
+        if not self.document_vectors:
+            return []
+        
+        query_tokens = self._tokenize_code(query)
+        query_tf = self._calculate_tf(query_tokens)
+        
+        all_docs = [v["tokens"] for v in self.document_vectors.values()]
+        
+        results = []
+        for doc_id, doc_data in self.document_vectors.items():
+            score = 0.0
+            doc_tf = doc_data["tf"]
+            
+            for term, tf in query_tf.items():
+                if term in doc_tf:
+                    idf = self._calculate_idf(term, all_docs)
+                    score += tf * idf * doc_tf[term] * idf
+            
+            if score > 0:
+                results.append((doc_id, score, doc_data["code"][:200]))
+        
+        results.sort(key=lambda x: x[1], reverse=True)
+        
+        threshold = dynamic_threshold(query, len(results))
+        max_score = results[0][1] if results else 1
+        results = [(d, s, c) for d, s, c in results if s / max_score >= threshold]
+        
+        return results[:top_k]
 
 
 class UnifiedSearch:
@@ -14,7 +142,7 @@ class UnifiedSearch:
     Uses TF-IDF semantic search where available (notes), keyword search elsewhere.
     """
     
-    def __init__(self, tasks=None, notes=None, clipboard=None, file_search=None, email_digest=None):
+    def __init__(self, tasks=None, notes=None, clipboard=None, file_search=None, email_digest=None, code_search=None):
         """
         Initialize unified search with module references.
         
@@ -24,12 +152,14 @@ class UnifiedSearch:
             clipboard: ClipboardManager instance
             file_search: FileSearch instance
             email_digest: EmailDigest instance
+            code_search: SemanticCodeSearch instance (optional)
         """
         self.tasks = tasks
         self.notes = notes
         self.clipboard = clipboard
         self.file_search = file_search
         self.email_digest = email_digest
+        self.code_search = code_search or SemanticCodeSearch()
     
     def search_all(self, query: str, limit: int = 10) -> Dict[str, List[Dict[str, Any]]]:
         """
@@ -48,6 +178,7 @@ class UnifiedSearch:
             "clipboard": [],
             "files": [],
             "emails": [],
+            "code": [],
             "summary": {}
         }
         
@@ -70,6 +201,10 @@ class UnifiedSearch:
         # Search emails
         if self.email_digest:
             results["emails"] = self._search_emails(query, limit)
+        
+        # Search code (semantic RAG)
+        if self.code_search and self.code_search.document_vectors:
+            results["code"] = self._search_code(query, limit)
         
         # Generate summary
         total_results = sum(len(results[k]) for k in results if k != "summary")
@@ -171,6 +306,23 @@ class UnifiedSearch:
         except Exception:
             pass
         
+        return matches
+    
+    def _search_code(self, query: str, limit: int) -> List[Dict[str, Any]]:
+        """Search code using semantic RAG with dynamic threshold."""
+        matches = []
+        try:
+            results = self.code_search.search(query, top_k=limit)
+            for doc_id, score, snippet in results:
+                matches.append({
+                    "type": "code",
+                    "doc_id": doc_id,
+                    "snippet": snippet,
+                    "score": score,
+                    "relevance": min(1.0, score)
+                })
+        except Exception:
+            pass
         return matches
     
     def _search_files(self, query: str, limit: int) -> List[Dict[str, Any]]:
