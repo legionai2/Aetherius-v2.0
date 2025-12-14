@@ -3,11 +3,17 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Test Coverage Expansion - December 2025)
+## Recent Changes (v2.3 Test Coverage Expansion Phase 2 - December 2025)
+- **test_vector_search_comprehensive.py** - 55 tests for vector search (SQLiteVectorFallback, TacticalRAG, VectorSearch, context compression)
+- **test_reasoning_manager_comprehensive.py** - 57 tests for OODA reasoning (RiskLevel, ReasoningContext, assess_risk, OODA_loop, meta_prompt_refine)
+- **test_api_endpoints.py** - 47 tests for API blueprints (auth, chat, tasks, security, XSS/SQL injection prevention)
+- **test_api_integration.py** - 19 integration tests for cross-module workflows
+- **353 Total Tests** - All passing with proper assertions and cleanup fixtures
+
+## Previous Changes (v2.3 Test Coverage Expansion Phase 1 - December 2025)
 - **test_key_manager_comprehensive.py** - 65 tests for encryption key management (generation, storage, rotation, PBKDF2, password encryption)
 - **test_llm_pooler_comprehensive.py** - 46 tests for multi-LLM pooling (API calls, scoring, async operations, guardrails)
 - **test_workflow_comprehensive.py** - 64 tests for workflow orchestration (ChainNode, WorkflowChain, OODA execution, escalation)
-- **175 Total Tests** - All passing with proper assertions and cleanup fixtures
 
 ## Previous Changes (v2.3 Security Hardening - December 2025)
 - **PBKDF2 Key Derivation** - Password-derived encryption with 600,000 iterations, 32-byte salt (OWASP 2023 compliant)
