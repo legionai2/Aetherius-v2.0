@@ -3,7 +3,13 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Security Hardening - December 2025)
+## Recent Changes (v2.3 Test Coverage Expansion - December 2025)
+- **test_key_manager_comprehensive.py** - 65 tests for encryption key management (generation, storage, rotation, PBKDF2, password encryption)
+- **test_llm_pooler_comprehensive.py** - 46 tests for multi-LLM pooling (API calls, scoring, async operations, guardrails)
+- **test_workflow_comprehensive.py** - 64 tests for workflow orchestration (ChainNode, WorkflowChain, OODA execution, escalation)
+- **175 Total Tests** - All passing with proper assertions and cleanup fixtures
+
+## Previous Changes (v2.3 Security Hardening - December 2025)
 - **PBKDF2 Key Derivation** - Password-derived encryption with 600,000 iterations, 32-byte salt (OWASP 2023 compliant)
 - **JWT Authentication** - Optional JWT tokens (15-min access, 7-day refresh), feature flag controlled
 - **TOTP 2FA** - Two-factor authentication with pyotp, 10 single-use backup codes (bcrypt hashed)
