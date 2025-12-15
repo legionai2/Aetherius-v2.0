@@ -67,7 +67,7 @@ jobs:
         run: bandit -r jarvis/ -ll -f txt -o bandit_report.txt || true
       
       - name: Upload security report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: bandit-report
           path: bandit_report.txt
