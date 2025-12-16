@@ -69,8 +69,12 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Strict'  # Stronger CSRF protection
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
 
 # Restrict CORS to specific origins (localhost for dev, add your domain for prod)
-ALLOWED_ORIGINS = os.environ.get('ALLOWED_ORIGINS', 'http://localhost:5000,https://*.replit.dev,https://*.replit.app').split(',')
+ALLOWED_ORIGINS = os.environ.get(
+    'ALLOWED_ORIGINS',
+    'http://localhost:5000,https://*.replit.dev,https://*.replit.app').split(
+        ',')
 CORS(app, supports_credentials=True, origins=ALLOWED_ORIGINS)
+
 
 def get_rate_limit_key():
     """User-based rate limiting key function."""
@@ -78,18 +82,18 @@ def get_rate_limit_key():
         return f"user:{session.get('username')}"
     return get_remote_address()
 
-limiter = Limiter(
-    get_rate_limit_key,
-    app=app,
-    default_limits=["200 per day", "50 per hour"],
-    storage_uri="memory://"
-)
+
+limiter = Limiter(get_rate_limit_key,
+                  app=app,
+                  default_limits=["200 per day", "50 per hour"],
+                  storage_uri="memory://")
 
 if TALISMAN_AVAILABLE:
     csp = {
         'default-src': "'self'",
         'script-src': ["'self'", "'unsafe-inline'"],
-        'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        'style-src':
+        ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         'font-src': ["'self'", "https://fonts.gstatic.com"],
         'img-src': ["'self'", "data:", "blob:"],
         'connect-src': ["'self'"],
@@ -146,29 +150,35 @@ from jarvis.blueprints.settings import settings_bp, init_settings
 # Simple authentication credentials (MUST be set via environment variables)
 # Support both legacy JARVIS_* and new AETHERIUS_* env vars for backwards compatibility
 import warnings
-AUTH_USERNAME = os.environ.get('AETHERIUS_USERNAME') or os.environ.get('JARVIS_USERNAME')
-AUTH_PASSWORD = os.environ.get('AETHERIUS_PASSWORD') or os.environ.get('JARVIS_PASSWORD')
-if os.environ.get('JARVIS_USERNAME') and not os.environ.get('AETHERIUS_USERNAME'):
-    warnings.warn("JARVIS_USERNAME is deprecated, use AETHERIUS_USERNAME", DeprecationWarning)
-if os.environ.get('JARVIS_PASSWORD') and not os.environ.get('AETHERIUS_PASSWORD'):
-    warnings.warn("JARVIS_PASSWORD is deprecated, use AETHERIUS_PASSWORD", DeprecationWarning)
+
+AUTH_USERNAME = os.environ.get('AETHERIUS_USERNAME') or os.environ.get(
+    'JARVIS_USERNAME')
+AUTH_PASSWORD = os.environ.get('AETHERIUS_PASSWORD') or os.environ.get(
+    'JARVIS_PASSWORD')
+if os.environ.get(
+        'JARVIS_USERNAME') and not os.environ.get('AETHERIUS_USERNAME'):
+    warnings.warn("JARVIS_USERNAME is deprecated, use AETHERIUS_USERNAME",
+                  DeprecationWarning)
+if os.environ.get(
+        'JARVIS_PASSWORD') and not os.environ.get('AETHERIUS_PASSWORD'):
+    warnings.warn("JARVIS_PASSWORD is deprecated, use AETHERIUS_PASSWORD",
+                  DeprecationWarning)
 
 # Security check: Fail fast if credentials not configured
 if not AUTH_USERNAME or not AUTH_PASSWORD:
     raise RuntimeError(
         "🚨 SECURITY ERROR: Authentication credentials not set!\n"
         "Please set AETHERIUS_USERNAME and AETHERIUS_PASSWORD environment variables.\n"
-        "See SECURITY.md for setup instructions."
-    )
+        "See SECURITY.md for setup instructions.")
 if AUTH_USERNAME in ['jarvis', 'aetherius'] and AUTH_PASSWORD == 'changeme123':
     raise RuntimeError(
         "🚨 SECURITY ERROR: Using default credentials is not allowed!\n"
         "Please set secure AETHERIUS_USERNAME and AETHERIUS_PASSWORD values.\n"
-        "See SECURITY.md for setup instructions."
-    )
+        "See SECURITY.md for setup instructions.")
 
 # Initialize and register Flask Blueprints
 import bcrypt
+
 _password_hash = bcrypt.hashpw(AUTH_PASSWORD.encode(), bcrypt.gensalt())
 init_auth(AUTH_USERNAME, _password_hash)
 init_chat(utils.ask_grok, memory)
@@ -178,6 +188,7 @@ init_projects(project_manager)
 
 # Initialize GuardrailsManager for content safety
 from jarvis.classes.guardrails import GuardrailsManager
+
 guardrails_mgr = GuardrailsManager()
 init_settings(config_mgr, guardrails_mgr=guardrails_mgr)
 
@@ -188,7 +199,8 @@ app.register_blueprint(tasks_bp)
 app.register_blueprint(projects_bp)
 app.register_blueprint(settings_bp)
 
-logger.info("Flask Blueprints registered: auth, chat, tasks, projects, settings")
+logger.info(
+    "Flask Blueprints registered: auth, chat, tasks, projects, settings")
 
 
 @app.before_request
@@ -197,12 +209,16 @@ def check_session_timeout():
     if session.get('authenticated'):
         last_activity = session.get('last_activity', 0)
         now = time.time()
-        
+
         if last_activity and (now - last_activity) > SESSION_TIMEOUT_SECONDS:
             session.clear()
-            if request.path.startswith('/api/') and request.path != '/api/auth/status':
-                return jsonify({'error': 'Session expired', 'code': 'SESSION_TIMEOUT'}), 401
-        
+            if request.path.startswith(
+                    '/api/') and request.path != '/api/auth/status':
+                return jsonify({
+                    'error': 'Session expired',
+                    'code': 'SESSION_TIMEOUT'
+                }), 401
+
         session['last_activity'] = now
 
 
@@ -213,17 +229,20 @@ def add_security_headers(response):
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['X-XSS-Protection'] = '1; mode=block'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response.headers[
+        'Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
 
 
 def login_required(f):
     """Decorator to require authentication for endpoints."""
+
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not session.get('authenticated'):
             return jsonify({"error": "Authentication required"}), 401
         return f(*args, **kwargs)
+
     return decorated_function
 
 
@@ -245,14 +264,16 @@ def index():
 @app.route('/static/sw.js')
 def serve_service_worker():
     """Serve service worker (test compatibility route)."""
-    return send_file(os.path.join(os.path.dirname(__file__), 'static', 'service-worker.js'), 
+    return send_file(os.path.join(os.path.dirname(__file__), 'static',
+                                  'service-worker.js'),
                      mimetype='application/javascript')
 
 
 @app.route('/static/offline-fallback.css')
 def serve_offline_css():
     """Serve offline fallback CSS (test compatibility route)."""
-    return send_file(os.path.join(os.path.dirname(__file__), 'static', 'styles', 'offline-fallback.css'),
+    return send_file(os.path.join(os.path.dirname(__file__), 'static',
+                                  'styles', 'offline-fallback.css'),
                      mimetype='text/css')
 
 
@@ -269,22 +290,28 @@ def login():
     data = request.get_json()
     username = data.get('username', '').strip()
     password = data.get('password', '').strip()
-    
+
     # Form validation - return 400 for empty fields
     if not username or not password:
         return jsonify({"error": "Username and password are required"}), 400
-    
+
     # Debug logging
-    logger.info(f"Login attempt - Username: {username}, Auth user: {AUTH_USERNAME}, User match: {username == AUTH_USERNAME}")
-    logger.info(f"Password length received: {len(password)}, Expected: {len(AUTH_PASSWORD) if AUTH_PASSWORD else 0}, Match: {password == AUTH_PASSWORD}")
-    
+    logger.info(
+        f"Login attempt - Username: {username}, Auth user: {AUTH_USERNAME}, User match: {username == AUTH_USERNAME}"
+    )
+    logger.info(
+        f"Password length received: {len(password)}, Expected: {len(AUTH_PASSWORD) if AUTH_PASSWORD else 0}, Match: {password == AUTH_PASSWORD}"
+    )
+
     if username == AUTH_USERNAME and password == AUTH_PASSWORD:
         session['authenticated'] = True
         session.permanent = True
         logger.info("✅ Login successful")
         return jsonify({"success": True, "message": "Authenticated"})
     else:
-        logger.warning(f"❌ Login failed - Username match: {username == AUTH_USERNAME}, Password match: {password == AUTH_PASSWORD}")
+        logger.warning(
+            f"❌ Login failed - Username match: {username == AUTH_USERNAME}, Password match: {password == AUTH_PASSWORD}"
+        )
         return jsonify({"error": "Invalid credentials"}), 401
 
 
@@ -308,10 +335,10 @@ def login_alt():
     data = request.get_json()
     username = data.get('username', '').strip()
     password = data.get('password', '').strip()
-    
+
     if not username or not password:
         return jsonify({"error": "Username and password are required"}), 400
-    
+
     if username == AUTH_USERNAME and password == AUTH_PASSWORD:
         session['authenticated'] = True
         session.permanent = True
@@ -327,25 +354,34 @@ def upload_file():
     """Handle file/image uploads for analysis."""
     if 'file' not in request.files:
         return jsonify({"error": "No file provided"}), 400
-    
+
     file = request.files['file']
     if file.filename == '':
         return jsonify({"error": "No file selected"}), 400
-    
+
     allowed = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'txt'}
-    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    ext = file.filename.rsplit('.',
+                               1)[-1].lower() if '.' in file.filename else ''
     if ext not in allowed:
-        return jsonify({"error": f"File type not allowed. Use: {', '.join(allowed)}"}), 400
-    
+        return jsonify(
+            {"error":
+             f"File type not allowed. Use: {', '.join(allowed)}"}), 400
+
     analysis = f"📎 Received: {file.filename} ({ext.upper()})"
     if ext in {'png', 'jpg', 'jpeg', 'gif'}:
         analysis += "\n🔍 Image ready for OCR/vision analysis (connect Ollama for full processing)"
-    
-    return jsonify({"success": True, "message": f"Uploaded {file.filename}", "analysis": analysis})
+
+    return jsonify({
+        "success": True,
+        "message": f"Uploaded {file.filename}",
+        "analysis": analysis
+    })
 
 
 # Settings storage path
-SETTINGS_FILE = os.path.join(os.path.dirname(__file__), 'data', 'settings.json')
+SETTINGS_FILE = os.path.join(os.path.dirname(__file__), 'data',
+                             'settings.json')
+
 
 def load_settings_data():
     """Load settings from encrypted JSON file."""
@@ -357,52 +393,92 @@ def load_settings_data():
             pass
     return {
         # Account
-        "username": os.environ.get('AETHERIUS_USERNAME', 'LegionAI'),
-        "track": os.environ.get('AETHERIUS_TRACK', 'personal'),
+        "username":
+        os.environ.get('AETHERIUS_USERNAME', 'LegionAI'),
+        "track":
+        os.environ.get('AETHERIUS_TRACK', 'personal'),
         # Personality
-        "formality": 50,
-        "warrior_sage": 50,
-        "verbosity": 50,
-        "hallucination": 70,
+        "formality":
+        50,
+        "warrior_sage":
+        50,
+        "verbosity":
+        50,
+        "hallucination":
+        70,
         # System
-        "simple_mode": os.environ.get('AETHERIUS_SIMPLE_MODE', 'false').lower() == 'true',
-        "experimental": os.environ.get('AETHERIUS_EXPERIMENTAL', 'false').lower() == 'true',
-        "fhe_enabled": os.environ.get('AETHERIUS_FHE_ENABLED', 'false').lower() == 'true',
-        "use_ollama": os.environ.get('USE_OLLAMA', 'false').lower() == 'true',
-        "ollama_model": os.environ.get('OLLAMA_MODEL', 'llama3.2'),
-        "log_level": os.environ.get('AETHERIUS_LOG_LEVEL', 'INFO'),
-        "cpu_timeout": int(os.environ.get('AETHERIUS_CPU_TIMEOUT', '30')),
-        "autosave_interval": int(os.environ.get('AETHERIUS_AUTO_SAVE_INTERVAL', '60')),
+        "simple_mode":
+        os.environ.get('AETHERIUS_SIMPLE_MODE', 'false').lower() == 'true',
+        "experimental":
+        os.environ.get('AETHERIUS_EXPERIMENTAL', 'false').lower() == 'true',
+        "fhe_enabled":
+        os.environ.get('AETHERIUS_FHE_ENABLED', 'false').lower() == 'true',
+        "use_ollama":
+        os.environ.get('USE_OLLAMA', 'false').lower() == 'true',
+        "ollama_model":
+        os.environ.get('OLLAMA_MODEL', 'llama3.2'),
+        "log_level":
+        os.environ.get('AETHERIUS_LOG_LEVEL', 'INFO'),
+        "cpu_timeout":
+        int(os.environ.get('AETHERIUS_CPU_TIMEOUT', '30')),
+        "autosave_interval":
+        int(os.environ.get('AETHERIUS_AUTO_SAVE_INTERVAL', '60')),
         # UI & Accessibility
-        "font_size": "medium",
-        "font_family": "monospace",
-        "theme_mode": "dark",
-        "high_contrast": False,
-        "reduced_motion": False,
-        "screen_reader": False,
-        "language": "en",
-        "units": "celsius",
+        "font_size":
+        "medium",
+        "font_family":
+        "monospace",
+        "theme_mode":
+        "dark",
+        "high_contrast":
+        False,
+        "reduced_motion":
+        False,
+        "screen_reader":
+        False,
+        "language":
+        "en",
+        "units":
+        "celsius",
         # Integrations
-        "tool_tasks": True,
-        "tool_notes": True,
-        "tool_weather": True,
-        "tool_timer": True,
-        "tool_habits": True,
-        "tool_voice": True,
-        "web_search": False,
-        "voice_sensitivity": 50,
-        "ocr_threshold": 70,
+        "tool_tasks":
+        True,
+        "tool_notes":
+        True,
+        "tool_weather":
+        True,
+        "tool_timer":
+        True,
+        "tool_habits":
+        True,
+        "tool_voice":
+        True,
+        "web_search":
+        False,
+        "voice_sensitivity":
+        50,
+        "ocr_threshold":
+        70,
         # Performance
-        "quantization": 0,
-        "gpu_priority": False,
-        "max_ram": 4,
-        "auto_update": False,
-        "advanced_logging": False,
+        "quantization":
+        0,
+        "gpu_priority":
+        False,
+        "max_ram":
+        4,
+        "auto_update":
+        False,
+        "advanced_logging":
+        False,
         # Data & Privacy
-        "retention": 30,
-        "notifications_tasks": False,
-        "notifications_timer": False
+        "retention":
+        30,
+        "notifications_tasks":
+        False,
+        "notifications_timer":
+        False
     }
+
 
 def save_settings_data(settings):
     """Save settings to JSON file."""
@@ -419,42 +495,53 @@ def handle_settings():
     if request.method == 'GET':
         settings = load_settings_data()
         return jsonify(settings)
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         settings = load_settings_data()
-        
+
         # Update settings (sanitize inputs)
         if data.get('username'):
             settings['username'] = bleach.clean(data['username'])[:50]
         if data.get('track') in ['personal', 'enterprise']:
             settings['track'] = data['track']
-        
+
         # Personality settings (0-100 range)
-        for key in ['formality', 'warrior_sage', 'verbosity', 'hallucination', 'voice_sensitivity', 'ocr_threshold']:
+        for key in [
+                'formality', 'warrior_sage', 'verbosity', 'hallucination',
+                'voice_sensitivity', 'ocr_threshold'
+        ]:
             if key in data and isinstance(data[key], int):
                 settings[key] = max(0, min(100, data[key]))
-        
+
         # Boolean toggles (system)
-        for key in ['simple_mode', 'experimental', 'fhe_enabled', 'use_ollama']:
+        for key in [
+                'simple_mode', 'experimental', 'fhe_enabled', 'use_ollama'
+        ]:
             if key in data and isinstance(data[key], bool):
                 settings[key] = data[key]
-        
+
         # Boolean toggles (UI & Accessibility)
         for key in ['high_contrast', 'reduced_motion', 'screen_reader']:
             if key in data and isinstance(data[key], bool):
                 settings[key] = data[key]
-        
+
         # Boolean toggles (Integrations)
-        for key in ['tool_tasks', 'tool_notes', 'tool_weather', 'tool_timer', 'tool_habits', 'tool_voice', 'web_search']:
+        for key in [
+                'tool_tasks', 'tool_notes', 'tool_weather', 'tool_timer',
+                'tool_habits', 'tool_voice', 'web_search'
+        ]:
             if key in data and isinstance(data[key], bool):
                 settings[key] = data[key]
-        
+
         # Boolean toggles (Performance & Privacy)
-        for key in ['gpu_priority', 'auto_update', 'advanced_logging', 'notifications_tasks', 'notifications_timer']:
+        for key in [
+                'gpu_priority', 'auto_update', 'advanced_logging',
+                'notifications_tasks', 'notifications_timer'
+        ]:
             if key in data and isinstance(data[key], bool):
                 settings[key] = data[key]
-        
+
         # String settings
         if data.get('ollama_model'):
             settings['ollama_model'] = bleach.clean(data['ollama_model'])[:50]
@@ -462,7 +549,9 @@ def handle_settings():
             settings['log_level'] = data['log_level']
         if data.get('font_size') in ['small', 'medium', 'large']:
             settings['font_size'] = data['font_size']
-        if data.get('font_family') in ['monospace', 'sans-serif', 'serif', 'opendyslexic']:
+        if data.get('font_family') in [
+                'monospace', 'sans-serif', 'serif', 'opendyslexic'
+        ]:
             settings['font_family'] = data['font_family']
         if data.get('theme_mode') in ['dark', 'light', 'auto']:
             settings['theme_mode'] = data['theme_mode']
@@ -470,22 +559,26 @@ def handle_settings():
             settings['language'] = data['language']
         if data.get('units') in ['celsius', 'fahrenheit']:
             settings['units'] = data['units']
-        
+
         # Numeric settings
         if data.get('cpu_timeout') and isinstance(data['cpu_timeout'], int):
             settings['cpu_timeout'] = max(5, min(300, data['cpu_timeout']))
-        if data.get('autosave_interval') and isinstance(data['autosave_interval'], int):
-            settings['autosave_interval'] = max(10, min(600, data['autosave_interval']))
+        if data.get('autosave_interval') and isinstance(
+                data['autosave_interval'], int):
+            settings['autosave_interval'] = max(
+                10, min(600, data['autosave_interval']))
         if 'quantization' in data and isinstance(data['quantization'], int):
             settings['quantization'] = max(0, min(2, data['quantization']))
         if data.get('max_ram') and isinstance(data['max_ram'], int):
             settings['max_ram'] = max(1, min(32, data['max_ram']))
         if 'retention' in data and isinstance(data['retention'], int):
-            settings['retention'] = data['retention'] if data['retention'] in [0, 7, 30, 90, 365] else 30
-        
+            settings['retention'] = data['retention'] if data['retention'] in [
+                0, 7, 30, 90, 365
+            ] else 30
+
         # Save settings
         save_settings_data(settings)
-        
+
         return jsonify({"success": True, "message": "Settings saved"})
 
 
@@ -501,18 +594,18 @@ def create_backup():
             "timestamp": datetime.now().isoformat(),
             "version": "2.0"
         }
-        
+
         # Save backup file
         backup_dir = os.path.join(os.path.dirname(__file__), 'data', 'backups')
         os.makedirs(backup_dir, exist_ok=True)
         backup_name = f"backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         backup_path = os.path.join(backup_dir, backup_name)
-        
+
         with open(backup_path, 'w') as f:
             json.dump(backup_data, f, indent=2)
-        
+
         return jsonify({
-            "success": True, 
+            "success": True,
             "message": "Backup created",
             "download_url": f"/api/backup/download/{backup_name}"
         })
@@ -536,7 +629,7 @@ def restore_backup():
     """Restore from a backup file."""
     if 'backup' not in request.files:
         return jsonify({"error": "No backup file provided"}), 400
-    
+
     file = request.files['backup']
     try:
         backup_data = json.load(file)
@@ -554,7 +647,10 @@ def restore_backup():
 def search_plugins():
     """Search plugin marketplace."""
     query = request.args.get('q', '')
-    return jsonify({"plugins": [], "message": "Plugin marketplace coming soon"})
+    return jsonify({
+        "plugins": [],
+        "message": "Plugin marketplace coming soon"
+    })
 
 
 @app.route('/api/plugins/scan', methods=['POST'])
@@ -562,7 +658,11 @@ def search_plugins():
 @limiter.limit("10 per minute")
 def scan_plugins():
     """Scan installed plugins for security issues."""
-    return jsonify({"safe": True, "issues": 0, "message": "No plugins installed"})
+    return jsonify({
+        "safe": True,
+        "issues": 0,
+        "message": "No plugins installed"
+    })
 
 
 # ========== SYSTEM API ==========
@@ -571,7 +671,11 @@ def scan_plugins():
 @limiter.limit("10 per minute")
 def check_updates():
     """Check for app/model updates."""
-    return jsonify({"update_available": False, "current_version": "2.0", "latest_version": "2.0"})
+    return jsonify({
+        "update_available": False,
+        "current_version": "2.0",
+        "latest_version": "2.0"
+    })
 
 
 @app.route('/api/system/diagnostics', methods=['POST'])
@@ -584,7 +688,8 @@ def run_diagnostics():
     memory = psutil.virtual_memory()
     return jsonify({
         "cpu": f"{cpu_percent}% usage",
-        "memory": f"{memory.percent}% used ({memory.used // (1024**3)}GB / {memory.total // (1024**3)}GB)",
+        "memory":
+        f"{memory.percent}% used ({memory.used // (1024**3)}GB / {memory.total // (1024**3)}GB)",
         "rag_speed": "N/A (ChromaDB not connected)",
         "ollama_status": "Not connected"
     })
@@ -608,7 +713,8 @@ def clear_cache():
 @limiter.limit("5 per minute")
 def clear_history():
     """Clear chat history."""
-    history_file = os.path.join(os.path.dirname(__file__), 'data', 'history.json')
+    history_file = os.path.join(os.path.dirname(__file__), 'data',
+                                'history.json')
     if os.path.exists(history_file):
         os.remove(history_file)
     return jsonify({"success": True, "message": "Chat history cleared"})
@@ -631,7 +737,10 @@ def export_data():
     export_path = os.path.join(export_dir, export_name)
     with open(export_path, 'w') as f:
         json.dump(export_data, f, indent=2)
-    return jsonify({"success": True, "download_url": f"/api/data/download/{export_name}"})
+    return jsonify({
+        "success": True,
+        "download_url": f"/api/data/download/{export_name}"
+    })
 
 
 @app.route('/api/data/download/<filename>')
@@ -671,17 +780,17 @@ def chat():
     """Main chat endpoint - send message to Aetherius."""
     data = request.get_json()
     user_message = data.get('message', '').strip()
-    
+
     if not user_message:
         return jsonify({"error": "Message required"}), 400
-    
+
     # Limit message length to prevent abuse
     if len(user_message) > 2000:
         return jsonify({"error": "Message too long (max 2000 chars)"}), 400
-    
+
     # Send to Grok API via utils
     response_text = utils.ask_grok(user_message, offline_mode=False)
-    
+
     if response_text:
         # Sanitize response before sending to frontend
         safe_response = sanitize_output(response_text)
@@ -702,18 +811,18 @@ def handle_tasks():
     if request.method == 'GET':
         result = tasks.list_tasks()
         return jsonify({"response": sanitize_output(result)})
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         task_text = sanitize_output(data.get('task', ''))
         priority = sanitize_output(data.get('priority', 'medium'))
-        
+
         if not task_text:
             return jsonify({"error": "Task text required"}), 400
-            
+
         result = tasks.add_task(task_text, priority)
         return jsonify({"response": sanitize_output(result)})
-    
+
     elif request.method == 'DELETE':
         data = request.get_json()
         task_id = data.get('id')
@@ -731,10 +840,10 @@ def add_task_alt():
     data = request.get_json()
     task_text = sanitize_output(data.get('task', ''))
     priority = sanitize_output(data.get('priority', 'medium'))
-    
+
     if not task_text:
         return jsonify({"error": "Task text required"}), 400
-        
+
     result = tasks.add_task(task_text, priority)
     return jsonify({"response": sanitize_output(result)})
 
@@ -747,18 +856,18 @@ def handle_notes():
     if request.method == 'GET':
         result = notes.list_notes()
         return jsonify({"response": sanitize_output(result)})
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         content = sanitize_output(data.get('content', ''))
         tags = sanitize_output(data.get('tags', ''))
-        
+
         if not content:
             return jsonify({"error": "Note content required"}), 400
-            
+
         result = notes.add_note(content, tags)
         return jsonify({"response": sanitize_output(result)})
-    
+
     elif request.method == 'DELETE':
         data = request.get_json()
         note_id = data.get('id')
@@ -794,12 +903,12 @@ def handle_habits():
     if request.method == 'GET':
         result = habits.list_habits()
         return jsonify({"response": sanitize_output(result)})
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         action = sanitize_output(data.get('action', ''))
         habit_name = sanitize_output(data.get('habit', ''))
-        
+
         if action == 'add':
             result = habits.add_habit(habit_name)
         elif action == 'log':
@@ -808,8 +917,11 @@ def handle_habits():
             result = habits.get_stats()
         else:
             return jsonify({"error": "Invalid action"}), 400
-        
-        return jsonify({"response": sanitize_output(result) if isinstance(result, str) else result})
+
+        return jsonify({
+            "response":
+            sanitize_output(result) if isinstance(result, str) else result
+        })
 
 
 @app.route('/api/habits/names', methods=['GET'])
@@ -844,7 +956,8 @@ def timer_status():
 def get_quote():
     """Get random Stoic quote."""
     result = philosophy.get_quote()
-    return jsonify({"response": f"📜 {result['author']}: \"{result['quote']}\""})
+    return jsonify(
+        {"response": f"📜 {result['author']}: \"{result['quote']}\""})
 
 
 @app.route('/api/philosophy/search', methods=['GET'])
@@ -853,12 +966,12 @@ def get_quote():
 def search_philosophy_books():
     """Search philosophy books by title or author."""
     query = request.args.get('q', '')
-    
+
     if not query:
         books = philosophy.get_all_books()
     else:
         books = philosophy.search_books(query)
-    
+
     return jsonify({"books": books})
 
 
@@ -879,7 +992,11 @@ def toggle_theme():
     current_theme = session.get('theme', 'dark')
     new_theme = 'light' if current_theme == 'dark' else 'dark'
     session['theme'] = new_theme
-    return jsonify({"success": True, "theme": new_theme, "message": f"Theme changed to {new_theme}"})
+    return jsonify({
+        "success": True,
+        "theme": new_theme,
+        "message": f"Theme changed to {new_theme}"
+    })
 
 
 @app.route('/api/onboarding/progress', methods=['GET', 'POST'])
@@ -896,21 +1013,27 @@ def onboarding_progress():
             "total": 3,
             "steps": ["Welcome", "Setup Profile", "Learn Features"]
         })
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         action = data.get('action', '')
-        
+
         if action == 'complete':
             session['onboarding_completed'] = True
             session['onboarding_step'] = 3
-            return jsonify({"success": True, "message": "Onboarding completed!"})
-        
+            return jsonify({
+                "success": True,
+                "message": "Onboarding completed!"
+            })
+
         elif action == 'next_step':
             current = session.get('onboarding_step', 1)
             session['onboarding_step'] = min(current + 1, 3)
-            return jsonify({"success": True, "step": session['onboarding_step']})
-        
+            return jsonify({
+                "success": True,
+                "step": session['onboarding_step']
+            })
+
         return jsonify({"error": "Invalid action"}), 400
 
 
@@ -921,13 +1044,11 @@ def aura_layout_suggestions():
     # Gather data for AURA analysis
     task_data = tasks.tasks if hasattr(tasks, 'tasks') else []
     habit_data = habits.habits if hasattr(habits, 'habits') else []
-    
-    suggestions = aura.get_layout_suggestions(
-        tasks=task_data,
-        habits=habit_data,
-        user_history=None
-    )
-    
+
+    suggestions = aura.get_layout_suggestions(tasks=task_data,
+                                              habits=habit_data,
+                                              user_history=None)
+
     return jsonify({"suggestions": suggestions})
 
 
@@ -942,7 +1063,8 @@ def aura_insight():
 @app.errorhandler(429)
 def ratelimit_handler(e):
     """Handle rate limit exceeded."""
-    return jsonify({"error": "Rate limit exceeded. Please try again later."}), 429
+    return jsonify({"error":
+                    "Rate limit exceeded. Please try again later."}), 429
 
 
 @app.errorhandler(500)
@@ -954,6 +1076,7 @@ def internal_error(e):
 # ========================================
 # NEW v2.0 API ENDPOINTS
 # ========================================
+
 
 @app.route('/api/vpn/connect', methods=['POST'])
 @login_required
@@ -1049,7 +1172,10 @@ def feedback_submit():
     text = data.get('feedback', '')
     rating = int(data.get('rating', 0))
     result = feedback.add_feedback(category, text, "", rating)
-    analytics.log_event('feedback_submit', {'category': category, 'rating': rating})
+    analytics.log_event('feedback_submit', {
+        'category': category,
+        'rating': rating
+    })
     return jsonify({"message": sanitize_output(result)})
 
 
@@ -1168,6 +1294,7 @@ def backup_restore():
 
 # === PRIVACY CONTROLS ENDPOINTS ===
 
+
 @app.route('/api/privacy/status', methods=['GET'])
 @login_required
 def privacy_status():
@@ -1211,11 +1338,13 @@ def privacy_wipe():
     confirmation = data.get('confirmation', False)
     result = privacy_controls.data_wipe(confirmation=confirmation)
     if result['success']:
-        analytics.log_event('privacy_wipe', {'files_deleted': result['files_deleted']})
+        analytics.log_event('privacy_wipe',
+                            {'files_deleted': result['files_deleted']})
     return jsonify(result)
 
 
 # === PRIORITIZATION FRAMEWORK ENDPOINTS ===
+
 
 @app.route('/api/dev/roadmap', methods=['GET'])
 @login_required
@@ -1241,6 +1370,7 @@ def dev_add_feature():
 
 # === GAMIFICATION ENDPOINTS ===
 
+
 @app.route('/api/challenge/daily', methods=['GET'])
 @login_required
 def daily_challenge():
@@ -1259,6 +1389,7 @@ def get_achievements():
 
 # === A/B TESTING ENDPOINTS ===
 
+
 @app.route('/api/test/assign', methods=['POST'])
 @login_required
 def test_assign():
@@ -1266,7 +1397,10 @@ def test_assign():
     data = request.get_json()
     test_id = data.get('test_id', 'test_1')
     variant = monetize.assign_variant(test_id)
-    analytics.log_event('ab_test_assign', {'test_id': test_id, 'variant': variant})
+    analytics.log_event('ab_test_assign', {
+        'test_id': test_id,
+        'variant': variant
+    })
     return jsonify({"test_id": test_id, "variant": variant})
 
 
@@ -1294,6 +1428,7 @@ def test_analyze(test_id):
 
 # === AI INSIGHTS ENDPOINT ===
 
+
 @app.route('/api/insights/generate', methods=['GET'])
 @login_required
 def generate_insights():
@@ -1305,6 +1440,7 @@ def generate_insights():
 
 # === MONETIZATION DASHBOARD ENDPOINT ===
 
+
 @app.route('/api/monetize/dashboard', methods=['GET'])
 @login_required
 def monetize_dashboard():
@@ -1314,6 +1450,7 @@ def monetize_dashboard():
 
 
 # === CURIOSITY ENGINE ENDPOINTS ===
+
 
 @app.route('/api/curiosity/whatif', methods=['GET'])
 @login_required
@@ -1367,6 +1504,7 @@ from jarvis.classes.config import ConfigManager
 samples = SamplesManager()
 config_mgr = ConfigManager()
 
+
 @app.route('/api/samples/random', methods=['GET'])
 @login_required
 def samples_random():
@@ -1402,6 +1540,7 @@ def samples_categories():
 
 
 # === CONFIGURATION ENDPOINTS ===
+
 
 @app.route('/api/config', methods=['GET'])
 @login_required
@@ -1449,7 +1588,7 @@ def keybinds_list():
     """Get all key bindings."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     bindings = keybindings_mgr.get_all()
     categories = keybindings_mgr.get_categories()
     return jsonify({
@@ -1465,7 +1604,7 @@ def keybinds_get(action_id):
     """Get a specific key binding."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     binding = keybindings_mgr.get(action_id)
     if not binding:
         return jsonify({"error": "Binding not found"}), 404
@@ -1479,18 +1618,19 @@ def keybinds_create():
     """Create or update a key binding."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     data = request.get_json()
     action_id = data.get('action_id', '').strip()
     bind = data.get('bind', '').strip()
     description = data.get('description', '').strip()
     category = data.get('category', 'custom')
     force = data.get('force', False)
-    
+
     if not action_id or not bind:
         return jsonify({"error": "action_id and bind are required"}), 400
-    
-    success, message = keybindings_mgr.set(action_id, bind, description, category, force)
+
+    success, message = keybindings_mgr.set(action_id, bind, description,
+                                           category, force)
     if success:
         analytics.log_event('keybind_set', {'action': action_id, 'bind': bind})
         return jsonify({"success": True, "message": message})
@@ -1505,25 +1645,30 @@ def keybinds_update(action_id):
     """Update an existing key binding."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     data = request.get_json()
     bind = data.get('bind', '').strip()
     description = data.get('description')
     force = data.get('force', False)
-    
+
     if not bind:
         return jsonify({"error": "bind is required"}), 400
-    
+
     existing = keybindings_mgr.get(action_id)
     if not existing:
         return jsonify({"error": "Binding not found"}), 404
-    
-    desc = description if description is not None else existing.get('description', '')
+
+    desc = description if description is not None else existing.get(
+        'description', '')
     category = existing.get('category', 'custom')
-    
-    success, message = keybindings_mgr.set(action_id, bind, desc, category, force)
+
+    success, message = keybindings_mgr.set(action_id, bind, desc, category,
+                                           force)
     if success:
-        analytics.log_event('keybind_update', {'action': action_id, 'bind': bind})
+        analytics.log_event('keybind_update', {
+            'action': action_id,
+            'bind': bind
+        })
         return jsonify({"success": True, "message": message})
     else:
         return jsonify({"error": message}), 400
@@ -1536,7 +1681,7 @@ def keybinds_delete(action_id):
     """Delete or reset a key binding."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     success, message = keybindings_mgr.delete(action_id)
     if success:
         analytics.log_event('keybind_delete', {'action': action_id})
@@ -1552,7 +1697,7 @@ def keybinds_reset():
     """Reset all bindings to defaults."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     success, message = keybindings_mgr.reset_all()
     analytics.log_event('keybinds_reset', {})
     return jsonify({"success": success, "message": message})
@@ -1564,19 +1709,24 @@ def keybinds_validate():
     """Validate a key binding before saving."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     data = request.get_json()
     bind = data.get('bind', '').strip()
     exclude_action = data.get('exclude_action')
-    
+
     is_valid, error = keybindings_mgr.validate_bind(bind)
-    conflicts = keybindings_mgr.check_conflicts(bind, exclude_action) if is_valid else []
-    
+    conflicts = keybindings_mgr.check_conflicts(
+        bind, exclude_action) if is_valid else []
+
     return jsonify({
-        "valid": is_valid,
-        "error": error if not is_valid else None,
-        "conflicts": conflicts,
-        "normalized": keybindings_mgr.normalize_bind(bind) if is_valid else None
+        "valid":
+        is_valid,
+        "error":
+        error if not is_valid else None,
+        "conflicts":
+        conflicts,
+        "normalized":
+        keybindings_mgr.normalize_bind(bind) if is_valid else None
     })
 
 
@@ -1586,13 +1736,14 @@ def keybinds_export():
     """Export all bindings as JSON."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     export_json = keybindings_mgr.export_json()
-    return Response(
-        export_json,
-        mimetype='application/json',
-        headers={'Content-Disposition': 'attachment; filename=keybindings.json'}
-    )
+    return Response(export_json,
+                    mimetype='application/json',
+                    headers={
+                        'Content-Disposition':
+                        'attachment; filename=keybindings.json'
+                    })
 
 
 @app.route('/api/settings/keybinds/import', methods=['POST'])
@@ -1602,14 +1753,14 @@ def keybinds_import():
     """Import bindings from JSON."""
     if not KEYBINDS_ENABLED:
         return jsonify({"error": "Key bindings feature is disabled"}), 403
-    
+
     data = request.get_json()
     json_str = data.get('json', '')
     merge = data.get('merge', False)
-    
+
     if not json_str:
         return jsonify({"error": "JSON data required"}), 400
-    
+
     success, message = keybindings_mgr.import_json(json_str, merge)
     if success:
         analytics.log_event('keybinds_import', {'merge': merge})
@@ -1638,13 +1789,13 @@ def projects_create():
     data = request.get_json()
     name = bleach.clean(data.get('name', '').strip())
     description = bleach.clean(data.get('description', '').strip())
-    
+
     if not name:
         return jsonify({"error": "Project name required"}), 400
-    
+
     if len(name) > 100:
         return jsonify({"error": "Name too long (max 100 chars)"}), 400
-    
+
     project = project_mgr.create_project(name, description)
     analytics.log_event('project_create', {'name': name})
     return jsonify({"project": project})
@@ -1667,16 +1818,16 @@ def projects_update(project_id):
     data = request.get_json()
     name = data.get('name')
     description = data.get('description')
-    
+
     if name:
         name = bleach.clean(name.strip())
     if description is not None:
         description = bleach.clean(description.strip())
-    
+
     success = project_mgr.update_project(project_id, name, description)
     if not success:
         return jsonify({"error": "Project not found"}), 404
-    
+
     return jsonify({"success": True})
 
 
@@ -1687,7 +1838,7 @@ def projects_delete(project_id):
     success = project_mgr.delete_project(project_id)
     if not success:
         return jsonify({"error": "Project not found"}), 404
-    
+
     analytics.log_event('project_delete', {'id': project_id})
     return jsonify({"success": True})
 
@@ -1699,21 +1850,25 @@ def projects_upload():
     """Upload a project from a ZIP file."""
     if 'file' not in request.files:
         return jsonify({"error": "No file provided"}), 400
-    
+
     file = request.files['file']
     if not file.filename or not file.filename.endswith('.zip'):
         return jsonify({"error": "ZIP file required"}), 400
-    
+
     try:
         zip_data = file.read()
         project_name = Path(file.filename).stem
         result = project_mgr.import_zip(zip_data, project_name)
-        
+
         if result['success']:
-            analytics.log_event('project_upload', {'files': result['files_imported']})
+            analytics.log_event('project_upload',
+                                {'files': result['files_imported']})
             return jsonify(result)
         else:
-            return jsonify({"error": "Import failed", "details": result['errors']}), 400
+            return jsonify({
+                "error": "Import failed",
+                "details": result['errors']
+            }), 400
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -1735,19 +1890,20 @@ def projects_file_add(project_id):
     data = request.get_json()
     filename = bleach.clean(data.get('filename', '').strip())
     content = data.get('content', '')
-    
+
     if not filename:
         return jsonify({"error": "Filename required"}), 400
-    
+
     success = project_mgr.add_file(project_id, filename, content)
     if not success:
         return jsonify({"error": "Failed to add file"}), 400
-    
+
     project = project_mgr.get_project(project_id)
     return jsonify({"success": True, "project": project})
 
 
-@app.route('/api/projects/<project_id>/files/<path:filename>', methods=['DELETE'])
+@app.route('/api/projects/<project_id>/files/<path:filename>',
+           methods=['DELETE'])
 @login_required
 def projects_file_delete(project_id, filename):
     """Delete a file from a project."""
@@ -1764,16 +1920,14 @@ def projects_export_zip(project_id):
     zip_data = project_mgr.export_zip(project_id)
     if not zip_data:
         return jsonify({"error": "Project not found"}), 404
-    
+
     project = project_mgr.get_project(project_id)
     filename = f"{project['name'].replace(' ', '_')}.zip"
-    
-    return send_file(
-        io.BytesIO(zip_data),
-        mimetype='application/zip',
-        as_attachment=True,
-        download_name=filename
-    )
+
+    return send_file(io.BytesIO(zip_data),
+                     mimetype='application/zip',
+                     as_attachment=True,
+                     download_name=filename)
 
 
 @app.route('/api/projects/<project_id>/export/json', methods=['GET'])
@@ -1783,16 +1937,14 @@ def projects_export_json(project_id):
     export = project_mgr.export_json(project_id)
     if not export:
         return jsonify({"error": "Project not found"}), 404
-    
+
     project = project_mgr.get_project(project_id)
     filename = f"{project['name'].replace(' ', '_')}.json"
-    
-    return send_file(
-        io.BytesIO(json.dumps(export, indent=2).encode()),
-        mimetype='application/json',
-        as_attachment=True,
-        download_name=filename
-    )
+
+    return send_file(io.BytesIO(json.dumps(export, indent=2).encode()),
+                     mimetype='application/json',
+                     as_attachment=True,
+                     download_name=filename)
 
 
 @app.route('/api/projects/<project_id>/search', methods=['GET'])
@@ -1802,15 +1954,15 @@ def projects_search_files(project_id):
     query = request.args.get('q', '').strip()
     if not query:
         return jsonify({"error": "Query parameter 'q' required"}), 400
-    
+
     results = project_mgr.search_files(project_id, query)
-    
+
     for result in results:
         if 'matches' in result:
             for match in result['matches']:
                 if 'text' in match:
                     match['text'] = bleach.clean(match['text'][:100])
-    
+
     return jsonify({"results": results, "query": bleach.clean(query)})
 
 
@@ -1821,18 +1973,18 @@ def projects_generate_docs(project_id):
     project = project_mgr.get_project(project_id)
     if not project:
         return jsonify({"error": "Project not found"}), 404
-    
+
     docstrings = project_mgr.extract_docstrings(project_id)
     if not docstrings:
         return jsonify({"error": "No Python files with docstrings found"}), 400
-    
+
     docs = project_mgr.generate_docs(project_id)
     if not docs:
         return jsonify({"error": "No documentation could be generated"}), 400
-    
+
     filename = "API_DOCS.md"
     project_mgr.add_file(project_id, filename, docs)
-    
+
     analytics.log_event('docs_generated', {'project_id': project_id})
     return jsonify({"success": True, "filename": filename, "content": docs})
 
@@ -1845,47 +1997,59 @@ def projects_embed_rag(project_id):
     project = project_mgr.get_project(project_id)
     if not project:
         return jsonify({"error": "Project not found"}), 404
-    
+
     contents = project_mgr.get_all_content(project_id)
     if not contents:
         return jsonify({"error": "No files to embed"}), 400
-    
-    ALLOWED_EMBED_EXTS = {'.py', '.js', '.ts', '.md', '.txt', '.json', '.yaml', '.yml', '.html', '.css'}
+
+    ALLOWED_EMBED_EXTS = {
+        '.py', '.js', '.ts', '.md', '.txt', '.json', '.yaml', '.yml', '.html',
+        '.css'
+    }
     MAX_CHUNKS_PER_PROJECT = 500
-    
+
     embedded_count = 0
     try:
         from jarvis.classes.vector_search import VectorSearch
         vs = VectorSearch()
-        
+
         for filename, content in contents.items():
-            ext = '.' + filename.split('.')[-1].lower() if '.' in filename else ''
+            ext = '.' + filename.split(
+                '.')[-1].lower() if '.' in filename else ''
             if ext not in ALLOWED_EMBED_EXTS:
                 continue
-            
+
             if len(content) > 1024 * 1024:
                 content = content[:1024 * 1024]
-            
+
             chunks = []
             lines = content.split('\n')
             chunk_size = 50
             for i in range(0, len(lines), chunk_size):
-                chunk = '\n'.join(lines[i:i+chunk_size])
+                chunk = '\n'.join(lines[i:i + chunk_size])
                 if chunk.strip():
                     chunks.append(chunk)
-            
+
             for i, chunk in enumerate(chunks):
                 if embedded_count >= MAX_CHUNKS_PER_PROJECT:
                     break
                 doc_id = f"project:{project_id}:{filename}:chunk{i}"
-                vs.add(doc_id, chunk, filename, f"Project file chunk from {filename}")
+                vs.add(doc_id, chunk, filename,
+                       f"Project file chunk from {filename}")
                 embedded_count += 1
-            
+
             if embedded_count >= MAX_CHUNKS_PER_PROJECT:
                 break
-        
-        analytics.log_event('project_embedded', {'project_id': project_id, 'chunks': embedded_count})
-        return jsonify({"success": True, "embedded_chunks": embedded_count, "files_processed": len(contents)})
+
+        analytics.log_event('project_embedded', {
+            'project_id': project_id,
+            'chunks': embedded_count
+        })
+        return jsonify({
+            "success": True,
+            "embedded_chunks": embedded_count,
+            "files_processed": len(contents)
+        })
     except Exception as e:
         return jsonify({"error": f"Embedding failed: {str(e)}"}), 500
 
@@ -1895,31 +2059,35 @@ def projects_embed_rag(project_id):
 def projects_file_update(project_id, filename):
     """Update file content (edit/save)."""
     from jarvis.classes.project_manager import ProjectManager
-    
+
     data = request.get_json()
     content = data.get('content', '')
-    
+
     if len(content.encode('utf-8')) > ProjectManager.MAX_FILE_SIZE:
-        return jsonify({"error": f"File too large. Max size: {ProjectManager.MAX_FILE_SIZE // (1024*1024)}MB"}), 400
-    
+        return jsonify({
+            "error":
+            f"File too large. Max size: {ProjectManager.MAX_FILE_SIZE // (1024*1024)}MB"
+        }), 400
+
     filename = bleach.clean(filename)
     if not project_mgr._is_safe_filename(filename):
         return jsonify({"error": "Invalid filename"}), 400
-    
+
     existing = project_mgr.get_file(project_id, filename)
     if existing is None:
         return jsonify({"error": "File not found"}), 404
-    
+
     success = project_mgr.add_file(project_id, filename, content)
     if not success:
         return jsonify({"error": "Failed to update file"}), 400
-    
+
     return jsonify({"success": True, "filename": filename})
 
 
 # === AETHER SHELL ENDPOINTS ===
 
 pending_confirmations = {}
+
 
 @app.route('/api/shell/execute', methods=['POST'])
 @login_required
@@ -1929,21 +2097,27 @@ def shell_execute():
     data = request.get_json()
     raw_command = data.get('command', '').strip()
     confirmation_token = data.get('confirmation_token')
-    
+
     if 'confirm' in data:
-        return jsonify({"error": "Legacy 'confirm' parameter not accepted. Use confirmation_token flow."}), 400
-    
+        return jsonify({
+            "error":
+            "Legacy 'confirm' parameter not accepted. Use confirmation_token flow."
+        }), 400
+
     if not raw_command:
         return jsonify({"error": "Command required"}), 400
-    
+
     if aether_shell.requires_confirmation(raw_command):
         user_key = session.get('user_id', session.get('_id', 'default'))
         if confirmation_token:
             expected = pending_confirmations.get(user_key)
-            if expected and expected.get('token') == confirmation_token and expected.get('command') == raw_command:
+            if expected and expected.get(
+                    'token') == confirmation_token and expected.get(
+                        'command') == raw_command:
                 del pending_confirmations[user_key]
             else:
-                return jsonify({"error": "Invalid or expired confirmation token"}), 403
+                return jsonify(
+                    {"error": "Invalid or expired confirmation token"}), 403
         else:
             token = secrets.token_urlsafe(32)
             pending_confirmations[user_key] = {
@@ -1952,21 +2126,28 @@ def shell_execute():
                 'timestamp': datetime.now().isoformat()
             }
             return jsonify({
-                "requires_confirmation": True,
-                "confirmation_token": token,
-                "command": raw_command,
-                "message": "Sensitive command. Send confirmation_token to confirm execution."
+                "requires_confirmation":
+                True,
+                "confirmation_token":
+                token,
+                "command":
+                raw_command,
+                "message":
+                "Sensitive command. Send confirmation_token to confirm execution."
             }), 200
-    
+
     sanitized_command = bleach.clean(raw_command)
-    
+
     result = aether_shell.execute(sanitized_command)
-    
+
     analysis = aether_shell.analyze_output(result)
     result['analysis'] = analysis
-    
-    analytics.log_event('shell_execute', {'command': raw_command[:50], 'success': result['success']})
-    
+
+    analytics.log_event('shell_execute', {
+        'command': raw_command[:50],
+        'success': result['success']
+    })
+
     return jsonify(result)
 
 
@@ -1976,13 +2157,13 @@ def shell_validate():
     """Validate if a command is safe to execute."""
     data = request.get_json()
     command = data.get('command', '').strip()
-    
+
     if not command:
         return jsonify({"error": "Command required"}), 400
-    
+
     is_safe, reason = aether_shell.is_command_safe(command)
     requires_confirm = aether_shell.requires_confirmation(command)
-    
+
     return jsonify({
         "command": command,
         "is_safe": is_safe,
@@ -2005,7 +2186,12 @@ def shell_history():
 def shell_history_clear():
     """Clear shell command history."""
     success = aether_shell.clear_history()
-    return jsonify({"success": success, "message": "History cleared" if success else "Failed to clear"})
+    return jsonify({
+        "success":
+        success,
+        "message":
+        "History cleared" if success else "Failed to clear"
+    })
 
 
 @app.route('/api/shell/whitelist', methods=['GET'])
@@ -2031,12 +2217,16 @@ def shell_set_cwd():
     """Set current working directory."""
     data = request.get_json()
     path = data.get('path', '').strip()
-    
+
     if not path:
         return jsonify({"error": "Path required"}), 400
-    
+
     success, result = aether_shell.set_working_dir(path)
-    return jsonify({"success": success, "cwd": result if success else None, "error": None if success else result})
+    return jsonify({
+        "success": success,
+        "cwd": result if success else None,
+        "error": None if success else result
+    })
 
 
 @app.route('/api/shell/audit', methods=['GET'])
@@ -2049,6 +2239,7 @@ def shell_audit():
 
 
 # === HEALTH CHECK & RELIABILITY ===
+
 
 @app.route('/health', methods=['GET'])
 def health_check():
@@ -2092,14 +2283,17 @@ def handle_server_error(e):
     """Handle internal server errors with clear messaging."""
     import traceback
     error_trace = traceback.format_exc()
-    
+
     # Log error (you can add logging module here)
     print(f"ERROR 500: {error_trace}")
-    
+
     return jsonify({
-        "error": "Internal server error",
-        "message": "An unexpected error occurred. Please check server logs.",
-        "details": str(e) if app.debug else "Enable debug mode for details"
+        "error":
+        "Internal server error",
+        "message":
+        "An unexpected error occurred. Please check server logs.",
+        "details":
+        str(e) if app.debug else "Enable debug mode for details"
     }), 500
 
 
@@ -2107,13 +2301,12 @@ def handle_server_error(e):
 def handle_not_found(e):
     """Handle 404 errors."""
     return jsonify({
-        "error": "Not found",
-        "message": "The requested endpoint does not exist",
+        "error":
+        "Not found",
+        "message":
+        "The requested endpoint does not exist",
         "available_endpoints": [
-            "/health",
-            "/api/version",
-            "/api/chat",
-            "/api/samples/random",
+            "/health", "/api/version", "/api/chat", "/api/samples/random",
             "/api/config"
         ]
     }), 404
@@ -2124,4 +2317,3 @@ if __name__ == '__main__':
     logger.info(f"Authentication: Enabled (user: {AUTH_USERNAME})")
     logger.info("Rate Limiting: Active")
     app.run(host='0.0.0.0', port=5000, debug=False)
-
