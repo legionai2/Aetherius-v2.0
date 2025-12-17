@@ -216,19 +216,17 @@ class TestEncryptionBenchmark:
     def key_manager(self):
         """Create a key manager instance."""
         try:
-            from jarvis.classes.encryption import KeyManager
-            km = KeyManager()
-            km.generate_key()
-            return km
+            from jarvis.encryption_lib import EncryptionManager
+            return EncryptionManager()
         except Exception:
             return None
     
     def test_encryption_benchmark(self, benchmark, key_manager):
         """Benchmark encryption over 100 runs."""
         if key_manager is None:
-            pytest.skip("KeyManager not available")
+            pytest.skip("EncryptionManager not available")
         
-        test_data = "This is sensitive data that needs encryption." * 10
+        test_data = b"This is sensitive data that needs encryption." * 10
         
         def run_encrypt():
             return key_manager.encrypt(test_data)
@@ -239,9 +237,9 @@ class TestEncryptionBenchmark:
     def test_decryption_benchmark(self, benchmark, key_manager):
         """Benchmark decryption over 100 runs."""
         if key_manager is None:
-            pytest.skip("KeyManager not available")
+            pytest.skip("EncryptionManager not available")
         
-        test_data = "This is sensitive data that needs encryption." * 10
+        test_data = b"This is sensitive data that needs encryption." * 10
         encrypted = key_manager.encrypt(test_data)
         
         def run_decrypt():
@@ -339,6 +337,8 @@ class TestEndToEndBenchmarks:
     
     def test_full_ooda_pipeline_benchmark(self, benchmark):
         """Benchmark complete OODA → guardrails → response pipeline."""
+        from jarvis.classes.guardrails import GuardrailsManager
+        
         context = ReasoningContext(
             query="What is the best tactical approach?",
             tools=["search", "analyze"],
@@ -347,9 +347,15 @@ class TestEndToEndBenchmarks:
             risk_level=RiskLevel.MEDIUM
         )
         
+        guardrails_mgr = GuardrailsManager()
+        
         def run_pipeline():
             ooda_result = OODA_loop("tactical analysis", context=context)
-            guardrail_result = check_guardrails("tactical response")
+            guardrail_result = guardrails_mgr.check(
+                response="tactical response",
+                query="tactical analysis",
+                user_id="benchmark_user"
+            )
             return {"ooda": ooda_result, "guardrails": guardrail_result}
         
         result = benchmark.pedantic(run_pipeline, iterations=100, rounds=1)

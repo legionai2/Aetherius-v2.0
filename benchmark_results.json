@@ -1,6 +1,6 @@
 {
     "machine_info": {
-        "node": "97225bf7f099",
+        "node": "2969a5e612dc",
         "processor": "",
         "machine": "x86_64",
         "python_compiler": "GCC 14.3.0",
@@ -30,11 +30,11 @@
             "hz_advertised_friendly": "2.6000 GHz",
             "hz_actual_friendly": "2.6000 GHz",
             "hz_advertised": [
-                2599988000,
+                2600000000,
                 0
             ],
             "hz_actual": [
-                2599988000,
+                2600000000,
                 0
             ],
             "stepping": 1,
@@ -168,9 +168,9 @@
         }
     },
     "commit_info": {
-        "id": "94fcc3504ffd9752de26a50d011b22c363354fbf",
-        "time": "2025-12-17T02:18:53Z",
-        "author_time": "2025-12-17T02:18:53Z",
+        "id": "d00a893e5892b5f93c3793acb6c90cbbe7ddbdb5",
+        "time": "2025-12-17T04:57:04Z",
+        "author_time": "2025-12-17T04:57:04Z",
         "dirty": true,
         "project": "Aetherius-v2.0",
         "branch": "main"
@@ -192,24 +192,62 @@
                 "warmup": false
             },
             "stats": {
-                "min": 4.603799989126856e-06,
-                "max": 4.603799989126856e-06,
-                "mean": 4.603799989126856e-06,
+                "min": 4.659100013668649e-06,
+                "max": 4.659100013668649e-06,
+                "mean": 4.659100013668649e-06,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 4.603799989126856e-06,
+                "median": 4.659100013668649e-06,
                 "iqr": 0.0,
-                "q1": 4.603799989126856e-06,
-                "q3": 4.603799989126856e-06,
+                "q1": 4.659100013668649e-06,
+                "q3": 4.659100013668649e-06,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 4.603799989126856e-06,
-                "hd15iqr": 4.603799989126856e-06,
-                "ops": 217211.86896949823,
-                "total": 4.603799989126856e-06,
+                "ld15iqr": 4.659100013668649e-06,
+                "hd15iqr": 4.659100013668649e-06,
+                "ops": 214633.7269142639,
+                "total": 4.659100013668649e-06,
                 "data": [
-                    4.603799989126856e-06
+                    4.659100013668649e-06
+                ],
+                "iterations": 100
+            }
+        },
+        {
+            "group": null,
+            "name": "test_vector_search_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestVectorSearchBenchmark::test_vector_search_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 0.36125555012000404,
+                "max": 0.36125555012000404,
+                "mean": 0.36125555012000404,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 0.36125555012000404,
+                "iqr": 0.0,
+                "q1": 0.36125555012000404,
+                "q3": 0.36125555012000404,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 0.36125555012000404,
+                "hd15iqr": 0.36125555012000404,
+                "ops": 2.768123561472797,
+                "total": 0.36125555012000404,
+                "data": [
+                    0.36125555012000404
                 ],
                 "iterations": 100
             }
@@ -230,24 +268,24 @@
                 "warmup": false
             },
             "stats": {
-                "min": 6.642640000791289e-05,
-                "max": 6.642640000791289e-05,
-                "mean": 6.642640000791289e-05,
+                "min": 8.316339000884909e-05,
+                "max": 8.316339000884909e-05,
+                "mean": 8.316339000884909e-05,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 6.642640000791289e-05,
+                "median": 8.316339000884909e-05,
                 "iqr": 0.0,
-                "q1": 6.642640000791289e-05,
-                "q3": 6.642640000791289e-05,
+                "q1": 8.316339000884909e-05,
+                "q3": 8.316339000884909e-05,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 6.642640000791289e-05,
-                "hd15iqr": 6.642640000791289e-05,
-                "ops": 15054.255535161883,
-                "total": 6.642640000791289e-05,
+                "ld15iqr": 8.316339000884909e-05,
+                "hd15iqr": 8.316339000884909e-05,
+                "ops": 12024.521846615367,
+                "total": 8.316339000884909e-05,
                 "data": [
-                    6.642640000791289e-05
+                    8.316339000884909e-05
                 ],
                 "iterations": 100
             }
@@ -268,24 +306,24 @@
                 "warmup": false
             },
             "stats": {
-                "min": 0.00025334490001114316,
-                "max": 0.00025334490001114316,
-                "mean": 0.00025334490001114316,
+                "min": 0.00022469259001809406,
+                "max": 0.00022469259001809406,
+                "mean": 0.00022469259001809406,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 0.00025334490001114316,
+                "median": 0.00022469259001809406,
                 "iqr": 0.0,
-                "q1": 0.00025334490001114316,
-                "q3": 0.00025334490001114316,
+                "q1": 0.00022469259001809406,
+                "q3": 0.00022469259001809406,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 0.00025334490001114316,
-                "hd15iqr": 0.00025334490001114316,
-                "ops": 3947.1882005756415,
-                "total": 0.00025334490001114316,
+                "ld15iqr": 0.00022469259001809406,
+                "hd15iqr": 0.00022469259001809406,
+                "ops": 4450.525048108938,
+                "total": 0.00022469259001809406,
                 "data": [
-                    0.00025334490001114316
+                    0.00022469259001809406
                 ],
                 "iterations": 100
             }
@@ -306,24 +344,24 @@
                 "warmup": false
             },
             "stats": {
-                "min": 1.4392399989446858e-05,
-                "max": 1.4392399989446858e-05,
-                "mean": 1.4392399989446858e-05,
+                "min": 2.3918500010040588e-05,
+                "max": 2.3918500010040588e-05,
+                "mean": 2.3918500010040588e-05,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 1.4392399989446858e-05,
+                "median": 2.3918500010040588e-05,
                 "iqr": 0.0,
-                "q1": 1.4392399989446858e-05,
-                "q3": 1.4392399989446858e-05,
+                "q1": 2.3918500010040588e-05,
+                "q3": 2.3918500010040588e-05,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 1.4392399989446858e-05,
-                "hd15iqr": 1.4392399989446858e-05,
-                "ops": 69481.11508388066,
-                "total": 1.4392399989446858e-05,
+                "ld15iqr": 2.3918500010040588e-05,
+                "hd15iqr": 2.3918500010040588e-05,
+                "ops": 41808.64182871905,
+                "total": 2.3918500010040588e-05,
                 "data": [
-                    1.4392399989446858e-05
+                    2.3918500010040588e-05
                 ],
                 "iterations": 100
             }
@@ -344,24 +382,24 @@
                 "warmup": false
             },
             "stats": {
-                "min": 0.0012112191000051098,
-                "max": 0.0012112191000051098,
-                "mean": 0.0012112191000051098,
+                "min": 0.0005420596999829286,
+                "max": 0.0005420596999829286,
+                "mean": 0.0005420596999829286,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 0.0012112191000051098,
+                "median": 0.0005420596999829286,
                 "iqr": 0.0,
-                "q1": 0.0012112191000051098,
-                "q3": 0.0012112191000051098,
+                "q1": 0.0005420596999829286,
+                "q3": 0.0005420596999829286,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 0.0012112191000051098,
-                "hd15iqr": 0.0012112191000051098,
-                "ops": 825.6144573643045,
-                "total": 0.0012112191000051098,
+                "ld15iqr": 0.0005420596999829286,
+                "hd15iqr": 0.0005420596999829286,
+                "ops": 1844.815248267845,
+                "total": 0.0005420596999829286,
                 "data": [
-                    0.0012112191000051098
+                    0.0005420596999829286
                 ],
                 "iterations": 100
             }
@@ -382,24 +420,100 @@
                 "warmup": false
             },
             "stats": {
-                "min": 1.3743400013481732e-05,
-                "max": 1.3743400013481732e-05,
-                "mean": 1.3743400013481732e-05,
+                "min": 1.2927300012961495e-05,
+                "max": 1.2927300012961495e-05,
+                "mean": 1.2927300012961495e-05,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 1.3743400013481732e-05,
+                "median": 1.2927300012961495e-05,
                 "iqr": 0.0,
-                "q1": 1.3743400013481732e-05,
-                "q3": 1.3743400013481732e-05,
+                "q1": 1.2927300012961495e-05,
+                "q3": 1.2927300012961495e-05,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 1.3743400013481732e-05,
-                "hd15iqr": 1.3743400013481732e-05,
-                "ops": 72762.19851121554,
-                "total": 1.3743400013481732e-05,
+                "ld15iqr": 1.2927300012961495e-05,
+                "hd15iqr": 1.2927300012961495e-05,
+                "ops": 77355.67357432371,
+                "total": 1.2927300012961495e-05,
                 "data": [
-                    1.3743400013481732e-05
+                    1.2927300012961495e-05
+                ],
+                "iterations": 100
+            }
+        },
+        {
+            "group": null,
+            "name": "test_encryption_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEncryptionBenchmark::test_encryption_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 0.00012476910000259523,
+                "max": 0.00012476910000259523,
+                "mean": 0.00012476910000259523,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 0.00012476910000259523,
+                "iqr": 0.0,
+                "q1": 0.00012476910000259523,
+                "q3": 0.00012476910000259523,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 0.00012476910000259523,
+                "hd15iqr": 0.00012476910000259523,
+                "ops": 8014.80494753268,
+                "total": 0.00012476910000259523,
+                "data": [
+                    0.00012476910000259523
+                ],
+                "iterations": 100
+            }
+        },
+        {
+            "group": null,
+            "name": "test_decryption_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEncryptionBenchmark::test_decryption_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 2.3483600016334095e-05,
+                "max": 2.3483600016334095e-05,
+                "mean": 2.3483600016334095e-05,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 2.3483600016334095e-05,
+                "iqr": 0.0,
+                "q1": 2.3483600016334095e-05,
+                "q3": 2.3483600016334095e-05,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 2.3483600016334095e-05,
+                "hd15iqr": 2.3483600016334095e-05,
+                "ops": 42582.90889405571,
+                "total": 2.3483600016334095e-05,
+                "data": [
+                    2.3483600016334095e-05
                 ],
                 "iterations": 100
             }
@@ -420,29 +534,181 @@
                 "warmup": false
             },
             "stats": {
-                "min": 1.5538000116066542e-05,
-                "max": 1.5538000116066542e-05,
-                "mean": 1.5538000116066542e-05,
+                "min": 1.4495999857899733e-05,
+                "max": 1.4495999857899733e-05,
+                "mean": 1.4495999857899733e-05,
                 "stddev": 0,
                 "rounds": 1,
-                "median": 1.5538000116066542e-05,
+                "median": 1.4495999857899733e-05,
                 "iqr": 0.0,
-                "q1": 1.5538000116066542e-05,
-                "q3": 1.5538000116066542e-05,
+                "q1": 1.4495999857899733e-05,
+                "q3": 1.4495999857899733e-05,
                 "iqr_outliers": 0,
                 "stddev_outliers": 0,
                 "outliers": "0;0",
-                "ld15iqr": 1.5538000116066542e-05,
-                "hd15iqr": 1.5538000116066542e-05,
-                "ops": 64358.34679689466,
-                "total": 1.5538000116066542e-05,
+                "ld15iqr": 1.4495999857899733e-05,
+                "hd15iqr": 1.4495999857899733e-05,
+                "ops": 68984.54813760504,
+                "total": 1.4495999857899733e-05,
                 "data": [
-                    1.5538000116066542e-05
+                    1.4495999857899733e-05
                 ],
                 "iterations": 10
             }
+        },
+        {
+            "group": null,
+            "name": "test_chat_api_e2e_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEndToEndBenchmarks::test_chat_api_e2e_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 0.0008264770000096178,
+                "max": 0.0008264770000096178,
+                "mean": 0.0008264770000096178,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 0.0008264770000096178,
+                "iqr": 0.0,
+                "q1": 0.0008264770000096178,
+                "q3": 0.0008264770000096178,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 0.0008264770000096178,
+                "hd15iqr": 0.0008264770000096178,
+                "ops": 1209.9550259576042,
+                "total": 0.0008264770000096178,
+                "data": [
+                    0.0008264770000096178
+                ],
+                "iterations": 10
+            }
+        },
+        {
+            "group": null,
+            "name": "test_shell_execute_e2e_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEndToEndBenchmarks::test_shell_execute_e2e_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 0.0004388909997942392,
+                "max": 0.0004388909997942392,
+                "mean": 0.0004388909997942392,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 0.0004388909997942392,
+                "iqr": 0.0,
+                "q1": 0.0004388909997942392,
+                "q3": 0.0004388909997942392,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 0.0004388909997942392,
+                "hd15iqr": 0.0004388909997942392,
+                "ops": 2278.4700539970513,
+                "total": 0.0004388909997942392,
+                "data": [
+                    0.0004388909997942392
+                ],
+                "iterations": 10
+            }
+        },
+        {
+            "group": null,
+            "name": "test_workflow_run_e2e_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEndToEndBenchmarks::test_workflow_run_e2e_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 0.0006408199998986675,
+                "max": 0.0006408199998986675,
+                "mean": 0.0006408199998986675,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 0.0006408199998986675,
+                "iqr": 0.0,
+                "q1": 0.0006408199998986675,
+                "q3": 0.0006408199998986675,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 0.0006408199998986675,
+                "hd15iqr": 0.0006408199998986675,
+                "ops": 1560.5006088419984,
+                "total": 0.0006408199998986675,
+                "data": [
+                    0.0006408199998986675
+                ],
+                "iterations": 10
+            }
+        },
+        {
+            "group": null,
+            "name": "test_full_ooda_pipeline_benchmark",
+            "fullname": "tests/test_benchmarks.py::TestEndToEndBenchmarks::test_full_ooda_pipeline_benchmark",
+            "params": null,
+            "param": null,
+            "extra_info": {},
+            "options": {
+                "disable_gc": false,
+                "timer": "perf_counter",
+                "min_rounds": 5,
+                "max_time": 1.0,
+                "min_time": 5e-06,
+                "warmup": false
+            },
+            "stats": {
+                "min": 2.5442400001338684e-05,
+                "max": 2.5442400001338684e-05,
+                "mean": 2.5442400001338684e-05,
+                "stddev": 0,
+                "rounds": 1,
+                "median": 2.5442400001338684e-05,
+                "iqr": 0.0,
+                "q1": 2.5442400001338684e-05,
+                "q3": 2.5442400001338684e-05,
+                "iqr_outliers": 0,
+                "stddev_outliers": 0,
+                "outliers": "0;0",
+                "ld15iqr": 2.5442400001338684e-05,
+                "hd15iqr": 2.5442400001338684e-05,
+                "ops": 39304.46812986919,
+                "total": 2.5442400001338684e-05,
+                "data": [
+                    2.5442400001338684e-05
+                ],
+                "iterations": 100
+            }
         }
     ],
-    "datetime": "2025-12-17T02:22:27.966289+00:00",
+    "datetime": "2025-12-17T05:09:03.889346+00:00",
     "version": "5.2.3"
 }

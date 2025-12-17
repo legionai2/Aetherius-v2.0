@@ -9,9 +9,17 @@ Aetherius is an open-source, privacy-first AI assistant framework designed for d
 - **Coverage Enforcement** - `--cov-fail-under=60` threshold in CI
 - **Codecov Integration** - Automatic coverage reporting on PRs
 - **60% Test Coverage** - 1708+ tests, 11058 statements covered
+- **Benchmark Results** (latest):
+  - OODA_loop: 4.7μs avg (213K ops/sec)
+  - Query complexity: 21.3μs avg
+  - Guardrails check: 55.2μs avg
+  - Encryption: 79.4μs avg
+  - Decryption: 19.5μs avg
+  - Context compression: 531μs avg
 - **Run Commands**:
   - Lint: `ruff check . --fix && ruff format .`
   - Test: `pytest tests/ --cov=jarvis --cov-fail-under=60 -q`
+  - Benchmarks: `pytest tests/test_benchmarks.py --benchmark-only -v`
 
 ## User Preferences
 - Presentation-ready: Code and documentation prepared for developer pitches
