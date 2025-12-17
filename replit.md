@@ -3,7 +3,23 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Streaming & Mini-Games - December 2025)
+## Recent Changes (v2.3 Benchmark Suite - December 2025)
+- **pytest-benchmark Integration** - 7 benchmark tests for key functions
+  - OODA_loop: 4.4μs avg (227K ops/sec)
+  - Query complexity: 13.8μs avg
+  - Chat processing: 19.2μs avg
+  - Guardrails check: 38.9μs avg
+  - Workflow ChainNode: 248μs avg
+  - Context compression: 1.17ms avg
+- **Locust Load Testing** - API stress testing with 50 users
+  - Endpoints: /api/chat, /api/shell/execute, /api/settings/workflow/run
+  - Metrics: RPS, latency (avg/95th), error rate
+  - Run: `locust -f tests/locustfile.py --headless -u 50 -r 5 -t 60s --host=http://127.0.0.1:5000`
+- **Run Commands**:
+  - Benchmarks: `pytest tests/test_benchmarks.py --benchmark-only -v`
+  - JSON report: `pytest tests/test_benchmarks.py --benchmark-only --benchmark-json=results.json`
+
+## Previous Changes (v2.3 Streaming & Mini-Games - December 2025)
 - **SSE Streaming Verbose Mode** - Real-time streaming of OODA phases and guardrail checks during chat
   - New `/api/chat/stream` endpoint with Server-Sent Events
   - Frontend progress div shows: Observe → Orient → Guardrails → Decide → Act phases
