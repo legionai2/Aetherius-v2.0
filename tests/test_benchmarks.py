@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from unittest.mock import Mock, patch, MagicMock
 from jarvis.classes.reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
-from jarvis.classes.guardrails import check_guardrails
+from jarvis.classes.guardrails import Guardrails
 
 
 class TestOODALoopBenchmark:
