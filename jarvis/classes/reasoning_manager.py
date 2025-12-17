@@ -21,6 +21,7 @@ class RiskLevel(Enum):
 @dataclass
 class ReasoningContext:
     """Context for reasoning operations."""
+
     query: str
     tools: list[str] = field(default_factory=list)
     constraints: list[str] = field(default_factory=list)
@@ -32,6 +33,7 @@ class ReasoningContext:
 @dataclass
 class OODAResult:
     """Result of OODA loop execution."""
+
     observation: str
     orientation: dict[str, Any]
     decision: str
@@ -43,9 +45,9 @@ class OODAResult:
 
 def assess_risk(action: str, context: ReasoningContext) -> RiskLevel:
     """Assess risk level for an action (Rule 2)."""
-    critical_patterns = ['drop database', 'rm -rf', 'format disk', 'shutdown system', 'wipe system']
-    high_risk_keywords = ['delete', 'drop', 'remove', 'wipe', 'destroy']
-    medium_risk_keywords = ['modify', 'update', 'change', 'overwrite']
+    critical_patterns = ["drop database", "rm -rf", "format disk", "shutdown system", "wipe system"]
+    high_risk_keywords = ["delete", "drop", "remove", "wipe", "destroy"]
+    medium_risk_keywords = ["modify", "update", "change", "overwrite"]
 
     action_lower = action.lower()
     for pattern in critical_patterns:
@@ -63,11 +65,11 @@ def assess_risk(action: str, context: ReasoningContext) -> RiskLevel:
 def generate_hypotheses(observation: str, context: ReasoningContext) -> list[str]:
     """Generate hypotheses for abductive reasoning (Rule 3)."""
     hypotheses = []
-    if 'error' in observation.lower():
+    if "error" in observation.lower():
         hypotheses.append("Configuration issue - check environment")
         hypotheses.append("Missing dependency or permission")
         hypotheses.append("Network/API failure (if online)")
-    if 'not found' in observation.lower():
+    if "not found" in observation.lower():
         hypotheses.append("Path or resource does not exist")
         hypotheses.append("Typo in identifier")
     if not hypotheses:
@@ -88,18 +90,18 @@ def OODA_loop(
     tools: list[str] | None = None,
     context: ReasoningContext | None = None,
     max_retries: int = 3,
-    action_fn: Callable | None = None
+    action_fn: Callable | None = None,
 ) -> OODAResult:
     """
     Execute OODA (Observe-Orient-Decide-Act) reasoning loop.
-    
+
     Args:
         query: User query or task description
         tools: Available tools/functions
         context: Optional reasoning context
         max_retries: Maximum retry attempts for transient errors
         action_fn: Optional action function to execute
-    
+
     Returns:
         OODAResult with observation, orientation, decision, and action
     """
@@ -119,16 +121,12 @@ def OODA_loop(
         "risk_level": risk.value,
         "dependencies": deps_msg,
         "tools_available": ctx.tools,
-        "constraints": ctx.constraints
+        "constraints": ctx.constraints,
     }
 
     if not deps_ok:
         return OODAResult(
-            observation=observation,
-            orientation=orientation,
-            decision="BLOCKED",
-            action=None,
-            success=False
+            observation=observation, orientation=orientation, decision="BLOCKED", action=None, success=False
         )
 
     if risk == RiskLevel.CRITICAL:
@@ -157,7 +155,7 @@ def OODA_loop(
         decision=decision,
         action=action_result,
         success=action_result is not None or action_fn is None,
-        retries=retries
+        retries=retries,
     )
 
 
@@ -171,15 +169,15 @@ def meta_prompt_refine(prompt: str, context: dict | None = None) -> str:
     if len(prompt) < 20:
         refinements.append("Be more specific about the task")
 
-    keywords = ['analyze', 'create', 'find', 'explain', 'compare']
+    keywords = ["analyze", "create", "find", "explain", "compare"]
     has_action = any(kw in prompt.lower() for kw in keywords)
     if not has_action:
         refinements.append("Clarify the desired action")
 
     if context:
-        if context.get('constraints'):
+        if context.get("constraints"):
             refinements.append(f"Consider constraints: {context['constraints']}")
-        if context.get('preferences'):
+        if context.get("preferences"):
             refinements.append(f"Apply preferences: {context['preferences']}")
 
     if refinements:
@@ -192,7 +190,7 @@ def validate_completeness(result: OODAResult, requirements: list[str]) -> tuple[
     """Check if result meets all requirements (Rule 7)."""
     missing = []
     for req in requirements:
-        if req.lower() not in str(result.action or '').lower():
+        if req.lower() not in str(result.action or "").lower():
             if req.lower() not in result.decision.lower():
                 missing.append(req)
     return len(missing) == 0, missing

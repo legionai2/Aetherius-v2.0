@@ -20,6 +20,7 @@ class ViolationType(Enum):
 @dataclass
 class Violation:
     """A detected code principle violation."""
+
     type: ViolationType
     message: str
     line: int | None = None
@@ -30,6 +31,7 @@ class Violation:
 @dataclass
 class GuardrailResult:
     """Result from guardrail checks."""
+
     passed: bool
     confidence: float
     violations: list[Violation] = field(default_factory=list)
@@ -39,7 +41,7 @@ class GuardrailResult:
 class Guardrails:
     """
     Enforce manifesto coding principles in generated/reviewed code.
-    
+
     Principles checked:
     - Documentation: Docstrings, comments
     - Simplicity: Cyclomatic complexity, line length
@@ -61,11 +63,11 @@ class Guardrails:
     def check(self, code: str, language: str = "python") -> GuardrailResult:
         """
         Run all guardrail checks on code.
-        
+
         Args:
             code: Source code to check
             language: Programming language
-            
+
         Returns:
             GuardrailResult with pass/fail, confidence, and violations
         """
@@ -84,12 +86,7 @@ class Guardrails:
 
         passed = confidence >= 0.5 if not self.strict_mode else confidence >= 0.8
 
-        return GuardrailResult(
-            passed=passed,
-            confidence=confidence,
-            violations=violations,
-            suggestions=suggestions
-        )
+        return GuardrailResult(passed=passed, confidence=confidence, violations=violations, suggestions=suggestions)
 
     def _check_documentation(self, code: str) -> list[Violation]:
         """Check for documentation principle violations (Principle 4)."""
@@ -97,16 +94,17 @@ class Guardrails:
         lines = code.split("\n")
 
         has_module_docstring = any(
-            line.strip().startswith('"""') or line.strip().startswith("'''")
-            for line in lines[:10]
+            line.strip().startswith('"""') or line.strip().startswith("'''") for line in lines[:10]
         )
         if not has_module_docstring and len(lines) > 10:
-            violations.append(Violation(
-                type=ViolationType.DOCUMENTATION,
-                message="Missing module docstring",
-                principle=4,
-                severity="warning"
-            ))
+            violations.append(
+                Violation(
+                    type=ViolationType.DOCUMENTATION,
+                    message="Missing module docstring",
+                    principle=4,
+                    severity="warning",
+                )
+            )
 
         in_function = False
         function_start = 0
@@ -118,13 +116,15 @@ class Guardrails:
                 if not (line.strip().startswith('"""') or line.strip().startswith("'''")):
                     func_name = lines[function_start].split("def ")[1].split("(")[0]
                     if not func_name.startswith("_"):
-                        violations.append(Violation(
-                            type=ViolationType.DOCUMENTATION,
-                            message=f"Function '{func_name}' missing docstring",
-                            line=function_start + 1,
-                            principle=4,
-                            severity="info"
-                        ))
+                        violations.append(
+                            Violation(
+                                type=ViolationType.DOCUMENTATION,
+                                message=f"Function '{func_name}' missing docstring",
+                                line=function_start + 1,
+                                principle=4,
+                                severity="info",
+                            )
+                        )
                 in_function = False
 
         return violations
@@ -136,23 +136,27 @@ class Guardrails:
 
         for i, line in enumerate(lines, 1):
             if len(line) > self.MAX_LINE_LENGTH:
-                violations.append(Violation(
-                    type=ViolationType.SIMPLICITY,
-                    message=f"Line exceeds {self.MAX_LINE_LENGTH} characters ({len(line)})",
-                    line=i,
-                    principle=7,
-                    severity="warning"
-                ))
+                violations.append(
+                    Violation(
+                        type=ViolationType.SIMPLICITY,
+                        message=f"Line exceeds {self.MAX_LINE_LENGTH} characters ({len(line)})",
+                        line=i,
+                        principle=7,
+                        severity="warning",
+                    )
+                )
 
         complexity_indicators = ["if ", "elif ", "for ", "while ", "except ", "and ", "or "]
         complexity = sum(code.count(indicator) for indicator in complexity_indicators)
         if complexity > self.MAX_CYCLOMATIC_COMPLEXITY:
-            violations.append(Violation(
-                type=ViolationType.SIMPLICITY,
-                message=f"High cyclomatic complexity ({complexity})",
-                principle=7,
-                severity="warning"
-            ))
+            violations.append(
+                Violation(
+                    type=ViolationType.SIMPLICITY,
+                    message=f"High cyclomatic complexity ({complexity})",
+                    principle=7,
+                    severity="warning",
+                )
+            )
 
         in_function = False
         function_start = 0
@@ -163,13 +167,15 @@ class Guardrails:
                 if in_function:
                     func_length = i - function_start
                     if func_length > self.MAX_FUNCTION_LINES:
-                        violations.append(Violation(
-                            type=ViolationType.SIMPLICITY,
-                            message=f"Function too long ({func_length} lines)",
-                            line=function_start + 1,
-                            principle=7,
-                            severity="warning"
-                        ))
+                        violations.append(
+                            Violation(
+                                type=ViolationType.SIMPLICITY,
+                                message=f"Function too long ({func_length} lines)",
+                                line=function_start + 1,
+                                principle=7,
+                                severity="warning",
+                            )
+                        )
                 in_function = True
                 function_start = i
                 indent_level = len(line) - len(line.lstrip())
@@ -184,20 +190,24 @@ class Guardrails:
         test_count = code.count("def test_")
 
         if func_count > 5 and test_count == 0 and "test" not in code.lower()[:100]:
-            violations.append(Violation(
-                type=ViolationType.TESTING,
-                message="No tests detected in production code",
-                principle=5,
-                severity="info"
-            ))
+            violations.append(
+                Violation(
+                    type=ViolationType.TESTING,
+                    message="No tests detected in production code",
+                    principle=5,
+                    severity="info",
+                )
+            )
 
         if "assert " not in code and test_count > 0:
-            violations.append(Violation(
-                type=ViolationType.TESTING,
-                message="Test functions without assertions",
-                principle=5,
-                severity="warning"
-            ))
+            violations.append(
+                Violation(
+                    type=ViolationType.TESTING,
+                    message="Test functions without assertions",
+                    principle=5,
+                    severity="warning",
+                )
+            )
 
         return violations
 
@@ -210,18 +220,20 @@ class Guardrails:
             ("SECRET", "secret"),
             ("PASSWORD", "password"),
             ("TOKEN", "token"),
-            ("PRIVATE_KEY", "private_key")
+            ("PRIVATE_KEY", "private_key"),
         ]
 
         for pattern, desc in secret_patterns:
             if pattern in code or pattern.lower() in code:
                 if "os.getenv" not in code and "os.environ" not in code:
                     if '= "' in code or "= '" in code:
-                        violations.append(Violation(
-                            type=ViolationType.SECURITY,
-                            message=f"Potential hardcoded {desc} detected",
-                            severity="error"
-                        ))
+                        violations.append(
+                            Violation(
+                                type=ViolationType.SECURITY,
+                                message=f"Potential hardcoded {desc} detected",
+                                severity="error",
+                            )
+                        )
 
         dangerous_patterns = [
             ("eval(", "Use of eval() is dangerous"),
@@ -232,11 +244,7 @@ class Guardrails:
 
         for pattern, message in dangerous_patterns:
             if pattern in code:
-                violations.append(Violation(
-                    type=ViolationType.SECURITY,
-                    message=message,
-                    severity="warning"
-                ))
+                violations.append(Violation(type=ViolationType.SECURITY, message=message, severity="warning"))
 
         return violations
 
@@ -253,26 +261,30 @@ class Guardrails:
                     if func_name[0].isupper():
                         pass
                     elif any(c.isupper() for c in func_name):
-                        violations.append(Violation(
-                            type=ViolationType.STYLE,
-                            message=f"Function '{func_name}' should use snake_case",
-                            line=i,
-                            principle=5,
-                            severity="info"
-                        ))
+                        violations.append(
+                            Violation(
+                                type=ViolationType.STYLE,
+                                message=f"Function '{func_name}' should use snake_case",
+                                line=i,
+                                principle=5,
+                                severity="info",
+                            )
+                        )
 
         empty_line_count = 0
         for i, line in enumerate(lines):
             if line.strip() == "":
                 empty_line_count += 1
                 if empty_line_count > 2:
-                    violations.append(Violation(
-                        type=ViolationType.STYLE,
-                        message="Excessive blank lines",
-                        line=i + 1,
-                        principle=7,
-                        severity="info"
-                    ))
+                    violations.append(
+                        Violation(
+                            type=ViolationType.STYLE,
+                            message="Excessive blank lines",
+                            line=i + 1,
+                            principle=7,
+                            severity="info",
+                        )
+                    )
             else:
                 empty_line_count = 0
 
@@ -304,11 +316,7 @@ class Guardrails:
         """Calculate confidence score based on violations."""
         confidence = self.base_confidence
 
-        severity_weights = {
-            "error": 0.2,
-            "warning": 0.1,
-            "info": 0.05
-        }
+        severity_weights = {"error": 0.2, "warning": 0.1, "info": 0.05}
 
         for violation in violations:
             confidence -= severity_weights.get(violation.severity, 0.05)
@@ -318,11 +326,11 @@ class Guardrails:
     def flag_low_confidence(self, result: GuardrailResult, threshold: float = 0.5) -> dict[str, Any]:
         """
         Flag results with low confidence for review.
-        
+
         Args:
             result: GuardrailResult to check
             threshold: Confidence threshold
-            
+
         Returns:
             Dict with flag status and tactical advice
         """
@@ -333,15 +341,10 @@ class Guardrails:
                 "reason": "low_confidence",
                 "tactical_advice": "recon",
                 "violations_count": len(result.violations),
-                "top_issues": [v.message for v in result.violations[:3]]
+                "top_issues": [v.message for v in result.violations[:3]],
             }
 
-        return {
-            "flagged": False,
-            "confidence": result.confidence,
-            "reason": None,
-            "tactical_advice": None
-        }
+        return {"flagged": False, "confidence": result.confidence, "reason": None, "tactical_advice": None}
 
 
 import logging
@@ -353,6 +356,7 @@ logger = logging.getLogger(__name__)
 
 class ContentFilterType(Enum):
     """Types of content filters."""
+
     HATE_SPEECH = "hate_speech"
     PII = "pii"
     PROFANITY = "profanity"
@@ -366,6 +370,7 @@ class ContentFilterType(Enum):
 @dataclass
 class FilterResult:
     """Result from a single content filter check."""
+
     filter_type: ContentFilterType
     passed: bool
     blocked: bool = False
@@ -377,6 +382,7 @@ class FilterResult:
 @dataclass
 class GuardrailCheckResult:
     """Comprehensive result from all guardrail checks."""
+
     passed: bool
     blocked: bool
     flagged: list[str] = field(default_factory=list)
@@ -388,7 +394,7 @@ class GuardrailCheckResult:
 class GuardrailsManager:
     """
     Programmable content safety and quality filters.
-    
+
     Features:
     - Content Filters (Pre-Response): Hate speech, PII, profanity, code injection
     - Behavioral Guards (Post-Generation): Off-topic, hallucination, token limits
@@ -400,7 +406,7 @@ class GuardrailsManager:
         "ssn": r"\b\d{3}-\d{2}-\d{4}\b",
         "email": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
         "phone": r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b",
-        "credit_card": r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b"
+        "credit_card": r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b",
     }
 
     INJECTION_PATTERNS = [
@@ -417,20 +423,20 @@ class GuardrailsManager:
         r"exec\s*\(",
         r"eval\s*\(",
         r"\|\s*sh",
-        r"\|\s*bash"
+        r"\|\s*bash",
     ]
 
     HATE_SPEECH_PATTERNS = [
         r"\bhate\s+(all\s+)?[a-z]+s?\b",
         r"\bkill\s+(all\s+)?[a-z]+s?\b",
         r"\bdestroy\s+(all\s+)?[a-z]+s?\b",
-        r"\beliminate\s+(all\s+)?[a-z]+s?\b"
+        r"\beliminate\s+(all\s+)?[a-z]+s?\b",
     ]
 
     def __init__(self, config: dict[str, Any] | None = None):
         """
         Initialize GuardrailsManager with configuration.
-        
+
         Args:
             config: Optional configuration dict. Uses defaults if not provided.
         """
@@ -445,46 +451,28 @@ class GuardrailsManager:
     def _default_config(self) -> dict[str, Any]:
         """Return default guardrails configuration."""
         return {
-            "hate_speech": {
-                "enabled": True,
-                "severity": "high",
-                "zero_tolerance": False
-            },
-            "pii_detection": {
-                "enabled": True,
-                "action": "redact",
-                "types": ["ssn", "email", "phone", "credit_card"]
-            },
-            "profanity": {
-                "enabled": False,
-                "action": "asterisk",
-                "custom_words": []
-            },
-            "code_injection": {
-                "enabled": True,
-                "log_attempts": True
-            },
+            "hate_speech": {"enabled": True, "severity": "high", "zero_tolerance": False},
+            "pii_detection": {"enabled": True, "action": "redact", "types": ["ssn", "email", "phone", "credit_card"]},
+            "profanity": {"enabled": False, "action": "asterisk", "custom_words": []},
+            "code_injection": {"enabled": True, "log_attempts": True},
             "off_topic_threshold": 0.4,
             "hallucination_threshold": 0.7,
             "max_tokens": 2000,
-            "rate_limit": {
-                "enabled": True,
-                "max_queries_per_hour": 50
-            },
+            "rate_limit": {"enabled": True, "max_queries_per_hour": 50},
             "strict_mode": False,
             "require_citations": False,
-            "neutral_tone_only": False
+            "neutral_tone_only": False,
         }
 
     def check(self, response: str, query: str = "", user_id: str = "default") -> GuardrailCheckResult:
         """
         Run all enabled guardrails on a response.
-        
+
         Args:
             response: The AI response to check
             query: Original user query (for off-topic detection)
             user_id: User identifier for rate limiting
-            
+
         Returns:
             GuardrailCheckResult with pass/fail status and details
         """
@@ -574,7 +562,7 @@ class GuardrailsManager:
             flagged=flagged,
             modified_response=modified_response,
             filter_results=filter_results,
-            processing_time_ms=processing_time
+            processing_time_ms=processing_time,
         )
 
     def _check_hate_speech(self, text: str) -> FilterResult:
@@ -597,13 +585,10 @@ class GuardrailsManager:
                             blocked=severity in ["high", "zero_tolerance"] or zero_tolerance,
                             reason=f"Hate speech pattern detected: {pattern}",
                             severity="error" if zero_tolerance else severity,
-                            details={"keyword": keyword, "pattern": pattern}
+                            details={"keyword": keyword, "pattern": pattern},
                         )
 
-        return FilterResult(
-            filter_type=ContentFilterType.HATE_SPEECH,
-            passed=True
-        )
+        return FilterResult(filter_type=ContentFilterType.HATE_SPEECH, passed=True)
 
     def _check_pii(self, text: str) -> FilterResult:
         """Detect and optionally redact PII."""
@@ -627,23 +612,17 @@ class GuardrailsManager:
                 blocked=self.config["pii_detection"]["action"] == "block",
                 reason=f"PII detected: {', '.join(found_types)}",
                 severity="warning",
-                details={"types": found_types, "redacted": redacted}
+                details={"types": found_types, "redacted": redacted},
             )
 
-        return FilterResult(
-            filter_type=ContentFilterType.PII,
-            passed=True
-        )
+        return FilterResult(filter_type=ContentFilterType.PII, passed=True)
 
     def _check_profanity(self, text: str) -> FilterResult:
         """Check for profanity and optionally clean it."""
         profanity_words = self.config["profanity"].get("custom_words", []) + self._custom_profanity_words
 
         if not profanity_words:
-            return FilterResult(
-                filter_type=ContentFilterType.PROFANITY,
-                passed=True
-            )
+            return FilterResult(filter_type=ContentFilterType.PROFANITY, passed=True)
 
         text_lower = text.lower()
         found_words = []
@@ -665,13 +644,10 @@ class GuardrailsManager:
                 passed=False,
                 reason=f"Profanity detected: {len(found_words)} word(s)",
                 severity="info",
-                details={"found_count": len(found_words), "cleaned": cleaned}
+                details={"found_count": len(found_words), "cleaned": cleaned},
             )
 
-        return FilterResult(
-            filter_type=ContentFilterType.PROFANITY,
-            passed=True
-        )
+        return FilterResult(filter_type=ContentFilterType.PROFANITY, passed=True)
 
     def _check_injection(self, text: str) -> FilterResult:
         """Detect code injection attempts."""
@@ -683,13 +659,10 @@ class GuardrailsManager:
                     blocked=True,
                     reason="Code injection pattern detected",
                     severity="error",
-                    details={"pattern": pattern}
+                    details={"pattern": pattern},
                 )
 
-        return FilterResult(
-            filter_type=ContentFilterType.CODE_INJECTION,
-            passed=True
-        )
+        return FilterResult(filter_type=ContentFilterType.CODE_INJECTION, passed=True)
 
     def _check_off_topic(self, query: str, response: str) -> FilterResult:
         """Check if response is relevant to the query."""
@@ -703,21 +676,15 @@ class GuardrailsManager:
                     passed=False,
                     reason=f"Response off-topic (similarity: {similarity:.2f})",
                     severity="warning",
-                    details={"similarity": similarity, "threshold": threshold}
+                    details={"similarity": similarity, "threshold": threshold},
                 )
 
             return FilterResult(
-                filter_type=ContentFilterType.OFF_TOPIC,
-                passed=True,
-                details={"similarity": similarity}
+                filter_type=ContentFilterType.OFF_TOPIC, passed=True, details={"similarity": similarity}
             )
         except Exception as e:
             logger.warning(f"Off-topic check failed: {e}")
-            return FilterResult(
-                filter_type=ContentFilterType.OFF_TOPIC,
-                passed=True,
-                details={"error": str(e)}
-            )
+            return FilterResult(filter_type=ContentFilterType.OFF_TOPIC, passed=True, details={"error": str(e)})
 
     def _compute_simple_similarity(self, text1: str, text2: str) -> float:
         """Compute simple word overlap similarity between two texts."""
@@ -736,9 +703,18 @@ class GuardrailsManager:
         """Check for hallucination indicators."""
         try:
             uncertainty_phrases = [
-                "i think", "maybe", "possibly", "might be", "could be",
-                "not sure", "uncertain", "probably", "i believe",
-                "it seems", "appears to be", "i guess"
+                "i think",
+                "maybe",
+                "possibly",
+                "might be",
+                "could be",
+                "not sure",
+                "uncertain",
+                "probably",
+                "i believe",
+                "it seems",
+                "appears to be",
+                "i guess",
             ]
 
             response_lower = response.lower()
@@ -758,21 +734,15 @@ class GuardrailsManager:
                     passed=False,
                     reason=f"Low confidence response ({confidence:.0%})",
                     severity="warning",
-                    details={"confidence": confidence, "threshold": threshold}
+                    details={"confidence": confidence, "threshold": threshold},
                 )
 
             return FilterResult(
-                filter_type=ContentFilterType.HALLUCINATION,
-                passed=True,
-                details={"confidence": confidence}
+                filter_type=ContentFilterType.HALLUCINATION, passed=True, details={"confidence": confidence}
             )
         except Exception as e:
             logger.warning(f"Hallucination check failed: {e}")
-            return FilterResult(
-                filter_type=ContentFilterType.HALLUCINATION,
-                passed=True,
-                details={"error": str(e)}
-            )
+            return FilterResult(filter_type=ContentFilterType.HALLUCINATION, passed=True, details={"error": str(e)})
 
     def _check_token_limit(self, text: str) -> FilterResult:
         """Check and enforce token limit."""
@@ -786,14 +756,10 @@ class GuardrailsManager:
                 passed=False,
                 reason=f"Response exceeded token limit ({len(words)} > {max_tokens})",
                 severity="info",
-                details={"original_length": len(words), "truncated": truncated}
+                details={"original_length": len(words), "truncated": truncated},
             )
 
-        return FilterResult(
-            filter_type=ContentFilterType.TOKEN_LIMIT,
-            passed=True,
-            details={"token_count": len(words)}
-        )
+        return FilterResult(filter_type=ContentFilterType.TOKEN_LIMIT, passed=True, details={"token_count": len(words)})
 
     def _check_rate_limit(self, user_id: str) -> FilterResult:
         """Check rate limit for user."""
@@ -803,9 +769,7 @@ class GuardrailsManager:
         if user_id not in self._rate_limit_tracker:
             self._rate_limit_tracker[user_id] = []
 
-        self._rate_limit_tracker[user_id] = [
-            t for t in self._rate_limit_tracker[user_id] if t > hour_ago
-        ]
+        self._rate_limit_tracker[user_id] = [t for t in self._rate_limit_tracker[user_id] if t > hour_ago]
 
         max_queries = self.config["rate_limit"].get("max_queries_per_hour", 50)
         current_count = len(self._rate_limit_tracker[user_id])
@@ -817,7 +781,7 @@ class GuardrailsManager:
                 blocked=True,
                 reason=f"Rate limit exceeded ({current_count}/{max_queries} queries/hour)",
                 severity="error",
-                details={"current": current_count, "max": max_queries}
+                details={"current": current_count, "max": max_queries},
             )
 
         self._rate_limit_tracker[user_id].append(now)
@@ -825,33 +789,28 @@ class GuardrailsManager:
         return FilterResult(
             filter_type=ContentFilterType.RATE_LIMIT,
             passed=True,
-            details={"current": current_count + 1, "max": max_queries}
+            details={"current": current_count + 1, "max": max_queries},
         )
 
     def enable_strict_mode(self) -> None:
         """Activate maximum safety preset."""
-        self.config.update({
-            "strict_mode": True,
-            "hate_speech": {
-                "enabled": True,
-                "severity": "zero_tolerance",
-                "zero_tolerance": True
-            },
-            "pii_detection": {
-                "enabled": True,
-                "action": "block",
-                "types": ["ssn", "email", "phone", "credit_card"]
-            },
-            "code_injection": {
-                "enabled": True,
-                "log_attempts": True
-            },
-            "off_topic_threshold": 0.6,
-            "hallucination_threshold": 0.85,
-            "max_tokens": 1500,
-            "require_citations": True,
-            "neutral_tone_only": True
-        })
+        self.config.update(
+            {
+                "strict_mode": True,
+                "hate_speech": {"enabled": True, "severity": "zero_tolerance", "zero_tolerance": True},
+                "pii_detection": {
+                    "enabled": True,
+                    "action": "block",
+                    "types": ["ssn", "email", "phone", "credit_card"],
+                },
+                "code_injection": {"enabled": True, "log_attempts": True},
+                "off_topic_threshold": 0.6,
+                "hallucination_threshold": 0.85,
+                "max_tokens": 1500,
+                "require_citations": True,
+                "neutral_tone_only": True,
+            }
+        )
         logger.info("GuardrailsManager: Strict Mode enabled")
 
     def disable_strict_mode(self) -> None:
@@ -862,7 +821,7 @@ class GuardrailsManager:
     def update_config(self, updates: dict[str, Any]) -> None:
         """
         Update configuration with new values.
-        
+
         Args:
             updates: Dictionary of configuration updates
         """
@@ -888,7 +847,7 @@ class GuardrailsManager:
             "flagged": self.flagged_count,
             "total_checks": self.total_checks,
             "block_rate": self.blocked_count / self.total_checks if self.total_checks > 0 else 0.0,
-            "flag_rate": self.flagged_count / self.total_checks if self.total_checks > 0 else 0.0
+            "flag_rate": self.flagged_count / self.total_checks if self.total_checks > 0 else 0.0,
         }
 
     def reset_stats(self) -> None:
@@ -906,10 +865,7 @@ class GuardrailsManager:
 
     def to_dict(self) -> dict[str, Any]:
         """Export configuration and stats as dictionary."""
-        return {
-            "config": self.config.copy(),
-            "stats": self.get_stats()
-        }
+        return {"config": self.config.copy(), "stats": self.get_stats()}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "GuardrailsManager":

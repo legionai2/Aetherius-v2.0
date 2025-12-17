@@ -10,15 +10,17 @@ Usage:
 """
 
 import sys
-sys.path.insert(0, '.')
 
+sys.path.insert(0, ".")
+
+from cryptography.fernet import Fernet
+
+from jarvis.classes.habits import HabitTracker
+from jarvis.classes.monitoring import SystemMonitor
 from jarvis.classes.multitask_ui import JARVISMultiTaskUI
 from jarvis.classes.tasks import TaskManager
-from jarvis.classes.habits import HabitTracker
 from jarvis.classes.weather import WeatherModule
-from jarvis.classes.monitoring import SystemMonitor
 from jarvis.utils import get_key
-from cryptography.fernet import Fernet
 
 # Initialize cipher and modules
 cipher = Fernet(get_key())
@@ -31,6 +33,6 @@ monitor = SystemMonitor()
 if __name__ == "__main__":
     print("🚀 Launching JARVIS Multi-Tasking Interface...")
     print("Press 'q' to quit\n")
-    
+
     app = JARVISMultiTaskUI(tasks, habits, weather, monitor)
     app.run()

@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class Email:
     """Email message model."""
+
     id: str
     sender: str
     subject: str
@@ -88,14 +89,16 @@ class EmailIntegration:
     def queue_email(self, to: str, subject: str, body: str) -> str:
         """Queue email for sending (supports offline mode)."""
         email_id = f"queued_{datetime.now().timestamp()}"
-        self.offline_queue.append({
-            "id": email_id,
-            "to": to,
-            "subject": subject,
-            "body": body,
-            "queued_at": datetime.now().isoformat(),
-            "sent": False
-        })
+        self.offline_queue.append(
+            {
+                "id": email_id,
+                "to": to,
+                "subject": subject,
+                "body": body,
+                "queued_at": datetime.now().isoformat(),
+                "sent": False,
+            }
+        )
         self._save_cache()
         return email_id
 

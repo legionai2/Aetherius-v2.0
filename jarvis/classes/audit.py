@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class AuditEntry:
     """Immutable audit log entry."""
+
     entry_id: str
     action: str
     actor: str
@@ -67,7 +68,7 @@ class BlockchainAudit:
             actor=actor,
             timestamp=datetime.now().isoformat(),
             data_hash=self._compute_hash(json.dumps(data or {})),
-            prev_hash=prev_hash
+            prev_hash=prev_hash,
         )
 
         self.chain.append(entry)
@@ -80,7 +81,7 @@ class BlockchainAudit:
             return {"valid": True, "entries": 0}
 
         for i, entry in enumerate(self.chain[1:], 1):
-            if entry.prev_hash != self.chain[i-1].data_hash:
+            if entry.prev_hash != self.chain[i - 1].data_hash:
                 return {"valid": False, "broken_at": i}
 
         return {"valid": True, "entries": len(self.chain)}
@@ -98,5 +99,5 @@ class BlockchainAudit:
             "chain_length": len(self.chain),
             "integrity": self.verify_chain_integrity(),
             "worm_enabled": self.worm_enabled,
-            "export_timestamp": datetime.now().isoformat()
+            "export_timestamp": datetime.now().isoformat(),
         }

@@ -20,23 +20,106 @@ KEYBINDS_ENABLED = os.getenv("AETHERIUS_KEYBINDS_ENABLED", "1") == "1"
 KEYBINDS_FILE = os.path.join("data", "keybindings.enc")
 
 SAFE_KEYS = {
-    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
-    'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
-    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
-    'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12',
-    'enter', 'escape', 'space', 'tab', 'backspace', 'delete', 'insert',
-    'home', 'end', 'pageup', 'pagedown',
-    'arrowup', 'arrowdown', 'arrowleft', 'arrowright',
-    '/', '[', ']', '\\', ';', "'", ',', '.', '-', '=', '`'
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f10",
+    "f11",
+    "f12",
+    "enter",
+    "escape",
+    "space",
+    "tab",
+    "backspace",
+    "delete",
+    "insert",
+    "home",
+    "end",
+    "pageup",
+    "pagedown",
+    "arrowup",
+    "arrowdown",
+    "arrowleft",
+    "arrowright",
+    "/",
+    "[",
+    "]",
+    "\\",
+    ";",
+    "'",
+    ",",
+    ".",
+    "-",
+    "=",
+    "`",
 }
 
-MODIFIERS = {'ctrl', 'alt', 'shift', 'meta'}
+MODIFIERS = {"ctrl", "alt", "shift", "meta"}
 
 RESERVED_BROWSER_SHORTCUTS = {
-    'ctrl+t', 'ctrl+n', 'ctrl+w', 'ctrl+q', 'ctrl+tab',
-    'ctrl+shift+tab', 'ctrl+r', 'ctrl+l', 'ctrl+d',
-    'alt+f4', 'f5', 'f11', 'ctrl+f', 'ctrl+g',
-    'ctrl+p', 'ctrl+s', 'ctrl+a', 'ctrl+c', 'ctrl+v', 'ctrl+x', 'ctrl+z'
+    "ctrl+t",
+    "ctrl+n",
+    "ctrl+w",
+    "ctrl+q",
+    "ctrl+tab",
+    "ctrl+shift+tab",
+    "ctrl+r",
+    "ctrl+l",
+    "ctrl+d",
+    "alt+f4",
+    "f5",
+    "f11",
+    "ctrl+f",
+    "ctrl+g",
+    "ctrl+p",
+    "ctrl+s",
+    "ctrl+a",
+    "ctrl+c",
+    "ctrl+v",
+    "ctrl+x",
+    "ctrl+z",
 }
 
 DEFAULT_BINDINGS = {
@@ -44,92 +127,87 @@ DEFAULT_BINDINGS = {
         "action": "quick_chat",
         "bind": "q",
         "description": "Quick open chat input",
-        "category": "navigation"
+        "category": "navigation",
     },
     "open_tasks": {
         "action": "open_tasks",
         "bind": "ctrl+shift+t",
         "description": "Open Tasks tab",
-        "category": "navigation"
+        "category": "navigation",
     },
     "open_notes": {
         "action": "open_notes",
         "bind": "ctrl+shift+n",
         "description": "Open Notes tab",
-        "category": "navigation"
+        "category": "navigation",
     },
     "open_settings": {
         "action": "open_settings",
         "bind": "ctrl+,",
         "description": "Open Settings",
-        "category": "navigation"
+        "category": "navigation",
     },
     "open_shell": {
         "action": "open_shell",
         "bind": "ctrl+`",
         "description": "Open Shell terminal",
-        "category": "navigation"
+        "category": "navigation",
     },
     "open_projects": {
         "action": "open_projects",
         "bind": "ctrl+shift+p",
         "description": "Open Projects tab",
-        "category": "navigation"
+        "category": "navigation",
     },
     "toggle_sidebar": {
         "action": "toggle_sidebar",
         "bind": "ctrl+b",
         "description": "Toggle sidebar visibility",
-        "category": "ui"
+        "category": "ui",
     },
-    "search": {
-        "action": "search",
-        "bind": "ctrl+k",
-        "description": "Open search",
-        "category": "tools"
-    },
+    "search": {"action": "search", "bind": "ctrl+k", "description": "Open search", "category": "tools"},
     "new_task": {
         "action": "new_task",
         "bind": "ctrl+shift+a",
         "description": "Create new task",
-        "category": "productivity"
+        "category": "productivity",
     },
     "new_note": {
         "action": "new_note",
         "bind": "ctrl+shift+m",
         "description": "Create new note",
-        "category": "productivity"
+        "category": "productivity",
     },
     "run_ooda": {
         "action": "run_ooda",
         "bind": "ctrl+shift+o",
         "description": "Run OODA analysis on current",
-        "category": "ai"
+        "category": "ai",
     },
     "voice_input": {
         "action": "voice_input",
         "bind": "ctrl+shift+v",
         "description": "Toggle voice input",
-        "category": "input"
+        "category": "input",
     },
     "clear_chat": {
         "action": "clear_chat",
         "bind": "ctrl+shift+c",
         "description": "Clear chat history",
-        "category": "chat"
+        "category": "chat",
     },
     "send_message": {
         "action": "send_message",
         "bind": "ctrl+enter",
         "description": "Send message in chat",
-        "category": "chat"
+        "category": "chat",
     },
     "focus_input": {
         "action": "focus_input",
         "bind": "/",
         "description": "Focus on main input",
-        "category": "navigation"
-    }
+        "category": "navigation",
+    },
 }
 
 CATEGORIES = {
@@ -140,7 +218,7 @@ CATEGORIES = {
     "ai": "AI Features",
     "input": "Input Methods",
     "chat": "Chat",
-    "custom": "Custom"
+    "custom": "Custom",
 }
 
 
@@ -159,11 +237,11 @@ class KeyBindingsManager:
         os.makedirs("data", exist_ok=True)
 
         if os.path.exists(key_file):
-            with open(key_file, 'rb') as f:
+            with open(key_file, "rb") as f:
                 return f.read()
         else:
             key = Fernet.generate_key()
-            with open(key_file, 'wb') as f:
+            with open(key_file, "wb") as f:
                 f.write(key)
             os.chmod(key_file, 0o600)
             return key
@@ -171,18 +249,18 @@ class KeyBindingsManager:
     def _encrypt(self, data: str) -> bytes:
         """Encrypt data."""
         f = Fernet(self._key)
-        return f.encrypt(data.encode('utf-8'))
+        return f.encrypt(data.encode("utf-8"))
 
     def _decrypt(self, data: bytes) -> str:
         """Decrypt data."""
         f = Fernet(self._key)
-        return f.decrypt(data).decode('utf-8')
+        return f.decrypt(data).decode("utf-8")
 
     def _load(self):
         """Load bindings from encrypted storage."""
         if os.path.exists(self.storage_path):
             try:
-                with open(self.storage_path, 'rb') as f:
+                with open(self.storage_path, "rb") as f:
                     encrypted = f.read()
                 decrypted = self._decrypt(encrypted)
                 self._bindings = json.loads(decrypted)
@@ -199,7 +277,7 @@ class KeyBindingsManager:
         try:
             os.makedirs(os.path.dirname(self.storage_path) or ".", exist_ok=True)
             encrypted = self._encrypt(json.dumps(self._bindings, indent=2))
-            with open(self.storage_path, 'wb') as f:
+            with open(self.storage_path, "wb") as f:
                 f.write(encrypted)
             logger.debug(f"Saved {len(self._bindings)} key bindings")
             return True
@@ -213,11 +291,11 @@ class KeyBindingsManager:
         if not bind:
             return ""
 
-        parts = [p.strip().lower() for p in bind.split('+')]
+        parts = [p.strip().lower() for p in bind.split("+")]
         modifiers = sorted([p for p in parts if p in MODIFIERS])
         keys = [p for p in parts if p not in MODIFIERS]
 
-        return '+'.join(modifiers + keys)
+        return "+".join(modifiers + keys)
 
     @staticmethod
     def validate_bind(bind: str) -> tuple[bool, str]:
@@ -229,7 +307,7 @@ class KeyBindingsManager:
             return False, "Binding cannot be empty"
 
         normalized = KeyBindingsManager.normalize_bind(bind)
-        parts = normalized.split('+')
+        parts = normalized.split("+")
 
         if len(parts) > 4:
             return False, "Too many keys in combination (max 4)"
@@ -264,13 +342,15 @@ class KeyBindingsManager:
             if exclude_action and action_id == exclude_action:
                 continue
 
-            existing_normalized = self.normalize_bind(binding.get('bind', ''))
+            existing_normalized = self.normalize_bind(binding.get("bind", ""))
             if existing_normalized == normalized:
-                conflicts.append({
-                    "action": action_id,
-                    "bind": binding.get('bind', ''),
-                    "description": binding.get('description', '')
-                })
+                conflicts.append(
+                    {
+                        "action": action_id,
+                        "bind": binding.get("bind", ""),
+                        "description": binding.get("description", ""),
+                    }
+                )
 
         return conflicts
 
@@ -284,13 +364,11 @@ class KeyBindingsManager:
 
     def get_by_category(self, category: str) -> dict[str, dict[str, Any]]:
         """Get bindings filtered by category."""
-        return {
-            k: v for k, v in self._bindings.items()
-            if v.get('category') == category
-        }
+        return {k: v for k, v in self._bindings.items() if v.get("category") == category}
 
-    def set(self, action_id: str, bind: str, description: str = "",
-            category: str = "custom", force: bool = False) -> tuple[bool, str]:
+    def set(
+        self, action_id: str, bind: str, description: str = "", category: str = "custom", force: bool = False
+    ) -> tuple[bool, str]:
         """
         Set or update a key binding.
         Returns (success, message).
@@ -303,21 +381,21 @@ class KeyBindingsManager:
 
         conflicts = self.check_conflicts(normalized, exclude_action=action_id)
         if conflicts and not force:
-            conflict_desc = ", ".join([c['action'] for c in conflicts])
+            conflict_desc = ", ".join([c["action"] for c in conflicts])
             return False, f"Conflicts with: {conflict_desc}. Use force=true to override."
 
         if conflicts and force:
             for conflict in conflicts:
-                if conflict['action'] in self._bindings:
-                    self._bindings[conflict['action']]['bind'] = ""
+                if conflict["action"] in self._bindings:
+                    self._bindings[conflict["action"]]["bind"] = ""
 
         action_id = bleach.clean(action_id)[:50]
         description = bleach.clean(description)[:200]
 
         if action_id in self._bindings:
-            self._bindings[action_id]['bind'] = normalized
-            self._bindings[action_id]['description'] = description or self._bindings[action_id].get('description', '')
-            self._bindings[action_id]['updated_at'] = datetime.now().isoformat()
+            self._bindings[action_id]["bind"] = normalized
+            self._bindings[action_id]["description"] = description or self._bindings[action_id].get("description", "")
+            self._bindings[action_id]["updated_at"] = datetime.now().isoformat()
         else:
             self._bindings[action_id] = {
                 "action": action_id,
@@ -325,7 +403,7 @@ class KeyBindingsManager:
                 "description": description,
                 "category": category if category in CATEGORIES else "custom",
                 "created_at": datetime.now().isoformat(),
-                "custom": True
+                "custom": True,
             }
 
         self._save()
@@ -353,11 +431,7 @@ class KeyBindingsManager:
 
     def export_json(self) -> str:
         """Export bindings as JSON string."""
-        export_data = {
-            "version": "1.0",
-            "exported_at": datetime.now().isoformat(),
-            "bindings": self._bindings
-        }
+        export_data = {"version": "1.0", "exported_at": datetime.now().isoformat(), "bindings": self._bindings}
         return json.dumps(export_data, indent=2)
 
     def import_json(self, json_str: str, merge: bool = False) -> tuple[bool, str]:
@@ -382,7 +456,7 @@ class KeyBindingsManager:
                 if not isinstance(binding, dict):
                     continue
 
-                bind = binding.get('bind', '')
+                bind = binding.get("bind", "")
                 if bind:
                     is_valid, error = self.validate_bind(bind)
                     if not is_valid:
@@ -392,9 +466,11 @@ class KeyBindingsManager:
                 validated_bindings[bleach.clean(action_id)[:50]] = {
                     "action": bleach.clean(action_id)[:50],
                     "bind": self.normalize_bind(bind) if bind else "",
-                    "description": bleach.clean(binding.get('description', ''))[:200],
-                    "category": binding.get('category', 'custom') if binding.get('category') in CATEGORIES else 'custom',
-                    "imported_at": datetime.now().isoformat()
+                    "description": bleach.clean(binding.get("description", ""))[:200],
+                    "category": binding.get("category", "custom")
+                    if binding.get("category") in CATEGORIES
+                    else "custom",
+                    "imported_at": datetime.now().isoformat(),
                 }
 
             if merge:
@@ -418,13 +494,13 @@ class KeyBindingsManager:
     def get_bind_for_action(self, action: str) -> str | None:
         """Get the key binding for a specific action."""
         binding = self._bindings.get(action)
-        return binding.get('bind') if binding else None
+        return binding.get("bind") if binding else None
 
     def get_action_for_bind(self, bind: str) -> str | None:
         """Get the action ID for a specific key binding."""
         normalized = self.normalize_bind(bind)
         for action_id, binding in self._bindings.items():
-            if self.normalize_bind(binding.get('bind', '')) == normalized:
+            if self.normalize_bind(binding.get("bind", "")) == normalized:
                 return action_id
         return None
 

@@ -25,11 +25,11 @@ class WebSearcher:
     def search(self, query, num_results=3):
         """
         Search the web using DuckDuckGo.
-        
+
         Args:
             query (str): Search query
             num_results (int): Number of results to return (max 10)
-            
+
         Returns:
             str: Search results
         """
@@ -38,12 +38,7 @@ class WebSearcher:
 
         try:
             # Use DuckDuckGo Instant Answer API
-            params = {
-                "q": query,
-                "format": "json",
-                "no_html": 1,
-                "skip_disambig": 1
-            }
+            params = {"q": query, "format": "json", "no_html": 1, "skip_disambig": 1}
 
             response = requests.get(self.api_url, params=params, timeout=10)
             if response.status_code != 200:
@@ -89,10 +84,10 @@ class WebSearcher:
     def quick_search(self, query):
         """
         Quick search with concise results.
-        
+
         Args:
             query (str): Search query
-            
+
         Returns:
             str: Concise results
         """

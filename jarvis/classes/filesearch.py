@@ -19,10 +19,10 @@ class FileSearcher:
     def _validate_filename(self, filename):
         """
         Validate filename to prevent directory traversal attacks.
-        
+
         Args:
             filename (str): Filename to validate
-            
+
         Returns:
             tuple: (is_valid, error_message)
         """
@@ -48,10 +48,10 @@ class FileSearcher:
     def _validate_directory(self, directory):
         """
         Validate directory path to prevent traversal attacks.
-        
+
         Args:
             directory (str): Directory to validate
-            
+
         Returns:
             tuple: (is_valid, error_message)
         """
@@ -71,11 +71,11 @@ class FileSearcher:
     def search_by_name(self, filename, directory="."):
         """
         Search for files by name.
-        
+
         Args:
             filename (str): File name to search for
             directory (str): Directory to search in (default: current)
-            
+
         Returns:
             str: Search results
         """
@@ -123,12 +123,12 @@ class FileSearcher:
     def search_content(self, keyword, directory=".", file_pattern="*"):
         """
         Search for keyword in file contents.
-        
+
         Args:
             keyword (str): Keyword to search for
             directory (str): Directory to search in
             file_pattern (str): File pattern to match (e.g., "*.py")
-            
+
         Returns:
             str: Search results
         """
@@ -177,11 +177,11 @@ class FileSearcher:
     def search_files(self, query, directory="."):
         """
         Alias for search_by_name() - search for files by name.
-        
+
         Args:
             query (str): File name to search for
             directory (str): Directory to search in
-            
+
         Returns:
             str: Search results
         """
@@ -190,11 +190,11 @@ class FileSearcher:
     def find_recent_files(self, days=7, directory="."):
         """
         Find recently modified files.
-        
+
         Args:
             days (int): Number of days to look back
             directory (str): Directory to search
-            
+
         Returns:
             str: Recently modified files
         """
@@ -227,6 +227,7 @@ class FileSearcher:
             result_str = f"🕒 **Recently Modified Files** (Last {days} days)\n" + "=" * 50 + "\n"
             for file, mtime in files_with_time:
                 from datetime import datetime
+
                 mod_time = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M")
                 result_str += f"📄 {file}\n   Modified: {mod_time}\n"
 

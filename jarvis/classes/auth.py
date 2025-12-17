@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 
 class Role(Enum):
     """User role tiers with permission levels."""
+
     GUEST = 0
     USER = 1
     ADMIN = 2
@@ -21,6 +22,7 @@ class Role(Enum):
 @dataclass
 class User:
     """User model with role and workspace."""
+
     username: str
     role: Role
     workspace_id: str
@@ -37,7 +39,7 @@ class RBACManager:
     ROLE_PERMISSIONS = {
         Role.GUEST: ["read", "chat"],
         Role.USER: ["read", "write", "chat", "tools", "export"],
-        Role.ADMIN: ["read", "write", "chat", "tools", "export", "admin", "users", "plugins"]
+        Role.ADMIN: ["read", "write", "chat", "tools", "export", "admin", "users", "plugins"],
     }
 
     def __init__(self, storage=None):
@@ -57,27 +59,23 @@ class RBACManager:
                             username=username,
                             role=Role[info["role"]],
                             workspace_id=info["workspace_id"],
-                            permissions=info.get("permissions", [])
+                            permissions=info.get("permissions", []),
                         )
             except Exception as e:
                 import logging
+
                 logging.getLogger(__name__).debug(f"RBAC data not found (fresh install): {e}")
 
     def _save_users(self) -> None:
         """Persist users to storage."""
         if self.storage:
             data = {
-                u.username: {
-                    "role": u.role.name,
-                    "workspace_id": u.workspace_id,
-                    "permissions": u.permissions
-                }
+                u.username: {"role": u.role.name, "workspace_id": u.workspace_id, "permissions": u.permissions}
                 for u in self.users.values()
             }
             self.storage.set_preference("rbac_users", data)
 
-    def create_user(self, username: str, role: Role = Role.USER,
-                   workspace_id: str = None) -> User:
+    def create_user(self, username: str, role: Role = Role.USER, workspace_id: str = None) -> User:
         """Create a new user with specified role."""
         workspace_id = workspace_id or f"ws_{username}_{os.urandom(4).hex()}"
         user = User(username=username, role=role, workspace_id=workspace_id)

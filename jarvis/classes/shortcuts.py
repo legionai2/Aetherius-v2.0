@@ -13,14 +13,23 @@ FIRST_RUN_FLAG = os.path.join(_TEMP_DIR, ".aetherius_welcomed")
 SIMPLE_MODE = os.getenv("AETHERIUS_SIMPLE_MODE", "true").lower() == "true"
 
 ALIASES = {
-    "q": "quote", "qu": "quote", "stoic": "quote",
-    "p": "prompt", "ritual": "prompt",
-    "t": "tasks", "todo": "tasks",
-    "n": "notes", "note": "notes",
-    "w": "weather", "wx": "weather",
-    "h": "help", "?": "help",
-    "pool": "pool", "sim": "sim",
-    "walk": "walkthrough", "tutorial": "walkthrough"
+    "q": "quote",
+    "qu": "quote",
+    "stoic": "quote",
+    "p": "prompt",
+    "ritual": "prompt",
+    "t": "tasks",
+    "todo": "tasks",
+    "n": "notes",
+    "note": "notes",
+    "w": "weather",
+    "wx": "weather",
+    "h": "help",
+    "?": "help",
+    "pool": "pool",
+    "sim": "sim",
+    "walk": "walkthrough",
+    "tutorial": "walkthrough",
 }
 
 CORE_COMMANDS = ["quote", "prompt", "tasks", "notes", "weather", "help", "pool", "walkthrough"]
@@ -53,7 +62,7 @@ WALKTHROUGH_STEPS = [
     ("Tasks", "Try 't add Buy groceries' to create a task, 't list' to view."),
     ("Notes", "Try 'n add My idea' to save, 'n list' to view all."),
     ("AI Chat", "Just type naturally—I'll respond with focused insight."),
-    ("Done", "You're ready. Type 'help' anytime. Disable simple mode for more features.")
+    ("Done", "You're ready. Type 'help' anytime. Disable simple mode for more features."),
 ]
 
 BEGINNER_GUIDES = {
@@ -76,7 +85,7 @@ def log_usage(command: str):
         cmd = command.split()[0].lower() if command else "empty"
         data[cmd] = data.get(cmd, 0) + 1
         data["_last"] = datetime.now().isoformat()
-        with open(USAGE_LOG, 'w') as f:
+        with open(USAGE_LOG, "w") as f:
             json.dump(data, f)
     except Exception:
         pass
@@ -125,7 +134,7 @@ def check_first_run() -> str | None:
     """Check if first run and return welcome message."""
     if not os.path.exists(FIRST_RUN_FLAG):
         try:
-            with open(FIRST_RUN_FLAG, 'w') as f:
+            with open(FIRST_RUN_FLAG, "w") as f:
                 f.write("welcomed")
             return f"Welcome to Aetherius!\n\n{get_quick_help()}\n\nType 'walk' for a quick tutorial."
         except Exception:
@@ -142,7 +151,7 @@ def handle_shortcut(command: str) -> str | None:
         return get_quick_help()
 
     if cmd in ["walk", "walkthrough", "tutorial"]:
-        return "\n".join([f"{i+1}. {s[0]}: {s[1]}" for i, s in enumerate(WALKTHROUGH_STEPS)])
+        return "\n".join([f"{i + 1}. {s[0]}: {s[1]}" for i, s in enumerate(WALKTHROUGH_STEPS)])
 
     if cmd.startswith("pool "):
         if SIMPLE_MODE:
@@ -151,8 +160,9 @@ def handle_shortcut(command: str) -> str | None:
         if prompt:
             try:
                 from jarvis.classes.llm_pooler import pool_llms
-                result = pool_llms(prompt, providers=['grok'])
-                if result.get('top_response', {}).get('response'):
+
+                result = pool_llms(prompt, providers=["grok"])
+                if result.get("top_response", {}).get("response"):
                     return f"[Pool] {result['top_response']['response'][:300]}..."
                 return "[Pool] No response received."
             except Exception as e:
@@ -166,6 +176,7 @@ def handle_shortcut(command: str) -> str | None:
         if idea:
             try:
                 from jarvis.classes.philosophy import PhilosophyCorner
+
                 pc = PhilosophyCorner()
                 q = pc.get_fusion_quote()
                 return f"[Sim] On '{idea}':\n{q['quote']}"
@@ -177,10 +188,12 @@ def handle_shortcut(command: str) -> str | None:
         if SIMPLE_MODE:
             return "Tactics is an advanced feature. Set AETHERIUS_SIMPLE_MODE=false to enable."
         from jarvis.compat import is_persona_enabled
+
         if not is_persona_enabled():
             return "Tactics disabled. Set AETHERIUS_PERSONA=true to enable warrior-sage mode."
         try:
             from jarvis.classes.philosophy import PhilosophyCorner
+
             pc = PhilosophyCorner()
             q = pc.get_tactical_quote()
             return f"🎯 {q['quote']}"

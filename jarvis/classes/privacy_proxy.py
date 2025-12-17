@@ -36,7 +36,7 @@ DEFAULT_RATE_LIMIT = int(os.getenv("AETHERIUS_API_RATE_LIMIT", "100"))
 class RateLimiter:
     """
     Thread-safe rate limiter for API calls.
-    
+
     Implements token bucket algorithm with configurable limits per provider.
     """
 
@@ -108,10 +108,11 @@ GLOBAL_RATE_LIMITER = RateLimiter()
 def rate_limited(provider_key: str = None):
     """
     Decorator to apply rate limiting to LLM API calls.
-    
+
     Args:
         provider_key: Provider name or callable to extract from args
     """
+
     def decorator(func: Callable):
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -128,14 +129,16 @@ def rate_limited(provider_key: str = None):
 
             GLOBAL_RATE_LIMITER.record(provider)
             return func(*args, **kwargs)
+
         return wrapper
+
     return decorator
 
 
 class FHESimulator:
     """
     Simulated Fully Homomorphic Encryption for privacy-preserving operations.
-    
+
     Note: This is a simulation for demonstration. Real FHE (e.g., SEAL, TFHE)
     would be too compute-intensive for most use cases. This provides:
     - Secure hashing for data fingerprinting
@@ -151,7 +154,7 @@ class FHESimulator:
 
     def _derive_key(self, purpose: str) -> bytes:
         """Derive purpose-specific key from master secret."""
-        return hashlib.pbkdf2_hmac('sha256', self.secret_key, purpose.encode(), 100000)
+        return hashlib.pbkdf2_hmac("sha256", self.secret_key, purpose.encode(), 100000)
 
     def encrypt_token(self, token: str) -> str:
         """
@@ -164,7 +167,7 @@ class FHESimulator:
 
             key = self._derive_key("token_encrypt")
             h = hmac.new(key, token.encode(), hashlib.sha256)
-            cipher = base64.urlsafe_b64encode(h.digest()[:16]).decode().rstrip('=')
+            cipher = base64.urlsafe_b64encode(h.digest()[:16]).decode().rstrip("=")
 
             self._token_map[token] = cipher
             self._reverse_map[cipher] = token
@@ -178,7 +181,7 @@ class FHESimulator:
     def obfuscate_text(self, text: str, preserve_structure: bool = True) -> str:
         """
         Obfuscate text while optionally preserving structure.
-        
+
         Args:
             text: Input text to obfuscate
             preserve_structure: Keep punctuation and whitespace
@@ -186,7 +189,7 @@ class FHESimulator:
         if preserve_structure:
             words = text.split()
             obfuscated = [self.encrypt_token(w) for w in words]
-            return ' '.join(obfuscated)
+            return " ".join(obfuscated)
         else:
             return self.encrypt_token(text)
 
@@ -194,7 +197,7 @@ class FHESimulator:
         """Reverse obfuscation for previously seen text."""
         parts = obfuscated.split()
         decrypted = [self.decrypt_token(p) or p for p in parts]
-        return ' '.join(decrypted)
+        return " ".join(decrypted)
 
     def compute_fingerprint(self, data: str) -> str:
         """Compute privacy-preserving fingerprint of data."""
@@ -230,7 +233,7 @@ class FHESimulator:
 class PrivacyProxy:
     """
     Privacy proxy for LLM operations.
-    
+
     Provides privacy-preserving layer between user queries and external APIs:
     - Obfuscates sensitive data before external API calls
     - Routes through local Ollama when privacy-critical
@@ -243,10 +246,7 @@ class PrivacyProxy:
         self.rate_limiter = GLOBAL_RATE_LIMITER
         self._audit_log: list[dict] = []
         self._lock = threading.RLock()
-        self._sensitive_patterns = [
-            "password", "secret", "key", "token", "ssn",
-            "credit", "card", "bank", "account"
-        ]
+        self._sensitive_patterns = ["password", "secret", "key", "token", "ssn", "credit", "card", "bank", "account"]
 
     def is_fhe_enabled(self) -> bool:
         """Check if FHE operations are available."""
@@ -271,7 +271,7 @@ class PrivacyProxy:
     def obfuscate_for_api(self, query: str) -> tuple[str, dict]:
         """
         Obfuscate query before sending to external API.
-        
+
         Returns:
             Tuple of (obfuscated_query, restoration_map)
         """
@@ -287,16 +287,15 @@ class PrivacyProxy:
             return response
         return self.fhe.deobfuscate_text(response)
 
-    def proxy_llm_call(self, query: str, llm_fn: Callable,
-                       provider: str = "default") -> dict[str, Any]:
+    def proxy_llm_call(self, query: str, llm_fn: Callable, provider: str = "default") -> dict[str, Any]:
         """
         Proxy an LLM call with privacy protections.
-        
+
         Args:
             query: User query
             llm_fn: Function to call the LLM
             provider: LLM provider name for rate limiting
-            
+
         Returns:
             Response with privacy metadata
         """
@@ -304,19 +303,21 @@ class PrivacyProxy:
             return {
                 "error": "Rate limit exceeded",
                 "retry_after": self.rate_limiter.reset_in(provider),
-                "privacy_blocked": True
+                "privacy_blocked": True,
             }
 
         sensitive = self.detect_sensitive(query)
         use_local = self.should_use_local(query)
 
-        self._log_audit({
-            "timestamp": datetime.now().isoformat(),
-            "provider": provider,
-            "sensitive_detected": sensitive,
-            "routed_local": use_local,
-            "query_fingerprint": self.fhe.compute_fingerprint(query) if self.fhe else None
-        })
+        self._log_audit(
+            {
+                "timestamp": datetime.now().isoformat(),
+                "provider": provider,
+                "sensitive_detected": sensitive,
+                "routed_local": use_local,
+                "query_fingerprint": self.fhe.compute_fingerprint(query) if self.fhe else None,
+            }
+        )
 
         if use_local:
             logger.info(f"[PRIVACY] Routing to local model due to sensitive content: {sensitive}")
@@ -339,14 +340,14 @@ class PrivacyProxy:
         """Route query to local Ollama for privacy."""
         try:
             import ollama
+
             response = ollama.chat(
-                model=os.getenv("AETHERIUS_OLLAMA_MODEL", "llama3.2"),
-                messages=[{"role": "user", "content": query}]
+                model=os.getenv("AETHERIUS_OLLAMA_MODEL", "llama3.2"), messages=[{"role": "user", "content": query}]
             )
             return {
                 "response": response.get("message", {}).get("content", ""),
                 "local": True,
-                "privacy_preserved": True
+                "privacy_preserved": True,
             }
         except ImportError:
             logger.warning("[PRIVACY] Ollama not available for local routing")
@@ -375,7 +376,7 @@ class PrivacyProxy:
                 "total_calls": len(self._audit_log),
                 "routed_local": local_count,
                 "sensitive_detected": sensitive_count,
-                "local_percentage": (local_count / len(self._audit_log)) * 100
+                "local_percentage": (local_count / len(self._audit_log)) * 100,
             }
 
     def clear_session(self):
@@ -399,10 +400,10 @@ OLLAMA_BIAS_WARNINGS = {
 def get_ollama_bias_warning(model_name: str) -> str | None:
     """
     Get bias/censorship warning for an Ollama model.
-    
+
     Args:
         model_name: Name of the Ollama model (e.g., 'llama3.2', 'mistral')
-        
+
     Returns:
         Warning message if applicable, None otherwise
     """

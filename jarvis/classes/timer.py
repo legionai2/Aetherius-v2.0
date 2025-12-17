@@ -24,12 +24,12 @@ class TimerModule:
     def start_timer(self, duration_minutes, timer_type="work", task_id=None):
         """
         Start a timer (Phase 2: with optional task linking).
-        
+
         Args:
             duration_minutes (int): Timer duration in minutes
             timer_type (str): Type of timer (work/break)
             task_id (int): Optional task ID to link (Phase 2)
-            
+
         Returns:
             str: Confirmation message
         """
@@ -83,7 +83,7 @@ class TimerModule:
     def timer_status(self):
         """
         Check timer status.
-        
+
         Returns:
             str: Timer status
         """
@@ -97,18 +97,14 @@ No timer currently active"""
 
     def get_stats(self):
         """Get today's productivity stats."""
-        return {
-            "sessions": self.sessions_today,
-            "minutes": self.total_minutes,
-            "active_task": self.active_task_id
-        }
+        return {"sessions": self.sessions_today, "minutes": self.total_minutes, "active_task": self.active_task_id}
 
     # === PHASE 2: TASK INTEGRATION ===
 
     def _update_task_time(self, task_id, minutes):
         """
         Update task with tracked time (Phase 2).
-        
+
         Args:
             task_id (int): Task ID
             minutes (int): Minutes to add
@@ -132,10 +128,10 @@ No timer currently active"""
     def start_pomodoro_for_task(self, task_id):
         """
         Start 25-minute Pomodoro linked to a task (Phase 2).
-        
+
         Args:
             task_id (int): Task ID from TaskManager
-            
+
         Returns:
             str: Confirmation message
         """

@@ -20,8 +20,8 @@ class I18nManager:
         "es": "Español",
         "fr": "Français",
         "de": "Deutsch",
-        "zh": "中文",      # Phase 2
-        "ja": "日本語",    # Phase 2
+        "zh": "中文",  # Phase 2
+        "ja": "日本語",  # Phase 2
     }
 
     def __init__(self, locale_dir: str = "locale", default_lang: str = "en"):
@@ -79,6 +79,5 @@ class I18nManager:
     def get_available_languages(self) -> dict[str, str]:
         """Get list of available languages."""
         return {
-            code: name for code, name in self.SUPPORTED_LANGUAGES.items()
-            if code in self.translations or code == "en"
+            code: name for code, name in self.SUPPORTED_LANGUAGES.items() if code in self.translations or code == "en"
         }

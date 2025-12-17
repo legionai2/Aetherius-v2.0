@@ -22,6 +22,7 @@ logger = get_logger(__name__)
 
 class ThemeMode(Enum):
     """Theme modes."""
+
     DARK = "dark"
     LIGHT = "light"
     AUTO = "auto"
@@ -30,6 +31,7 @@ class ThemeMode(Enum):
 @dataclass
 class ColorPalette:
     """Color palette for a theme."""
+
     primary: str = "#00ff00"
     secondary: str = "#008000"
     accent: str = "#00ff88"
@@ -46,6 +48,7 @@ class ColorPalette:
 @dataclass
 class Theme:
     """Complete theme definition."""
+
     name: str
     display_name: str
     description: str
@@ -73,15 +76,14 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#0a0800",
             surface="#1a1400",
             text="#ffcc88",
-            text_muted="#886644"
+            text_muted="#886644",
         ),
         font_family="'VT323', monospace",
         glow_enabled=True,
         glow_intensity=0.6,
         scanlines=True,
-        crt_effect=True
+        crt_effect=True,
     ),
-
     "neon-purple": Theme(
         name="neon-purple",
         display_name="Neon Purple (Amethyst)",
@@ -94,13 +96,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#0a0014",
             surface="#140020",
             text="#e0c0ff",
-            text_muted="#806090"
+            text_muted="#806090",
         ),
         font_family="'Fira Code', monospace",
         glow_enabled=True,
-        glow_intensity=0.8
+        glow_intensity=0.8,
     ),
-
     "cyber": Theme(
         name="cyber",
         display_name="Cyber",
@@ -113,13 +114,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#001418",
             surface="#002025",
             text="#c0ffff",
-            text_muted="#609090"
+            text_muted="#609090",
         ),
         font_family="'JetBrains Mono', monospace",
         glow_enabled=True,
-        glow_intensity=0.7
+        glow_intensity=0.7,
     ),
-
     "classic-green": Theme(
         name="classic-green",
         display_name="Classic Green",
@@ -132,13 +132,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#001400",
             surface="#002000",
             text="#88ff88",
-            text_muted="#448844"
+            text_muted="#448844",
         ),
         font_family="'Courier New', monospace",
         glow_enabled=True,
-        glow_intensity=0.4
+        glow_intensity=0.4,
     ),
-
     "matrix": Theme(
         name="matrix",
         display_name="Matrix",
@@ -151,13 +150,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#000000",
             surface="#0d0d0d",
             text="#00ff41",
-            text_muted="#003b00"
+            text_muted="#003b00",
         ),
         font_family="'Source Code Pro', monospace",
         glow_enabled=True,
-        glow_intensity=0.9
+        glow_intensity=0.9,
     ),
-
     "synthwave": Theme(
         name="synthwave",
         display_name="Synthwave",
@@ -170,13 +168,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#241b2f",
             surface="#2d2045",
             text="#f4eee0",
-            text_muted="#8a7090"
+            text_muted="#8a7090",
         ),
         font_family="'Fira Code', monospace",
         glow_enabled=True,
-        glow_intensity=0.6
+        glow_intensity=0.6,
     ),
-
     "high-contrast": Theme(
         name="high-contrast",
         display_name="High Contrast",
@@ -189,13 +186,12 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#000000",
             surface="#1a1a1a",
             text="#ffffff",
-            text_muted="#aaaaaa"
+            text_muted="#aaaaaa",
         ),
         font_family="'Arial', sans-serif",
         font_size=16,
-        glow_enabled=False
+        glow_enabled=False,
     ),
-
     "light-mode": Theme(
         name="light-mode",
         display_name="Light Mode",
@@ -208,10 +204,10 @@ BUILTIN_THEMES: dict[str, Theme] = {
             background="#f8f8f8",
             surface="#ffffff",
             text="#1a1a1a",
-            text_muted="#666666"
+            text_muted="#666666",
         ),
         font_family="'Inter', sans-serif",
-        glow_enabled=False
+        glow_enabled=False,
     ),
 }
 
@@ -219,7 +215,7 @@ BUILTIN_THEMES: dict[str, Theme] = {
 class ThemeManager:
     """
     Manages UI themes for Aetherius.
-    
+
     Features:
     - Builtin theme selection
     - Custom theme creation
@@ -256,28 +252,33 @@ class ThemeManager:
         themes = []
 
         for name, theme in BUILTIN_THEMES.items():
-            themes.append({
-                "name": name,
-                "display_name": theme.display_name,
-                "description": theme.description,
-                "mode": theme.mode.value,
-                "builtin": True
-            })
-
-        if include_custom:
-            for name, theme in self._custom_themes.items():
-                themes.append({
+            themes.append(
+                {
                     "name": name,
                     "display_name": theme.display_name,
                     "description": theme.description,
                     "mode": theme.mode.value,
-                    "builtin": False
-                })
+                    "builtin": True,
+                }
+            )
+
+        if include_custom:
+            for name, theme in self._custom_themes.items():
+                themes.append(
+                    {
+                        "name": name,
+                        "display_name": theme.display_name,
+                        "description": theme.description,
+                        "mode": theme.mode.value,
+                        "builtin": False,
+                    }
+                )
 
         return themes
 
-    def create_custom_theme(self, name: str, base_theme: str = "retro-terminal",
-                           overrides: dict[str, Any] = None) -> bool:
+    def create_custom_theme(
+        self, name: str, base_theme: str = "retro-terminal", overrides: dict[str, Any] = None
+    ) -> bool:
         """Create a custom theme based on a builtin theme."""
         base = BUILTIN_THEMES.get(base_theme)
         if not base:
@@ -420,13 +421,13 @@ body {{
             "error": self._hex_to_ansi(theme.colors.error),
             "warning": self._hex_to_ansi(theme.colors.warning),
             "success": self._hex_to_ansi(theme.colors.success),
-            "reset": "\033[0m"
+            "reset": "\033[0m",
         }
 
     def _hex_to_ansi(self, hex_color: str) -> str:
         """Convert hex color to ANSI escape code."""
-        hex_color = hex_color.lstrip('#')
-        r, g, b = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        hex_color = hex_color.lstrip("#")
+        r, g, b = tuple(int(hex_color[i : i + 2], 16) for i in (0, 2, 4))
         return f"\033[38;2;{r};{g};{b}m"
 
     def get_current_theme_name(self) -> str:

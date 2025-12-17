@@ -3,9 +3,11 @@
 JARVIS Security Validation (Rate-Limit Friendly)
 Quick validation that security features are working without triggering rate limits
 """
-import requests
-import time
+
 import os
+import time
+
+import requests
 
 BASE_URL = "http://localhost:5000"
 USERNAME = os.getenv("JARVIS_USERNAME", "LegionAI")
@@ -33,7 +35,7 @@ try:
     session = requests.Session()
     resp = session.get(f"{BASE_URL}/api/tasks", timeout=5)
     if resp.status_code == 401:
-        print(f"   ✅ Endpoints protected (401 Unauthorized)")
+        print("   ✅ Endpoints protected (401 Unauthorized)")
     else:
         print(f"   ⚠️  Unexpected status: {resp.status_code}")
 except Exception as e:
@@ -45,20 +47,18 @@ time.sleep(0.5)
 print("\n3️⃣  Authentication System")
 try:
     session = requests.Session()
-    resp = session.post(f"{BASE_URL}/api/login",
-                       json={"username": USERNAME, "password": PASSWORD},
-                       timeout=5)
+    resp = session.post(f"{BASE_URL}/api/login", json={"username": USERNAME, "password": PASSWORD}, timeout=5)
     if resp.status_code == 200:
-        print(f"   ✅ Login successful")
-        
+        print("   ✅ Login successful")
+
         # Test authenticated access
         resp2 = session.get(f"{BASE_URL}/api/tasks", timeout=5)
         if resp2.status_code == 200:
-            print(f"   ✅ Authenticated access granted")
+            print("   ✅ Authenticated access granted")
         else:
             print(f"   ⚠️  Auth access failed: {resp2.status_code}")
     elif resp.status_code == 429:
-        print(f"   🛡️  Rate limited (security working!)")
+        print("   🛡️  Rate limited (security working!)")
     else:
         print(f"   ❌ Login failed: {resp.status_code}")
 except Exception as e:
@@ -70,13 +70,11 @@ time.sleep(0.5)
 print("\n4️⃣  Invalid Credentials Blocked")
 try:
     session = requests.Session()
-    resp = session.post(f"{BASE_URL}/api/login",
-                       json={"username": "hacker", "password": "wrong"},
-                       timeout=5)
+    resp = session.post(f"{BASE_URL}/api/login", json={"username": "hacker", "password": "wrong"}, timeout=5)
     if resp.status_code == 401:
-        print(f"   ✅ Invalid login rejected (401)")
+        print("   ✅ Invalid login rejected (401)")
     elif resp.status_code == 429:
-        print(f"   🛡️  Rate limited (too many recent attempts)")
+        print("   🛡️  Rate limited (too many recent attempts)")
     else:
         print(f"   ⚠️  Unexpected: {resp.status_code}")
 except Exception as e:
@@ -88,8 +86,8 @@ time.sleep(0.5)
 print("\n5️⃣  CORS Restrictions")
 try:
     resp = requests.get(f"{BASE_URL}/api/health", timeout=5)
-    cors_header = resp.headers.get('Access-Control-Allow-Origin', 'Not set')
-    if cors_header in ['http://localhost:5000', 'Not set', '*']:
+    cors_header = resp.headers.get("Access-Control-Allow-Origin", "Not set")
+    if cors_header in ["http://localhost:5000", "Not set", "*"]:
         print(f"   ✅ CORS configured: {cors_header}")
     else:
         print(f"   ℹ️  CORS: {cors_header}")
@@ -100,26 +98,24 @@ except Exception as e:
 print("\n6️⃣  Session Cookie Security")
 try:
     session = requests.Session()
-    resp = session.post(f"{BASE_URL}/api/login",
-                       json={"username": USERNAME, "password": PASSWORD},
-                       timeout=5)
-    
-    if 'Set-Cookie' in resp.headers:
-        cookie_header = resp.headers['Set-Cookie']
+    resp = session.post(f"{BASE_URL}/api/login", json={"username": USERNAME, "password": PASSWORD}, timeout=5)
+
+    if "Set-Cookie" in resp.headers:
+        cookie_header = resp.headers["Set-Cookie"]
         secure_features = []
-        if 'SameSite' in cookie_header:
+        if "SameSite" in cookie_header:
             secure_features.append("SameSite")
-        if 'HttpOnly' in cookie_header:
+        if "HttpOnly" in cookie_header:
             secure_features.append("HttpOnly")
-        
+
         if secure_features:
             print(f"   ✅ Secure cookies: {', '.join(secure_features)}")
         else:
-            print(f"   ⚠️  Cookie security features not detected")
+            print("   ⚠️  Cookie security features not detected")
     elif resp.status_code == 429:
-        print(f"   🛡️  Rate limited (can't test, but security is working!)")
+        print("   🛡️  Rate limited (can't test, but security is working!)")
     else:
-        print(f"   ℹ️  No session cookie found")
+        print("   ℹ️  No session cookie found")
 except Exception as e:
     print(f"   ❌ Error: {e}")
 

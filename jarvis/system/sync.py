@@ -22,7 +22,7 @@ class OfflineSyncQueue:
     def __init__(self, cipher: Fernet):
         """
         Initialize sync queue with encryption.
-        
+
         Args:
             cipher: Fernet cipher for encryption
         """
@@ -50,12 +50,12 @@ class OfflineSyncQueue:
     def add_change(self, module: str, operation: str, data: dict[str, Any]) -> str:
         """
         Queue a change for sync (Phase 3).
-        
+
         Args:
             module: Module name (tasks, notes, habits, etc.)
             operation: Operation type (create, update, delete)
             data: Change data
-            
+
         Returns:
             str: Change ID
         """
@@ -65,7 +65,7 @@ class OfflineSyncQueue:
             "operation": operation,
             "data": data,
             "timestamp": datetime.now().isoformat(),
-            "synced": False
+            "synced": False,
         }
 
         self.queue.append(change)
@@ -76,10 +76,10 @@ class OfflineSyncQueue:
     def get_pending(self, module: str = None) -> list[dict[str, Any]]:
         """
         Get pending changes for sync.
-        
+
         Args:
             module: Optional module filter
-            
+
         Returns:
             list: Pending changes
         """
@@ -93,10 +93,10 @@ class OfflineSyncQueue:
     def mark_synced(self, change_id: str) -> bool:
         """
         Mark change as synced.
-        
+
         Args:
             change_id: Change ID to mark
-            
+
         Returns:
             bool: Success status
         """
@@ -112,7 +112,7 @@ class OfflineSyncQueue:
     def clear_synced(self) -> int:
         """
         Clear synced changes from queue.
-        
+
         Returns:
             int: Number of changes cleared
         """
@@ -125,7 +125,7 @@ class OfflineSyncQueue:
     def get_stats(self) -> dict[str, Any]:
         """
         Get sync queue statistics.
-        
+
         Returns:
             dict: Queue stats
         """
@@ -143,31 +143,31 @@ class OfflineSyncQueue:
             "pending": len(pending),
             "synced": len(synced),
             "by_module": modules,
-            "oldest_pending": pending[0]["timestamp"] if pending else None
+            "oldest_pending": pending[0]["timestamp"] if pending else None,
         }
 
     def format_stats(self) -> str:
         """
         Format sync stats for display.
-        
+
         Returns:
             str: Formatted stats
         """
         stats = self.get_stats()
 
         output = f"""🔄 **Offline Sync Queue Status**
-{'=' * 50}
-Total Changes: {stats['total_changes']}
-Pending: {stats['pending']}
-Synced: {stats['synced']}
+{"=" * 50}
+Total Changes: {stats["total_changes"]}
+Pending: {stats["pending"]}
+Synced: {stats["synced"]}
 """
 
-        if stats['by_module']:
+        if stats["by_module"]:
             output += "\n**Pending by Module:**\n"
-            for module, count in stats['by_module'].items():
+            for module, count in stats["by_module"].items():
                 output += f"  • {module}: {count}\n"
 
-        if stats['oldest_pending']:
+        if stats["oldest_pending"]:
             output += f"\nOldest Pending: {stats['oldest_pending']}\n"
 
         output += "=" * 50

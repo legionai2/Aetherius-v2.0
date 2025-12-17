@@ -205,7 +205,7 @@ def derive_key_from_password(password: str, salt: bytes | None = None) -> tuple[
         iterations=PBKDF2_ITERATIONS,
     )
 
-    derived = kdf.derive(password.encode('utf-8'))
+    derived = kdf.derive(password.encode("utf-8"))
     fernet_key = base64.urlsafe_b64encode(derived)
 
     return fernet_key, salt

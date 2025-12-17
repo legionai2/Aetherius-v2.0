@@ -16,7 +16,7 @@ class FeedbackLoop:
     def __init__(self, feedback_file=FEEDBACK_FILE):
         """
         Initialize feedback loop.
-        
+
         Args:
             feedback_file (str): Feedback storage file path
         """
@@ -34,23 +34,23 @@ class FeedbackLoop:
     def add_feedback(self, category, rating, comment="", context=None):
         """
         Add user feedback entry.
-        
+
         Args:
             category (str): Feedback category (feature, bug, suggestion, praise)
             rating (int): Rating 1-5
             comment (str): Feedback comment
             context (dict): Additional context (feature used, error details, etc.)
-            
+
         Returns:
             str: Confirmation message
         """
         entry = {
-            'id': len(self.feedback_entries) + 1,
-            'timestamp': datetime.now().isoformat(),
-            'category': category,
-            'rating': max(1, min(5, rating)),  # Clamp to 1-5
-            'comment': comment,
-            'context': context or {}
+            "id": len(self.feedback_entries) + 1,
+            "timestamp": datetime.now().isoformat(),
+            "category": category,
+            "rating": max(1, min(5, rating)),  # Clamp to 1-5
+            "comment": comment,
+            "context": context or {},
         }
         self.feedback_entries.append(entry)
         self._save_feedback()
@@ -58,13 +58,13 @@ class FeedbackLoop:
 
     def _save_feedback(self):
         """Save feedback to file."""
-        with open(self.feedback_file, 'w') as f:
+        with open(self.feedback_file, "w") as f:
             json.dump(self.feedback_entries, f, indent=2)
 
     def analyze(self):
         """
         Analyze feedback patterns.
-        
+
         Returns:
             str: Analysis summary
         """
@@ -72,11 +72,11 @@ class FeedbackLoop:
             return "No feedback data to analyze"
 
         total = len(self.feedback_entries)
-        avg_rating = sum(e['rating'] for e in self.feedback_entries) / total
+        avg_rating = sum(e["rating"] for e in self.feedback_entries) / total
 
         categories = {}
         for entry in self.feedback_entries:
-            cat = entry['category']
+            cat = entry["category"]
             categories[cat] = categories.get(cat, 0) + 1
 
         analysis = "📊 Feedback Analysis:\n"
@@ -91,10 +91,10 @@ class FeedbackLoop:
     def get_recent_feedback(self, limit=10):
         """
         Get recent feedback entries.
-        
+
         Args:
             limit (int): Maximum entries to return
-            
+
         Returns:
             list: Recent feedback entries
         """
@@ -103,13 +103,13 @@ class FeedbackLoop:
     def submit_feedback(self, feature, rating, comment="", context=None):
         """
         Submit user feedback (accepts 'feature' parameter).
-        
+
         Args:
             feature (str): Feature name (category)
             rating (int): Rating 1-5
             comment (str): Feedback comment
             context (dict): Additional context
-            
+
         Returns:
             str: Confirmation message
         """
@@ -118,10 +118,10 @@ class FeedbackLoop:
     def get_average_rating(self, feature=None):
         """
         Get average rating across all feedback or for specific feature.
-        
+
         Args:
             feature (str): Optional feature name to filter by
-            
+
         Returns:
             float: Average rating (1-5)
         """
@@ -130,38 +130,33 @@ class FeedbackLoop:
 
         if feature:
             # Filter by feature/category
-            filtered = [e for e in self.feedback_entries if e['category'] == feature]
+            filtered = [e for e in self.feedback_entries if e["category"] == feature]
             if not filtered:
                 return 0.0
-            return sum(e['rating'] for e in filtered) / len(filtered)
+            return sum(e["rating"] for e in filtered) / len(filtered)
 
-        return sum(e['rating'] for e in self.feedback_entries) / len(self.feedback_entries)
+        return sum(e["rating"] for e in self.feedback_entries) / len(self.feedback_entries)
 
     def get_report(self):
         """
         Generate comprehensive feedback report (alias for generate_report).
-        
+
         Returns:
             dict: Report with stats, ratings, categories
         """
         if not self.feedback_entries:
-            return {
-                'total_entries': 0,
-                'average_rating': 0.0,
-                'categories': {},
-                'recent_feedback': []
-            }
+            return {"total_entries": 0, "average_rating": 0.0, "categories": {}, "recent_feedback": []}
 
         categories = {}
         for entry in self.feedback_entries:
-            cat = entry['category']
+            cat = entry["category"]
             categories[cat] = categories.get(cat, 0) + 1
 
         return {
-            'total_entries': len(self.feedback_entries),
-            'average_rating': self.get_average_rating(),
-            'categories': categories,
-            'recent_feedback': self.get_recent_feedback(5)
+            "total_entries": len(self.feedback_entries),
+            "average_rating": self.get_average_rating(),
+            "categories": categories,
+            "recent_feedback": self.get_recent_feedback(5),
         }
 
     def generate_report(self):

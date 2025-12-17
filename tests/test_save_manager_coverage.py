@@ -1,18 +1,20 @@
 """Comprehensive tests for save_manager.py - Target 70%+ coverage."""
-import pytest
-import os
+
 import json
-import time
-import threading
+import os
 import tempfile
+import threading
+import time
 from pathlib import Path
-from unittest.mock import patch, MagicMock, PropertyMock
+from unittest.mock import MagicMock, PropertyMock, patch
+
+import pytest
 from cryptography.fernet import Fernet
 
 
 class TestSaveManagerCore:
     """Core SaveManager functionality tests."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         """Setup temp data directory for tests."""
@@ -21,24 +23,26 @@ class TestSaveManagerCore:
         monkeypatch.setenv("AETHERIUS_AUTO_SAVE_INTERVAL", "1")
         monkeypatch.setenv("AETHERIUS_BACKUP_COUNT", "3")
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_save_manager_init_creates_fernet(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
         assert mgr._fernet is not None
         assert mgr._data == {}
         assert mgr._dirty == False
-    
+
     def test_save_manager_set_marks_dirty(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
         mgr.set("key1", "value1")
         assert mgr._dirty == True
         assert mgr.get("key1") == "value1"
-    
+
     def test_save_manager_delete_marks_dirty(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -47,13 +51,13 @@ class TestSaveManagerCore:
         mgr.delete("to_delete")
         assert mgr._dirty == True
         assert mgr.get("to_delete") is None
-    
+
     def test_save_manager_delete_nonexistent_key(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
         mgr.delete("nonexistent")
         assert mgr._dirty == False
-    
+
     def test_save_manager_get_all(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -63,7 +67,7 @@ class TestSaveManagerCore:
         assert "a" in all_data
         assert "b" in all_data
         assert all_data["a"] == 1
-    
+
     def test_force_save_creates_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -71,7 +75,7 @@ class TestSaveManagerCore:
         result = mgr.force_save()
         assert result == True
         assert (tmp_path / "autosave.enc").exists()
-    
+
     def test_force_save_encrypts_data(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -86,15 +90,17 @@ class TestSaveManagerCore:
 
 class TestSaveManagerCallbacks:
     """Test callback registration and execution."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_on_save_callback_called(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -104,17 +110,19 @@ class TestSaveManagerCallbacks:
         mgr.force_save()
         assert len(callback_data) == 1
         assert "x" in callback_data[0]
-    
+
     def test_on_save_callback_exception_handled(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
+
         def bad_callback(d):
             raise ValueError("Callback error")
+
         mgr.on_save(bad_callback)
         mgr.set("x", 1)
         result = mgr.force_save()
         assert result == True
-    
+
     def test_multiple_callbacks(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -128,16 +136,18 @@ class TestSaveManagerCallbacks:
 
 class TestSaveManagerThreading:
     """Test auto-save threading functionality."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("AETHERIUS_AUTO_SAVE_INTERVAL", "1")
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_start_creates_thread(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(interval=1, enabled=True)
@@ -146,13 +156,13 @@ class TestSaveManagerThreading:
         mgr.stop()
         time.sleep(0.1)
         assert mgr.is_running() == False
-    
+
     def test_start_when_disabled(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
         mgr.start()
         assert mgr.is_running() == False
-    
+
     def test_start_already_running(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(interval=1, enabled=True)
@@ -160,7 +170,7 @@ class TestSaveManagerThreading:
         mgr.start()
         assert mgr.is_running() == True
         mgr.stop()
-    
+
     def test_stop_performs_final_save(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(interval=60, enabled=True)
@@ -168,7 +178,7 @@ class TestSaveManagerThreading:
         mgr.set("final", "data")
         mgr.stop()
         assert (tmp_path / "autosave.enc").exists()
-    
+
     def test_auto_save_loop_saves_when_dirty(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(interval=1, enabled=True)
@@ -181,16 +191,18 @@ class TestSaveManagerThreading:
 
 class TestSaveManagerBackup:
     """Test backup rotation and recovery."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("AETHERIUS_BACKUP_COUNT", "3")
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_create_backup_rotates_files(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -202,7 +214,7 @@ class TestSaveManagerBackup:
         mgr.force_save()
         backup1 = tmp_path / ".autosave.1"
         assert backup1.exists()
-    
+
     def test_backup_rotation_max_count(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -217,22 +229,24 @@ class TestSaveManagerBackup:
 
 class TestSaveManagerRecovery:
     """Test crash detection and recovery."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_check_recovery_no_lock(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
         needs_recovery, data = mgr.check_recovery()
         assert needs_recovery == False
         assert data is None
-    
+
     def test_check_recovery_with_lock_and_backup(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr1 = save_manager.SaveManager(enabled=False)
@@ -245,7 +259,7 @@ class TestSaveManagerRecovery:
         assert needs_recovery == True
         assert data is not None
         assert "recovered" in data
-    
+
     def test_recover_restores_data(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -254,7 +268,7 @@ class TestSaveManagerRecovery:
         assert result == True
         assert mgr.get("key1") == "val1"
         assert mgr.get("key2") == "val2"
-    
+
     def test_cleanup_backups_removes_all(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -267,15 +281,17 @@ class TestSaveManagerRecovery:
 
 class TestSaveManagerLocking:
     """Test lock file management."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_acquire_lock_creates_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -283,7 +299,7 @@ class TestSaveManagerLocking:
         lock_file = tmp_path / ".autosave.lock"
         assert lock_file.exists()
         mgr._release_lock()
-    
+
     def test_release_lock_removes_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -291,7 +307,7 @@ class TestSaveManagerLocking:
         mgr._release_lock()
         lock_file = tmp_path / ".autosave.lock"
         assert not lock_file.exists()
-    
+
     def test_release_lock_nonexistent_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(enabled=False)
@@ -300,23 +316,25 @@ class TestSaveManagerLocking:
 
 class TestSaveManagerStartWithRecovery:
     """Test start_with_recovery full OODA cycle."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("AETHERIUS_AUTO_SAVE_INTERVAL", "60")
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_start_with_recovery_no_crash(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr = save_manager.SaveManager(interval=60, enabled=True)
         result = mgr.start_with_recovery()
         assert result == False
         mgr.stop()
-    
+
     def test_start_with_recovery_accepts_recovery(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr1 = save_manager.SaveManager(enabled=False)
@@ -329,7 +347,7 @@ class TestSaveManagerStartWithRecovery:
         assert result == True
         assert mgr2.get("old_data") == "value"
         mgr2.stop()
-    
+
     def test_start_with_recovery_declines_recovery(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr1 = save_manager.SaveManager(enabled=False)
@@ -348,30 +366,32 @@ class TestSaveManagerStartWithRecovery:
 
 class TestSaveManagerHelpers:
     """Test module-level helper functions."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         import importlib
+
         from jarvis.classes import save_manager
+
         save_manager._manager = None
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_get_save_manager_singleton(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         save_manager._manager = None
         mgr1 = save_manager.get_save_manager()
         mgr2 = save_manager.get_save_manager()
         assert mgr1 is mgr2
-    
+
     def test_auto_save_helper(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         save_manager._manager = None
         save_manager.auto_save("helper_key", "helper_value")
         result = save_manager.auto_load("helper_key")
         assert result == "helper_value"
-    
+
     def test_auto_load_default(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         save_manager._manager = None
@@ -381,15 +401,17 @@ class TestSaveManagerHelpers:
 
 class TestSaveManagerLoadExisting:
     """Test loading existing save files."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_load_existing_valid_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         mgr1 = save_manager.SaveManager(enabled=False)
@@ -397,7 +419,7 @@ class TestSaveManagerLoadExisting:
         mgr1.force_save()
         mgr2 = save_manager.SaveManager(enabled=False)
         assert mgr2.get("persistent") == "data"
-    
+
     def test_load_existing_corrupted_file(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         save_file = tmp_path / "autosave.enc"
@@ -408,21 +430,23 @@ class TestSaveManagerLoadExisting:
 
 class TestGetSaveKey:
     """Test _get_save_key function."""
-    
+
     @pytest.fixture
     def temp_data_dir(self, tmp_path, monkeypatch):
         monkeypatch.setenv("AETHERIUS_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("AETHERIUS_KEY_ROTATE", "never")
         import importlib
+
         from jarvis.classes import save_manager
+
         importlib.reload(save_manager)
         return tmp_path, save_manager
-    
+
     def test_get_save_key_creates_key(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         key = save_manager._get_save_key()
         assert len(key) == 44
-    
+
     def test_get_save_key_consistent(self, temp_data_dir):
         tmp_path, save_manager = temp_data_dir
         key1 = save_manager._get_save_key()

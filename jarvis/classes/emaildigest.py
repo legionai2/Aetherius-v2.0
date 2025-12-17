@@ -14,20 +14,20 @@ class EmailDigest:
     def __init__(self, ask_grok_func, offline_mode=False):
         """
         Initialize email digest.
-        
+
         Args:
             ask_grok_func: Reference to ask_grok function
             offline_mode (bool): Offline mode status
         """
         self.ask_grok = ask_grok_func
         self.offline_mode = offline_mode
-        self.username = os.getenv('PROTON_USERNAME')
-        self.password = os.getenv('PROTON_PASSWORD')
+        self.username = os.getenv("PROTON_USERNAME")
+        self.password = os.getenv("PROTON_PASSWORD")
 
     def check_mail(self):
         """
         Check unread email count.
-        
+
         Returns:
             str: Email status
         """
@@ -55,10 +55,10 @@ Priority: 1 message requires attention
     def summarize_inbox(self, limit=5):
         """
         Summarize recent emails with AI.
-        
+
         Args:
             limit (int): Number of emails to summarize
-            
+
         Returns:
             str: AI-generated summary
         """
@@ -76,7 +76,9 @@ Priority: 1 message requires attention
         """
 
         # Ask Grok to summarize
-        prompt = f"Please provide a concise summary of these emails, highlighting important actions needed:\n{mock_emails}"
+        prompt = (
+            f"Please provide a concise summary of these emails, highlighting important actions needed:\n{mock_emails}"
+        )
         summary = self.ask_grok(prompt, self.offline_mode)
 
         return f"""📧 **Inbox Summary** (Last {limit} emails)
@@ -88,7 +90,7 @@ Priority: 1 message requires attention
     def get_setup_instructions(self):
         """
         Get ProtonMail Bridge setup instructions.
-        
+
         Returns:
             str: Setup guide
         """

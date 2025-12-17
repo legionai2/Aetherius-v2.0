@@ -28,6 +28,7 @@ USE_CHROMADB = os.getenv("AETHERIUS_USE_CHROMADB", "true").lower() == "true"
 USE_OLLAMA = os.getenv("AETHERIUS_USE_OLLAMA", "false").lower() == "true"
 USE_GITHUB = os.getenv("AETHERIUS_USE_GITHUB", "true").lower() == "true"
 
+
 # Check if optional deps are actually available
 def _check_optional_dep(name: str) -> bool:
     """Check if an optional dependency is installed."""
@@ -36,6 +37,7 @@ def _check_optional_dep(name: str) -> bool:
         return True
     except ImportError:
         return False
+
 
 CHROMADB_AVAILABLE = _check_optional_dep("chromadb")
 OLLAMA_AVAILABLE = _check_optional_dep("ollama")
@@ -84,6 +86,7 @@ def get_track_features() -> dict:
         return {**base, "rbac": True, "audit_full": True, "saas": True, "teams": True}
     return {**base, "single_user": True, "audit_basic": True}
 
+
 DEPRECATED_FUNCTIONS = {
     "get_ai_response": ("query_ai", "3.0.0"),
     "old_storage_format": ("storage.save", "3.0.0"),
@@ -93,17 +96,19 @@ DEPRECATED_FUNCTIONS = {
 
 def deprecated(replacement: str, removal_version: str):
     """Decorator to mark functions as deprecated with grace period."""
+
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
             warnings.warn(
-                f"{func.__name__}() is deprecated, use {replacement}() instead. "
-                f"Will be removed in v{removal_version}.",
+                f"{func.__name__}() is deprecated, use {replacement}() instead. Will be removed in v{removal_version}.",
                 DeprecationWarning,
-                stacklevel=2
+                stacklevel=2,
             )
             return func(*args, **kwargs)
+
         return wrapper
+
     return decorator
 
 
@@ -115,8 +120,10 @@ def feature_flag(flag_name: str, default: bool = False):
 
 def check_compat_version(required: str, current: str) -> bool:
     """Check if current version meets minimum compatibility requirement."""
+
     def parse_version(v):
         return tuple(int(x) for x in v.split(".")[:3])
+
     return parse_version(current) >= parse_version(required)
 
 
@@ -124,10 +131,12 @@ def check_compat_version(required: str, current: str) -> bool:
 def get_ai_response(prompt: str, context: dict | None = None) -> str:
     """Legacy function - use query_ai() instead."""
     from .utils import ask_grok
+
     return ask_grok(prompt)
 
 
 def query_ai(prompt: str, context: dict | None = None) -> str:
     """Modern AI query interface (v2.0+)."""
     from .utils import ask_grok
+
     return ask_grok(prompt)

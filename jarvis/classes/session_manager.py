@@ -21,19 +21,15 @@ def get_session_path(session_id: str = "default") -> Path:
     return SESSION_DIR / f"{session_id}.enc"
 
 
-def save_session(
-    data: dict[str, Any],
-    session_id: str = "default",
-    force: bool = False
-) -> bool:
+def save_session(data: dict[str, Any], session_id: str = "default", force: bool = False) -> bool:
     """
     Save session state with encryption.
-    
+
     Args:
         data: Session data (chat history, projects, settings)
         session_id: Session identifier
         force: Save even if AETHERIUS_PERSIST is disabled
-    
+
     Returns:
         True if saved successfully
     """
@@ -54,10 +50,10 @@ def save_session(
 def load_session(session_id: str = "default") -> dict[str, Any] | None:
     """
     Load session state with decryption.
-    
+
     Args:
         session_id: Session identifier
-    
+
     Returns:
         Session data or None if not found/failed
     """

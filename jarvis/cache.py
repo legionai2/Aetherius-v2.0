@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 try:
     from cryptography.fernet import Fernet
+
     CRYPTO_AVAILABLE = True
 except ImportError:
     CRYPTO_AVAILABLE = False
@@ -30,6 +31,7 @@ CACHE_DIR = Path("data/cache")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 DISK_CACHE_DB = CACHE_DIR / "disk_cache.db"
 
+
 def _get_cache_key() -> bytes | None:
     """Get or generate encryption key for cache."""
     key_file = CACHE_DIR / ".cache_key"
@@ -41,6 +43,7 @@ def _get_cache_key() -> bytes | None:
         os.chmod(key_file, 0o600)
         return key
     return None
+
 
 _cache_lock = threading.Lock()
 
@@ -55,11 +58,12 @@ def memoize(maxsize: int = 128, ttl_seconds: int | None = None):
     """
     In-memory cache decorator with optional TTL.
     Uses functools.lru_cache with TTL expiration.
-    
+
     Args:
         maxsize: Maximum cache entries (default 128)
         ttl_seconds: Time-to-live in seconds (None = no expiration)
     """
+
     def decorator(func: Callable) -> Callable:
         cache = {}
         timestamps = {}
@@ -94,6 +98,7 @@ def memoize(maxsize: int = 128, ttl_seconds: int | None = None):
         wrapper.cache_clear = lambda: (cache.clear(), timestamps.clear())
         wrapper.cache_info = lambda: {"size": len(cache), "maxsize": maxsize}
         return wrapper
+
     return decorator
 
 
@@ -102,9 +107,11 @@ def memoize_lru(maxsize: int = 128):
     Simple LRU cache wrapper using functools.lru_cache.
     For hashable arguments only.
     """
+
     def decorator(func: Callable) -> Callable:
         cached = lru_cache(maxsize=maxsize)(func)
         return cached
+
     return decorator
 
 
@@ -159,9 +166,7 @@ class DiskCache:
     def get(self, key: str) -> Any | None:
         """Get value from cache if not expired."""
         with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.execute(
-                "SELECT value, expires_at FROM cache WHERE key = ?", (key,)
-            )
+            cursor = conn.execute("SELECT value, expires_at FROM cache WHERE key = ?", (key,))
             row = cursor.fetchone()
             if row:
                 encrypted_value, expires_at = row
@@ -188,7 +193,7 @@ class DiskCache:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO cache (key, value, expires_at, created_at) VALUES (?, ?, ?, ?)",
-                (key, encrypted, expires_at, time.time())
+                (key, encrypted, expires_at, time.time()),
             )
             conn.commit()
         logger.debug(f"[DISK_CACHE:SET] key={key[:8]} ttl={ttl}s encrypted=True")
@@ -209,9 +214,7 @@ class DiskCache:
     def cleanup_expired(self):
         """Remove all expired entries."""
         with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.execute(
-                "DELETE FROM cache WHERE expires_at < ?", (time.time(),)
-            )
+            cursor = conn.execute("DELETE FROM cache WHERE expires_at < ?", (time.time(),))
             conn.commit()
             logger.debug(f"[DISK_CACHE] Cleaned {cursor.rowcount} expired entries")
 
@@ -219,7 +222,7 @@ class DiskCache:
 def disk_cached(ttl: int = 3600, key_prefix: str = ""):
     """
     Disk cache decorator for persistent caching.
-    
+
     Args:
         ttl: Time-to-live in seconds (default 1 hour)
         key_prefix: Prefix for cache keys
@@ -241,6 +244,7 @@ def disk_cached(ttl: int = 3600, key_prefix: str = ""):
 
         wrapper.cache = cache
         return wrapper
+
     return decorator
 
 

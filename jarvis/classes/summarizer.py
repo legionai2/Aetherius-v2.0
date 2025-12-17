@@ -15,7 +15,7 @@ class DocumentSummarizer:
     def __init__(self, ask_grok_func, offline_mode=False):
         """
         Initialize summarizer.
-        
+
         Args:
             ask_grok_func: Reference to ask_grok function from utils
             offline_mode (bool): Whether offline mode is enabled
@@ -26,10 +26,10 @@ class DocumentSummarizer:
     def summarize_file(self, filepath):
         """
         Summarize a local file.
-        
+
         Args:
             filepath (str): Path to file
-            
+
         Returns:
             str: Summary
         """
@@ -63,10 +63,10 @@ class DocumentSummarizer:
     def summarize_url(self, url):
         """
         Summarize a web page.
-        
+
         Args:
             url (str): URL to summarize
-            
+
         Returns:
             str: Summary
         """
@@ -84,10 +84,11 @@ class DocumentSummarizer:
 
             # Basic HTML cleaning (remove tags)
             import re
-            text = re.sub(r'<script.*?</script>', '', text, flags=re.DOTALL)
-            text = re.sub(r'<style.*?</style>', '', text, flags=re.DOTALL)
-            text = re.sub(r'<.*?>', '', text)
-            text = re.sub(r'\s+', ' ', text).strip()
+
+            text = re.sub(r"<script.*?</script>", "", text, flags=re.DOTALL)
+            text = re.sub(r"<style.*?</style>", "", text, flags=re.DOTALL)
+            text = re.sub(r"<.*?>", "", text)
+            text = re.sub(r"\s+", " ", text).strip()
 
             # Limit content
             max_chars = 10000

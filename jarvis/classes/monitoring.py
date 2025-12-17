@@ -68,7 +68,7 @@ class SystemMonitor:
                 print("You: ", end="", flush=True)
 
         # Disk check
-        disk = psutil.disk_usage('/')
+        disk = psutil.disk_usage("/")
         if disk.percent > self.disk_threshold:
             alert = f"⚠️ Low disk space: {disk.percent}% used. {disk.free // (1024**3)}GB free."
             if alert not in self.alerts:
@@ -79,7 +79,7 @@ class SystemMonitor:
     def get_status(self):
         """
         Get current system status report.
-        
+
         Returns:
             str: Detailed system stats
         """
@@ -91,7 +91,7 @@ class SystemMonitor:
         mem = psutil.virtual_memory()
 
         # Disk info
-        disk = psutil.disk_usage('/')
+        disk = psutil.disk_usage("/")
 
         # Network info (basic)
         net = psutil.net_io_counters()
@@ -104,21 +104,21 @@ class SystemMonitor:
         uptime = datetime.now() - boot_time
 
         report = f"""🖥️ **System Status Report**
-{'='*50}
+{"=" * 50}
 
 **CPU:**
 - Usage: {cpu_percent}% ({cpu_count} cores)
-- Status: {'⚠️ HIGH' if cpu_percent > self.cpu_threshold else '✅ Normal'}
+- Status: {"⚠️ HIGH" if cpu_percent > self.cpu_threshold else "✅ Normal"}
 
 **Memory:**
 - Usage: {mem.percent}% ({mem.used // (1024**3)}GB / {mem.total // (1024**3)}GB)
 - Available: {mem.available // (1024**3)}GB
-- Status: {'⚠️ HIGH' if mem.percent > self.mem_threshold else '✅ Normal'}
+- Status: {"⚠️ HIGH" if mem.percent > self.mem_threshold else "✅ Normal"}
 
 **Disk:**
 - Usage: {disk.percent}% ({disk.used // (1024**3)}GB / {disk.total // (1024**3)}GB)
 - Free: {disk.free // (1024**3)}GB
-- Status: {'⚠️ LOW SPACE' if disk.percent > self.disk_threshold else '✅ Normal'}
+- Status: {"⚠️ LOW SPACE" if disk.percent > self.disk_threshold else "✅ Normal"}
 
 **Network:**
 - Sent: {net.bytes_sent // (1024**2)}MB
@@ -127,17 +127,17 @@ class SystemMonitor:
 **System:**
 - Processes: {process_count}
 - Uptime: {uptime.days}d {uptime.seconds // 3600}h {(uptime.seconds % 3600) // 60}m
-- Boot Time: {boot_time.strftime('%Y-%m-%d %H:%M:%S')}
+- Boot Time: {boot_time.strftime("%Y-%m-%d %H:%M:%S")}
 
-{'='*50}
-Monitoring: {'🟢 Active' if self.enabled else '🔴 Inactive'}"""
+{"=" * 50}
+Monitoring: {"🟢 Active" if self.enabled else "🔴 Inactive"}"""
 
         return report
 
     def get_recent_alerts(self):
         """
         Get recent alerts.
-        
+
         Returns:
             str: Recent alerts list
         """

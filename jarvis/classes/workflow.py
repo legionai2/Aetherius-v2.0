@@ -27,7 +27,7 @@ WORKFLOW_CONFIG = {
     "max_chain_length": 10,
     "escalation_timeout": 300,
     "retry_backoff_factor": 2.0,
-    "max_retries_per_node": 3
+    "max_retries_per_node": 3,
 }
 
 
@@ -37,6 +37,7 @@ def _get_guardrails():
     if _guardrails_manager is None:
         try:
             from .guardrails import GuardrailsManager
+
             _guardrails_manager = GuardrailsManager()
         except ImportError:
             _guardrails_manager = None
@@ -52,6 +53,7 @@ class NodeType(Enum):
 
 class NodeStatus(Enum):
     """Status of a workflow chain node."""
+
     PENDING = "pending"
     RUNNING = "running"
     SUCCESS = "success"
@@ -68,7 +70,7 @@ class ChainNode:
         func: Callable,
         retry_on_fail: bool = False,
         max_retries: int = 3,
-        escalate_on_fail: bool = False
+        escalate_on_fail: bool = False,
     ):
         self.name = name
         self.func = func
@@ -113,16 +115,11 @@ class ChainNode:
 
                     if self.escalate_on_fail:
                         self.status = NodeStatus.ESCALATED
-                        return {
-                            "success": False,
-                            "escalate": True,
-                            "error": self.error,
-                            "node": self.name
-                        }
+                        return {"success": False, "escalate": True, "error": self.error, "node": self.name}
 
                     return {"success": False, "error": self.error}
 
-                await asyncio.sleep(backoff_factor ** self.retries)
+                await asyncio.sleep(backoff_factor**self.retries)
 
         return {"success": False, "error": "Max retries exceeded"}
 
@@ -165,15 +162,17 @@ class WorkflowChain:
         for i, node in enumerate(self.nodes):
             self.current_node_index = i
 
-            logger.info(f"Executing node {i+1}/{len(self.nodes)}: {node.name}")
+            logger.info(f"Executing node {i + 1}/{len(self.nodes)}: {node.name}")
 
             result = await node.execute(current_input)
-            self.history.append({
-                "node": node.name,
-                "input": str(current_input)[:200] if current_input else None,
-                "result": result,
-                "timestamp": datetime.now().isoformat()
-            })
+            self.history.append(
+                {
+                    "node": node.name,
+                    "input": str(current_input)[:200] if current_input else None,
+                    "result": result,
+                    "timestamp": datetime.now().isoformat(),
+                }
+            )
 
             if not result["success"]:
                 if result.get("escalate"):
@@ -182,17 +181,11 @@ class WorkflowChain:
                         try:
                             if asyncio.iscoroutinefunction(self.escalation_callback):
                                 escalation_response = await self.escalation_callback(
-                                    node=node.name,
-                                    error=result["error"],
-                                    chain=self.name,
-                                    history=self.history
+                                    node=node.name, error=result["error"], chain=self.name, history=self.history
                                 )
                             else:
                                 escalation_response = self.escalation_callback(
-                                    node=node.name,
-                                    error=result["error"],
-                                    chain=self.name,
-                                    history=self.history
+                                    node=node.name, error=result["error"], chain=self.name, history=self.history
                                 )
 
                             if escalation_response.get("approved"):
@@ -205,7 +198,7 @@ class WorkflowChain:
                                     "aborted": True,
                                     "reason": escalation_response.get("reason", "User denied escalation"),
                                     "completed_nodes": i,
-                                    "history": self.history
+                                    "history": self.history,
                                 }
                         except Exception as e:
                             logger.error(f"Escalation callback failed: {e}")
@@ -214,7 +207,7 @@ class WorkflowChain:
                                 "error": f"Escalation callback failed: {e}",
                                 "node": node.name,
                                 "completed_nodes": i,
-                                "history": self.history
+                                "history": self.history,
                             }
                     else:
                         return {
@@ -223,7 +216,7 @@ class WorkflowChain:
                             "escalation_pending": True,
                             "node": node.name,
                             "completed_nodes": i,
-                            "history": self.history
+                            "history": self.history,
                         }
                 else:
                     return {
@@ -231,22 +224,18 @@ class WorkflowChain:
                         "error": result["error"],
                         "node": node.name,
                         "completed_nodes": i,
-                        "history": self.history
+                        "history": self.history,
                     }
 
             current_input = result["output"]
 
-        return {
-            "success": True,
-            "output": current_input,
-            "completed_nodes": len(self.nodes),
-            "history": self.history
-        }
+        return {"success": True, "output": current_input, "completed_nodes": len(self.nodes), "history": self.history}
 
 
 @dataclass
 class WorkflowNode:
     """A node in the workflow graph."""
+
     node_id: str
     node_type: NodeType
     action: str
@@ -279,16 +268,24 @@ class WorkflowEngine:
             condition = condition.strip()
             if not condition:
                 return True
-            if '==' in condition:
-                parts = condition.split('==', 1)
-                left = parts[0].strip().replace('data.get("', '').replace('data["', '').replace('"]', '').replace('")', '').replace("'", '')
+            if "==" in condition:
+                parts = condition.split("==", 1)
+                left = (
+                    parts[0]
+                    .strip()
+                    .replace('data.get("', "")
+                    .replace('data["', "")
+                    .replace('"]', "")
+                    .replace('")', "")
+                    .replace("'", "")
+                )
                 right = parts[1].strip().strip('"').strip("'")
-                return str(data.get(left, '')) == right
-            if 'in data' in condition:
+                return str(data.get(left, "")) == right
+            if "in data" in condition:
                 key = condition.split()[0].strip('"').strip("'")
                 return key in data
-            if condition.startswith('data.get('):
-                key = condition.split('(')[1].split(')')[0].strip('"').strip("'").split(',')[0]
+            if condition.startswith("data.get("):
+                key = condition.split("(")[1].split(")")[0].strip('"').strip("'").split(",")[0]
                 return bool(data.get(key))
             return bool(data.get(condition, False))
         except Exception:
@@ -310,10 +307,10 @@ class WorkflowEngine:
     def _guardrails_check(self, data: dict) -> dict:
         """
         Run guardrails check on text content.
-        
+
         Args:
             data: Dict with 'text' to check, optional 'query' and 'user_id'
-            
+
         Returns:
             Dict with check results
         """
@@ -331,16 +328,16 @@ class WorkflowEngine:
             "blocked": result.blocked,
             "flagged": result.flagged,
             "modified_text": result.modified_response,
-            "processing_time_ms": result.processing_time_ms
+            "processing_time_ms": result.processing_time_ms,
         }
 
     def _guardrails_filter(self, data: dict) -> dict | None:
         """
         Filter data through guardrails - returns None if blocked.
-        
+
         Args:
             data: Dict with content to filter
-            
+
         Returns:
             Modified data if passed, None if blocked
         """
@@ -370,7 +367,7 @@ class WorkflowEngine:
             "decision": result.decision,
             "risk": result.orientation.get("risk_level", "low"),
             "hypotheses": result.orientation.get("hypotheses", []),
-            "success": result.success
+            "success": result.success,
         }
 
     def create_workflow(self, name: str, steps: list[dict]) -> str:
@@ -440,11 +437,13 @@ class WorkflowEngine:
                 if isinstance(result.get("result"), dict):
                     context.update(result["result"])
 
-                self.execution_log.append({
-                    "workflow": name,
-                    "node": node.node_id,
-                    "result": result,
-                })
+                self.execution_log.append(
+                    {
+                        "workflow": name,
+                        "node": node.node_id,
+                        "result": result,
+                    }
+                )
             except Exception as e:
                 results.append({"node_id": node.node_id, "error": str(e)})
                 break
@@ -475,14 +474,14 @@ class WorkflowEngine:
                 "type": "trigger",
                 "action": "log",
                 "next": ["generate"],
-                "data": {"stage": "prompt"}
+                "data": {"stage": "prompt"},
             },
             {
                 "node_id": "generate",
                 "type": "action",
                 "action": "ide_generate",
                 "next": ["debug"],
-                "data": {"stage": "generate"}
+                "data": {"stage": "generate"},
             },
             {
                 "node_id": "debug",
@@ -490,7 +489,7 @@ class WorkflowEngine:
                 "action": "ide_debug",
                 "next": ["explain"],
                 "condition": "enable_debug",
-                "data": {"stage": "debug"}
+                "data": {"stage": "debug"},
             },
             {
                 "node_id": "explain",
@@ -498,28 +497,23 @@ class WorkflowEngine:
                 "action": "ide_explain",
                 "next": ["output"],
                 "condition": "enable_explain",
-                "data": {"stage": "explain"}
+                "data": {"stage": "explain"},
             },
-            {
-                "node_id": "output",
-                "type": "output",
-                "action": "log",
-                "next": [],
-                "data": {"stage": "output"}
-            }
+            {"node_id": "output", "type": "output", "action": "log", "next": [], "data": {"stage": "output"}},
         ]
         return self.create_workflow("ide_chain", ide_steps)
 
     def register_ide_actions(self, ide_chain=None):
         """
         Register IDE chain actions with optional IDEChain instance.
-        
+
         Args:
             ide_chain: Optional IDEChain instance for code generation
         """
         if ide_chain is None:
             try:
                 from jarvis.ide import IDEChain
+
                 ide_chain = IDEChain()
             except ImportError:
                 ide_chain = None
@@ -527,14 +521,12 @@ class WorkflowEngine:
         if ide_chain:
             self.actions["ide_generate"] = lambda data: {
                 "code": ide_chain.generate(data.get("prompt", "")).code,
-                "success": True
+                "success": True,
             }
             self.actions["ide_debug"] = lambda data: {
                 "debug_info": ide_chain.dyad.debug(data.get("code", "")).debug_info
             }
-            self.actions["ide_explain"] = lambda data: {
-                "explanation": ide_chain.dyad.explain(data.get("code", ""))
-            }
+            self.actions["ide_explain"] = lambda data: {"explanation": ide_chain.dyad.explain(data.get("code", ""))}
         else:
             self.actions["ide_generate"] = lambda data: {"code": "", "error": "IDE not available"}
             self.actions["ide_debug"] = lambda data: {"debug_info": {}}
@@ -543,23 +535,19 @@ class WorkflowEngine:
     async def run_ide_chain(self, prompt: str, enable_debug: bool = True, enable_explain: bool = True) -> list[dict]:
         """
         Run the IDE code generation chain.
-        
+
         Args:
             prompt: Natural language code request
             enable_debug: Whether to run debug node
             enable_explain: Whether to run explain node
-            
+
         Returns:
             List of chain execution results
         """
         if "ide_chain" not in self.workflows:
             self.create_ide_chain()
 
-        context = {
-            "prompt": prompt,
-            "enable_debug": enable_debug,
-            "enable_explain": enable_explain
-        }
+        context = {"prompt": prompt, "enable_debug": enable_debug, "enable_explain": enable_explain}
 
         return await self.workflow_chain("ide_chain", context)
 
@@ -585,6 +573,7 @@ class OrchestrationEngine:
         async def rag_search(query: str) -> list[dict]:
             try:
                 from .vector_search import VectorSearch
+
                 vs = VectorSearch()
                 results = vs.search(query, top_k=5)
                 return results if results else [{"content": query, "score": 0.0}]
@@ -594,6 +583,7 @@ class OrchestrationEngine:
         async def generate_answer(docs: list[dict]) -> str:
             try:
                 from .llm_pooler import LLMPooler
+
                 pooler = LLMPooler()
                 context = "\n".join([d.get("content", str(d)) for d in docs])
                 answer = await pooler.pool_llms_async(f"Based on: {context}\n\nProvide a comprehensive answer.")
@@ -631,6 +621,7 @@ class OrchestrationEngine:
         async def generate_code(spec: str) -> str:
             try:
                 from ..utils import ask_grok
+
                 prompt = f"Generate production-ready code for: {spec}\n\nInclude comments and error handling."
                 code = ask_grok(prompt)
                 return code if code else f"# Placeholder for: {spec}\npass"
@@ -652,13 +643,13 @@ class OrchestrationEngine:
             return code
 
         def add_tests(code: str) -> str:
-            test_template = '''
+            test_template = """
 
 # Basic Tests
 if __name__ == "__main__":
     # TODO: Add your tests here
     print("Tests passed!")
-'''
+"""
             return code + test_template
 
         chain.add_node(ChainNode("generate", generate_code, retry_on_fail=True, max_retries=2))
@@ -685,6 +676,7 @@ if __name__ == "__main__":
         def create_backup(request: dict) -> dict:
             try:
                 from .backup import BackupSync
+
                 backup = BackupSync()
                 backup_name = backup.create_local_backup()
                 request["backup_name"] = backup_name
@@ -701,12 +693,14 @@ if __name__ == "__main__":
         def encrypt_data(request: dict) -> dict:
             try:
                 from .encryption_lib import EncryptionManager
+
                 mgr = EncryptionManager()
                 encrypted = mgr.encrypt_json(request.get("data", {}))
                 request["encrypted_data"] = encrypted
             except ImportError:
                 import base64
                 import json as json_mod
+
                 data_str = json_mod.dumps(request.get("data", {}))
                 request["encrypted_data"] = base64.b64encode(data_str.encode()).decode()
             return request
@@ -736,15 +730,17 @@ if __name__ == "__main__":
         self.chains["data_export"] = chain
         return chain
 
-    async def run_chain(self, chain_name: str, input_data: Any, escalation_callback: Callable | None = None) -> dict[str, Any]:
+    async def run_chain(
+        self, chain_name: str, input_data: Any, escalation_callback: Callable | None = None
+    ) -> dict[str, Any]:
         """
         Execute a named workflow chain.
-        
+
         Args:
             chain_name: Name of the chain to run (research, code_generation, data_export)
             input_data: Initial input for the chain
             escalation_callback: Optional callback for handling escalations
-            
+
         Returns:
             Dict with success status, output, and execution history
         """
@@ -770,10 +766,10 @@ if __name__ == "__main__":
     def add_to_escalation_queue(self, escalation: dict) -> str:
         """
         Queue escalation for user review.
-        
+
         Args:
             escalation: Escalation details including node, error, chain, history
-            
+
         Returns:
             Escalation ID
         """
@@ -791,13 +787,13 @@ if __name__ == "__main__":
     def resolve_escalation(self, escalation_id: str, approved: bool, user_input: Any = None, reason: str = "") -> dict:
         """
         Resolve an escalation.
-        
+
         Args:
             escalation_id: ID of the escalation to resolve
             approved: Whether the escalation was approved
             user_input: Optional user-provided input for resumption
             reason: Reason for approval/denial
-            
+
         Returns:
             Dict with resolution status
         """
@@ -811,11 +807,7 @@ if __name__ == "__main__":
         escalation["reason"] = reason
         escalation["resolved_at"] = datetime.now().isoformat()
 
-        return {
-            "success": True,
-            "approved": approved,
-            "escalation_id": escalation_id
-        }
+        return {"success": True, "approved": approved, "escalation_id": escalation_id}
 
     def get_chain_status(self, chain_name: str) -> dict:
         """Get the current status of a chain."""
@@ -830,13 +822,8 @@ if __name__ == "__main__":
             "current_node": chain.current_node_index,
             "paused": chain.paused,
             "nodes": [
-                {
-                    "name": node.name,
-                    "status": node.status.value,
-                    "retries": node.retries
-                }
-                for node in chain.nodes
-            ]
+                {"name": node.name, "status": node.status.value, "retries": node.retries} for node in chain.nodes
+            ],
         }
 
     def list_available_chains(self) -> list[str]:

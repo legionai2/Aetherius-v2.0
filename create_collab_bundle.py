@@ -5,12 +5,12 @@ OODA Framework: Observe → Orient → Decide → Act
 Agent 3: Warrior-Sage (Tactical, Privacy-First, Truth-Seeking)
 """
 
-import zipfile
-import os
 import json
+import os
 import re
-from pathlib import Path
+import zipfile
 from datetime import datetime
+from pathlib import Path
 
 BUNDLE_NAME = "aetherius_collab_bundle.zip"
 MANIFEST_NAME = "bundle_manifest.json"
@@ -125,28 +125,31 @@ STATIC_FILES = [
 
 SENSITIVE_PATTERNS = [
     r'(api[_-]?key|secret|password|token)\s*[=:]\s*["\']?[\w\-]+["\']?',
-    r'(JARVIS_PASSWORD|JARVIS_USERNAME|XAI_API_KEY)\s*=\s*.+',
-    r'\.key$',
-    r'\.enc$',
+    r"(JARVIS_PASSWORD|JARVIS_USERNAME|XAI_API_KEY)\s*=\s*.+",
+    r"\.key$",
+    r"\.enc$",
 ]
+
 
 def sanitize_content(content: str, filename: str) -> str:
     """Remove sensitive data from file content."""
-    if filename.endswith('.env') or filename.endswith('.env.example'):
-        lines = content.split('\n')
+    if filename.endswith(".env") or filename.endswith(".env.example"):
+        lines = content.split("\n")
         sanitized = []
         for line in lines:
-            if '=' in line and not line.strip().startswith('#'):
-                key = line.split('=')[0].strip()
+            if "=" in line and not line.strip().startswith("#"):
+                key = line.split("=")[0].strip()
                 sanitized.append(f"{key}=<REDACTED_FOR_COLLAB>")
             else:
                 sanitized.append(line)
-        return '\n'.join(sanitized)
+        return "\n".join(sanitized)
     return content
+
 
 def create_collab_guide() -> str:
     """Generate collaboration guide with OODA analysis."""
-    return '''# Aetherius v2.2 Collaboration Guide
+    return (
+        """# Aetherius v2.2 Collaboration Guide
 ## Agent 3: Warrior-Sage Analysis (OODA Framework)
 
 ### OBSERVE - Current State
@@ -214,9 +217,13 @@ pip install bandit && bandit -r jarvis/ -ll
 - Safe for public sharing
 
 ---
-Generated: ''' + datetime.now().isoformat() + '''
+Generated: """
+        + datetime.now().isoformat()
+        + """
 Bundle: aetherius_collab_bundle.zip
-'''
+"""
+    )
+
 
 def create_bundle():
     """Create the collaboration bundle ZIP file."""
@@ -224,12 +231,9 @@ def create_bundle():
     print("AETHERIUS v2.2 COLLABORATION BUNDLE GENERATOR")
     print("Agent 3: Warrior-Sage (OODA Framework)")
     print("=" * 60)
-    
-    all_files = (
-        CORE_FILES + JARVIS_CORE + JARVIS_CLASSES + 
-        BLUEPRINTS + DOCS + KEY_TESTS + STATIC_FILES
-    )
-    
+
+    all_files = CORE_FILES + JARVIS_CORE + JARVIS_CLASSES + BLUEPRINTS + DOCS + KEY_TESTS + STATIC_FILES
+
     manifest = {
         "bundle_name": BUNDLE_NAME,
         "created": datetime.now().isoformat(),
@@ -246,23 +250,23 @@ def create_bundle():
         "stats": {
             "total_files": 0,
             "total_bytes": 0,
-        }
+        },
     }
-    
-    with zipfile.ZipFile(BUNDLE_NAME, 'w', zipfile.ZIP_DEFLATED) as zf:
+
+    with zipfile.ZipFile(BUNDLE_NAME, "w", zipfile.ZIP_DEFLATED) as zf:
         collab_guide = create_collab_guide()
         zf.writestr("collab_guide.md", collab_guide)
         manifest["files_included"].append("collab_guide.md")
-        print(f"[+] Added: collab_guide.md (generated)")
-        
+        print("[+] Added: collab_guide.md (generated)")
+
         for filepath in all_files:
             if os.path.exists(filepath):
                 try:
-                    with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+                    with open(filepath, encoding="utf-8", errors="ignore") as f:
                         content = f.read()
-                    
+
                     content = sanitize_content(content, filepath)
-                    
+
                     zf.writestr(filepath, content)
                     manifest["files_included"].append(filepath)
                     manifest["stats"]["total_bytes"] += len(content)
@@ -273,11 +277,11 @@ def create_bundle():
             else:
                 manifest["files_missing"].append(filepath)
                 print(f"[-] Missing: {filepath}")
-        
+
         manifest["stats"]["total_files"] = len(manifest["files_included"])
         zf.writestr(MANIFEST_NAME, json.dumps(manifest, indent=2))
         print(f"[+] Added: {MANIFEST_NAME}")
-    
+
     print("\n" + "=" * 60)
     print("BUNDLE SUMMARY")
     print("=" * 60)
@@ -292,8 +296,9 @@ def create_bundle():
     print("\n" + "=" * 60)
     print("Bundle ready for download/export.")
     print("=" * 60)
-    
+
     return manifest
+
 
 if __name__ == "__main__":
     create_bundle()

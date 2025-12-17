@@ -14,7 +14,7 @@ class PrioritizationFramework:
     def __init__(self, file_path: str = "prioritization.json"):
         """
         Initialize prioritization framework
-        
+
         Args:
             file_path: Path to JSON file for storing features
         """
@@ -30,26 +30,21 @@ class PrioritizationFramework:
             except:
                 pass
 
-        return {
-            'must': [],
-            'should': [],
-            'could': [],
-            'wont': []
-        }
+        return {"must": [], "should": [], "could": [], "wont": []}
 
     def save_features(self) -> None:
         """Save features to JSON file"""
-        with open(self.file_path, 'w') as f:
+        with open(self.file_path, "w") as f:
             json.dump(self.features, f, indent=2)
 
     def add_feature(self, feature: str, category: str) -> str:
         """
         Add feature to a priority category
-        
+
         Args:
             feature: Feature description
             category: Priority (must/should/could/wont)
-            
+
         Returns:
             Status message
         """
@@ -68,11 +63,11 @@ class PrioritizationFramework:
     def remove_feature(self, feature: str, category: str | None = None) -> str:
         """
         Remove feature from category
-        
+
         Args:
             feature: Feature to remove
             category: Specific category, or search all if None
-            
+
         Returns:
             Status message
         """
@@ -110,17 +105,17 @@ class PrioritizationFramework:
     def get_roadmap(self) -> str:
         """
         Generate formatted roadmap report
-        
+
         Returns:
             Formatted MoSCoW roadmap
         """
         output = ["📋 Feature Roadmap (MoSCoW Method)\n"]
 
         categories = {
-            'must': ('🔴 MUST HAVE', 'Critical features for MVP'),
-            'should': ('🟡 SHOULD HAVE', 'Important but not critical'),
-            'could': ('🟢 COULD HAVE', 'Nice to have if time permits'),
-            'wont': ('⚫ WON\'T HAVE', 'Out of scope for now')
+            "must": ("🔴 MUST HAVE", "Critical features for MVP"),
+            "should": ("🟡 SHOULD HAVE", "Important but not critical"),
+            "could": ("🟢 COULD HAVE", "Nice to have if time permits"),
+            "wont": ("⚫ WON'T HAVE", "Out of scope for now"),
         }
 
         for cat, (title, desc) in categories.items():
@@ -138,15 +133,8 @@ class PrioritizationFramework:
 
     def get_summary(self) -> dict[str, int]:
         """Get count summary of features by category"""
-        return {
-            cat: len(feats)
-            for cat, feats in self.features.items()
-        }
+        return {cat: len(feats) for cat, feats in self.features.items()}
 
     def report(self) -> dict[str, list[str]]:
         """Get full feature report (for integrations)"""
-        return {
-            cat: feats
-            for cat, feats in self.features.items()
-            if feats
-        }
+        return {cat: feats for cat, feats in self.features.items() if feats}

@@ -16,7 +16,7 @@ class ProactiveRoutine:
     def __init__(self, briefing, tasks, habits):
         """
         Initialize proactive routine system.
-        
+
         Args:
             briefing: DailyBriefing instance
             tasks: TaskManager instance
@@ -55,11 +55,11 @@ class ProactiveRoutine:
 
             # Morning briefing trigger
             if current_time == self.morning_time and current_day != last_briefing_day:
-                print(f"\n{'='*60}")
+                print(f"\n{'=' * 60}")
                 print("🌅 Good morning, Sir. Your daily briefing:")
-                print(f"{'='*60}")
+                print(f"{'=' * 60}")
                 print(self.briefing.generate_morning_briefing())
-                print(f"{'='*60}\n")
+                print(f"{'=' * 60}\n")
                 print("You: ", end="", flush=True)
                 last_briefing_day = current_day
 
@@ -68,22 +68,24 @@ class ProactiveRoutine:
     def check_for_suggestions(self):
         """
         Analyze current state and provide proactive suggestions.
-        
+
         Returns:
             str: Suggestions if any, empty string otherwise
         """
         suggestions = []
 
         # Check for overdue tasks
-        incomplete_tasks = [t for t in self.tasks.tasks if not t['completed']]
+        incomplete_tasks = [t for t in self.tasks.tasks if not t["completed"]]
         if len(incomplete_tasks) > 5:
-            suggestions.append(f"Sir, you have {len(incomplete_tasks)} pending tasks. Perhaps prioritization is in order?")
+            suggestions.append(
+                f"Sir, you have {len(incomplete_tasks)} pending tasks. Perhaps prioritization is in order?"
+            )
 
         # Check habit streaks
         habits_list = self.habits.habits
-        weak_habits = [h for h in habits_list if h.get('streak', 0) < 3]
+        weak_habits = [h for h in habits_list if h.get("streak", 0) < 3]
         if weak_habits and len(weak_habits) > 0:
-            habit_names = ', '.join([h['name'] for h in weak_habits[:2]])
+            habit_names = ", ".join([h["name"] for h in weak_habits[:2]])
             suggestions.append(f"May I suggest checking in on these habits, Sir: {habit_names}")
 
         # Check time of day for contextual suggestions
@@ -98,10 +100,10 @@ class ProactiveRoutine:
     def set_morning_time(self, time_str):
         """
         Set custom morning briefing time.
-        
+
         Args:
             time_str (str): Time in HH:MM format (24-hour)
-            
+
         Returns:
             str: Confirmation message
         """

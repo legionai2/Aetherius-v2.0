@@ -35,14 +35,14 @@ class SystemStatsWidget(Static):
         self.cpu_percent = psutil.cpu_percent(interval=0.1)
         mem = psutil.virtual_memory()
         self.mem_percent = mem.percent
-        disk = psutil.disk_usage('/')
+        disk = psutil.disk_usage("/")
         self.disk_percent = disk.percent
 
         # Update display
         content = f"""
-CPU:  {'█' * int(self.cpu_percent / 5):<20} {self.cpu_percent:5.1f}%
-MEM:  {'█' * int(self.mem_percent / 5):<20} {self.mem_percent:5.1f}%
-DISK: {'█' * int(self.disk_percent / 5):<20} {self.disk_percent:5.1f}%
+CPU:  {"█" * int(self.cpu_percent / 5):<20} {self.cpu_percent:5.1f}%
+MEM:  {"█" * int(self.mem_percent / 5):<20} {self.mem_percent:5.1f}%
+DISK: {"█" * int(self.disk_percent / 5):<20} {self.disk_percent:5.1f}%
 """
         self.query_one("#system-content", Static).update(content)
 
@@ -65,15 +65,15 @@ class TasksWidget(Static):
 
     def update_tasks(self) -> None:
         """Update tasks display."""
-        active = [t for t in self.tasks.tasks if not t['completed']][:5]
+        active = [t for t in self.tasks.tasks if not t["completed"]][:5]
 
         if not active:
             content = "\n[dim]No pending tasks[/dim]"
         else:
             lines = []
             for t in active:
-                emoji = "🔴" if t['priority'] == "high" else "🟡" if t['priority'] == "medium" else "🟢"
-                desc = t['description'][:35] + "..." if len(t['description']) > 35 else t['description']
+                emoji = "🔴" if t["priority"] == "high" else "🟡" if t["priority"] == "medium" else "🟢"
+                desc = t["description"][:35] + "..." if len(t["description"]) > 35 else t["description"]
                 lines.append(f"{emoji} [{t['id']}] {desc}")
             content = "\n" + "\n".join(lines)
 
@@ -103,9 +103,9 @@ class HabitsWidget(Static):
         else:
             lines = []
             for h in self.habits.habits[:4]:
-                streak = h.get('streak', 0)
+                streak = h.get("streak", 0)
                 emoji = "🔥" if streak > 0 else "❌"
-                name = h['name'][:25] + "..." if len(h['name']) > 25 else h['name']
+                name = h["name"][:25] + "..." if len(h["name"]) > 25 else h["name"]
                 lines.append(f"{emoji} {name}: {streak} days")
             content = "\n" + "\n".join(lines)
 
@@ -138,7 +138,7 @@ class WeatherWidget(Static):
             content = "\n[dim]Weather unavailable[/dim]"
         else:
             # Parse the weather info (simplified)
-            lines = result.split('\n')[:3]
+            lines = result.split("\n")[:3]
             content = "\n" + "\n".join(lines)
 
         self.query_one("#weather-content", Static).update(content)
@@ -156,7 +156,7 @@ class NotificationPanel(RichLog):
 
     def add_notification(self, message: str, level: str = "info") -> None:
         """Add a notification to the panel."""
-        timestamp = datetime.now().strftime('%H:%M:%S')
+        timestamp = datetime.now().strftime("%H:%M:%S")
 
         if level == "error":
             self.write(f"[red]❌ {timestamp}[/red] {message}")
@@ -171,7 +171,7 @@ class NotificationPanel(RichLog):
 class JARVISMultiTaskUI(App):
     """
     Marvel-style JARVIS Multi-Tasking UI.
-    
+
     Split-pane dashboard with real-time widgets and notification panel.
     """
 
@@ -239,7 +239,7 @@ class JARVISMultiTaskUI(App):
     def __init__(self, tasks, habits, weather, monitor):
         """
         Initialize JARVIS multi-tasking UI.
-        
+
         Args:
             tasks: TaskManager instance
             habits: HabitTracker instance
@@ -285,7 +285,7 @@ class JARVISMultiTaskUI(App):
     def add_notification(self, message: str, level: str = "info") -> None:
         """
         Add notification to the panel.
-        
+
         Args:
             message: Notification message
             level: 'info', 'success', 'warning', or 'error'
@@ -303,7 +303,7 @@ class MultiTaskUIController:
     def __init__(self, tasks, habits, weather, monitor):
         """
         Initialize controller.
-        
+
         Args:
             tasks: TaskManager instance
             habits: HabitTracker instance

@@ -12,14 +12,15 @@ logger = get_logger(__name__)
 def safe_tool_call(tool_name: str, default_error_msg: str = "Tool execution failed"):
     """
     Decorator for safe tool execution with error logging and graceful fallback.
-    
+
     Args:
         tool_name: Name of the tool for logging
         default_error_msg: Default error message to return on failure
-        
+
     Returns:
         Decorated function with error handling
     """
+
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -47,17 +48,18 @@ def safe_tool_call(tool_name: str, default_error_msg: str = "Tool execution fail
                 return f"❌ {default_error_msg}: {str(e)}"
 
         return wrapper
+
     return decorator
 
 
 def validate_module(module, module_name: str):
     """
     Validate that a module is properly initialized.
-    
+
     Args:
         module: Module instance to validate
         module_name: Name for error messages
-        
+
     Returns:
         bool: True if valid, False otherwise
     """
@@ -70,7 +72,7 @@ def validate_module(module, module_name: str):
 def log_tool_error(tool_name: str, error: Exception, context: dict = None):
     """
     Log tool execution error with context.
-    
+
     Args:
         tool_name: Name of the tool that failed
         error: Exception that occurred
@@ -80,7 +82,7 @@ def log_tool_error(tool_name: str, error: Exception, context: dict = None):
         "tool": tool_name,
         "error_type": type(error).__name__,
         "error_message": str(error),
-        "context": context or {}
+        "context": context or {},
     }
 
     logger.error(f"Tool execution failed: {error_data}", exc_info=True)
@@ -111,7 +113,7 @@ VOID_PUP_PHRASES = {
         "It'd behoove you to check this error carefully.",
         "Void Pup barks urgently! Critical issue detected!",
         "Whoa there! This one's serious, partner.",
-    ]
+    ],
 }
 
 import random
@@ -125,6 +127,7 @@ def get_meme_error(severity: str = "minor", include_pup: bool = True) -> str:
     if include_pup and severity == "minor":
         return f"{VOID_PUP_ASCII}\n{phrase}"
     return phrase
+
 
 def format_meme_error(error_msg: str, severity: str = "minor") -> str:
     """Format an error message with Void Pup flavor."""

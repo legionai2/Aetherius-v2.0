@@ -27,7 +27,7 @@ class ConnectionPool:
     def __init__(self, db_path: str, pool_size: int = 10, timeout: float = 30.0):
         """
         Initialize connection pool.
-        
+
         Args:
             db_path: Path to SQLite database file
             pool_size: Maximum number of connections (default: 10)
@@ -52,7 +52,7 @@ class ConnectionPool:
     def _create_connection(self) -> sqlite3.Connection:
         """
         Create a new database connection with optimizations.
-        
+
         Returns:
             Configured SQLite connection
         """
@@ -60,7 +60,7 @@ class ConnectionPool:
             self.db_path,
             timeout=self.timeout,
             check_same_thread=False,
-            isolation_level=None  # Autocommit mode for better concurrency
+            isolation_level=None,  # Autocommit mode for better concurrency
         )
 
         # Enable WAL mode for concurrent reads/writes
@@ -68,8 +68,8 @@ class ConnectionPool:
 
         # Performance optimizations
         conn.execute("PRAGMA synchronous=NORMAL")  # Faster than FULL, still safe with WAL
-        conn.execute("PRAGMA cache_size=-64000")   # 64MB cache
-        conn.execute("PRAGMA temp_store=MEMORY")   # In-memory temp tables
+        conn.execute("PRAGMA cache_size=-64000")  # 64MB cache
+        conn.execute("PRAGMA temp_store=MEMORY")  # In-memory temp tables
         conn.execute("PRAGMA mmap_size=268435456")  # 256MB memory-mapped I/O
 
         # Enable foreign keys
@@ -83,12 +83,12 @@ class ConnectionPool:
     def get_connection(self):
         """
         Get a connection from the pool (thread-safe context manager).
-        
+
         Yields:
             sqlite3.Connection: Database connection
         """
         # Check if thread already has a connection
-        if hasattr(self._local, 'conn') and self._local.conn:
+        if hasattr(self._local, "conn") and self._local.conn:
             yield self._local.conn
             return
 
@@ -117,11 +117,11 @@ class ConnectionPool:
     def execute(self, query: str, params: tuple = ()) -> sqlite3.Cursor:
         """
         Execute a query using pooled connection.
-        
+
         Args:
             query: SQL query
             params: Query parameters
-            
+
         Returns:
             Cursor with results
         """
@@ -131,11 +131,11 @@ class ConnectionPool:
     def executemany(self, query: str, params_list: list[tuple]) -> sqlite3.Cursor:
         """
         Execute a query with multiple parameter sets (batch operation).
-        
+
         Args:
             query: SQL query
             params_list: List of parameter tuples
-            
+
         Returns:
             Cursor with results
         """
@@ -160,7 +160,7 @@ class StorageManager:
     def __init__(self, db_path: str = "data/aetherius.db", pool_size: int = 10):
         """
         Initialize storage manager.
-        
+
         Args:
             db_path: Database file path
             pool_size: Connection pool size
@@ -211,20 +211,15 @@ class StorageManager:
 
         logger.info("Database schema initialized")
 
-    def add_conversation(
-        self,
-        prompt: str,
-        response: str,
-        metadata: dict[str, Any] | None = None
-    ) -> int:
+    def add_conversation(self, prompt: str, response: str, metadata: dict[str, Any] | None = None) -> int:
         """
         Add a conversation to storage.
-        
+
         Args:
             prompt: User's prompt
             response: AI response
             metadata: Optional metadata dict
-            
+
         Returns:
             Conversation ID
         """
@@ -237,21 +232,17 @@ class StorageManager:
         cursor = self.pool.execute(
             """INSERT INTO conversations (timestamp, user_prompt, ai_response, metadata, size_bytes)
                VALUES (?, ?, ?, ?, ?)""",
-            (timestamp, prompt, response, metadata_json, size_bytes)
+            (timestamp, prompt, response, metadata_json, size_bytes),
         )
 
         return cursor.lastrowid
 
     def add_tool_call(
-        self,
-        conversation_id: int,
-        tool_name: str,
-        success: bool = True,
-        error_message: str | None = None
+        self, conversation_id: int, tool_name: str, success: bool = True, error_message: str | None = None
     ):
         """
         Record a tool call.
-        
+
         Args:
             conversation_id: Associated conversation ID
             tool_name: Name of the tool called
@@ -261,24 +252,20 @@ class StorageManager:
         self.pool.execute(
             """INSERT INTO tool_calls (conversation_id, tool_name, success, error_message)
                VALUES (?, ?, ?, ?)""",
-            (conversation_id, tool_name, success, error_message)
+            (conversation_id, tool_name, success, error_message),
         )
 
     def get_stats(self) -> dict[str, Any]:
         """
         Get storage statistics.
-        
+
         Returns:
             Dictionary with stats
         """
-        cursor = self.pool.execute(
-            "SELECT COUNT(*), SUM(size_bytes) FROM conversations"
-        )
+        cursor = self.pool.execute("SELECT COUNT(*), SUM(size_bytes) FROM conversations")
         count, total_size = cursor.fetchone()
 
-        cursor = self.pool.execute(
-            "SELECT COUNT(*), SUM(CASE WHEN success = 1 THEN 1 ELSE 0 END) FROM tool_calls"
-        )
+        cursor = self.pool.execute("SELECT COUNT(*), SUM(CASE WHEN success = 1 THEN 1 ELSE 0 END) FROM tool_calls")
         tool_count, tool_success = cursor.fetchone()
 
         return {
@@ -286,17 +273,17 @@ class StorageManager:
             "total_size_bytes": total_size or 0,
             "total_size_mb": (total_size or 0) / (1024 * 1024),
             "total_tool_calls": tool_count or 0,
-            "tool_success_rate": (tool_success / tool_count * 100) if tool_count else 0
+            "tool_success_rate": (tool_success / tool_count * 100) if tool_count else 0,
         }
 
     def set_preference(self, key: str, value: str) -> bool:
         """
         Set a user preference (upsert).
-        
+
         Args:
             key: Preference key (e.g., 'username', 'formality', 'theme')
             value: Preference value
-            
+
         Returns:
             bool: Success status
         """
@@ -305,7 +292,7 @@ class StorageManager:
                 """INSERT INTO user_preferences (key, value, updated_at)
                    VALUES (?, ?, CURRENT_TIMESTAMP)
                    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP""",
-                (key, value)
+                (key, value),
             )
             return True
         except Exception as e:
@@ -315,19 +302,16 @@ class StorageManager:
     def get_preference(self, key: str, default: str | None = None) -> str | None:
         """
         Get a user preference.
-        
+
         Args:
             key: Preference key
             default: Default value if not found
-            
+
         Returns:
             Preference value or default
         """
         try:
-            cursor = self.pool.execute(
-                "SELECT value FROM user_preferences WHERE key = ?",
-                (key,)
-            )
+            cursor = self.pool.execute("SELECT value FROM user_preferences WHERE key = ?", (key,))
             row = cursor.fetchone()
             return row[0] if row else default
         except Exception as e:
@@ -337,7 +321,7 @@ class StorageManager:
     def get_all_preferences(self) -> dict[str, str]:
         """
         Get all user preferences.
-        
+
         Returns:
             Dictionary of all preferences
         """
@@ -351,10 +335,10 @@ class StorageManager:
     def delete_preference(self, key: str) -> bool:
         """
         Delete a user preference.
-        
+
         Args:
             key: Preference key to delete
-            
+
         Returns:
             bool: Success status
         """
@@ -368,11 +352,11 @@ class StorageManager:
     def search_conversations(self, query: str, limit: int = 20) -> list[dict[str, Any]]:
         """
         Full-text search conversations using FTS5.
-        
+
         Args:
             query: Search query string
             limit: Maximum results (default: 20)
-            
+
         Returns:
             List of matching conversations
         """
@@ -396,17 +380,11 @@ class StorageManager:
                     FROM conversations c
                     WHERE c.user_prompt LIKE ? OR c.ai_response LIKE ?
                     ORDER BY c.created_at DESC LIMIT ?""",
-                (f"%{query}%", f"%{query}%", limit)
+                (f"%{query}%", f"%{query}%", limit),
             )
 
             return [
-                {
-                    "id": row[0],
-                    "timestamp": row[1],
-                    "user_prompt": row[2],
-                    "ai_response": row[3],
-                    "size_bytes": row[4]
-                }
+                {"id": row[0], "timestamp": row[1], "user_prompt": row[2], "ai_response": row[3], "size_bytes": row[4]}
                 for row in cursor.fetchall()
             ]
         except Exception as e:
@@ -416,10 +394,10 @@ class StorageManager:
     def archive_old_conversations(self, days: int = 90) -> int:
         """
         Archive conversations older than specified days.
-        
+
         Args:
             days: Age threshold in days (default: 90)
-            
+
         Returns:
             Number of archived conversations
         """
@@ -446,9 +424,7 @@ class StorageManager:
                 archived_count = cursor.rowcount
 
                 if archived_count > 0:
-                    conn.execute(
-                        f"DELETE FROM conversations WHERE created_at < datetime('now', '-{days} days')"
-                    )
+                    conn.execute(f"DELETE FROM conversations WHERE created_at < datetime('now', '-{days} days')")
                     logger.info(f"Archived {archived_count} old conversations")
 
                 return archived_count
@@ -478,7 +454,7 @@ class StorageManager:
                 """)
                 conn.execute(
                     "INSERT INTO session_logs (session_id, user, message_count, duration_sec) VALUES (?, ?, ?, ?)",
-                    (session_id, user, messages, duration_sec)
+                    (session_id, user, messages, duration_sec),
                 )
                 return True
         except Exception as e:
@@ -491,7 +467,7 @@ class StorageManager:
             with self.pool.get_connection() as conn:
                 cursor = conn.execute(
                     "SELECT session_id, user, message_count, duration_sec, logged_at FROM session_logs ORDER BY logged_at DESC LIMIT ?",
-                    (limit,)
+                    (limit,),
                 )
                 return [
                     {"session_id": r[0], "user": r[1], "messages": r[2], "duration": r[3], "logged_at": r[4]}

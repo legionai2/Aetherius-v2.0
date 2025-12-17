@@ -23,19 +23,25 @@ _DEFAULT_LOGS_DIR = os.path.join(tempfile.gettempdir(), "aetherius_logs")
 LOGS_DIR = Path(os.getenv("AETHERIUS_LOGS_DIR", _DEFAULT_LOGS_DIR))
 LOGS_DIR.mkdir(exist_ok=True)
 LOG_LEVEL = os.getenv("AETHERIUS_LOG_LEVEL", "ERROR").upper()
-LEVEL_MAP = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR, "CRITICAL": logging.CRITICAL}
+LEVEL_MAP = {
+    "DEBUG": logging.DEBUG,
+    "INFO": logging.INFO,
+    "WARNING": logging.WARNING,
+    "ERROR": logging.ERROR,
+    "CRITICAL": logging.CRITICAL,
+}
 
 DEFAULT_REDACT_PATTERNS: list[Pattern] = [
     re.compile(r'password["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
     re.compile(r'api[_-]?key["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
     re.compile(r'secret["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
     re.compile(r'token["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
-    re.compile(r'bearer\s+[a-zA-Z0-9._-]+', re.IGNORECASE),
-    re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'),
-    re.compile(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b'),
-    re.compile(r'\b(?:\d{4}[-\s]?){3}\d{4}\b'),
-    re.compile(r'xai-[a-zA-Z0-9]{20,}', re.IGNORECASE),
-    re.compile(r'sk-[a-zA-Z0-9]{20,}', re.IGNORECASE),
+    re.compile(r"bearer\s+[a-zA-Z0-9._-]+", re.IGNORECASE),
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
+    re.compile(r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b"),
+    re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b"),
+    re.compile(r"xai-[a-zA-Z0-9]{20,}", re.IGNORECASE),
+    re.compile(r"sk-[a-zA-Z0-9]{20,}", re.IGNORECASE),
 ]
 
 
@@ -53,7 +59,7 @@ class RedactingFormatter(logging.Formatter):
     def _redact(self, text: str) -> str:
         """Apply all redaction patterns to text."""
         for pattern in self.patterns:
-            text = pattern.sub('[REDACTED]', text)
+            text = pattern.sub("[REDACTED]", text)
         return text
 
 
@@ -67,8 +73,10 @@ def _get_encryption_key() -> bytes:
     key_path.chmod(0o600)
     return key
 
+
 class EncryptedFileHandler(logging.handlers.RotatingFileHandler):
     """Rotating file handler with Fernet encryption for privacy."""
+
     def __init__(self, filename, **kwargs):
         super().__init__(filename, **kwargs)
         self._fernet = Fernet(_get_encryption_key())
@@ -81,6 +89,7 @@ class EncryptedFileHandler(logging.handlers.RotatingFileHandler):
                 f.write(encrypted + b"\n")
         except Exception:
             self.handleError(record)
+
 
 def decrypt_logs(filepath: str = "") -> list:
     """Decrypt log file and return lines (for authorized viewing)."""
@@ -97,6 +106,7 @@ def decrypt_logs(filepath: str = "") -> list:
                 continue
     return lines
 
+
 def setup_logger(name="aetherius", level=None, use_redacting=True):
     """Configure logger with console, plain file, and encrypted secure handlers."""
     if level is None:
@@ -106,8 +116,8 @@ def setup_logger(name="aetherius", level=None, use_redacting=True):
         return logger
     logger.setLevel(logging.DEBUG)
 
-    fmt_str = '%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s'
-    datefmt = '%Y-%m-%d %H:%M:%S'
+    fmt_str = "%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s"
+    datefmt = "%Y-%m-%d %H:%M:%S"
 
     if use_redacting:
         fmt = RedactingFormatter(fmt_str, datefmt)
@@ -118,15 +128,18 @@ def setup_logger(name="aetherius", level=None, use_redacting=True):
     console.setLevel(level)
     console.setFormatter(fmt)
     logger.addHandler(console)
-    file_h = logging.handlers.RotatingFileHandler(LOGS_DIR / "aetherius.log", maxBytes=10*1024*1024, backupCount=5, encoding='utf-8')
+    file_h = logging.handlers.RotatingFileHandler(
+        LOGS_DIR / "aetherius.log", maxBytes=10 * 1024 * 1024, backupCount=5, encoding="utf-8"
+    )
     file_h.setLevel(logging.DEBUG)
     file_h.setFormatter(fmt)
     logger.addHandler(file_h)
-    secure_h = EncryptedFileHandler(LOGS_DIR / "aetherius_secure.log", maxBytes=10*1024*1024, backupCount=3)
+    secure_h = EncryptedFileHandler(LOGS_DIR / "aetherius_secure.log", maxBytes=10 * 1024 * 1024, backupCount=3)
     secure_h.setLevel(logging.WARNING)
     secure_h.setFormatter(fmt)
     logger.addHandler(secure_h)
     return logger
+
 
 def get_logger(name=None):
     """Get logger instance for module."""
@@ -135,14 +148,30 @@ def get_logger(name=None):
         setup_logger("aetherius")
     return logging.getLogger(name or "aetherius")
 
-def log_info(msg, module="aetherius"): get_logger(module).info(msg)
-def log_warning(msg, module="aetherius"): get_logger(module).warning(msg)
-def log_error(msg, module="aetherius", exc_info=False): get_logger(module).error(msg, exc_info=exc_info)
-def log_debug(msg, module="aetherius"): get_logger(module).debug(msg)
-def log_critical(msg, module="aetherius"): get_logger(module).critical(msg)
+
+def log_info(msg, module="aetherius"):
+    get_logger(module).info(msg)
+
+
+def log_warning(msg, module="aetherius"):
+    get_logger(module).warning(msg)
+
+
+def log_error(msg, module="aetherius", exc_info=False):
+    get_logger(module).error(msg, exc_info=exc_info)
+
+
+def log_debug(msg, module="aetherius"):
+    get_logger(module).debug(msg)
+
+
+def log_critical(msg, module="aetherius"):
+    get_logger(module).critical(msg)
+
 
 def ooda_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0, fallback: Any = None) -> Callable:
     """OODA-based retry decorator: Observe->Orient->Decide->Act on failures."""
+
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -164,8 +193,11 @@ def ooda_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0, 
                             return fallback
                         raise
             return fallback
+
         return wrapper
+
     return decorator
+
 
 def safe_execute(func: Callable, *args, default=None, log_errors=True, **kwargs) -> tuple[bool, Any]:
     """Execute function safely with error capture. Returns (success, result_or_error)."""
@@ -175,5 +207,6 @@ def safe_execute(func: Callable, *args, default=None, log_errors=True, **kwargs)
         if log_errors:
             log_error(f"{func.__name__} failed: {e}\n{traceback.format_exc()}", exc_info=False)
         return False, str(e)
+
 
 setup_logger()

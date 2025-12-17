@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class DyadResult:
     """Result from Dyad code generation."""
+
     success: bool
     code: str = ""
     language: str = "python"
@@ -45,11 +46,7 @@ class DyadBridge:
         if not self.dyad_path.exists():
             return False
         try:
-            result = subprocess.run(
-                ["node", "--version"],
-                capture_output=True,
-                timeout=5
-            )
+            result = subprocess.run(["node", "--version"], capture_output=True, timeout=5)
             return result.returncode == 0
         except Exception:
             return False
@@ -57,11 +54,11 @@ class DyadBridge:
     def generate(self, prompt: str, context: dict | None = None) -> DyadResult:
         """
         Generate code from natural language prompt.
-        
+
         Args:
             prompt: Natural language description (e.g., "build login form")
             context: Optional context dict with project info
-            
+
         Returns:
             DyadResult with generated code/files
         """
@@ -69,25 +66,18 @@ class DyadBridge:
             return self._local_generate(prompt, context)
 
         try:
-            cmd_input = json.dumps({
-                "prompt": prompt,
-                "context": context or {},
-                "model": self.ollama_model
-            })
+            cmd_input = json.dumps({"prompt": prompt, "context": context or {}, "model": self.ollama_model})
 
             result = subprocess.run(
                 ["node", str(self.dyad_path / "generate.js")],
                 input=cmd_input,
                 capture_output=True,
                 text=True,
-                timeout=120
+                timeout=120,
             )
 
             if result.returncode != 0:
-                return DyadResult(
-                    success=False,
-                    errors=[result.stderr or "Dyad generation failed"]
-                )
+                return DyadResult(success=False, errors=[result.stderr or "Dyad generation failed"])
 
             output = json.loads(result.stdout)
             return DyadResult(
@@ -95,7 +85,7 @@ class DyadBridge:
                 code=output.get("code", ""),
                 language=output.get("language", "python"),
                 files=output.get("files", {}),
-                explanation=output.get("explanation", "")
+                explanation=output.get("explanation", ""),
             )
 
         except subprocess.TimeoutExpired:
@@ -126,7 +116,7 @@ class DyadBridge:
             code=code,
             language="python",
             explanation=f"Generated stub for: {prompt}",
-            debug_info={"mode": "local_stub", "dyad_available": False}
+            debug_info={"mode": "local_stub", "dyad_available": False},
         )
 
     def _generate_login_stub(self) -> str:
@@ -223,11 +213,11 @@ if __name__ == "__main__":
     def debug(self, code: str, error: str | None = None) -> DyadResult:
         """
         Debug generated code and suggest fixes.
-        
+
         Args:
             code: Code to debug
             error: Optional error message
-            
+
         Returns:
             DyadResult with debug info and suggestions
         """
@@ -252,21 +242,17 @@ if __name__ == "__main__":
         return DyadResult(
             success=True,
             code=code,
-            debug_info={
-                "issues": issues,
-                "suggestions": suggestions,
-                "error": error
-            },
-            explanation=f"Found {len(issues)} issues and {len(suggestions)} suggestions"
+            debug_info={"issues": issues, "suggestions": suggestions, "error": error},
+            explanation=f"Found {len(issues)} issues and {len(suggestions)} suggestions",
         )
 
     def explain(self, code: str) -> str:
         """
         Generate explanation of code.
-        
+
         Args:
             code: Code to explain
-            
+
         Returns:
             Human-readable explanation
         """

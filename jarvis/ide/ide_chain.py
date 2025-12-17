@@ -24,6 +24,7 @@ class ChainStage(Enum):
 @dataclass
 class CodeGenResult:
     """Result from IDE chain code generation."""
+
     success: bool
     code: str = ""
     language: str = "python"
@@ -68,11 +69,11 @@ class IDEChain:
     def generate(self, prompt: str, context: dict | None = None) -> CodeGenResult:
         """
         Execute full IDE chain: prompt -> generate -> debug -> explain.
-        
+
         Args:
             prompt: Natural language code request
             context: Optional context (project info, existing code)
-            
+
         Returns:
             CodeGenResult with generated code and metadata
         """
@@ -82,10 +83,7 @@ class IDEChain:
 
         if not gen_result.success:
             return CodeGenResult(
-                success=False,
-                confidence=0.0,
-                debug_info={"errors": gen_result.errors},
-                stage=ChainStage.GENERATE
+                success=False, confidence=0.0, debug_info={"errors": gen_result.errors}, stage=ChainStage.GENERATE
             )
 
         violations = self._check_principle_violations(gen_result.code)
@@ -109,7 +107,7 @@ class IDEChain:
             debug_info=debug_info,
             confidence=confidence,
             violations=violations,
-            stage=ChainStage.OUTPUT
+            stage=ChainStage.OUTPUT,
         )
 
     def _apply_meta_prompt(self, prompt: str) -> str:
@@ -124,10 +122,7 @@ class IDEChain:
         violations = []
         lines = code.split("\n")
 
-        has_docstring = any(
-            line.strip().startswith('"""') or line.strip().startswith("'''")
-            for line in lines[:10]
-        )
+        has_docstring = any(line.strip().startswith('"""') or line.strip().startswith("'''") for line in lines[:10])
         if not has_docstring and len(lines) > 10:
             violations.append("Missing module docstring (Principle 4: Plan Like Da Vinci)")
 
@@ -178,7 +173,7 @@ class IDEChain:
         """
         refined_prompt = f"""
 Previous code had issues:
-{', '.join(result.violations) if result.violations else 'No specific violations'}
+{", ".join(result.violations) if result.violations else "No specific violations"}
 
 Feedback: {feedback}
 
@@ -199,12 +194,7 @@ Please improve the code addressing the feedback and violations.
         issues = []
         code = result.code
 
-        import_pattern = [
-            "from nonexistent import",
-            "import nonexistent",
-            "from fake_",
-            "import fake_"
-        ]
+        import_pattern = ["from nonexistent import", "import nonexistent", "from fake_", "import fake_"]
         for pattern in import_pattern:
             if pattern in code.lower():
                 issues.append(f"Potential hallucinated import: {pattern}")
@@ -213,8 +203,4 @@ Please improve the code addressing the feedback and violations.
             if "os.getenv" not in code and "os.environ" not in code:
                 issues.append("Hardcoded secrets detected - should use environment variables")
 
-        return {
-            "verified": len(issues) == 0,
-            "issues": issues,
-            "confidence_adjustment": -0.1 * len(issues)
-        }
+        return {"verified": len(issues) == 0, "issues": issues, "confidence_adjustment": -0.1 * len(issues)}

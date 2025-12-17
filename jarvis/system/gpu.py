@@ -17,7 +17,7 @@ def get_compute_device() -> str:
     """
     Detect available compute device (CUDA GPU or CPU).
     Returns cached result for efficiency.
-    
+
     Returns:
         str: 'cuda', 'mps' (Apple Silicon), or 'cpu'
     """
@@ -30,11 +30,12 @@ def get_compute_device() -> str:
 
     try:
         import torch
+
         if torch.cuda.is_available():
             device = "cuda"
             gpu_name = torch.cuda.get_device_name(0)
             logger.info(f"[GPU] CUDA available: {gpu_name}")
-        elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
+        elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
             device = "mps"
             logger.info("[GPU] Apple Metal (MPS) available")
         else:
@@ -56,7 +57,7 @@ def is_gpu_available() -> bool:
 def get_gpu_info() -> dict:
     """
     Get detailed GPU information if available.
-    
+
     Returns:
         dict: GPU info including name, memory, device type
     """
@@ -72,6 +73,7 @@ def get_gpu_info() -> dict:
 
     try:
         import torch
+
         if info["device"] == "cuda":
             info["name"] = torch.cuda.get_device_name(0)
             info["memory_gb"] = torch.cuda.get_device_properties(0).total_memory / (1024**3)
@@ -84,7 +86,7 @@ def get_gpu_info() -> dict:
 def get_optimal_workers() -> int:
     """
     Get optimal number of workers based on hardware.
-    
+
     Returns:
         int: Recommended number of parallel workers
     """

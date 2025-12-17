@@ -21,6 +21,7 @@ def get_guardrails():
     if _guardrails_manager is None:
         try:
             from .guardrails import GuardrailsManager
+
             _guardrails_manager = GuardrailsManager()
         except ImportError:
             logger.warning("GuardrailsManager not available")
@@ -31,12 +32,12 @@ def get_guardrails():
 def apply_guardrails(response_text: str, query: str = "", user_id: str = "default") -> dict:
     """
     Apply guardrails to an LLM response.
-    
+
     Args:
         response_text: The raw LLM response
         query: Original user query for relevance checking
         user_id: User ID for rate limiting
-        
+
     Returns:
         Dict with 'text' (possibly modified), 'passed', 'blocked', 'flagged' list
     """
@@ -50,21 +51,38 @@ def apply_guardrails(response_text: str, query: str = "", user_id: str = "defaul
         "passed": result.passed,
         "blocked": result.blocked,
         "flagged": result.flagged,
-        "processing_time_ms": result.processing_time_ms
+        "processing_time_ms": result.processing_time_ms,
     }
+
 
 API_RATE_LIMIT = int(os.getenv("AETHERIUS_API_RATE_LIMIT", "100"))
 RATE_LIMIT_WINDOW = int(os.getenv("AETHERIUS_RATE_LIMIT_WINDOW", "60"))
 
 LLM_CONFIGS = {
-    "openai": {"url": "https://api.openai.com/v1/chat/completions", "key_env": "OPENAI_API_KEY", "model": "gpt-4o-mini",
-               "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}},
-    "anthropic": {"url": "https://api.anthropic.com/v1/messages", "key_env": "ANTHROPIC_API_KEY", "model": "claude-3-haiku-20240307",
-                  "header": lambda k: {"x-api-key": k, "anthropic-version": "2023-06-01", "Content-Type": "application/json"}},
-    "grok": {"url": "https://api.x.ai/v1/chat/completions", "key_env": "XAI_API_KEY", "model": "grok-3-mini-fast-latest",
-             "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}},
-    "gemini": {"url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
-               "key_env": "GEMINI_API_KEY", "model": "gemini-1.5-flash", "header": lambda k: {"Content-Type": "application/json"}}
+    "openai": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "key_env": "OPENAI_API_KEY",
+        "model": "gpt-4o-mini",
+        "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"},
+    },
+    "anthropic": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "key_env": "ANTHROPIC_API_KEY",
+        "model": "claude-3-haiku-20240307",
+        "header": lambda k: {"x-api-key": k, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+    },
+    "grok": {
+        "url": "https://api.x.ai/v1/chat/completions",
+        "key_env": "XAI_API_KEY",
+        "model": "grok-3-mini-fast-latest",
+        "header": lambda k: {"Authorization": f"Bearer {k}", "Content-Type": "application/json"},
+    },
+    "gemini": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
+        "key_env": "GEMINI_API_KEY",
+        "model": "gemini-1.5-flash",
+        "header": lambda k: {"Content-Type": "application/json"},
+    },
 }
 
 SCORING_KEYWORDS = ["stoic", "wisdom", "virtue", "strength", "courage", "discipline", "action", "resilience"]
@@ -83,7 +101,11 @@ def _call_llm(name: str, prompt: str) -> dict:
     try:
         url = config["url"]
         if name == "anthropic":
-            payload = {"model": config["model"], "max_tokens": 256, "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}]}
+            payload = {
+                "model": config["model"],
+                "max_tokens": 256,
+                "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}],
+            }
         elif name == "gemini":
             payload = {"contents": [{"parts": [{"text": prompt}]}]}
             url = f"{config['url']}?key={api_key}"
@@ -100,7 +122,12 @@ def _call_llm(name: str, prompt: str) -> dict:
         else:
             text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
         logger.debug(f"[OODA:ACT] {name} responded successfully")
-        return {"provider": name, "response": text.strip(), "error": None, "latency_ms": resp.elapsed.total_seconds() * 1000}
+        return {
+            "provider": name,
+            "response": text.strip(),
+            "error": None,
+            "latency_ms": resp.elapsed.total_seconds() * 1000,
+        }
     except requests.exceptions.Timeout:
         logger.warning(f"[OODA:OBSERVE] {name} API timeout - consider retry")
         return {"provider": name, "error": "Timeout", "response": None}
@@ -135,9 +162,12 @@ def pool_llms(prompt: str, providers: list | None = None) -> dict:
     for r in results:
         r["score"] = _score_response(r)
     ranked = sorted(results, key=lambda x: x["score"], reverse=True)
-    metrics = {"total_time_ms": (datetime.now() - start).total_seconds() * 1000,
-               "successful": sum(1 for r in results if r.get("response")),
-               "failed": sum(1 for r in results if r.get("error")), "timestamp": datetime.now().isoformat()}
+    metrics = {
+        "total_time_ms": (datetime.now() - start).total_seconds() * 1000,
+        "successful": sum(1 for r in results if r.get("response")),
+        "failed": sum(1 for r in results if r.get("error")),
+        "timestamp": datetime.now().isoformat(),
+    }
     logger.info(f"LLM Pooler: {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
     return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
 
@@ -152,11 +182,11 @@ async def pool_llms_async(prompt: str, providers: list[str] | None = None) -> di
     """
     Async version of pool_llms using asyncio.gather for concurrent requests.
     Falls back to sync version if event loop issues.
-    
+
     Args:
         prompt: The query to send to LLMs
         providers: List of provider names (defaults to all with API keys)
-        
+
     Returns:
         dict: Aggregated responses with rankings and metrics
     """
@@ -194,21 +224,23 @@ async def pool_llms_async(prompt: str, providers: list[str] | None = None) -> di
         "successful": sum(1 for r in processed if r.get("response")),
         "failed": sum(1 for r in processed if r.get("error")),
         "timestamp": datetime.now().isoformat(),
-        "async": True
+        "async": True,
     }
 
-    logger.info(f"LLM Pooler (async): {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
+    logger.info(
+        f"LLM Pooler (async): {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms"
+    )
     return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
 
 
 def run_pool_async(prompt: str, providers: list[str] | None = None) -> dict:
     """
     Helper to run async pool from sync code.
-    
+
     Args:
         prompt: The query to send
         providers: Optional list of provider names
-        
+
     Returns:
         dict: Aggregated responses
     """
@@ -221,17 +253,18 @@ def run_pool_async(prompt: str, providers: list[str] | None = None) -> dict:
         return asyncio.run(pool_llms_async(prompt, providers))
 
 
-def pool_llms_with_guardrails(prompt: str, providers: list[str] | None = None,
-                               user_id: str = "default", apply_to_all: bool = True) -> dict:
+def pool_llms_with_guardrails(
+    prompt: str, providers: list[str] | None = None, user_id: str = "default", apply_to_all: bool = True
+) -> dict:
     """
     Pool LLMs with guardrails applied to responses.
-    
+
     Args:
         prompt: The query to send to LLMs
         providers: List of provider names (defaults to all with API keys)
         user_id: User ID for rate limiting
         apply_to_all: If True, apply guardrails to all responses; if False, only top
-        
+
     Returns:
         dict: Aggregated responses with guardrail results
     """
@@ -246,14 +279,14 @@ def pool_llms_with_guardrails(prompt: str, providers: list[str] | None = None,
             resp["guardrails"] = {
                 "passed": gr_result["passed"],
                 "blocked": gr_result["blocked"],
-                "flagged": gr_result["flagged"]
+                "flagged": gr_result["flagged"],
             }
             resp["response"] = gr_result["text"]
 
     blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
     result["guardrails_summary"] = {
         "blocked_count": blocked_count,
-        "total_checked": len([r for r in result["responses"] if r.get("guardrails")])
+        "total_checked": len([r for r in result["responses"] if r.get("guardrails")]),
     }
 
     if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
@@ -264,7 +297,7 @@ def pool_llms_with_guardrails(prompt: str, providers: list[str] | None = None,
                     resp["guardrails"] = {
                         "passed": gr_result["passed"],
                         "blocked": gr_result["blocked"],
-                        "flagged": gr_result["flagged"]
+                        "flagged": gr_result["flagged"],
                     }
                     resp["response"] = gr_result["text"]
                 if not resp.get("guardrails", {}).get("blocked"):
@@ -274,16 +307,17 @@ def pool_llms_with_guardrails(prompt: str, providers: list[str] | None = None,
     return result
 
 
-async def pool_llms_async_with_guardrails(prompt: str, providers: list[str] | None = None,
-                                           user_id: str = "default") -> dict:
+async def pool_llms_async_with_guardrails(
+    prompt: str, providers: list[str] | None = None, user_id: str = "default"
+) -> dict:
     """
     Async version of pool_llms with guardrails.
-    
+
     Args:
         prompt: The query to send to LLMs
         providers: List of provider names
         user_id: User ID for rate limiting
-        
+
     Returns:
         dict: Aggregated responses with guardrail results
     """
@@ -298,15 +332,12 @@ async def pool_llms_async_with_guardrails(prompt: str, providers: list[str] | No
             resp["guardrails"] = {
                 "passed": gr_result["passed"],
                 "blocked": gr_result["blocked"],
-                "flagged": gr_result["flagged"]
+                "flagged": gr_result["flagged"],
             }
             resp["response"] = gr_result["text"]
 
     blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
-    result["guardrails_summary"] = {
-        "blocked_count": blocked_count,
-        "total_checked": len(result["responses"])
-    }
+    result["guardrails_summary"] = {"blocked_count": blocked_count, "total_checked": len(result["responses"])}
 
     if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
         for resp in result["responses"]:

@@ -4,11 +4,11 @@ Can be used independently or as part of Aetherius framework.
 
 Usage:
     from jarvis.encryption_lib import encrypt, decrypt, EncryptionManager
-    
+
     # Simple API (integrates with key_manager for rotation support)
     ciphertext = encrypt(b"secret data")
     plaintext = decrypt(ciphertext)
-    
+
     # Manager API (with custom key)
     mgr = EncryptionManager(key=my_key)
     encrypted = mgr.encrypt_json({"user": "data"})

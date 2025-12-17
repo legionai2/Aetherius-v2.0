@@ -22,7 +22,7 @@ class VisionSystem:
     def __init__(self, ask_grok_func, offline_mode=False):
         """
         Initialize vision system.
-        
+
         Args:
             ask_grok_func: Grok API function for image analysis
             offline_mode (bool): Whether to disable AI analysis
@@ -46,16 +46,17 @@ class VisionSystem:
     def take_screenshot(self, filename=None):
         """
         Capture screenshot of current screen.
-        
+
         Args:
             filename (str): Optional filename
-            
+
         Returns:
             str: Screenshot path and status
         """
         try:
             if not filename:
                 from datetime import datetime
+
                 filename = f"screenshot_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
 
             filepath = os.path.join(self.screenshot_dir, filename)
@@ -77,11 +78,11 @@ class VisionSystem:
         """
         Analyze image using OCR and AI description.
         Uses multiprocessing for OCR to avoid blocking main thread.
-        
+
         Args:
             image_path (str): Path to image file
             use_multiprocessing (bool): Use separate process for OCR
-            
+
         Returns:
             str: Analysis results
         """
@@ -109,7 +110,9 @@ class VisionSystem:
                 result += "📝 No text detected in image.\n"
 
             if not self.offline_mode and self.consent_given:
-                description = self.ask_grok(f"Describe what you see in this image (imagine you can see it). Extracted text: {text[:200]}")
+                description = self.ask_grok(
+                    f"Describe what you see in this image (imagine you can see it). Extracted text: {text[:200]}"
+                )
                 result += f"\n🤖 **AI Description:**\n{description}"
             elif not self.offline_mode and not self.consent_given:
                 result += "\n💡 AI analysis available. Use 'vision consent' to enable."
@@ -122,11 +125,11 @@ class VisionSystem:
         """
         Extract text from image using OCR.
         Uses multiprocessing for OCR to avoid blocking main thread.
-        
+
         Args:
             image_path (str): Path to image file
             use_multiprocessing (bool): Use separate process for OCR
-            
+
         Returns:
             str: Extracted text
         """
@@ -154,12 +157,12 @@ class VisionSystem:
     def list_screenshots(self):
         """
         List all captured screenshots.
-        
+
         Returns:
             str: Screenshot list
         """
         try:
-            files = [f for f in os.listdir(self.screenshot_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+            files = [f for f in os.listdir(self.screenshot_dir) if f.endswith((".png", ".jpg", ".jpeg"))]
             files.sort(reverse=True)
 
             if not files:

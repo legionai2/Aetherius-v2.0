@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class ResearchQuery:
     """Represents a research request."""
+
     topic: str
     budget: str | None = None
     constraints: list[str] = None
@@ -38,10 +39,11 @@ class ResearchHandler:
         # Extract budget if mentioned
         if "budget" in query.lower() or "$" in query:
             import re
-            match = re.search(r'\$(\d+)', query)
+
+            match = re.search(r"\$(\d+)", query)
             if match:
                 budget = f"${match.group(1)}"
-                topic = re.sub(r'budget\s*\$?\d+', '', query, flags=re.I).strip()
+                topic = re.sub(r"budget\s*\$?\d+", "", query, flags=re.I).strip()
 
         return ResearchQuery(topic=topic, budget=budget)
 
@@ -56,7 +58,7 @@ class ResearchHandler:
 
         if self.web_search:
             search_results = self.web_search(parsed.topic)
-            results["sources"] = search_results[:parsed.sources]
+            results["sources"] = search_results[: parsed.sources]
 
         if self.summarize and results["sources"]:
             results["summary"] = self.summarize(str(results["sources"]))
@@ -74,13 +76,13 @@ class ResearchHandler:
                 {"title": f"Best {query.topic} Reviews", "snippet": "Expert recommendations..."},
             ],
             "summary": f"Research on '{query.topic}'" + (f" within {query.budget}" if query.budget else ""),
-            "offline": True
+            "offline": True,
         }
 
     def get_recommendations(self) -> list[str]:
         """Get personalized recommendations based on AURA prefs."""
         if self.aura:
-            prefs = getattr(self.aura, 'preferences', {})
+            prefs = getattr(self.aura, "preferences", {})
             if prefs:
                 return [f"Based on your interests: {k}" for k in list(prefs.keys())[:3]]
         return ["Try 'research best laptops budget $1000'", "Research any topic with budget constraints"]

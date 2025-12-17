@@ -25,6 +25,7 @@ MULTIMODAL_ENABLED = os.getenv("AETHERIUS_MULTIMODAL", "false").lower() == "true
 
 class MediaType(Enum):
     """Supported media types."""
+
     IMAGE = "image"
     AUDIO = "audio"
     VIDEO = "video"
@@ -34,6 +35,7 @@ class MediaType(Enum):
 @dataclass
 class MediaAsset:
     """Represents a media asset for multimodal processing."""
+
     path: str
     media_type: MediaType
     mime_type: str = ""
@@ -52,7 +54,7 @@ class MediaAsset:
 class ImageAnalyzer:
     """
     Image analysis using OCR and AI vision.
-    
+
     Supports:
     - Text extraction (OCR via pytesseract)
     - Scene description (via LLM vision API)
@@ -70,6 +72,7 @@ class ImageAnalyzer:
         try:
             import pytesseract
             from PIL import Image
+
             return True
         except ImportError:
             logger.debug("[MULTIMODAL] OCR not available (missing pytesseract/PIL)")
@@ -83,10 +86,10 @@ class ImageAnalyzer:
     def extract_text(self, image_path: str) -> str:
         """
         Extract text from image using OCR.
-        
+
         Args:
             image_path: Path to image file
-            
+
         Returns:
             Extracted text or empty string
         """
@@ -121,7 +124,7 @@ class ImageAnalyzer:
                 "height": img.height,
                 "format": img.format,
                 "mode": img.mode,
-                "size_bytes": os.path.getsize(image_path)
+                "size_bytes": os.path.getsize(image_path),
             }
         except Exception as e:
             return {"error": str(e)}
@@ -160,7 +163,7 @@ class ImageAnalyzer:
 class AudioProcessor:
     """
     Audio processing with transcription support.
-    
+
     Supports:
     - Audio transcription (via Whisper/SpeechRecognition)
     - Audio metadata extraction
@@ -177,6 +180,7 @@ class AudioProcessor:
         """Check if Whisper is available."""
         try:
             import whisper
+
             return True
         except ImportError:
             return False
@@ -185,6 +189,7 @@ class AudioProcessor:
         """Check if SpeechRecognition is available."""
         try:
             import speech_recognition as sr
+
             return True
         except ImportError:
             return False
@@ -197,11 +202,11 @@ class AudioProcessor:
     def transcribe(self, audio_path: str, language: str = "en") -> str:
         """
         Transcribe audio to text.
-        
+
         Args:
             audio_path: Path to audio file
             language: Language code (default: en)
-            
+
         Returns:
             Transcribed text
         """
@@ -216,6 +221,7 @@ class AudioProcessor:
         """Transcribe using OpenAI Whisper."""
         try:
             import whisper
+
             model = whisper.load_model("base")
             result = model.transcribe(audio_path, language=language)
             return result.get("text", "")
@@ -227,6 +233,7 @@ class AudioProcessor:
         """Transcribe using SpeechRecognition."""
         try:
             import speech_recognition as sr
+
             recognizer = sr.Recognizer()
 
             with sr.AudioFile(audio_path) as source:
@@ -242,18 +249,16 @@ class AudioProcessor:
         try:
             import wave
 
-            with wave.open(audio_path, 'rb') as w:
+            with wave.open(audio_path, "rb") as w:
                 return {
                     "channels": w.getnchannels(),
                     "sample_width": w.getsampwidth(),
                     "framerate": w.getframerate(),
                     "frames": w.getnframes(),
-                    "duration_seconds": w.getnframes() / w.getframerate()
+                    "duration_seconds": w.getnframes() / w.getframerate(),
                 }
         except Exception:
-            return {
-                "size_bytes": os.path.getsize(audio_path) if os.path.exists(audio_path) else 0
-            }
+            return {"size_bytes": os.path.getsize(audio_path) if os.path.exists(audio_path) else 0}
 
 
 class MultimodalContext:
@@ -275,13 +280,15 @@ class MultimodalContext:
         extracted = self.image_analyzer.extract_text(image_path)
         info = self.image_analyzer.get_image_info(image_path)
 
-        self._context_items.append({
-            "type": "image",
-            "path": image_path,
-            "description": description or "Image",
-            "extracted_text": extracted,
-            "metadata": info
-        })
+        self._context_items.append(
+            {
+                "type": "image",
+                "path": image_path,
+                "description": description or "Image",
+                "extracted_text": extracted,
+                "metadata": info,
+            }
+        )
         return True
 
     def add_audio(self, audio_path: str, transcribe: bool = True) -> bool:
@@ -293,21 +300,19 @@ class MultimodalContext:
         if transcribe:
             transcript = self.audio_processor.transcribe(audio_path)
 
-        self._context_items.append({
-            "type": "audio",
-            "path": audio_path,
-            "transcript": transcript,
-            "metadata": self.audio_processor.get_audio_info(audio_path)
-        })
+        self._context_items.append(
+            {
+                "type": "audio",
+                "path": audio_path,
+                "transcript": transcript,
+                "metadata": self.audio_processor.get_audio_info(audio_path),
+            }
+        )
         return True
 
     def add_text(self, text: str, label: str = "text") -> bool:
         """Add text to context."""
-        self._context_items.append({
-            "type": "text",
-            "content": text,
-            "label": label
-        })
+        self._context_items.append({"type": "text", "content": text, "label": label})
         return True
 
     def build_prompt(self, base_query: str) -> str:
@@ -354,11 +359,12 @@ class LongTermMemory:
         self.db_path = db_path
         self._memories: list[dict] = []
 
-    def store(self, content: str, content_type: str = "text",
-              metadata: dict = None, embedding: list[float] = None) -> str:
+    def store(
+        self, content: str, content_type: str = "text", metadata: dict = None, embedding: list[float] = None
+    ) -> str:
         """
         Store content in long-term memory.
-        
+
         Returns:
             Memory ID
         """
@@ -367,14 +373,16 @@ class LongTermMemory:
 
         memory_id = str(uuid.uuid4())[:8]
 
-        self._memories.append({
-            "id": memory_id,
-            "content": content,
-            "type": content_type,
-            "metadata": metadata or {},
-            "embedding": embedding,
-            "created_at": datetime.now().isoformat()
-        })
+        self._memories.append(
+            {
+                "id": memory_id,
+                "content": content,
+                "type": content_type,
+                "metadata": metadata or {},
+                "embedding": embedding,
+                "created_at": datetime.now().isoformat(),
+            }
+        )
 
         return memory_id
 
@@ -421,10 +429,7 @@ class LongTermMemory:
             t = mem.get("type", "unknown")
             types[t] = types.get(t, 0) + 1
 
-        return {
-            "total_memories": len(self._memories),
-            "types": types
-        }
+        return {"total_memories": len(self._memories), "types": types}
 
 
 GLOBAL_IMAGE_ANALYZER: ImageAnalyzer | None = None

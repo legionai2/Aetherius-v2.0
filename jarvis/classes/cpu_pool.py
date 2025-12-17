@@ -42,15 +42,15 @@ def shutdown_pool():
 def run_in_process(func: Callable, *args, timeout: int = TASK_TIMEOUT) -> Any:
     """
     Run a function in a separate process.
-    
+
     Args:
         func: Callable to execute (must be picklable)
         *args: Arguments to pass to the function
         timeout: Max seconds to wait (default: 30)
-        
+
     Returns:
         Result of the function call
-        
+
     Raises:
         TimeoutError: If task exceeds timeout
         Exception: Any exception raised by the function
@@ -66,6 +66,7 @@ def run_in_process(func: Callable, *args, timeout: int = TASK_TIMEOUT) -> Any:
 
 class PoolError(Exception):
     """Raised when pool tasks fail, signaling caller to use fallback."""
+
     pass
 
 
@@ -73,15 +74,15 @@ def map_in_processes(func: Callable, items: list[Any], timeout: int = TASK_TIMEO
     """
     Map a function over items using multiple processes.
     Raises PoolError if any task fails, allowing caller to fallback.
-    
+
     Args:
         func: Callable to apply to each item (must be picklable)
         items: List of items to process
         timeout: Max seconds per item (default: 30)
-        
+
     Returns:
         List of results
-        
+
     Raises:
         PoolError: If any task fails or times out (caller should fallback)
     """
@@ -112,6 +113,7 @@ def _ocr_image(image_path: str) -> str:
     """OCR worker function (runs in separate process)."""
     import pytesseract
     from PIL import Image
+
     img = Image.open(image_path)
     return pytesseract.image_to_string(img)
 
@@ -126,7 +128,7 @@ def _score_note_chunk(args: tuple) -> list[tuple]:
     query_vec = Counter(query_tokens)
 
     def tokenize(text):
-        return re.findall(r'\b[a-z]+\b', text.lower())
+        return re.findall(r"\b[a-z]+\b", text.lower())
 
     def cosine_sim(vec1, vec2):
         intersection = set(vec1.keys()) & set(vec2.keys())
@@ -137,7 +139,7 @@ def _score_note_chunk(args: tuple) -> list[tuple]:
 
     scored = []
     for note in notes_chunk:
-        note_vec = Counter(tokenize(note['content']))
+        note_vec = Counter(tokenize(note["content"]))
         sim = cosine_sim(query_vec, note_vec)
         if sim > 0:
             scored.append((note, sim))

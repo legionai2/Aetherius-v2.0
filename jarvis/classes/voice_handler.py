@@ -12,6 +12,7 @@ from typing import Any, Dict, Optional
 @dataclass
 class VoiceConfig:
     """Voice processing configuration."""
+
     stt_model: str = "whisper-tiny"
     tts_model: str = "coqui-tacotron"
     vad_threshold: float = 0.5
@@ -117,8 +118,5 @@ class WebRTCVoiceHandler:
             "speaking": self.is_speaking,
             "vad_active": self.vad_active,
             "offline_mode": self.offline_mode,
-            "config": {
-                "stt_model": self.config.stt_model,
-                "tts_model": self.config.tts_model
-            }
+            "config": {"stt_model": self.config.stt_model, "tts_model": self.config.tts_model},
         }

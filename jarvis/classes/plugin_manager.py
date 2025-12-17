@@ -65,6 +65,7 @@ BUILTIN_PLUGINS = {
 @dataclass
 class PluginManifest:
     """Plugin manifest following npm-style format."""
+
     name: str
     version: str
     entry: str
@@ -117,11 +118,10 @@ class PluginManager:
         with open(self.plugins_dir / "registry.json", "w") as f:
             json.dump(self.registry, f, indent=2)
 
-    def register_plugin(self, name: str, version: str, entry: str,
-                       permissions: list[str] = None) -> dict[str, Any]:
+    def register_plugin(self, name: str, version: str, entry: str, permissions: list[str] = None) -> dict[str, Any]:
         """
         Register a new plugin with manifest validation.
-        
+
         Args:
             name: Plugin identifier
             version: Semantic version string
@@ -134,7 +134,7 @@ class PluginManager:
             "entry": entry,
             "permissions": permissions or [],
             "verified": False,
-            "enabled": False
+            "enabled": False,
         }
         self.registry[name] = manifest
         self._save_registry()
@@ -155,8 +155,7 @@ class PluginManager:
 
         try:
             result = subprocess.run(
-                ["bandit", "-r", str(plugin_path), "-f", "json"],
-                capture_output=True, text=True, timeout=30
+                ["bandit", "-r", str(plugin_path), "-f", "json"], capture_output=True, text=True, timeout=30
             )
             scan_data = json.loads(result.stdout) if result.stdout else {}
             issues = scan_data.get("results", [])
@@ -198,11 +197,12 @@ class PluginManager:
                 return True
         return False
 
-    def search_marketplace(self, query: str = "", category: str = None,
-                          verified_only: bool = False) -> list[dict[str, Any]]:
+    def search_marketplace(
+        self, query: str = "", category: str = None, verified_only: bool = False
+    ) -> list[dict[str, Any]]:
         """
         Search plugin marketplace.
-        
+
         Args:
             query: Search term for name/description
             category: Filter by category
@@ -219,9 +219,11 @@ class PluginManager:
 
         if query:
             query_lower = query.lower()
-            results = [p for p in results if
-                      query_lower in p.get("name", "").lower() or
-                      query_lower in p.get("description", "").lower()]
+            results = [
+                p
+                for p in results
+                if query_lower in p.get("name", "").lower() or query_lower in p.get("description", "").lower()
+            ]
 
         if category:
             results = [p for p in results if p.get("category") == category]
@@ -240,7 +242,7 @@ class PluginManager:
     def install_from_manifest(self, manifest: dict[str, Any]) -> bool:
         """
         Install a plugin from a manifest dictionary.
-        
+
         Args:
             manifest: Plugin manifest with name, version, entry, etc.
         """
@@ -261,7 +263,7 @@ class PluginManager:
             "verified": False,
             "enabled": False,
             "downloads": 0,
-            "installed_at": datetime.now().isoformat()
+            "installed_at": datetime.now().isoformat(),
         }
 
         self.registry[name] = plugin_data
@@ -272,7 +274,7 @@ class PluginManager:
     def uninstall_plugin(self, name: str) -> bool:
         """
         Uninstall a plugin.
-        
+
         Args:
             name: Plugin name to uninstall
         """
@@ -287,6 +289,7 @@ class PluginManager:
             plugin_path = self.plugins_dir / name
             if plugin_path.exists():
                 import shutil
+
                 shutil.rmtree(plugin_path, ignore_errors=True)
 
             logger.info(f"[PLUGIN] Uninstalled {name}")
@@ -303,7 +306,7 @@ class PluginManager:
     def rate_plugin(self, name: str, rating: float) -> bool:
         """
         Rate a plugin (1-5 stars).
-        
+
         Args:
             name: Plugin name
             rating: Rating from 1 to 5
@@ -346,5 +349,5 @@ class PluginManager:
             "enabled_plugins": len(enabled),
             "verified_plugins": len(verified),
             "categories": len(set(p.get("category", "utility") for p in all_plugins)),
-            "builtin_count": len(BUILTIN_PLUGINS)
+            "builtin_count": len(BUILTIN_PLUGINS),
         }

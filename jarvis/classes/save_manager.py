@@ -31,6 +31,7 @@ BACKUP_EXT = ".autosave"
 def _get_save_key(existing_data: bytes = None) -> bytes:
     """Get or create Fernet key for encrypted saves (via KeyManager)."""
     from .key_manager import key_get_or_create, key_needs_rotation, key_rotate
+
     key = key_get_or_create()
     if key_needs_rotation() and existing_data:
         key, re_encrypted = key_rotate(existing_data)

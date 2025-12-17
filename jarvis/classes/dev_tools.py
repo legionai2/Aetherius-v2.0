@@ -34,7 +34,7 @@ class CodeAssistant:
         """Load tactics for strategic code suggestions."""
         try:
             with open(TACTICS_PATH) as f:
-                return json.load(f).get('tactics', [])
+                return json.load(f).get("tactics", [])
         except Exception:
             return []
 
@@ -46,8 +46,9 @@ class CodeAssistant:
         """Query Ollama for code completion (offline-capable)."""
         try:
             import ollama
+
             response = ollama.generate(model=self.model, prompt=prompt)
-            return response.get('response', '')
+            return response.get("response", "")
         except Exception:
             return None
 
@@ -69,7 +70,7 @@ class CodeAssistant:
 Strategy: {strategy}
 
 Context:
-{context[:500] if context else 'No context provided'}
+{context[:500] if context else "No context provided"}
 
 Query: {query}
 
@@ -103,8 +104,8 @@ Provide:
         """Find relevant tactical hint for query."""
         query_lower = query.lower()
         for t in self.tactics[:10]:
-            if any(word in t.get('prompt', '').lower() for word in query_lower.split()[:3]):
-                return t.get('response', '')[:150]
+            if any(word in t.get("prompt", "").lower() for word in query_lower.split()[:3]):
+                return t.get("response", "")[:150]
         return "Observe → Orient → Decide → Act"
 
     def get_history(self) -> list[dict]:
@@ -126,6 +127,7 @@ def profilable(func):
     Profiling decorator gated by AETHERIUS_PROFILE environment variable.
     Writes profiling stats to logs/profile_{func_name}.prof when enabled.
     """
+
     @wraps(func)
     def wrapper(*args, **kwargs):
         if not os.getenv("AETHERIUS_PROFILE", "").lower() == "true":
@@ -141,7 +143,7 @@ def profilable(func):
 
             stats_stream = io.StringIO()
             stats = pstats.Stats(profiler, stream=stats_stream)
-            stats.sort_stats('cumulative')
+            stats.sort_stats("cumulative")
             stats.print_stats(20)
 
             profile_file = PROFILE_DIR / f"profile_{func.__name__}.prof"
@@ -150,13 +152,14 @@ def profilable(func):
             print(f"[PROFILE] {func.__name__}: saved to {profile_file}")
 
         return result
+
     return wrapper
 
 
 class ProfileContext:
     """
     Context manager for manual scoped profiling.
-    
+
     Usage:
         with ProfileContext("my_operation"):
             # code to profile

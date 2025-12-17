@@ -1,4 +1,5 @@
 """Aetherius Auto-Setup Module - Zero-trust dependency checker with OODA resolution."""
+
 import hashlib
 import os
 import platform
@@ -9,19 +10,27 @@ from typing import Dict, Optional, Tuple
 REQUIRED_TOOLS = ["python", "pip", "git"]
 REQUIRED_PACKAGES = ["cryptography"]
 
+
 def check_cryptography() -> tuple[bool, str]:
     """Check if cryptography package is installed (required for encrypted features)."""
     try:
         import cryptography
+
         return True, f"cryptography {cryptography.__version__}"
     except ImportError:
         return False, "cryptography not installed (required for disk cache encryption)"
 
+
 PLATFORM_INSTALL_HINTS = {
     "darwin": {"python": "brew install python@3.11", "pip": "python3 -m ensurepip", "git": "xcode-select --install"},
-    "linux": {"python": "sudo apt install python3.11", "pip": "sudo apt install python3-pip", "git": "sudo apt install git"},
+    "linux": {
+        "python": "sudo apt install python3.11",
+        "pip": "sudo apt install python3-pip",
+        "git": "sudo apt install git",
+    },
     "win32": {"python": "winget install Python.Python.3.11", "pip": "py -m ensurepip", "git": "winget install Git.Git"},
 }
+
 
 def detect_os() -> dict[str, str]:
     """Detect OS platform with offline-first approach using sys.platform."""
@@ -37,6 +46,7 @@ def detect_os() -> dict[str, str]:
         os_name, pkg_mgr = "Unknown", "manual"
     return {"platform": plat, "os_name": os_name, "package_manager": pkg_mgr, "arch": platform.machine()}
 
+
 def _detect_linux_package_manager() -> str:
     """Detect Linux package manager (apt/yum/dnf/pacman)."""
     for mgr in ["apt", "dnf", "yum", "pacman", "zypper"]:
@@ -46,6 +56,7 @@ def _detect_linux_package_manager() -> str:
         except (FileNotFoundError, OSError):
             continue
     return "manual"
+
 
 class AutoSetup:
     def __init__(self, offline_mode: bool = False, auto_confirm: bool = False):
@@ -75,16 +86,18 @@ class AutoSetup:
         if not os.path.exists(filepath):
             return False
         sha256 = hashlib.sha256()
-        with open(filepath, 'rb') as f:
-            for chunk in iter(lambda: f.read(8192), b''):
+        with open(filepath, "rb") as f:
+            for chunk in iter(lambda: f.read(8192), b""):
                 sha256.update(chunk)
         return sha256.hexdigest() == expected_hash
 
     def prompt_user(self, action: str) -> bool:
-        if self.auto_confirm: return True
-        if self.offline_mode: return False
+        if self.auto_confirm:
+            return True
+        if self.offline_mode:
+            return False
         try:
-            return input(f"[AUTO-SETUP] {action} (y/N): ").strip().lower() == 'y'
+            return input(f"[AUTO-SETUP] {action} (y/N): ").strip().lower() == "y"
         except (EOFError, KeyboardInterrupt):
             return False
 
@@ -102,8 +115,9 @@ class AutoSetup:
         if not self.prompt_user(f"Install {package} via pip?"):
             return False, f"User declined: {package}"
         try:
-            result = subprocess.run([sys.executable, "-m", "pip", "install", package, "-q"],
-                capture_output=True, text=True, timeout=120)
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "install", package, "-q"], capture_output=True, text=True, timeout=120
+            )
             return (True, f"Installed {package}") if result.returncode == 0 else (False, "Failed")
         except subprocess.TimeoutExpired:
             return False, f"Timeout installing {package}"
@@ -155,12 +169,14 @@ class AutoSetup:
     def ooda_resolve(self, tool: str) -> tuple[bool, str]:
         """OODA-based resolution: Observe, Orient, Decide, Act."""
         ok, msg = self.check_tool_installed(tool)
-        if ok: return True, f"[OBSERVE] {msg}"
+        if ok:
+            return True, f"[OBSERVE] {msg}"
         hint = self.get_install_hint(tool)
         if self.offline_mode:
             return False, f"[ORIENT] Offline. Manual install: {hint}"
         warning = self.get_platform_warning()
-        if warning: print(f"[DECIDE] {warning}")
+        if warning:
+            print(f"[DECIDE] {warning}")
         if not self.prompt_user(f"Run: {hint}?"):
             return False, f"[ACT] Declined. Manual: {hint}"
         return False, f"[ACT] Manual install required: {hint}"
@@ -169,12 +185,16 @@ class AutoSetup:
         checks = self.run_checks()
         passed = sum(1 for ok, _ in checks.values() if ok)
         total = len(checks)
-        if passed == total: return "GREEN: All systems operational"
-        if passed >= total // 2: return f"AMBER: {total - passed} need attention"
+        if passed == total:
+            return "GREEN: All systems operational"
+        if passed >= total // 2:
+            return f"AMBER: {total - passed} need attention"
         return f"RED: Critical issues ({passed}/{total})"
+
 
 def auto_setup_check(offline: bool = False) -> bool:
     return all(ok for ok, _ in AutoSetup(offline_mode=offline).run_checks().values())
+
 
 def get_setup_report() -> str:
     setup = AutoSetup()
@@ -184,7 +204,7 @@ def get_setup_report() -> str:
         "=== Aetherius Auto-Setup Report ===",
         f"Platform: {os_info['os_name']} ({os_info['arch']})",
         f"Package Manager: {os_info['package_manager']}",
-        ""
+        "",
     ]
     for tool, (ok, msg) in checks.items():
         hint = "" if ok else f" -> {setup.get_install_hint(tool)}"

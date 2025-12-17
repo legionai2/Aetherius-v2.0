@@ -2,6 +2,7 @@
 Pydantic models for API input validation.
 Security-first: Strict validation for all endpoints.
 """
+
 import re
 from typing import Any, Dict, List, Literal, Optional
 
@@ -10,60 +11,67 @@ from pydantic import BaseModel, Field, field_validator
 
 class LoginRequest(BaseModel):
     """Login endpoint validation."""
+
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=8, max_length=128)
 
-    @field_validator('username')
+    @field_validator("username")
     @classmethod
     def username_alphanumeric(cls, v):
-        if not v.replace('_', '').replace('-', '').isalnum():
-            raise ValueError('Username must be alphanumeric (with _ or - allowed)')
+        if not v.replace("_", "").replace("-", "").isalnum():
+            raise ValueError("Username must be alphanumeric (with _ or - allowed)")
         return v
 
 
 class RefreshTokenRequest(BaseModel):
     """Refresh token endpoint validation."""
+
     refresh_token: str | None = None
 
 
 class TOTPRequest(BaseModel):
     """TOTP verification endpoint validation."""
+
     code: str = Field(..., min_length=6, max_length=6)
 
-    @field_validator('code')
+    @field_validator("code")
     @classmethod
     def code_numeric(cls, v):
         if not v.isdigit():
-            raise ValueError('TOTP code must be 6 digits')
+            raise ValueError("TOTP code must be 6 digits")
         return v
 
 
 class TOTPSetupRequest(BaseModel):
     """TOTP setup verification."""
+
     code: str = Field(..., min_length=6, max_length=6)
 
-    @field_validator('code')
+    @field_validator("code")
     @classmethod
     def code_numeric(cls, v):
         if not v.isdigit():
-            raise ValueError('TOTP code must be 6 digits')
+            raise ValueError("TOTP code must be 6 digits")
         return v
 
 
 class TOTPDisableRequest(BaseModel):
     """TOTP disable validation."""
+
     password: str = Field(..., min_length=8, max_length=128)
     code: str = Field(..., min_length=6, max_length=6)
 
 
 class TwoFactorLoginRequest(BaseModel):
     """Second-step 2FA login."""
+
     temp_token: str = Field(..., min_length=10)
     code: str = Field(..., min_length=6, max_length=8)
 
 
 class ChatRequest(BaseModel):
     """Chat endpoint validation."""
+
     message: str = Field(..., min_length=1, max_length=4000)
     context: dict[str, Any] | None = None
     offline_mode: bool | None = False
@@ -71,144 +79,161 @@ class ChatRequest(BaseModel):
 
 class ChatHistoryRequest(BaseModel):
     """Chat history retrieval."""
+
     limit: int = Field(default=50, ge=1, le=200)
     offset: int = Field(default=0, ge=0)
 
 
 class TaskRequest(BaseModel):
     """Task creation validation."""
+
     task: str = Field(..., min_length=1, max_length=500)
-    priority: Literal['low', 'medium', 'high'] = 'medium'
+    priority: Literal["low", "medium", "high"] = "medium"
     due_date: str | None = None
     recurrence: str | None = None
 
 
 class TaskUpdateRequest(BaseModel):
     """Task update validation."""
+
     task: str | None = Field(None, min_length=1, max_length=500)
-    priority: Literal['low', 'medium', 'high'] | None = None
+    priority: Literal["low", "medium", "high"] | None = None
     completed: bool | None = None
     due_date: str | None = None
 
 
 class TaskDeleteRequest(BaseModel):
     """Task deletion validation."""
+
     task_id: str = Field(..., min_length=1, max_length=100)
 
 
 class NoteRequest(BaseModel):
     """Note creation validation."""
+
     content: str = Field(..., min_length=1, max_length=10000)
     tags: str | None = Field(None, max_length=500)
 
 
 class NoteUpdateRequest(BaseModel):
     """Note update validation."""
+
     content: str | None = Field(None, min_length=1, max_length=10000)
     tags: str | None = Field(None, max_length=500)
 
 
 class ProjectCreateRequest(BaseModel):
     """Project creation validation."""
+
     name: str = Field(..., min_length=1, max_length=100)
     description: str | None = Field(None, max_length=1000)
 
-    @field_validator('name')
+    @field_validator("name")
     @classmethod
     def safe_project_name(cls, v):
-        forbidden = ['/', '\\', '..', '<', '>', ':', '"', '|', '?', '*']
+        forbidden = ["/", "\\", "..", "<", ">", ":", '"', "|", "?", "*"]
         if any(c in v for c in forbidden):
-            raise ValueError('Invalid characters in project name')
+            raise ValueError("Invalid characters in project name")
         return v
 
 
 class ProjectSearchRequest(BaseModel):
     """Project search validation."""
+
     query: str = Field(..., min_length=1, max_length=200)
     limit: int = Field(default=20, ge=1, le=100)
 
 
 class FileUploadRequest(BaseModel):
     """File upload validation."""
+
     project_id: str = Field(..., min_length=1, max_length=100)
     filename: str = Field(..., min_length=1, max_length=255)
 
-    @field_validator('filename')
+    @field_validator("filename")
     @classmethod
     def safe_filename(cls, v):
-        forbidden = ['/', '\\', '..', '<', '>', ':', '"', '|', '?', '*', '\x00']
+        forbidden = ["/", "\\", "..", "<", ">", ":", '"', "|", "?", "*", "\x00"]
         if any(c in v for c in forbidden):
-            raise ValueError('Invalid characters in filename')
+            raise ValueError("Invalid characters in filename")
         return v
 
 
 class SettingsUpdateRequest(BaseModel):
     """Settings update validation."""
+
     key: str = Field(..., min_length=1, max_length=100)
     value: str = Field(..., max_length=5000)
 
-    @field_validator('key')
+    @field_validator("key")
     @classmethod
     def safe_key(cls, v):
-        if not re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', v):
-            raise ValueError('Invalid settings key format')
+        if not re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*$", v):
+            raise ValueError("Invalid settings key format")
         return v
 
 
 class KeybindingRequest(BaseModel):
     """Keybinding update validation."""
+
     action: str = Field(..., min_length=1, max_length=50)
     keys: str = Field(..., min_length=1, max_length=50)
 
-    @field_validator('keys')
+    @field_validator("keys")
     @classmethod
     def valid_keys(cls, v):
-        valid_pattern = r'^(ctrl|alt|shift|meta|\+|[a-z0-9])+$'
+        valid_pattern = r"^(ctrl|alt|shift|meta|\+|[a-z0-9])+$"
         if not re.match(valid_pattern, v.lower()):
-            raise ValueError('Invalid key combination format')
+            raise ValueError("Invalid key combination format")
         return v
 
 
 class ShellCommandRequest(BaseModel):
     """Shell command validation."""
+
     command: str = Field(..., min_length=1, max_length=1000)
     timeout: int = Field(default=30, ge=1, le=300)
 
-    @field_validator('command')
+    @field_validator("command")
     @classmethod
     def block_dangerous_commands(cls, v):
-        dangerous = ['rm -rf /', 'mkfs', 'dd if=', ':(){:|:&};:', 'fork bomb']
+        dangerous = ["rm -rf /", "mkfs", "dd if=", ":(){:|:&};:", "fork bomb"]
         v_lower = v.lower()
         for cmd in dangerous:
             if cmd in v_lower:
-                raise ValueError('Dangerous command blocked')
+                raise ValueError("Dangerous command blocked")
         return v
 
 
 class HabitRequest(BaseModel):
     """Habit creation validation."""
+
     name: str = Field(..., min_length=1, max_length=100)
-    frequency: Literal['daily', 'weekly', 'monthly'] | None = 'daily'
+    frequency: Literal["daily", "weekly", "monthly"] | None = "daily"
 
 
 class HabitLogRequest(BaseModel):
     """Habit logging validation."""
+
     habit_name: str = Field(..., min_length=1, max_length=100)
 
 
 class WeatherRequest(BaseModel):
     """Weather lookup validation."""
+
     location: str = Field(..., min_length=1, max_length=100)
 
 
 class WorkflowRunRequest(BaseModel):
     """Workflow execution validation."""
+
     chain_name: str = Field(..., min_length=1, max_length=100)
     input_data: dict[str, Any] | None = None
 
 
 class EscalationApprovalRequest(BaseModel):
     """Escalation approval validation."""
+
     escalation_id: str = Field(..., min_length=1, max_length=100)
     approved: bool
     reason: str | None = Field(None, max_length=500)

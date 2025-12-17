@@ -13,7 +13,7 @@ import speech_recognition as sr
 class VoiceHandler:
     """
     Voice command handler with configurable wake word detection.
-    
+
     Uses Google Speech Recognition with multiple wake words.
     Supports ambient noise adjustment and graceful offline fallback.
     """
@@ -56,10 +56,10 @@ class VoiceHandler:
     def listen_for_command(self):
         """
         Listen for configured wake words and capture command.
-        
+
         Adjusts for ambient noise and uses Google's speech recognition.
         Returns command text if wake word detected, None otherwise.
-        
+
         Returns:
             str or None: Captured command text after wake word, or None
         """

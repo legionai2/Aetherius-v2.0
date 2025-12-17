@@ -14,7 +14,7 @@ class SamplesManager:
     def __init__(self, samples_file: str = "samples.json"):
         """
         Initialize samples manager.
-        
+
         Args:
             samples_file: JSON file with sample commands
         """
@@ -29,61 +29,39 @@ class SamplesManager:
         except FileNotFoundError:
             # Default samples organized by category
             defaults = {
-                "philosophy": [
-                    "quote",
-                    "prompt",
-                    "log Today I practiced patience",
-                    "ritual morning"
-                ],
+                "philosophy": ["quote", "prompt", "log Today I practiced patience", "ritual morning"],
                 "productivity": [
                     "task add Buy groceries",
                     "note Remember to call mom",
                     "habit add Morning exercise",
-                    "timer 25"
+                    "timer 25",
                 ],
-                "creativity": [
-                    "curiosity whatif",
-                    "music generate calm",
-                    "curiosity experiment"
-                ],
-                "information": [
-                    "weather",
-                    "weather forecast",
-                    "briefing"
-                ],
+                "creativity": ["curiosity whatif", "music generate calm", "curiosity experiment"],
+                "information": ["weather", "weather forecast", "briefing"],
                 "ai_features": [
                     "Tell me about Stoic philosophy",
                     "How can I be more productive?",
                     "What's the meaning of virtue?",
-                    "Explain Marcus Aurelius's teachings"
+                    "Explain Marcus Aurelius's teachings",
                 ],
-                "advanced": [
-                    "vpn status",
-                    "analytics stats",
-                    "backup local",
-                    "profile show"
-                ],
-                "gamification": [
-                    "challenge daily",
-                    "achievements",
-                    "habit list"
-                ]
+                "advanced": ["vpn status", "analytics stats", "backup local", "profile show"],
+                "gamification": ["challenge daily", "achievements", "habit list"],
             }
             self.save_samples(defaults)
             return defaults
 
     def save_samples(self, samples: dict[str, list[str]]) -> None:
         """Save samples to file"""
-        with open(self.samples_file, 'w') as f:
+        with open(self.samples_file, "w") as f:
             json.dump(samples, f, indent=2)
 
     def get_random(self, category: str | None = None) -> str:
         """
         Get random sample command.
-        
+
         Args:
             category: Specific category or None for any
-            
+
         Returns:
             str: Sample command
         """
@@ -100,11 +78,11 @@ class SamplesManager:
     def get_category_samples(self, category: str, limit: int = 5) -> list[str]:
         """
         Get multiple samples from a category.
-        
+
         Args:
             category: Category name
             limit: Max number to return
-            
+
         Returns:
             list: Sample commands
         """
@@ -121,7 +99,7 @@ class SamplesManager:
     def get_onboarding_tour(self) -> list[dict[str, str]]:
         """
         Get structured onboarding tour steps.
-        
+
         Returns:
             list: Tour steps with title, command, and description
         """
@@ -130,49 +108,49 @@ class SamplesManager:
                 "step": 1,
                 "title": "Get Inspired",
                 "command": "quote",
-                "description": "Get a random Stoic quote from ancient philosophers"
+                "description": "Get a random Stoic quote from ancient philosophers",
             },
             {
                 "step": 2,
                 "title": "Add a Task",
                 "command": "task add Buy groceries",
-                "description": "Create your first task with priority support"
+                "description": "Create your first task with priority support",
             },
             {
                 "step": 3,
                 "title": "Check the Weather",
                 "command": "weather",
-                "description": "Get current weather and 7-day forecast"
+                "description": "Get current weather and 7-day forecast",
             },
             {
                 "step": 4,
                 "title": "Start a Habit",
                 "command": "habit add Morning meditation",
-                "description": "Track daily habits with streak counting"
+                "description": "Track daily habits with streak counting",
             },
             {
                 "step": 5,
                 "title": "Spark Curiosity",
                 "command": "curiosity",
-                "description": "Get a creative philosophical prompt"
+                "description": "Get a creative philosophical prompt",
             },
             {
                 "step": 6,
                 "title": "Chat with AI",
                 "command": "What makes a good life according to Stoics?",
-                "description": "Ask anything - Atherius uses Grok AI"
-            }
+                "description": "Ask anything - Atherius uses Grok AI",
+            },
         ]
         return tour
 
     def add_custom_sample(self, category: str, command: str) -> str:
         """
         Add custom sample command.
-        
+
         Args:
             category: Category to add to
             command: Command text
-            
+
         Returns:
             str: Confirmation message
         """

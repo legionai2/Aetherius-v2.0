@@ -13,7 +13,7 @@ from pathlib import Path
 class PrivacyControls:
     """
     Privacy management system with offline mode and data wipe controls.
-    
+
     Features:
     - Offline mode toggle (disables all network features)
     - Data wipe functionality (securely deletes all encrypted files)
@@ -21,7 +21,7 @@ class PrivacyControls:
     - Safety confirmations for destructive actions
     """
 
-    def __init__(self, settings_file='privacy_settings.json'):
+    def __init__(self, settings_file="privacy_settings.json"):
         """Initialize privacy controls with persistent settings."""
         self.settings_file = settings_file
         self.settings = self._load_settings()
@@ -40,17 +40,12 @@ class PrivacyControls:
                 pass
 
         # Default settings
-        return {
-            "offline_mode": False,
-            "data_wipe_protection": True,
-            "auto_encrypt": True,
-            "local_only": True
-        }
+        return {"offline_mode": False, "data_wipe_protection": True, "auto_encrypt": True, "local_only": True}
 
     def save_settings(self):
         """Save privacy settings to file."""
         try:
-            with open(self.settings_file, 'w') as f:
+            with open(self.settings_file, "w") as f:
                 json.dump(self.settings, f, indent=2)
             return True
         except Exception:
@@ -59,19 +54,15 @@ class PrivacyControls:
     def toggle(self, feature):
         """
         Toggle a privacy feature on/off.
-        
+
         Args:
             feature (str): Feature name (offline_mode, data_wipe_protection, etc.)
-            
+
         Returns:
             dict: Updated setting status with message
         """
         if feature not in self.settings:
-            return {
-                "success": False,
-                "message": f"Unknown feature: {feature}",
-                "value": None
-            }
+            return {"success": False, "message": f"Unknown feature: {feature}", "value": None}
 
         # Toggle the setting
         self.settings[feature] = not self.settings[feature]
@@ -82,13 +73,13 @@ class PrivacyControls:
             "success": True,
             "message": f"🔒 Privacy: {feature.replace('_', ' ').title()} is now {status}",
             "value": self.settings[feature],
-            "feature": feature
+            "feature": feature,
         }
 
     def get_status(self):
         """
         Get current privacy settings status.
-        
+
         Returns:
             dict: All privacy settings
         """
@@ -96,16 +87,16 @@ class PrivacyControls:
             "settings": self.settings,
             "offline_mode": self.settings.get("offline_mode", False),
             "offline_mode_active": self.settings.get("offline_mode", False),
-            "data_protection_enabled": self.settings.get("data_wipe_protection", True)
+            "data_protection_enabled": self.settings.get("data_wipe_protection", True),
         }
 
     def data_wipe(self, confirmation=False):
         """
         Securely wipe all encrypted data files.
-        
+
         Args:
             confirmation (bool): Must be True to proceed with wipe
-            
+
         Returns:
             dict: Wipe result with files deleted count
         """
@@ -115,7 +106,7 @@ class PrivacyControls:
                 "success": False,
                 "message": "⚠️ Data wipe requires explicit confirmation. This action cannot be undone!",
                 "files_deleted": 0,
-                "confirmation_required": True
+                "confirmation_required": True,
             }
 
         if self.settings.get("data_wipe_protection", True):
@@ -123,29 +114,29 @@ class PrivacyControls:
                 "success": False,
                 "message": "🛡️ Data wipe protection is enabled. Disable it first with: privacy toggle data_wipe_protection",
                 "files_deleted": 0,
-                "protection_enabled": True
+                "protection_enabled": True,
             }
 
         # List of encrypted files to delete
         data_files = [
-            'jarvis_key.key',
-            'jarvis_memory.enc',
-            'jarvis_tasks.enc',
-            'jarvis_notes.enc',
-            'jarvis_passwords.enc',
-            'jarvis_clipboard.enc',
-            'jarvis_habits.enc',
-            'jarvis_backups.enc',
-            'totp_secret.enc',
-            'philosophy_corner.json',
-            'atherius_profile.json',
-            'atherius_analytics.json',
-            'usage_limits.json',
-            'reflections.log',
-            'coding_quiz.json',
-            'samples.json',
-            'prioritization.json',
-            'atherius_config.json'
+            "jarvis_key.key",
+            "jarvis_memory.enc",
+            "jarvis_tasks.enc",
+            "jarvis_notes.enc",
+            "jarvis_passwords.enc",
+            "jarvis_clipboard.enc",
+            "jarvis_habits.enc",
+            "jarvis_backups.enc",
+            "totp_secret.enc",
+            "philosophy_corner.json",
+            "atherius_profile.json",
+            "atherius_analytics.json",
+            "usage_limits.json",
+            "reflections.log",
+            "coding_quiz.json",
+            "samples.json",
+            "prioritization.json",
+            "atherius_config.json",
         ]
 
         deleted = 0
@@ -160,10 +151,11 @@ class PrivacyControls:
                     errors.append(f"{file}: {str(e)}")
 
         # Also delete backup directory if exists
-        backup_dir = Path('backups')
+        backup_dir = Path("backups")
         if backup_dir.exists():
             try:
                 import shutil
+
                 shutil.rmtree(backup_dir)
                 deleted += 1
             except Exception as e:
@@ -174,7 +166,7 @@ class PrivacyControls:
             "message": f"🗑️ Data wipe complete. Deleted {deleted} files/directories.",
             "files_deleted": deleted,
             "errors": errors if errors else None,
-            "warning": "All encrypted data has been permanently deleted. Restart required."
+            "warning": "All encrypted data has been permanently deleted. Restart required.",
         }
 
     def enable_offline_mode(self):
@@ -184,7 +176,7 @@ class PrivacyControls:
         return {
             "success": True,
             "message": "✈️ Offline mode enabled. All network features disabled.",
-            "offline_mode": True
+            "offline_mode": True,
         }
 
     def disable_offline_mode(self):
@@ -194,7 +186,7 @@ class PrivacyControls:
         return {
             "success": True,
             "message": "🌐 Offline mode disabled. Network features enabled.",
-            "offline_mode": False
+            "offline_mode": False,
         }
 
     def is_offline(self):

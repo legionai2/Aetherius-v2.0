@@ -10,8 +10,8 @@ from typing import List, Optional, Tuple
 
 from ..encryption_lib import EncryptionManager, decrypt, encrypt, generate_key
 
-DANGEROUS_EXTENSIONS = {'.exe', '.dll', '.bat', '.cmd', '.ps1', '.vbs', '.js', '.scr'}
-DANGEROUS_PATTERNS = [b'MZ', b'#!/', b'<script']
+DANGEROUS_EXTENSIONS = {".exe", ".dll", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".scr"}
+DANGEROUS_PATTERNS = [b"MZ", b"#!/", b"<script"]
 
 
 def scan_for_threats(file_path: Path) -> tuple[bool, str]:
@@ -19,7 +19,7 @@ def scan_for_threats(file_path: Path) -> tuple[bool, str]:
     if file_path.suffix.lower() in DANGEROUS_EXTENSIONS:
         return False, f"Dangerous extension: {file_path.suffix}"
     try:
-        with open(file_path, 'rb') as f:
+        with open(file_path, "rb") as f:
             header = f.read(64)
             for pattern in DANGEROUS_PATTERNS:
                 if pattern in header:
@@ -30,22 +30,18 @@ def scan_for_threats(file_path: Path) -> tuple[bool, str]:
 
 
 def extract_zip(
-    zip_path,
-    dest_dir,
-    password: str | None = None,
-    encrypted: bool = False,
-    confirm_overwrite: bool = True
+    zip_path, dest_dir, password: str | None = None, encrypted: bool = False, confirm_overwrite: bool = True
 ) -> tuple[bool, list[str], list[str]]:
     """
     Extract zip archive with optional decryption.
-    
+
     Args:
         zip_path: Path to zip file
         dest_dir: Destination directory
         password: Optional zip password
         encrypted: If True, decrypt with Fernet before extraction
         confirm_overwrite: Check for existing files
-    
+
     Returns:
         (success, extracted_files, warnings)
     """
@@ -69,7 +65,7 @@ def extract_zip(
 
         pwd = password.encode() if password else None
 
-        with zipfile.ZipFile(zip_path, 'r') as zf:
+        with zipfile.ZipFile(zip_path, "r") as zf:
             for member in zf.namelist():
                 target = dest_dir / member
                 if confirm_overwrite and target.exists():
@@ -97,18 +93,18 @@ def create_zip(
     output_path,
     password: str | None = None,
     encrypted: bool = False,
-    exclude_patterns: list[str] | None = None
+    exclude_patterns: list[str] | None = None,
 ) -> tuple[bool, str]:
     """
     Create zip archive with optional Fernet encryption.
-    
+
     Args:
         source_dir: Directory to archive
         output_path: Output zip file path
         password: Optional zip password (note: standard zip encryption is weak)
         encrypted: If True, encrypt output with Fernet
         exclude_patterns: Patterns to exclude (e.g., ['*.pyc', '__pycache__'])
-    
+
     Returns:
         (success, message)
     """
@@ -124,7 +120,7 @@ def create_zip(
     def should_exclude(path: Path) -> bool:
         name = path.name
         for pattern in exclude:
-            if pattern.startswith('*'):
+            if pattern.startswith("*"):
                 if name.endswith(pattern[1:]):
                     return True
             elif pattern in str(path):
@@ -132,9 +128,9 @@ def create_zip(
         return False
 
     try:
-        temp_path = output_path.with_suffix('.tmp.zip') if encrypted else output_path
+        temp_path = output_path.with_suffix(".tmp.zip") if encrypted else output_path
 
-        with zipfile.ZipFile(temp_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+        with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for root, dirs, files in os.walk(source_dir):
                 dirs[:] = [d for d in dirs if not should_exclude(Path(root) / d)]
                 for file in files:

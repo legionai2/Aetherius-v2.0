@@ -18,6 +18,7 @@ TACTICS_PATH = "data/tactics_dataset.json"
 @dataclass
 class KnowledgeBlock:
     """A modular knowledge block with linking."""
+
     block_id: str
     title: str
     content: str
@@ -40,7 +41,7 @@ class KnowledgeManager:
 
     def _init_db(self) -> None:
         """Initialize SQLite database."""
-        os.makedirs(os.path.dirname(self.db_path) or '.', exist_ok=True)
+        os.makedirs(os.path.dirname(self.db_path) or ".", exist_ok=True)
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS blocks (
@@ -59,31 +60,36 @@ class KnowledgeManager:
         """Load tactics for semantic matching."""
         try:
             with open(TACTICS_PATH) as f:
-                return json.load(f).get('tactics', [])
+                return json.load(f).get("tactics", [])
         except Exception:
             return []
 
-    def add_block(self, title: str, content: str, tags: list[str] = None,
-                  links: list[str] = None, block_type: str = "note") -> str:
+    def add_block(
+        self, title: str, content: str, tags: list[str] = None, links: list[str] = None, block_type: str = "note"
+    ) -> str:
         """Add a knowledge block."""
         block_id = f"kb_{datetime.now().timestamp()}"
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO blocks VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (block_id, title, content, json.dumps(tags or []),
-                 json.dumps(links or []), block_type, datetime.now().isoformat())
+                (
+                    block_id,
+                    title,
+                    content,
+                    json.dumps(tags or []),
+                    json.dumps(links or []),
+                    block_type,
+                    datetime.now().isoformat(),
+                ),
             )
         return block_id
 
     def get_block(self, block_id: str) -> KnowledgeBlock | None:
         """Retrieve a block by ID."""
         with sqlite3.connect(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT * FROM blocks WHERE block_id = ?", (block_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM blocks WHERE block_id = ?", (block_id,)).fetchone()
         if row:
-            return KnowledgeBlock(row[0], row[1], row[2], json.loads(row[3]),
-                                  json.loads(row[4]), row[6], row[5])
+            return KnowledgeBlock(row[0], row[1], row[2], json.loads(row[3]), json.loads(row[4]), row[6], row[5])
         return None
 
     def knowledge_block(self, query: str, limit: int = 5) -> list[dict]:
@@ -92,9 +98,7 @@ class KnowledgeManager:
         Integrates RAG and tactics for enhanced results.
         """
         with sqlite3.connect(self.db_path) as conn:
-            rows = conn.execute(
-                "SELECT block_id, title, content, tags FROM blocks"
-            ).fetchall()
+            rows = conn.execute("SELECT block_id, title, content, tags FROM blocks").fetchall()
 
         query_tokens = set(query.lower().split())
         scored = []
@@ -112,17 +116,16 @@ class KnowledgeManager:
         scored.sort(key=lambda x: x[1], reverse=True)
 
         return [
-            {"block_id": r[0][0], "title": r[0][1], "preview": r[0][2][:150], "score": r[1]}
-            for r in scored[:limit]
+            {"block_id": r[0][0], "title": r[0][1], "preview": r[0][2][:150], "score": r[1]} for r in scored[:limit]
         ]
 
     def _find_tactical_match(self, query: str) -> str | None:
         """Find matching tactical guidance."""
         query_lower = query.lower()
         for t in self.tactics:
-            prompt = t.get('prompt', '').lower()
+            prompt = t.get("prompt", "").lower()
             if any(w in prompt for w in query_lower.split()[:2]):
-                return t.get('response', '')
+                return t.get("response", "")
         return None
 
     def link_blocks(self, source_id: str, target_id: str) -> bool:
@@ -135,10 +138,7 @@ class KnowledgeManager:
         if target_id not in links:
             links.append(target_id)
             with sqlite3.connect(self.db_path) as conn:
-                conn.execute(
-                    "UPDATE blocks SET links = ? WHERE block_id = ?",
-                    (json.dumps(links), source_id)
-                )
+                conn.execute("UPDATE blocks SET links = ? WHERE block_id = ?", (json.dumps(links), source_id))
         return True
 
     def get_linked_blocks(self, block_id: str) -> list[KnowledgeBlock]:
@@ -151,8 +151,5 @@ class KnowledgeManager:
     def search_by_tag(self, tag: str) -> list[KnowledgeBlock]:
         """Search blocks by tag."""
         with sqlite3.connect(self.db_path) as conn:
-            rows = conn.execute(
-                "SELECT * FROM blocks WHERE tags LIKE ?", (f'%"{tag}"%',)
-            ).fetchall()
-        return [KnowledgeBlock(r[0], r[1], r[2], json.loads(r[3]),
-                               json.loads(r[4]), r[6], r[5]) for r in rows]
+            rows = conn.execute("SELECT * FROM blocks WHERE tags LIKE ?", (f'%"{tag}"%',)).fetchall()
+        return [KnowledgeBlock(r[0], r[1], r[2], json.loads(r[3]), json.loads(r[4]), r[6], r[5]) for r in rows]

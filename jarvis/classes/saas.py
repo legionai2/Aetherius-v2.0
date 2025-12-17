@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 
 class PricingTier(Enum):
     """Pricing tier levels."""
+
     FREE = "free"
     STARTER = "starter"
     PROFESSIONAL = "professional"
@@ -21,6 +22,7 @@ class PricingTier(Enum):
 @dataclass
 class Tenant:
     """Represents an organization/tenant."""
+
     tenant_id: str
     name: str
     tier: PricingTier
@@ -53,8 +55,7 @@ class SaaSManager:
         self.tenants: dict[str, Tenant] = {}
         self.usage: dict[str, dict[str, int]] = {}
 
-    def create_tenant(self, tenant_id: str, name: str,
-                     tier: PricingTier = PricingTier.FREE) -> Tenant:
+    def create_tenant(self, tenant_id: str, name: str, tier: PricingTier = PricingTier.FREE) -> Tenant:
         """Create a new tenant organization."""
         tenant = Tenant(tenant_id=tenant_id, name=name, tier=tier)
         self.tenants[tenant_id] = tenant
@@ -81,12 +82,7 @@ class SaaSManager:
             return {"allowed": True, "limit": "unlimited"}
 
         current = self.usage.get(tenant_id, {}).get(resource, 0)
-        return {
-            "allowed": current < limit,
-            "current": current,
-            "limit": limit,
-            "remaining": max(0, limit - current)
-        }
+        return {"allowed": current < limit, "current": current, "limit": limit, "remaining": max(0, limit - current)}
 
     def record_usage(self, tenant_id: str, resource: str, amount: int = 1) -> bool:
         """Record resource usage for billing."""
@@ -111,7 +107,7 @@ class SaaSManager:
             "tier": tenant.tier.value,
             "monthly_cost": self.TIER_PRICING[tenant.tier],
             "usage": self.usage.get(tenant_id, {}),
-            "limits": self.TIER_LIMITS[tenant.tier]
+            "limits": self.TIER_LIMITS[tenant.tier],
         }
 
     def create_workspace(self, tenant_id: str, workspace_name: str) -> str | None:

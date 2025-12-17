@@ -12,6 +12,7 @@ def get_username():
     if not username:
         try:
             from ..utils import load_memory
+
             username = load_memory()["profile"].get("name", "User")
         except:
             username = "User"
@@ -26,7 +27,7 @@ class DailyBriefing:
     def __init__(self, weather, tasks, habits, timer, memory_search, pc):
         """
         Initialize daily briefing with module references.
-        
+
         Args:
             weather: WeatherModule instance
             tasks: TaskManager instance
@@ -45,7 +46,7 @@ class DailyBriefing:
     def generate_morning_briefing(self):
         """
         Generate comprehensive morning briefing (Phase 2: enhanced).
-        
+
         Returns:
             str: Full morning report
         """
@@ -54,9 +55,9 @@ class DailyBriefing:
 
         username = get_username()
         briefing = f"""
-{'=' * 60}
-🌅 **{greeting}, {username}!** - {now.strftime('%A, %B %d, %Y')}
-{'=' * 60}
+{"=" * 60}
+🌅 **{greeting}, {username}!** - {now.strftime("%A, %B %d, %Y")}
+{"=" * 60}
 """
 
         # 1. Weather (Phase 2: with alerts)
@@ -64,8 +65,8 @@ class DailyBriefing:
         try:
             weather_report = self.weather.get_weather()
             # Extract just current conditions (first part)
-            weather_lines = weather_report.split('\n')
-            briefing += '\n'.join(weather_lines[:5]) + "\n"
+            weather_lines = weather_report.split("\n")
+            briefing += "\n".join(weather_lines[:5]) + "\n"
 
             # Phase 2: Check for severe weather alerts
             alerts = self.weather.get_alerts()
@@ -97,11 +98,11 @@ class DailyBriefing:
             habit_summary = self.habits.get_briefing_summary()
             briefing += f"• {habit_summary['motivation']}\n"
 
-            if habit_summary['pending_count'] > 0:
-                pending_list = ", ".join(habit_summary['pending_habits'][:3])
+            if habit_summary["pending_count"] > 0:
+                pending_list = ", ".join(habit_summary["pending_habits"][:3])
                 briefing += f"• Pending today: {pending_list}\n"
 
-            if habit_summary['top_streak'] > 0:
+            if habit_summary["top_streak"] > 0:
                 briefing += f"• Top streak: {habit_summary['top_streak']} days 🔥\n"
         except Exception:
             briefing += "• Habits unavailable\n"
@@ -150,13 +151,14 @@ class DailyBriefing:
     def quick_briefing(self):
         """
         Generate quick briefing (essential info only).
-        
+
         Returns:
             str: Concise briefing
         """
         briefing = f"🌅 **Quick Briefing** - {datetime.now().strftime('%A, %b %d')}\n"
 
         import logging
+
         _logger = logging.getLogger(__name__)
 
         try:
@@ -167,9 +169,9 @@ class DailyBriefing:
         try:
             weather_report = self.weather.get_weather()
             # Extract just temp
-            lines = weather_report.split('\n')
+            lines = weather_report.split("\n")
             for line in lines:
-                if 'Current:' in line:
+                if "Current:" in line:
                     briefing += f"🌤️ {line.strip()}\n"
                     break
         except Exception as e:
@@ -188,39 +190,44 @@ class DailyBriefing:
     def get_quick_actions(self):
         """
         Get quick action buttons/links for web UI (Phase 2).
-        
+
         Returns:
             list: Quick action items for UI rendering
         """
         actions = []
 
         import logging
+
         _log = logging.getLogger(__name__)
 
         # Task actions
         try:
             pending_count = self.tasks.get_pending_count()
-            actions.append({
-                "id": "add_task",
-                "label": f"➕ Add Task ({pending_count} pending)",
-                "icon": "📋",
-                "endpoint": "/api/tasks/add",
-                "method": "POST"
-            })
+            actions.append(
+                {
+                    "id": "add_task",
+                    "label": f"➕ Add Task ({pending_count} pending)",
+                    "icon": "📋",
+                    "endpoint": "/api/tasks/add",
+                    "method": "POST",
+                }
+            )
         except Exception as e:
             _log.debug(f"Tasks actions unavailable: {e}")
 
         # Habit actions
         try:
             habit_summary = self.habits.get_briefing_summary()
-            if habit_summary['pending_count'] > 0:
-                actions.append({
-                    "id": "check_habit",
-                    "label": f"✅ Check Habit ({habit_summary['pending_count']} pending)",
-                    "icon": "🔥",
-                    "endpoint": "/api/habits/check",
-                    "method": "POST"
-                })
+            if habit_summary["pending_count"] > 0:
+                actions.append(
+                    {
+                        "id": "check_habit",
+                        "label": f"✅ Check Habit ({habit_summary['pending_count']} pending)",
+                        "icon": "🔥",
+                        "endpoint": "/api/habits/check",
+                        "method": "POST",
+                    }
+                )
         except Exception as e:
             _log.debug(f"Habit actions unavailable: {e}")
 
@@ -228,31 +235,35 @@ class DailyBriefing:
         try:
             timer_stats = self.timer.get_stats()
             if not timer_stats.get("active_task"):
-                actions.append({
-                    "id": "start_pomodoro",
-                    "label": "🍅 Start Pomodoro",
-                    "icon": "⏱️",
-                    "endpoint": "/api/timer/pomodoro",
-                    "method": "POST"
-                })
+                actions.append(
+                    {
+                        "id": "start_pomodoro",
+                        "label": "🍅 Start Pomodoro",
+                        "icon": "⏱️",
+                        "endpoint": "/api/timer/pomodoro",
+                        "method": "POST",
+                    }
+                )
         except Exception as e:
             _log.debug(f"Timer actions unavailable: {e}")
 
         # Weather refresh
-        actions.append({
-            "id": "refresh_weather",
-            "label": "🌤️ Refresh Weather",
-            "icon": "🔄",
-            "endpoint": "/api/weather/current",
-            "method": "GET"
-        })
+        actions.append(
+            {
+                "id": "refresh_weather",
+                "label": "🌤️ Refresh Weather",
+                "icon": "🔄",
+                "endpoint": "/api/weather/current",
+                "method": "GET",
+            }
+        )
 
         return actions
 
     def get_dashboard_data(self):
         """
         Get all dashboard data for web UI central hub (Phase 2).
-        
+
         Returns:
             dict: Complete dashboard data with nested structures
         """
@@ -266,7 +277,7 @@ class DailyBriefing:
         try:
             dashboard["tasks"] = {
                 "pending": self.tasks.get_pending_count(),
-                "high_priority": self.tasks.get_high_priority_count()
+                "high_priority": self.tasks.get_high_priority_count(),
             }
         except Exception:
             dashboard["tasks"] = {"pending": 0, "high_priority": 0}
@@ -283,7 +294,7 @@ class DailyBriefing:
             dashboard["weather"] = {
                 "has_alerts": alerts.get("has_alerts", False),
                 "alert_count": alerts.get("count", 0),
-                "alerts": alerts.get("alerts", [])
+                "alerts": alerts.get("alerts", []),
             }
         except Exception:
             dashboard["weather"] = {"has_alerts": False, "alert_count": 0, "alerts": []}

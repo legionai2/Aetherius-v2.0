@@ -19,55 +19,48 @@ class QuickShareModule:
     def generate_share_link(self, content_type, content_data):
         """
         Generate a shareable link/code for content.
-        
+
         Args:
             content_type (str): Type of content (task, note, quote, etc.)
             content_data (dict): Content to share
-            
+
         Returns:
             str: Share code or link
         """
-        share_data = {
-            'type': content_type,
-            'data': content_data,
-            'created_at': datetime.now().isoformat()
-        }
+        share_data = {"type": content_type, "data": content_data, "created_at": datetime.now().isoformat()}
 
         # Create a simple base64-encoded share code
         json_str = json.dumps(share_data)
         share_code = base64.b64encode(json_str.encode()).decode()[:12]
 
-        self.shares.append({
-            'code': share_code,
-            'data': share_data
-        })
+        self.shares.append({"code": share_code, "data": share_data})
 
         return f"🔗 Share Code: {share_code}\nShare this code to export your {content_type}"
 
     def decode_share_link(self, share_code):
         """
         Decode a share code.
-        
+
         Args:
             share_code (str): Share code to decode
-            
+
         Returns:
             dict: Decoded content data
         """
         for share in self.shares:
-            if share['code'] == share_code:
-                return share['data']
+            if share["code"] == share_code:
+                return share["data"]
         return None
 
     def export_to_markdown(self, content_type, content_data, filename=None):
         """
         Export content to Markdown format.
-        
+
         Args:
             content_type (str): Content type
             content_data (dict): Content to export
             filename (str): Output filename (optional)
-            
+
         Returns:
             str: Markdown content or filename
         """
@@ -81,7 +74,7 @@ class QuickShareModule:
         for key, value in content_data.items():
             md_content += f"## {key.replace('_', ' ').title()}\n{value}\n\n"
 
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(md_content)
 
         return f"📄 Exported to {filename}"
@@ -89,12 +82,12 @@ class QuickShareModule:
     def generate_image_card(self, title, subtitle, content):
         """
         Generate ASCII art card for sharing.
-        
+
         Args:
             title (str): Card title
             subtitle (str): Card subtitle
             content (str): Card content
-            
+
         Returns:
             str: ASCII art card
         """

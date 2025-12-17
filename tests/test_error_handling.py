@@ -1,15 +1,25 @@
 """Tests for Aetherius error handling and logging (spiderweb module)."""
-import pytest
+
 import os
 import tempfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
+import pytest
 
 os.environ.setdefault("AETHERIUS_LOG_LEVEL", "DEBUG")
 
 from jarvis.logger import (
-    get_logger, log_info, log_error, log_warning, log_debug,
-    ooda_retry, safe_execute, decrypt_logs, setup_logger, LOGS_DIR
+    LOGS_DIR,
+    decrypt_logs,
+    get_logger,
+    log_debug,
+    log_error,
+    log_info,
+    log_warning,
+    ooda_retry,
+    safe_execute,
+    setup_logger,
 )
 
 
@@ -47,16 +57,19 @@ class TestOODARetry:
         @ooda_retry(max_attempts=3)
         def always_succeeds():
             return "success"
+
         assert always_succeeds() == "success"
 
     def test_ooda_retry_fails_then_succeeds(self):
         attempt_count = {"count": 0}
+
         @ooda_retry(max_attempts=3, delay=0.01)
         def fails_twice():
             attempt_count["count"] += 1
             if attempt_count["count"] < 3:
                 raise ValueError("Simulated failure")
             return "recovered"
+
         assert fails_twice() == "recovered"
         assert attempt_count["count"] == 3
 
@@ -64,12 +77,14 @@ class TestOODARetry:
         @ooda_retry(max_attempts=2, delay=0.01, fallback="fallback_value")
         def always_fails():
             raise RuntimeError("Always fails")
+
         assert always_fails() == "fallback_value"
 
     def test_ooda_retry_raises_without_fallback(self):
         @ooda_retry(max_attempts=2, delay=0.01)
         def always_fails():
             raise RuntimeError("No fallback")
+
         with pytest.raises(RuntimeError):
             always_fails()
 
@@ -78,6 +93,7 @@ class TestSafeExecute:
     def test_safe_execute_success(self):
         def good_func(x):
             return x * 2
+
         success, result = safe_execute(good_func, 5)
         assert success is True
         assert result == 10
@@ -85,6 +101,7 @@ class TestSafeExecute:
     def test_safe_execute_failure(self):
         def bad_func():
             raise ValueError("Intentional error")
+
         success, error = safe_execute(bad_func, log_errors=False)
         assert success is False
         assert "Intentional error" in error
@@ -92,6 +109,7 @@ class TestSafeExecute:
     def test_safe_execute_with_kwargs(self):
         def func_with_kwargs(a, b=10):
             return a + b
+
         success, result = safe_execute(func_with_kwargs, 5, b=20)
         assert success is True
         assert result == 25
@@ -103,12 +121,14 @@ class TestEncryptedLogs:
         assert result == []
 
     def test_encrypted_handler_writes_logs(self):
-        import tempfile
         import logging
-        from jarvis.logger import EncryptedFileHandler, _get_encryption_key
+
         from cryptography.fernet import Fernet
+
+        from jarvis.logger import EncryptedFileHandler, _get_encryption_key
+
         with tempfile.NamedTemporaryFile(delete=False, suffix=".log") as f:
-            handler = EncryptedFileHandler(f.name, maxBytes=1024*1024, backupCount=1)
+            handler = EncryptedFileHandler(f.name, maxBytes=1024 * 1024, backupCount=1)
             record = logging.LogRecord("test", logging.WARNING, "test.py", 1, "test msg", (), None)
             handler.emit(record)
             handler.close()
@@ -123,12 +143,14 @@ class TestEncryptedLogs:
 class TestOfflineFallback:
     def test_llm_pooler_offline_mode(self):
         from jarvis.classes.llm_pooler import pool_llms
+
         with patch.dict(os.environ, {}, clear=True):
             result = pool_llms("test prompt", providers=[])
         assert "error" in result or "responses" in result
 
     def test_llm_pooler_no_keys(self):
         from jarvis.classes.llm_pooler import pool_llms
+
         with patch.dict(os.environ, {"XAI_API_KEY": "", "OPENAI_API_KEY": ""}, clear=True):
             result = pool_llms("test")
         assert result.get("offline") or "error" in result or result.get("responses") == []

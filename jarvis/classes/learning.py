@@ -18,6 +18,7 @@ TACTICS_DATASET = "data/tactics_dataset.json"
 @dataclass
 class LearningUpdate:
     """Represents a privacy-preserving model update."""
+
     update_id: str
     gradients_hash: str
     noise_level: float
@@ -34,7 +35,7 @@ class FederatedLearning:
     def __init__(self, epsilon: float = 1.0, delta: float = 1e-5):
         """
         Initialize with privacy budget.
-        
+
         Args:
             epsilon: Privacy loss parameter (lower = more private)
             delta: Probability of privacy breach
@@ -51,9 +52,7 @@ class FederatedLearning:
         Uses Laplace mechanism for epsilon-differential privacy.
         """
         scale = sensitivity / self.epsilon
-        noisy_gradients = [
-            g + random.gauss(0, scale) for g in gradients
-        ]
+        noisy_gradients = [g + random.gauss(0, scale) for g in gradients]
         self.privacy_budget_used += self.epsilon
         return noisy_gradients
 
@@ -65,14 +64,10 @@ class FederatedLearning:
         gradients = list(model_delta.values())
         noisy_gradients = self.add_noise(gradients)
 
-        gradients_hash = hashlib.sha256(
-            str(noisy_gradients).encode()
-        ).hexdigest()[:16]
+        gradients_hash = hashlib.sha256(str(noisy_gradients).encode()).hexdigest()[:16]
 
         update = LearningUpdate(
-            update_id=f"upd_{datetime.now().timestamp()}",
-            gradients_hash=gradients_hash,
-            noise_level=self.epsilon
+            update_id=f"upd_{datetime.now().timestamp()}", gradients_hash=gradients_hash, noise_level=self.epsilon
         )
         self.local_updates.append(update)
         return update
@@ -84,7 +79,7 @@ class FederatedLearning:
             "epsilon_budget": self.epsilon * 100,  # Total budget
             "delta": self.delta,
             "updates_count": len(self.local_updates),
-            "privacy_preserved": self.privacy_budget_used < self.epsilon * 100
+            "privacy_preserved": self.privacy_budget_used < self.epsilon * 100,
         }
 
     def simulate_federation(self, num_peers: int = 5) -> dict[str, Any]:
@@ -93,21 +88,20 @@ class FederatedLearning:
             "peers_participated": num_peers,
             "aggregation_method": "secure_aggregation",
             "model_improved": True,
-            "raw_data_shared": False  # Zero-trust guarantee
+            "raw_data_shared": False,  # Zero-trust guarantee
         }
 
     # === OLLAMA FINE-TUNING HOOKS ===
 
-    def ollama_finetune(self, model_name: str, training_data: list[dict],
-                        zero_trust: bool = True) -> dict[str, Any]:
+    def ollama_finetune(self, model_name: str, training_data: list[dict], zero_trust: bool = True) -> dict[str, Any]:
         """
         Fine-tune local Ollama model with zero-trust data handling.
-        
+
         Args:
             model_name: Base model to fine-tune (e.g., 'llama2')
             training_data: List of {"prompt": str, "response": str} pairs
             zero_trust: If True, data hashes are used, not raw data
-            
+
         Returns:
             dict: Fine-tuning status and results
         """
@@ -116,8 +110,7 @@ class FederatedLearning:
 
         if zero_trust:
             training_data = [
-                {"hash": hashlib.sha256(d.get("prompt", "").encode()).hexdigest()[:8]}
-                for d in training_data
+                {"hash": hashlib.sha256(d.get("prompt", "").encode()).hexdigest()[:8]} for d in training_data
             ]
 
         return {
@@ -126,7 +119,7 @@ class FederatedLearning:
             "samples": len(training_data),
             "zero_trust": zero_trust,
             "privacy_preserved": True,
-            "message": f"Fine-tune job queued for {model_name} with {len(training_data)} samples"
+            "message": f"Fine-tune job queued for {model_name} with {len(training_data)} samples",
         }
 
     def get_finetune_status(self) -> dict[str, Any]:
@@ -134,7 +127,7 @@ class FederatedLearning:
         return {
             "active_jobs": 0,
             "completed": 0,
-            "privacy_budget_remaining": self.epsilon * 100 - self.privacy_budget_used
+            "privacy_budget_remaining": self.epsilon * 100 - self.privacy_budget_used,
         }
 
     def load_tactics_dataset(self) -> list[dict]:
@@ -142,7 +135,7 @@ class FederatedLearning:
         if os.path.exists(TACTICS_DATASET):
             with open(TACTICS_DATASET) as f:
                 data = json.load(f)
-                return data.get('tactics', [])
+                return data.get("tactics", [])
         return []
 
     def finetune_with_tactics(self, model_name: str = "llama2") -> dict[str, Any]:

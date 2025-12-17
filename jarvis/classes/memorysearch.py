@@ -14,7 +14,7 @@ class MemorySearch:
     def __init__(self, load_memory_func):
         """
         Initialize memory search.
-        
+
         Args:
             load_memory_func: Reference to load_memory function from utils
         """
@@ -23,11 +23,11 @@ class MemorySearch:
     def search_conversations(self, keyword, limit=5):
         """
         Search conversation history for keyword.
-        
+
         Args:
             keyword (str): Search term
             limit (int): Max results to return
-            
+
         Returns:
             str: Search results
         """
@@ -75,10 +75,10 @@ class MemorySearch:
     def recent_conversations(self, limit=5):
         """
         Show recent conversations.
-        
+
         Args:
             limit (int): Number of conversations to show
-            
+
         Returns:
             str: Recent conversations
         """
@@ -96,7 +96,11 @@ class MemorySearch:
             for entry in recent:
                 time_str = entry.get("time", "Unknown")
                 query = entry.get("query", "")
-                reply = entry.get("reply", "")[:150] + "..." if len(entry.get("reply", "")) > 150 else entry.get("reply", "")
+                reply = (
+                    entry.get("reply", "")[:150] + "..."
+                    if len(entry.get("reply", "")) > 150
+                    else entry.get("reply", "")
+                )
 
                 result += f"\n📅 {time_str}\n"
                 result += f"You: {query}\n"
@@ -110,7 +114,7 @@ class MemorySearch:
     def conversation_stats(self):
         """
         Get conversation statistics.
-        
+
         Returns:
             dict: Stats for daily briefing
         """
@@ -120,7 +124,7 @@ class MemorySearch:
 
             return {
                 "total_conversations": len(history),
-                "topics_discussed": len(set([h.get("query", "").split()[0] for h in history if h.get("query")]))
+                "topics_discussed": len(set([h.get("query", "").split()[0] for h in history if h.get("query")])),
             }
         except Exception:
             return {"total_conversations": 0, "topics_discussed": 0}

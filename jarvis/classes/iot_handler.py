@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class IoTDevice:
     """Represents a connected IoT device."""
+
     device_id: str
     name: str
     device_type: str  # light, switch, thermostat, sensor
@@ -71,12 +72,7 @@ class HomeAssistantHandler:
         device = self.devices[device_id]
         device.state = action
 
-        return {
-            "success": True,
-            "device": device.name,
-            "new_state": action,
-            "offline_mode": self.offline_mode
-        }
+        return {"success": True, "device": device.name, "new_state": action, "offline_mode": self.offline_mode}
 
     def control_by_type(self, device_type: str, action: str, room: str = None) -> dict[str, Any]:
         """Control all devices of a type, optionally in a specific room."""
@@ -87,11 +83,7 @@ class HomeAssistantHandler:
                     device.state = action
                     affected.append(device.name)
 
-        return {
-            "success": len(affected) > 0,
-            "affected_devices": affected,
-            "action": action
-        }
+        return {"success": len(affected) > 0, "affected_devices": affected, "action": action}
 
     def execute_voice_command(self, command: str) -> str:
         """Execute a voice command and return response."""
@@ -109,7 +101,6 @@ class HomeAssistantHandler:
     def get_device_states(self) -> list[dict[str, str]]:
         """Get current state of all devices."""
         return [
-            {"id": d.device_id, "name": d.name, "type": d.device_type,
-             "state": d.state, "room": d.room}
+            {"id": d.device_id, "name": d.name, "type": d.device_type, "state": d.state, "room": d.room}
             for d in self.devices.values()
         ]

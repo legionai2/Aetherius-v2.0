@@ -25,6 +25,7 @@ logger = get_logger(__name__)
 
 class QuantizationType(Enum):
     """Supported quantization types."""
+
     FP32 = "fp32"
     FP16 = "fp16"
     INT8 = "int8"
@@ -38,6 +39,7 @@ class QuantizationType(Enum):
 @dataclass
 class DeviceCapabilities:
     """Hardware capability information."""
+
     device_type: str = "cpu"
     device_name: str = "Unknown"
     memory_gb: float = 0.0
@@ -51,6 +53,7 @@ class DeviceCapabilities:
 @dataclass
 class ModelConfig:
     """Configuration for model loading with quantization."""
+
     model_name: str
     quantization: QuantizationType = QuantizationType.FP16
     max_memory_gb: float = 8.0
@@ -96,7 +99,7 @@ class HardwareProfiler:
                 caps.max_model_size_gb = caps.memory_gb * 0.85
                 logger.info(f"[PERF] CUDA detected: {caps.device_name}, {caps.memory_gb:.1f}GB")
 
-            elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
+            elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
                 caps.device_type = "mps"
                 caps.device_name = "Apple Silicon (MPS)"
                 caps.memory_gb = self._get_system_memory() * 0.75
@@ -127,13 +130,14 @@ class HardwareProfiler:
             supports_fp16=False,
             supports_int8=True,
             optimal_batch_size=min(os.cpu_count() or 1, 4),
-            max_model_size_gb=mem * 0.5
+            max_model_size_gb=mem * 0.5,
         )
 
     def _get_system_memory(self) -> float:
         """Get available system memory in GB."""
         try:
             import psutil
+
             return psutil.virtual_memory().available / (1024**3)
         except ImportError:
             return 8.0
@@ -172,6 +176,7 @@ class HardwareProfiler:
         """Check current memory usage as fraction (0-1)."""
         try:
             import psutil
+
             return psutil.virtual_memory().percent / 100
         except ImportError:
             return 0.5
@@ -185,6 +190,7 @@ class HardwareProfiler:
         gc.collect()
         try:
             import torch
+
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
         except ImportError:
@@ -194,7 +200,7 @@ class HardwareProfiler:
 class OllamaQuantizationManager:
     """
     Manage Ollama model quantization options.
-    
+
     Supports GGUF quantization levels for edge devices:
     - Q4_0, Q4_K_M: Smallest, fastest
     - Q5_0, Q5_K_M: Balanced
@@ -226,7 +232,7 @@ class OllamaQuantizationManager:
 
     def get_model_size(self, model_name: str) -> float:
         """Get estimated model size in GB."""
-        base_name = model_name.split(':')[0]
+        base_name = model_name.split(":")[0]
         for known, size in self.LARGE_MODELS.items():
             if known.startswith(base_name):
                 return size
@@ -299,7 +305,7 @@ class OllamaQuantizationManager:
 class BatchProcessor:
     """
     Optimized batch processor for CPU-bound operations.
-    
+
     Features:
     - Adaptive chunking based on hardware
     - Memory-aware processing
@@ -324,18 +330,22 @@ class BatchProcessor:
 
         return min(base_chunk, total_items // (os.cpu_count() or 1))
 
-    def process_batch(self, items: list[Any], processor: Callable,
-                      chunk_size: int | None = None,
-                      progress_callback: Callable | None = None) -> list[Any]:
+    def process_batch(
+        self,
+        items: list[Any],
+        processor: Callable,
+        chunk_size: int | None = None,
+        progress_callback: Callable | None = None,
+    ) -> list[Any]:
         """
         Process items in optimized batches.
-        
+
         Args:
             items: Items to process
             processor: Function to apply to each item
             chunk_size: Optional override for chunk size
             progress_callback: Optional callback(processed, total)
-            
+
         Returns:
             List of processed results
         """
@@ -353,7 +363,7 @@ class BatchProcessor:
                 logger.info(f"[BATCH] Interrupted at {len(results)}/{total}")
                 break
 
-            chunk = items[i:i + chunk_size]
+            chunk = items[i : i + chunk_size]
 
             if self._profiler.is_memory_critical():
                 self._profiler.trigger_gc()
@@ -370,8 +380,7 @@ class BatchProcessor:
 
         return results
 
-    def process_parallel(self, items: list[Any], processor: Callable,
-                         max_workers: int | None = None) -> list[Any]:
+    def process_parallel(self, items: list[Any], processor: Callable, max_workers: int | None = None) -> list[Any]:
         """
         Process items in parallel using multiprocessing.
         Falls back to sequential on error.
@@ -434,7 +443,7 @@ class EncodingManager:
             "use_fp16": caps.supports_fp16,
             "padding": "longest" if caps.device_type != "cpu" else "max_length",
             "truncation": True,
-            "max_length": 512
+            "max_length": 512,
         }
 
 

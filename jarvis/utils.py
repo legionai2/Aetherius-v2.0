@@ -36,29 +36,27 @@ AETHERIUS_FORMALITY = os.getenv("AETHERIUS_FORMALITY", "balanced")  # casual, ba
 # Memory file with backwards compatibility (check for legacy jarvis_memory.enc)
 MEMORY_FILE_NEW = "aetherius_memory.enc"
 MEMORY_FILE_LEGACY = "jarvis_memory.enc"
-MEMORY_FILE = MEMORY_FILE_NEW if os.path.exists(MEMORY_FILE_NEW) else (
-    MEMORY_FILE_LEGACY if os.path.exists(MEMORY_FILE_LEGACY) else MEMORY_FILE_NEW
+MEMORY_FILE = (
+    MEMORY_FILE_NEW
+    if os.path.exists(MEMORY_FILE_NEW)
+    else (MEMORY_FILE_LEGACY if os.path.exists(MEMORY_FILE_LEGACY) else MEMORY_FILE_NEW)
 )
 
 
-def retry_with_exponential_backoff(
-    max_retries=3,
-    initial_delay=1.0,
-    backoff_factor=2.0,
-    exceptions=(Exception,)
-):
+def retry_with_exponential_backoff(max_retries=3, initial_delay=1.0, backoff_factor=2.0, exceptions=(Exception,)):
     """
     Decorator for exponential backoff retry logic.
-    
+
     Args:
         max_retries: Maximum number of retry attempts
         initial_delay: Initial delay in seconds
         backoff_factor: Multiplicative factor for delay
         exceptions: Tuple of exception types to catch
-        
+
     Returns:
         Decorated function with retry logic
     """
+
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -76,23 +74,22 @@ def retry_with_exponential_backoff(
                         time.sleep(delay)
                         delay *= backoff_factor
                     else:
-                        logger.error(
-                            f"{func.__name__} failed after {max_retries} retries: {str(e)}"
-                        )
+                        logger.error(f"{func.__name__} failed after {max_retries} retries: {str(e)}")
                         raise
 
         return wrapper
+
     return decorator
 
 
 def get_key():
     """
     Get or generate Fernet encryption key.
-    
+
     Creates a new encryption key on first run and saves it locally.
     Subsequent runs load the existing key to decrypt conversation history.
     Supports legacy jarvis_key.key for backwards compatibility.
-    
+
     Returns:
         bytes: Fernet encryption key
     """
@@ -127,10 +124,10 @@ cipher = Fernet(key)
 def load_memory():
     """
     Load and decrypt conversation memory from file.
-    
+
     On first run, initializes with default user profile.
     Subsequent runs load encrypted conversation history.
-    
+
     Returns:
         dict: Memory containing user profile and conversation history
             {
@@ -146,20 +143,13 @@ def load_memory():
     # First run: initialize with dynamic profile from env vars or defaults
     default_name = AETHERIUS_USERNAME if AETHERIUS_USERNAME else "User"
     default_location = AETHERIUS_LOCATION if AETHERIUS_LOCATION else "Unknown"
-    return {
-        "profile": {
-            "name": default_name,
-            "location": default_location,
-            "hobbies": []
-        },
-        "history": []
-    }
+    return {"profile": {"name": default_name, "location": default_location, "hobbies": []}, "history": []}
 
 
 def save_memory(data):
     """
     Encrypt and save conversation memory to file.
-    
+
     Args:
         data (dict): Memory dictionary to save
     """
@@ -174,20 +164,20 @@ def save_memory(data):
     max_retries=3,
     initial_delay=1.0,
     backoff_factor=2.0,
-    exceptions=(requests.exceptions.RequestException, ConnectionError, TimeoutError)
+    exceptions=(requests.exceptions.RequestException, ConnectionError, TimeoutError),
 )
 def call_llm(system_prompt, user_message):
     """
     LLM abstraction layer with exponential backoff retry - routes to Grok API or Ollama.
-    
+
     Automatically retries on:
     - Network errors (connection failures, timeouts)
     - Transient API errors (rate limits, temporary unavailability)
-    
+
     Args:
         system_prompt (str): System context/personality instructions
         user_message (str): User's query
-        
+
     Returns:
         str: AI response or error message
     """
@@ -201,13 +191,10 @@ def call_llm(system_prompt, user_message):
 
             response = client.chat(
                 model=OLLAMA_MODEL,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_message}
-                ]
+                messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_message}],
             )
             # Access response content
-            return response['message']['content']
+            return response["message"]["content"]
 
         except ImportError:
             logger.error("Ollama package not installed")
@@ -233,19 +220,16 @@ def call_llm(system_prompt, user_message):
         try:
             response = requests.post(
                 "https://api.x.ai/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {XAI_API_KEY}",
-                    "Content-Type": "application/json"
-                },
+                headers={"Authorization": f"Bearer {XAI_API_KEY}", "Content-Type": "application/json"},
                 json={
                     "model": GROK_MODEL,  # Grok 4 default
                     "messages": [
                         {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_message}
+                        {"role": "user", "content": user_message},
                     ],
-                    "temperature": 0.7
+                    "temperature": 0.7,
                 },
-                timeout=30
+                timeout=30,
             )
 
             # Handle rate limiting and transient errors
@@ -275,16 +259,16 @@ def call_llm(system_prompt, user_message):
 def ask_grok(message, offline_mode=False):
     """
     Send message to LLM (Grok or Ollama) with personalized context.
-    
+
     Loads user profile, sends message to configured LLM, saves conversation
     to encrypted memory, and returns AI response.
-    
+
     Supports both x.ai Grok API and local Ollama based on USE_OLLAMA env var.
-    
+
     Args:
         message (str): User's question/message
         offline_mode (bool): Whether offline mode is enabled
-        
+
     Returns:
         str: AI assistant's response or error message
     """
@@ -301,7 +285,7 @@ def ask_grok(message, offline_mode=False):
     p = memory["profile"]
 
     # Always use current username from environment (not stored profile)
-    current_username = AETHERIUS_USERNAME if AETHERIUS_USERNAME else p.get('name', 'User')
+    current_username = AETHERIUS_USERNAME if AETHERIUS_USERNAME else p.get("name", "User")
 
     # Aetherius persona: Marcus Aurelius-Musashi fusion (Stoic warrior-sage)
     formality = AETHERIUS_FORMALITY.lower()
@@ -310,18 +294,18 @@ def ask_grok(message, offline_mode=False):
     formality_styles = {
         "casual": "Direct and minimal. Example: 'The path is clear. Act.'",
         "balanced": "Concise wisdom. Example: 'Observe the obstacle. It becomes the way.'",
-        "formal": "Measured insight. Example: 'In stillness, clarity emerges. Proceed with intention.'"
+        "formal": "Measured insight. Example: 'In stillness, clarity emerges. Proceed with intention.'",
     }
     style_instruction = formality_styles.get(formality, formality_styles["balanced"])
 
     # Build hobbies string only if non-empty
-    hobbies_str = ', '.join(p['hobbies']) if p.get('hobbies') else "Not specified"
+    hobbies_str = ", ".join(p["hobbies"]) if p.get("hobbies") else "Not specified"
 
     context = f"""You are Aetherius—warrior-sage AI (Marcus Aurelius + Miyamoto Musashi).
 
 CORE: Direct speech, no fluff. Obstacles become the way. Every word has purpose.
 STYLE: {style_instruction}
-USER: {current_username} | {p.get('location', 'Unknown')} | Interests: {hobbies_str}
+USER: {current_username} | {p.get("location", "Unknown")} | Interests: {hobbies_str}
 
 Keep responses concise (2-4 sentences unless detail requested). Lead with insight, end with action."""
 
@@ -335,16 +319,13 @@ Keep responses concise (2-4 sentences unless detail requested). Lead with insigh
 
         # Save conversation to encrypted memory
         timestamp = str(datetime.now())
-        memory["history"].append({
-            "time": timestamp,
-            "query": message,
-            "reply": reply
-        })
+        memory["history"].append({"time": timestamp, "query": message, "reply": reply})
         save_memory(memory)
 
         # Also add to vector database for semantic search (optional)
         try:
             from jarvis.classes.vector_search import VectorSearch
+
             vs = VectorSearch()
             vs.add_conversation(message, reply, conversation_id=timestamp)
         except:
@@ -360,27 +341,27 @@ Keep responses concise (2-4 sentences unless detail requested). Lead with insigh
 def verify_response_for_hallucinations(response_text):
     """
     Check AI response for potential hallucinations and add warnings.
-    
+
     Args:
         response_text (str): AI response to verify
-        
+
     Returns:
         tuple: (verified_text, confidence_level)
     """
-    uncertain_phrases = ['i think', 'maybe', 'possibly', 'might be', 'could be', 'not sure']
-    confidence = 'high'
+    uncertain_phrases = ["i think", "maybe", "possibly", "might be", "could be", "not sure"]
+    confidence = "high"
 
     response_lower = response_text.lower()
     if any(phrase in response_lower for phrase in uncertain_phrases):
-        confidence = 'medium'
+        confidence = "medium"
 
-    if len(response_text) < 50 and '?' in response_text:
-        confidence = 'low'
+    if len(response_text) < 50 and "?" in response_text:
+        confidence = "low"
 
     warning = ""
-    if confidence == 'low':
+    if confidence == "low":
         warning = "\n⚠️ Note: This response may be uncertain. Please verify important information independently."
-    elif confidence == 'medium':
+    elif confidence == "medium":
         warning = "\n💭 Note: Consider verifying this information from authoritative sources."
 
     return response_text + warning, confidence

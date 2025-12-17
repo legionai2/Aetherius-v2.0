@@ -14,12 +14,12 @@ from typing import Any, Dict, List, Optional, Tuple
 def dynamic_threshold(query: str, result_count: int, base_threshold: float = 0.3) -> float:
     """
     Calculate dynamic similarity threshold based on query and results.
-    
+
     Args:
         query: Search query
         result_count: Number of results found
         base_threshold: Starting threshold value
-        
+
     Returns:
         Adjusted threshold value
     """
@@ -49,26 +49,26 @@ class SemanticCodeSearch:
         self.document_vectors: dict[str, dict[str, float]] = {}
         self.idf_cache: dict[str, float] = {}
         self.code_patterns = [
-            r'\bdef\s+(\w+)',
-            r'\bclass\s+(\w+)',
-            r'\bimport\s+(\w+)',
-            r'\bfrom\s+(\w+)',
-            r'(\w+)\s*=\s*',
-            r'\.(\w+)\(',
+            r"\bdef\s+(\w+)",
+            r"\bclass\s+(\w+)",
+            r"\bimport\s+(\w+)",
+            r"\bfrom\s+(\w+)",
+            r"(\w+)\s*=\s*",
+            r"\.(\w+)\(",
         ]
 
     def _tokenize_code(self, code: str) -> list[str]:
         """Tokenize code into meaningful tokens."""
         tokens = []
 
-        words = re.findall(r'\b\w+\b', code.lower())
+        words = re.findall(r"\b\w+\b", code.lower())
         tokens.extend(words)
 
         for pattern in self.code_patterns:
             matches = re.findall(pattern, code)
             tokens.extend([m.lower() for m in matches if isinstance(m, str)])
 
-        camel_case = re.findall(r'[A-Z][a-z]+', code)
+        camel_case = re.findall(r"[A-Z][a-z]+", code)
         tokens.extend([c.lower() for c in camel_case])
 
         return tokens
@@ -98,11 +98,11 @@ class SemanticCodeSearch:
     def search(self, query: str, top_k: int = 10) -> list[tuple[str, float, str]]:
         """
         Search indexed code with semantic matching.
-        
+
         Args:
             query: Search query
             top_k: Maximum results to return
-            
+
         Returns:
             List of (doc_id, score, code_snippet) tuples
         """
@@ -145,7 +145,7 @@ class UnifiedSearch:
     def __init__(self, tasks=None, notes=None, clipboard=None, file_search=None, email_digest=None, code_search=None):
         """
         Initialize unified search with module references.
-        
+
         Args:
             tasks: TaskManager instance
             notes: NotesManager instance
@@ -164,23 +164,15 @@ class UnifiedSearch:
     def search_all(self, query: str, limit: int = 10) -> dict[str, list[dict[str, Any]]]:
         """
         Search across all available modules (Phase 3).
-        
+
         Args:
             query: Search query string
             limit: Max results per module (default 10)
-            
+
         Returns:
             dict: Results grouped by module {module_name: [results]}
         """
-        results = {
-            "tasks": [],
-            "notes": [],
-            "clipboard": [],
-            "files": [],
-            "emails": [],
-            "code": [],
-            "summary": {}
-        }
+        results = {"tasks": [], "notes": [], "clipboard": [], "files": [], "emails": [], "code": [], "summary": {}}
 
         # Search tasks
         if self.tasks:
@@ -211,7 +203,7 @@ class UnifiedSearch:
         results["summary"] = {
             "total_results": total_results,
             "query": query,
-            "modules_searched": [k for k in results if k != "summary" and len(results[k]) > 0]
+            "modules_searched": [k for k in results if k != "summary" and len(results[k]) > 0],
         }
 
         return results
@@ -224,14 +216,16 @@ class UnifiedSearch:
         try:
             for idx, task in enumerate(self.tasks.tasks, 1):
                 if query_lower in task.get("description", "").lower():
-                    matches.append({
-                        "id": idx,
-                        "type": "task",
-                        "description": task["description"],
-                        "priority": task.get("priority", "medium"),
-                        "completed": task.get("completed", False),
-                        "relevance": 1.0 if task["description"].lower() == query_lower else 0.7
-                    })
+                    matches.append(
+                        {
+                            "id": idx,
+                            "type": "task",
+                            "description": task["description"],
+                            "priority": task.get("priority", "medium"),
+                            "completed": task.get("completed", False),
+                            "relevance": 1.0 if task["description"].lower() == query_lower else 0.7,
+                        }
+                    )
 
                     if len(matches) >= limit:
                         break
@@ -247,20 +241,22 @@ class UnifiedSearch:
 
         try:
             # Try semantic search first (Phase 1 enhancement)
-            if hasattr(self.notes, 'semantic_search') and len(self.notes.notes) > 1:
+            if hasattr(self.notes, "semantic_search") and len(self.notes.notes) > 1:
                 result_text = self.notes.semantic_search(query, top_k=limit)
 
                 # Parse semantic search results
                 for idx, note in enumerate(self.notes.notes, 1):
                     note_text = note.get("content", "")
                     if query_lower in note_text.lower() or str(idx) in result_text:
-                        matches.append({
-                            "id": idx,
-                            "type": "note",
-                            "content": note_text[:200] + "..." if len(note_text) > 200 else note_text,
-                            "timestamp": note.get("timestamp", ""),
-                            "relevance": 0.9
-                        })
+                        matches.append(
+                            {
+                                "id": idx,
+                                "type": "note",
+                                "content": note_text[:200] + "..." if len(note_text) > 200 else note_text,
+                                "timestamp": note.get("timestamp", ""),
+                                "relevance": 0.9,
+                            }
+                        )
 
                         if len(matches) >= limit:
                             break
@@ -269,13 +265,15 @@ class UnifiedSearch:
                 for idx, note in enumerate(self.notes.notes, 1):
                     note_text = note.get("content", "")
                     if query_lower in note_text.lower():
-                        matches.append({
-                            "id": idx,
-                            "type": "note",
-                            "content": note_text[:200] + "..." if len(note_text) > 200 else note_text,
-                            "timestamp": note.get("timestamp", ""),
-                            "relevance": 0.8
-                        })
+                        matches.append(
+                            {
+                                "id": idx,
+                                "type": "note",
+                                "content": note_text[:200] + "..." if len(note_text) > 200 else note_text,
+                                "timestamp": note.get("timestamp", ""),
+                                "relevance": 0.8,
+                            }
+                        )
 
                         if len(matches) >= limit:
                             break
@@ -293,13 +291,15 @@ class UnifiedSearch:
             for idx, clip in enumerate(self.clipboard.clips, 1):
                 content = clip.get("content", "")
                 if query_lower in content.lower():
-                    matches.append({
-                        "id": idx,
-                        "type": "clipboard",
-                        "content": content[:150] + "..." if len(content) > 150 else content,
-                        "timestamp": clip.get("timestamp", ""),
-                        "relevance": 0.7
-                    })
+                    matches.append(
+                        {
+                            "id": idx,
+                            "type": "clipboard",
+                            "content": content[:150] + "..." if len(content) > 150 else content,
+                            "timestamp": clip.get("timestamp", ""),
+                            "relevance": 0.7,
+                        }
+                    )
 
                     if len(matches) >= limit:
                         break
@@ -314,13 +314,9 @@ class UnifiedSearch:
         try:
             results = self.code_search.search(query, top_k=limit)
             for doc_id, score, snippet in results:
-                matches.append({
-                    "type": "code",
-                    "doc_id": doc_id,
-                    "snippet": snippet,
-                    "score": score,
-                    "relevance": min(1.0, score)
-                })
+                matches.append(
+                    {"type": "code", "doc_id": doc_id, "snippet": snippet, "score": score, "relevance": min(1.0, score)}
+                )
         except Exception:
             pass
         return matches
@@ -334,18 +330,22 @@ class UnifiedSearch:
             # Search in current directory
             for root, dirs, files in os.walk(".", followlinks=False):
                 # Skip hidden directories and common excludes
-                dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ['node_modules', '__pycache__', 'venv']]
+                dirs[:] = [
+                    d for d in dirs if not d.startswith(".") and d not in ["node_modules", "__pycache__", "venv"]
+                ]
 
                 for file in files:
                     if query_lower in file.lower():
                         full_path = os.path.join(root, file)
-                        matches.append({
-                            "type": "file",
-                            "path": full_path,
-                            "name": file,
-                            "size": os.path.getsize(full_path) if os.path.exists(full_path) else 0,
-                            "relevance": 1.0 if file.lower() == query_lower else 0.6
-                        })
+                        matches.append(
+                            {
+                                "type": "file",
+                                "path": full_path,
+                                "name": file,
+                                "size": os.path.getsize(full_path) if os.path.exists(full_path) else 0,
+                                "relevance": 1.0 if file.lower() == query_lower else 0.6,
+                            }
+                        )
 
                         if len(matches) >= limit:
                             return matches
@@ -361,20 +361,22 @@ class UnifiedSearch:
 
         try:
             # Email digest typically stores recent summaries
-            if hasattr(self.email_digest, 'summaries'):
+            if hasattr(self.email_digest, "summaries"):
                 for idx, email in enumerate(self.email_digest.summaries[:limit], 1):
                     subject = email.get("subject", "")
                     body = email.get("body", "")
 
                     if query_lower in subject.lower() or query_lower in body.lower():
-                        matches.append({
-                            "id": idx,
-                            "type": "email",
-                            "subject": subject,
-                            "preview": body[:150] + "..." if len(body) > 150 else body,
-                            "timestamp": email.get("timestamp", ""),
-                            "relevance": 0.8
-                        })
+                        matches.append(
+                            {
+                                "id": idx,
+                                "type": "email",
+                                "subject": subject,
+                                "preview": body[:150] + "..." if len(body) > 150 else body,
+                                "timestamp": email.get("timestamp", ""),
+                                "relevance": 0.8,
+                            }
+                        )
 
                         if len(matches) >= limit:
                             break
@@ -386,10 +388,10 @@ class UnifiedSearch:
     def format_results(self, results: dict[str, list[dict[str, Any]]]) -> str:
         """
         Format search results for display.
-        
+
         Args:
             results: Search results from search_all()
-            
+
         Returns:
             str: Formatted results string
         """
@@ -401,8 +403,8 @@ class UnifiedSearch:
             return f"🔍 No results found for '{query}'"
 
         output = f"""🔍 **Unified Search Results for '{query}'**
-{'=' * 60}
-Found {total} result(s) across {len(summary.get('modules_searched', []))} module(s)
+{"=" * 60}
+Found {total} result(s) across {len(summary.get("modules_searched", []))} module(s)
 """
 
         # Tasks

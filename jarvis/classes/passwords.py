@@ -25,11 +25,31 @@ SESSION_TIMEOUT = 900  # 15 minutes in seconds
 
 # Mock HIBP database (Phase 1 - offline privacy-first approach)
 COMMON_BREACHED_PASSWORDS = [
-    "password", "123456", "password123", "12345678", "qwerty", "abc123",
-    "monkey", "1234567", "letmein", "trustno1", "dragon", "baseball",
-    "iloveyou", "master", "sunshine", "ashley", "bailey", "passw0rd",
-    "shadow", "123123", "654321", "superman", "qazwsx", "michael",
-    "football"
+    "password",
+    "123456",
+    "password123",
+    "12345678",
+    "qwerty",
+    "abc123",
+    "monkey",
+    "1234567",
+    "letmein",
+    "trustno1",
+    "dragon",
+    "baseball",
+    "iloveyou",
+    "master",
+    "sunshine",
+    "ashley",
+    "bailey",
+    "passw0rd",
+    "shadow",
+    "123123",
+    "654321",
+    "superman",
+    "qazwsx",
+    "michael",
+    "football",
 ]
 
 
@@ -136,10 +156,10 @@ class PasswordManager:
     def setup_master_password(self, password):
         """
         Set up master password (first-time setup).
-        
+
         Args:
             password (str): Master password
-            
+
         Returns:
             str: Confirmation message
         """
@@ -176,7 +196,7 @@ class PasswordManager:
     def _check_timeout(self):
         """
         Alias for _check_session_timeout for backward compatibility.
-        
+
         Returns:
             bool: True if session timed out
         """
@@ -186,10 +206,10 @@ class PasswordManager:
         """
         Unlock password manager with master password.
         Features: bcrypt verification, rate limiting, lockout protection.
-        
+
         Args:
             password (str): Master password
-            
+
         Returns:
             str: Confirmation message
         """
@@ -233,12 +253,12 @@ class PasswordManager:
     def add_password(self, service, username, password):
         """
         Add a password entry.
-        
+
         Args:
             service (str): Service name
             username (str): Username
             password (str): Password
-            
+
         Returns:
             str: Confirmation message
         """
@@ -255,7 +275,7 @@ class PasswordManager:
             "username": username,
             "password": password,
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "modified": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "modified": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
         self._save_passwords()
         return f"✅ Password saved for {service} ({username})"
@@ -263,10 +283,10 @@ class PasswordManager:
     def get_password(self, service):
         """
         Retrieve a password.
-        
+
         Args:
             service (str): Service name
-            
+
         Returns:
             str: Password info
         """
@@ -282,16 +302,16 @@ class PasswordManager:
         entry = self.passwords.get(service.lower())
         if entry:
             return f"""🔑 {service.upper()}
-Username: {entry['username']}
-Password: {entry['password']}
-Last modified: {entry['modified']}"""
+Username: {entry["username"]}
+Password: {entry["password"]}
+Last modified: {entry["modified"]}"""
         else:
             return f"❌ No password found for '{service}'"
 
     def list_services(self):
         """
         List all stored services.
-        
+
         Returns:
             str: Service list
         """
@@ -316,10 +336,10 @@ Last modified: {entry['modified']}"""
     def delete_password(self, service):
         """
         Delete a password entry.
-        
+
         Args:
             service (str): Service name
-            
+
         Returns:
             str: Confirmation message
         """
@@ -348,7 +368,7 @@ Last modified: {entry['modified']}"""
     def enable_2fa(self):
         """
         Enable 2FA (TOTP) for password vault.
-        
+
         Returns:
             str: Setup instructions with QR code URL
         """
@@ -382,7 +402,7 @@ Your TOTP secret: {secret}
     def disable_2fa(self):
         """
         Disable 2FA for password vault.
-        
+
         Returns:
             str: Confirmation message
         """
@@ -399,11 +419,11 @@ Your TOTP secret: {secret}
     def unlock_with_2fa(self, password, totp_code):
         """
         Unlock with master password + TOTP code.
-        
+
         Args:
             password (str): Master password
             totp_code (str): 6-digit TOTP code
-            
+
         Returns:
             str: Confirmation message
         """
@@ -437,10 +457,10 @@ Your TOTP secret: {secret}
     def set_master_password(self, password):
         """
         Alias for setup_master_password() - set master password for first-time setup.
-        
+
         Args:
             password (str): Master password
-            
+
         Returns:
             str: Confirmation message
         """
@@ -450,10 +470,10 @@ Your TOTP secret: {secret}
         """
         Check if password appears in local breach database (Phase 1 quick win).
         Privacy-first: Uses offline mock database, no external API calls.
-        
+
         Args:
             password (str): Password to check
-            
+
         Returns:
             dict: {"breached": bool, "recommendation": str}
         """
@@ -463,22 +483,20 @@ Your TOTP secret: {secret}
 
         # Additional weak password heuristics
         is_weak = (
-            len(password) < 8 or
-            password.isdigit() or
-            password.isalpha() or
-            password.lower() in ['password', 'admin', 'user', 'test']
+            len(password) < 8
+            or password.isdigit()
+            or password.isalpha()
+            or password.lower() in ["password", "admin", "user", "test"]
         )
 
-        result = {
-            "breached": is_breached,
-            "weak": is_weak,
-            "recommendation": ""
-        }
+        result = {"breached": is_breached, "weak": is_weak, "recommendation": ""}
 
         if is_breached:
             result["recommendation"] = "⚠️ This password appears in known data breaches! Use a unique, strong password."
         elif is_weak:
-            result["recommendation"] = "⚠️ Weak password detected. Consider using 12+ characters with mixed case, numbers, and symbols."
+            result["recommendation"] = (
+                "⚠️ Weak password detected. Consider using 12+ characters with mixed case, numbers, and symbols."
+            )
         else:
             result["recommendation"] = "✅ Password looks secure (not found in common breach database)."
 
@@ -487,7 +505,7 @@ Your TOTP secret: {secret}
     def audit_passwords(self):
         """
         Audit all stored passwords for breaches and weaknesses (Phase 1 quick win).
-        
+
         Returns:
             str: Audit report with recommendations
         """
@@ -502,12 +520,12 @@ Your TOTP secret: {secret}
         audit_results = []
 
         for service, entry in self.passwords.items():
-            check = self.check_breach(entry['password'])
+            check = self.check_breach(entry["password"])
 
-            if check['breached']:
+            if check["breached"]:
                 breached_count += 1
                 audit_results.append(f"🔴 {service.title()}: BREACHED - Change immediately!")
-            elif check['weak']:
+            elif check["weak"]:
                 weak_count += 1
                 audit_results.append(f"🟡 {service.title()}: WEAK - Consider strengthening")
             else:

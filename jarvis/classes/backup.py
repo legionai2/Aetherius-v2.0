@@ -17,7 +17,7 @@ class BackupSync:
     def __init__(self, backup_dir: str = "backups", cloud_url: str | None = None):
         """
         Initialize backup manager
-        
+
         Args:
             backup_dir: Local directory for backups
             cloud_url: Optional cloud endpoint for sync (e.g., webhook URL)
@@ -41,13 +41,13 @@ class BackupSync:
             "atherius_profile.json",
             "atherius_analytics.json",
             "usage_limits.json",
-            "reflections.log"
+            "reflections.log",
         ]
 
     def create_local_backup(self) -> str:
         """
         Create timestamped local backup of all data files
-        
+
         Returns:
             Path to backup directory
         """
@@ -66,10 +66,10 @@ class BackupSync:
     def sync_to_cloud(self, file_path: str) -> str:
         """
         Upload file to cloud endpoint (webhook, API, etc.)
-        
+
         Args:
             file_path: Path to file to sync
-            
+
         Returns:
             Status message
         """
@@ -80,8 +80,8 @@ class BackupSync:
             return f"❌ File not found: {file_path}"
 
         try:
-            with open(file_path, 'rb') as f:
-                files = {'file': (os.path.basename(file_path), f)}
+            with open(file_path, "rb") as f:
+                files = {"file": (os.path.basename(file_path), f)}
                 response = requests.post(self.cloud_url, files=files, timeout=10)
 
             if response.status_code == 200:
@@ -95,17 +95,17 @@ class BackupSync:
     def sync_to_webhook(self, webhook_url: str, filename: str, data: bytes) -> str:
         """
         Upload data to webhook URL (alias for test compatibility).
-        
+
         Args:
             webhook_url: URL to send data to
             filename: Name of file
             data: File data bytes
-            
+
         Returns:
             Status message
         """
         try:
-            files = {'file': (filename, data)}
+            files = {"file": (filename, data)}
             response = requests.post(webhook_url, files=files, timeout=10)
 
             if response.status_code == 200:
@@ -119,7 +119,7 @@ class BackupSync:
     def sync_all_to_cloud(self) -> str:
         """
         Sync all encrypted data files to cloud
-        
+
         Returns:
             Summary of sync results
         """
@@ -137,10 +137,10 @@ class BackupSync:
     def restore_from_backup(self, backup_name: str) -> str:
         """
         Restore files from a specific backup
-        
+
         Args:
             backup_name: Name of backup folder (e.g., "backup_20250120_143000")
-            
+
         Returns:
             Status message
         """
@@ -161,16 +161,16 @@ class BackupSync:
     def list_backups(self) -> str:
         """
         List all available local backups
-        
+
         Returns:
             Formatted list of backups
         """
         if not os.path.exists(self.backup_dir):
             return "No backups found."
 
-        backups = sorted([d for d in os.listdir(self.backup_dir)
-                         if os.path.isdir(os.path.join(self.backup_dir, d))],
-                        reverse=True)
+        backups = sorted(
+            [d for d in os.listdir(self.backup_dir) if os.path.isdir(os.path.join(self.backup_dir, d))], reverse=True
+        )
 
         if not backups:
             return "No backups found."
@@ -178,8 +178,7 @@ class BackupSync:
         output = ["📦 Available Backups:"]
         for backup in backups:
             backup_path = os.path.join(self.backup_dir, backup)
-            file_count = len([f for f in os.listdir(backup_path)
-                            if os.path.isfile(os.path.join(backup_path, f))])
+            file_count = len([f for f in os.listdir(backup_path) if os.path.isfile(os.path.join(backup_path, f))])
 
             # Parse timestamp from backup name
             try:
@@ -194,7 +193,7 @@ class BackupSync:
     def auto_backup_on_shutdown(self) -> str:
         """
         Create backup before shutdown (call this in exit handler)
-        
+
         Returns:
             Status message
         """
@@ -208,16 +207,16 @@ class BackupSync:
     def cleanup_old_backups(self, keep: int = 10) -> None:
         """
         Remove old backups, keeping only the most recent N
-        
+
         Args:
             keep: Number of backups to keep
         """
         if not os.path.exists(self.backup_dir):
             return
 
-        backups = sorted([d for d in os.listdir(self.backup_dir)
-                         if os.path.isdir(os.path.join(self.backup_dir, d))],
-                        reverse=True)
+        backups = sorted(
+            [d for d in os.listdir(self.backup_dir) if os.path.isdir(os.path.join(self.backup_dir, d))], reverse=True
+        )
 
         # Remove old backups
         for old_backup in backups[keep:]:

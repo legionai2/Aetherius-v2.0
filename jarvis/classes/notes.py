@@ -29,7 +29,7 @@ class NotesManager:
         self.cipher = cipher
         self.notes = self._load_notes()
         # Persistent counter for unique note IDs
-        self.next_id = max([n['id'] for n in self.notes], default=0) + 1
+        self.next_id = max([n["id"] for n in self.notes], default=0) + 1
 
     def _load_notes(self):
         """Load and decrypt notes from file."""
@@ -52,11 +52,11 @@ class NotesManager:
     def add_note(self, content, tags=None):
         """
         Add a new note.
-        
+
         Args:
             content (str): Note content
             tags (list): Optional tags for categorization
-            
+
         Returns:
             str: Confirmation message
         """
@@ -65,7 +65,7 @@ class NotesManager:
             "content": content,
             "tags": tags or [],
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "modified": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "modified": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
         self.notes.append(note)
         self.next_id += 1
@@ -77,22 +77,25 @@ class NotesManager:
     def search_notes(self, keyword):
         """
         Search notes by keyword.
-        
+
         Args:
             keyword (str): Search term
-            
+
         Returns:
             str: Matching notes
         """
-        matches = [n for n in self.notes if keyword.lower() in n['content'].lower() or
-                   keyword.lower() in [t.lower() for t in n.get('tags', [])]]
+        matches = [
+            n
+            for n in self.notes
+            if keyword.lower() in n["content"].lower() or keyword.lower() in [t.lower() for t in n.get("tags", [])]
+        ]
 
         if not matches:
             return f"🔍 No notes found matching '{keyword}'"
 
         result = f"🔍 Found {len(matches)} note(s) matching '{keyword}':\n" + "=" * 50 + "\n"
         for note in matches:
-            tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get('tags') else ""
+            tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get("tags") else ""
             result += f"\n#{note['id']} ({note['created']}){tags}\n{note['content']}\n"
 
         return result
@@ -100,10 +103,10 @@ class NotesManager:
     def list_notes(self, limit=10):
         """
         List recent notes.
-        
+
         Args:
             limit (int): Number of notes to show
-            
+
         Returns:
             str: Recent notes
         """
@@ -114,8 +117,8 @@ class NotesManager:
 
         result = f"📝 **Recent Notes** (showing {len(recent)} of {len(self.notes)})\n" + "=" * 50 + "\n"
         for note in recent:
-            tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get('tags') else ""
-            preview = note['content'][:80] + "..." if len(note['content']) > 80 else note['content']
+            tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get("tags") else ""
+            preview = note["content"][:80] + "..." if len(note["content"]) > 80 else note["content"]
             result += f"\n#{note['id']} ({note['created']}){tags}\n{preview}\n"
 
         return result
@@ -123,16 +126,16 @@ class NotesManager:
     def delete_note(self, note_id):
         """
         Delete a note.
-        
+
         Args:
             note_id (int): Note ID
-            
+
         Returns:
             str: Confirmation message
         """
         for i, note in enumerate(self.notes):
-            if note['id'] == note_id:
-                content_preview = note['content'][:50]
+            if note["id"] == note_id:
+                content_preview = note["content"][:50]
                 self.notes.pop(i)
                 self._save_notes()
                 return f"🗑️ Note #{note_id} deleted: {content_preview}..."
@@ -145,7 +148,7 @@ class NotesManager:
 
     def _tokenize(self, text):
         """Simple tokenizer: lowercase, remove punctuation, split words."""
-        return re.findall(r'\b[a-z]+\b', text.lower())
+        return re.findall(r"\b[a-z]+\b", text.lower())
 
     def _cosine_similarity(self, vec1, vec2):
         """Compute cosine similarity between two Counter vectors."""
@@ -176,7 +179,7 @@ class NotesManager:
                 query_vec = Counter(query_tokens)
                 scored = []
                 for note in self.notes:
-                    note_vec = Counter(self._tokenize(note['content']))
+                    note_vec = Counter(self._tokenize(note["content"]))
                     sim = self._cosine_similarity(query_vec, note_vec)
                     if sim > 0:
                         scored.append((note, sim))
@@ -189,8 +192,8 @@ class NotesManager:
 
             result = f"🔍 **Semantic Search Results** for '{query}':\n" + "=" * 50 + "\n"
             for note, score in top_notes:
-                tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get('tags') else ""
-                preview = note['content'][:100] + "..." if len(note['content']) > 100 else note['content']
+                tags = f" [Tags: {', '.join(note.get('tags', []))}]" if note.get("tags") else ""
+                preview = note["content"][:100] + "..." if len(note["content"]) > 100 else note["content"]
                 result += f"\n#{note['id']} (relevance: {score:.2%}) ({note['created']}){tags}\n{preview}\n"
 
             return result
@@ -200,7 +203,7 @@ class NotesManager:
     def _parallel_score(self, query_tokens):
         """Score notes in parallel using ProcessPoolExecutor."""
         chunk_size = max(10, len(self.notes) // 4)
-        chunks = [self.notes[i:i + chunk_size] for i in range(0, len(self.notes), chunk_size)]
+        chunks = [self.notes[i : i + chunk_size] for i in range(0, len(self.notes), chunk_size)]
         args = [(chunk, query_tokens) for chunk in chunks]
 
         try:
@@ -218,7 +221,7 @@ class NotesManager:
         query_vec = Counter(query_tokens)
         scored = []
         for note in self.notes:
-            note_vec = Counter(self._tokenize(note['content']))
+            note_vec = Counter(self._tokenize(note["content"]))
             sim = self._cosine_similarity(query_vec, note_vec)
             if sim > 0:
                 scored.append((note, sim))
@@ -229,12 +232,12 @@ class NotesManager:
     def rag_notes(self, query: str, ollama_func=None, top_k: int = 3) -> str:
         """
         RAG for notes: retrieve relevant notes, augment with Ollama for generation.
-        
+
         Args:
             query: User question
             ollama_func: Optional Ollama generation function (for online mode)
             top_k: Number of notes to retrieve
-            
+
         Returns:
             str: Generated answer with context from notes
         """
@@ -245,7 +248,7 @@ class NotesManager:
         scored = []
 
         for note in self.notes:
-            note_vec = Counter(self._tokenize(note['content']))
+            note_vec = Counter(self._tokenize(note["content"]))
             sim = self._cosine_similarity(query_vec, note_vec)
             if sim > 0:
                 scored.append((note, sim))
@@ -272,8 +275,9 @@ class NotesManager:
         if not tactics_data:
             try:
                 import json
-                with open('data/tactics_dataset.json') as f:
-                    tactics_data = json.load(f).get('tactics', [])
+
+                with open("data/tactics_dataset.json") as f:
+                    tactics_data = json.load(f).get("tactics", [])
             except Exception:
                 return "🎯 Tactics dataset not available. Run offline mock."
 
@@ -283,7 +287,7 @@ class NotesManager:
         query_vec = Counter(self._tokenize(query))
         scored = []
         for t in tactics_data:
-            prompt_vec = Counter(self._tokenize(t.get('prompt', '') + ' ' + t.get('response', '')))
+            prompt_vec = Counter(self._tokenize(t.get("prompt", "") + " " + t.get("response", "")))
             sim = self._cosine_similarity(query_vec, prompt_vec)
             if sim > 0:
                 scored.append((t, sim))

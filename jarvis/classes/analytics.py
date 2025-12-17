@@ -30,19 +30,15 @@ class AnalyticsModule:
     def log_event(self, event_type, event_data=None):
         """
         Log an analytics event.
-        
+
         Args:
             event_type (str): Type of event (command, feature_used, error, etc.)
             event_data (dict): Event metadata
-            
+
         Returns:
             str: Confirmation message
         """
-        event = {
-            'timestamp': datetime.now().isoformat(),
-            'type': event_type,
-            'data': event_data or {}
-        }
+        event = {"timestamp": datetime.now().isoformat(), "type": event_type, "data": event_data or {}}
         self.events.append(event)
 
         # Keep only last 1000 events
@@ -54,13 +50,13 @@ class AnalyticsModule:
 
     def _save_events(self):
         """Save events to file."""
-        with open(self.analytics_file, 'w') as f:
+        with open(self.analytics_file, "w") as f:
             json.dump(self.events, f, indent=2)
 
     def get_usage_stats(self):
         """
         Generate usage statistics.
-        
+
         Returns:
             str: Formatted statistics
         """
@@ -68,7 +64,7 @@ class AnalyticsModule:
             return "No usage data yet"
 
         total_events = len(self.events)
-        event_types = Counter(e['type'] for e in self.events)
+        event_types = Counter(e["type"] for e in self.events)
 
         stats = "📊 Usage Statistics:\n"
         stats += f"Total Events: {total_events}\n\n"
@@ -81,7 +77,7 @@ class AnalyticsModule:
     def get_insights(self):
         """
         Generate usage insights.
-        
+
         Returns:
             str: Insights message
         """
@@ -89,7 +85,7 @@ class AnalyticsModule:
             return "Not enough data for insights yet"
 
         recent_events = self.events[-100:]
-        event_types = Counter(e['type'] for e in recent_events)
+        event_types = Counter(e["type"] for e in recent_events)
         most_used = event_types.most_common(1)[0]
 
         insight = f"💡 Insight: You use '{most_used[0]}' most frequently ({most_used[1]} times in last 100 events)"
@@ -100,7 +96,7 @@ class AnalyticsModule:
     def set_ai_function(self, ask_grok_func):
         """
         Set the AI function for generating insights.
-        
+
         Args:
             ask_grok_func: Function to call Grok API
         """
@@ -109,19 +105,19 @@ class AnalyticsModule:
     def generate_ai_insights(self) -> str:
         """
         Generate AI-powered insights from usage patterns.
-        
+
         Returns:
             str: AI-generated insights
         """
         if len(self.events) < 20:
             return "📊 Not enough usage data for AI insights yet. Keep using Atherius!"
 
-        if not hasattr(self, 'ask_grok'):
+        if not hasattr(self, "ask_grok"):
             # Fallback to manual insights
             return self._generate_manual_insights()
 
         # Prepare usage summary for AI
-        event_types = Counter(e['type'] for e in self.events)
+        event_types = Counter(e["type"] for e in self.events)
         top_features = event_types.most_common(10)
         total_events = len(self.events)
 
@@ -130,7 +126,7 @@ class AnalyticsModule:
         
 Total events: {total_events}
 Top features used:
-{chr(10).join([f'- {feat}: {count} times' for feat, count in top_features])}
+{chr(10).join([f"- {feat}: {count} times" for feat, count in top_features])}
 
 Provide 3 brief insights about:
 1. Most-used features
@@ -147,7 +143,7 @@ Keep each insight to 1 sentence."""
 
     def _generate_manual_insights(self) -> str:
         """Fallback manual insights when AI is unavailable"""
-        event_types = Counter(e['type'] for e in self.events)
+        event_types = Counter(e["type"] for e in self.events)
         top_3 = event_types.most_common(3)
 
         insights = ["💡 Usage Insights:"]
@@ -172,44 +168,37 @@ Keep each insight to 1 sentence."""
     def get_stats(self):
         """
         Get usage statistics as list of events.
-        
+
         Returns:
             list: List of event dictionaries with type and timestamp
         """
         # Return list of events with formatted data
-        return [
-            {
-                'event': e['type'],
-                'timestamp': e['timestamp'],
-                'data': e.get('data', {})
-            }
-            for e in self.events
-        ]
+        return [{"event": e["type"], "timestamp": e["timestamp"], "data": e.get("data", {})} for e in self.events]
 
     def track_usage(self, feature_name):
         """
         Track feature usage (alias for log_event).
-        
+
         Args:
             feature_name (str): Name of feature being used
-            
+
         Returns:
             str: Confirmation message
         """
-        return self.log_event('feature_used', {'feature': feature_name})
+        return self.log_event("feature_used", {"feature": feature_name})
 
     def generate_report(self):
         """
         Generate analytics report combining stats and insights.
-        
+
         Returns:
             dict: Report data
         """
         return {
-            'stats': self.get_usage_stats(),
-            'insights': self.get_insights(),
-            'total_events': len(self.events),
-            'event_types': dict(Counter(e['type'] for e in self.events).most_common(10))
+            "stats": self.get_usage_stats(),
+            "insights": self.get_insights(),
+            "total_events": len(self.events),
+            "event_types": dict(Counter(e["type"] for e in self.events).most_common(10)),
         }
 
     def log_command(self, command: str, duration_ms: float = 0) -> str:
@@ -223,26 +212,20 @@ Keep each insight to 1 sentence."""
     def get_usage_summary(self, days: int = 7) -> dict:
         """Get usage summary for specified period (v2.0 dashboard)."""
         from datetime import timedelta
+
         cutoff = datetime.now() - timedelta(days=days)
 
-        recent = [e for e in self.events
-                  if datetime.fromisoformat(e["timestamp"]) > cutoff]
+        recent = [e for e in self.events if datetime.fromisoformat(e["timestamp"]) > cutoff]
 
-        cmd_counts = Counter(
-            e["data"].get("command", "unknown")
-            for e in recent if e["type"] == "command"
-        )
-        total_tokens = sum(
-            e["data"].get("tokens", 0)
-            for e in recent if e["type"] == "api_call"
-        )
+        cmd_counts = Counter(e["data"].get("command", "unknown") for e in recent if e["type"] == "command")
+        total_tokens = sum(e["data"].get("tokens", 0) for e in recent if e["type"] == "api_call")
 
         return {
             "period_days": days,
             "total_events": len(recent),
             "total_tokens": total_tokens,
             "estimated_cost": total_tokens * 0.000002,
-            "top_commands": dict(cmd_counts.most_common(5))
+            "top_commands": dict(cmd_counts.most_common(5)),
         }
 
     def get_patterns(self) -> dict:
@@ -260,5 +243,5 @@ Keep each insight to 1 sentence."""
 
         return {
             "total_events": len(self.events),
-            "peak_hours": [{"hour": h, "count": c} for h, c in hour_counts.most_common(3)]
+            "peak_hours": [{"hour": h, "count": c} for h, c in hour_counts.most_common(3)],
         }
