@@ -16,15 +16,16 @@ Usage:
 
 import json
 from pathlib import Path
-from typing import Optional, Any
+from typing import Any, Optional
+
 from cryptography.fernet import Fernet
 
-from .classes.key_manager import key_get_or_create, key_load, key_generate, register_rotation_callback
+from .classes.key_manager import key_generate, key_get_or_create, key_load, register_rotation_callback
 
 __version__ = "1.0.0"
 __all__ = ["encrypt", "decrypt", "EncryptionManager", "generate_key", "load_key", "refresh_key"]
 
-_cached_fernet: Optional[Fernet] = None
+_cached_fernet: Fernet | None = None
 
 
 def _on_key_rotated():
@@ -41,7 +42,7 @@ def generate_key() -> bytes:
     return key_generate()
 
 
-def load_key(path: Optional[Path] = None) -> Optional[bytes]:
+def load_key(path: Path | None = None) -> bytes | None:
     """Load key from file via key_manager (thread-safe, cached)."""
     return key_load(path)
 
@@ -83,40 +84,40 @@ def decrypt_string(data: bytes) -> str:
 
 class EncryptionManager:
     """High-level encryption manager with JSON support."""
-    
-    def __init__(self, key: Optional[bytes] = None):
+
+    def __init__(self, key: bytes | None = None):
         """Initialize with optional custom key (uses default if None)."""
         if key:
             self._fernet = Fernet(key)
         else:
             self._fernet = _get_fernet()
-    
+
     def encrypt(self, data: bytes) -> bytes:
         """Encrypt bytes."""
         return self._fernet.encrypt(data)
-    
+
     def decrypt(self, data: bytes) -> bytes:
         """Decrypt bytes."""
         return self._fernet.decrypt(data)
-    
+
     def encrypt_json(self, obj: Any) -> bytes:
         """Encrypt JSON-serializable object."""
         payload = json.dumps(obj).encode("utf-8")
         return self.encrypt(payload)
-    
+
     def decrypt_json(self, data: bytes) -> Any:
         """Decrypt to JSON object."""
         plaintext = self.decrypt(data)
         return json.loads(plaintext.decode("utf-8"))
-    
-    def encrypt_file(self, src: Path, dst: Optional[Path] = None) -> Path:
+
+    def encrypt_file(self, src: Path, dst: Path | None = None) -> Path:
         """Encrypt file, returns destination path."""
         dst = dst or src.with_suffix(src.suffix + ".enc")
         plaintext = src.read_bytes()
         dst.write_bytes(self.encrypt(plaintext))
         return dst
-    
-    def decrypt_file(self, src: Path, dst: Optional[Path] = None) -> Path:
+
+    def decrypt_file(self, src: Path, dst: Path | None = None) -> Path:
         """Decrypt file, returns destination path."""
         dst = dst or src.with_suffix("")
         ciphertext = src.read_bytes()

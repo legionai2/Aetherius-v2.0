@@ -2,8 +2,11 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-3067_collected-brightgreen.svg)](docs/TESTING.md)
-[![Coverage](https://img.shields.io/badge/Coverage-11%25-yellow.svg)](docs/TESTING.md)
+[![CI/CD](https://github.com/legionai2/Aetherius-v2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/legionai2/Aetherius-v2.0/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/legionai2/Aetherius-v2.0/graph/badge.svg)](https://codecov.io/gh/legionai2/Aetherius-v2.0)
+[![Tests](https://img.shields.io/badge/Tests-1708+-brightgreen.svg)](docs/TESTING.md)
+[![Coverage](https://img.shields.io/badge/Coverage-60%25-brightgreen.svg)](docs/TESTING.md)
+[![Ruff](https://img.shields.io/badge/linter-Ruff-purple.svg)](https://github.com/astral-sh/ruff)
 [![Security](https://img.shields.io/badge/security-hardened-blue.svg)](SECURITY.md)
 [![Bandit](https://img.shields.io/badge/Bandit-0_High-green.svg)](SECURITY.md)
 [![pip--audit](https://img.shields.io/badge/pip--audit-0_vulnerabilities-green.svg)](SECURITY.md)
@@ -137,6 +140,37 @@
 - **OODA Retry Decorator** - `@ooda_retry` with exponential backoff
 - **Safe Execute Wrapper** - Returns `(success, result_or_error)` tuples
 - **Log Levels** - `AETHERIUS_LOG_LEVEL` env var (DEBUG/INFO/WARNING/ERROR)
+
+### CI/CD Pipeline
+Automated testing, linting, and benchmarking on every push and pull request to `main`.
+
+**Pipeline Jobs:**
+| Job | Description |
+|-----|-------------|
+| **Lint** | Ruff linter + formatter checks (fails on errors) |
+| **Test** | pytest with 60% coverage threshold |
+| **Benchmark** | pytest-benchmark performance tests |
+
+**Codecov Integration:** Coverage reports uploaded automatically with PR comments.
+
+**Run Locally:**
+```bash
+# Install Ruff
+pip install ruff
+
+# Lint and format
+ruff check . --fix
+ruff format .
+
+# Run tests with coverage
+pytest tests/ --cov=jarvis --cov-fail-under=60 -q
+
+# Run benchmarks
+pytest tests/test_benchmarks.py --benchmark-only -v
+```
+
+**GitHub Secrets Required:**
+- `CODECOV_TOKEN` - Get from [codecov.io](https://codecov.io) after linking your repo
 
 ---
 

@@ -4,16 +4,16 @@ Combines web search, summarization, and AURA preferences.
 """
 
 import os
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
 class ResearchQuery:
     """Represents a research request."""
     topic: str
-    budget: Optional[str] = None
-    constraints: List[str] = None
+    budget: str | None = None
+    constraints: list[str] = None
     sources: int = 3
 
 
@@ -22,19 +22,19 @@ class ResearchHandler:
     Interactive research curation with web search and summarization.
     Integrates with AURA for personalized preferences.
     """
-    
+
     def __init__(self, web_search_func=None, summarize_func=None, aura=None):
         self.web_search = web_search_func
         self.summarize = summarize_func
         self.aura = aura
         self.offline_mode = not web_search_func
-        self.research_history: List[Dict[str, Any]] = []
-    
+        self.research_history: list[dict[str, Any]] = []
+
     def parse_query(self, query: str) -> ResearchQuery:
         """Parse natural language research query."""
         topic = query
         budget = None
-        
+
         # Extract budget if mentioned
         if "budget" in query.lower() or "$" in query:
             import re
@@ -42,29 +42,29 @@ class ResearchHandler:
             if match:
                 budget = f"${match.group(1)}"
                 topic = re.sub(r'budget\s*\$?\d+', '', query, flags=re.I).strip()
-        
+
         return ResearchQuery(topic=topic, budget=budget)
-    
-    def research(self, query: str) -> Dict[str, Any]:
+
+    def research(self, query: str) -> dict[str, Any]:
         """Execute research and return curated results."""
         parsed = self.parse_query(query)
-        
+
         if self.offline_mode:
             return self._offline_research(parsed)
-        
+
         results = {"topic": parsed.topic, "budget": parsed.budget, "sources": []}
-        
+
         if self.web_search:
             search_results = self.web_search(parsed.topic)
             results["sources"] = search_results[:parsed.sources]
-        
+
         if self.summarize and results["sources"]:
             results["summary"] = self.summarize(str(results["sources"]))
-        
+
         self.research_history.append(results)
         return results
-    
-    def _offline_research(self, query: ResearchQuery) -> Dict[str, Any]:
+
+    def _offline_research(self, query: ResearchQuery) -> dict[str, Any]:
         """Provide mock research results for offline mode."""
         return {
             "topic": query.topic,
@@ -76,8 +76,8 @@ class ResearchHandler:
             "summary": f"Research on '{query.topic}'" + (f" within {query.budget}" if query.budget else ""),
             "offline": True
         }
-    
-    def get_recommendations(self) -> List[str]:
+
+    def get_recommendations(self) -> list[str]:
         """Get personalized recommendations based on AURA prefs."""
         if self.aura:
             prefs = getattr(self.aura, 'preferences', {})

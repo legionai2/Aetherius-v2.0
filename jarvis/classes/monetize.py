@@ -7,7 +7,6 @@ import json
 import random
 from datetime import datetime, timedelta
 
-
 USAGE_FILE = "usage_limits.json"
 
 
@@ -15,7 +14,7 @@ class MonetizationModule:
     """
     Manage usage limits and premium feature access.
     """
-    
+
     def __init__(self, usage_file=USAGE_FILE):
         """Initialize monetization module."""
         self.usage_file = usage_file
@@ -33,11 +32,11 @@ class MonetizationModule:
                 'features': ['basic', 'advanced', 'priority_support']
             }
         }
-    
+
     def _load_usage(self):
         """Load usage data from file."""
         try:
-            with open(self.usage_file, 'r') as f:
+            with open(self.usage_file) as f:
                 return json.load(f)
         except FileNotFoundError:
             return {
@@ -46,7 +45,7 @@ class MonetizationModule:
                 'last_reset': datetime.now().isoformat(),
                 'total_api_calls': 0
             }
-    
+
     def check_usage_limit(self):
         """
         Check if user has hit usage limit.
@@ -60,17 +59,17 @@ class MonetizationModule:
             self.usage_data['api_calls_today'] = 0
             self.usage_data['last_reset'] = datetime.now().isoformat()
             self._save_usage()
-        
+
         tier = self.usage_data['tier']
         limit = self.limits[tier]['api_calls_per_day']
-        
+
         # Support both 'api_calls_today' and 'api_calls' for compatibility
         calls = self.usage_data.get('api_calls_today', self.usage_data.get('api_calls', 0))
-        
+
         # If limit exceeded, return upgrade prompt string
         if calls >= limit:
             return f"⚠️ Daily API limit reached ({limit} calls). Upgrade to Premium for 10x more!"
-        
+
         return {
             'limit_reached': calls >= limit,
             'calls_used': calls,
@@ -78,7 +77,7 @@ class MonetizationModule:
             'remaining': max(0, limit - calls),
             'tier': tier
         }
-    
+
     def track_api_call(self):
         """
         Track an API call and check limits.
@@ -87,27 +86,27 @@ class MonetizationModule:
             tuple: (allowed: bool, message: str)
         """
         status = self.check_usage_limit()
-        
+
         # Handle string response (limit exceeded)
         if isinstance(status, str):
             return False, status
-        
+
         # Handle dict response (within limits)
         if status['limit_reached']:
             return False, f"Daily API limit reached ({status['calls_limit']} calls). Upgrade to Premium for more!"
-        
+
         self.usage_data['api_calls_today'] += 1
         self.usage_data['total_api_calls'] += 1
         self._save_usage()
-        
+
         remaining = status['calls_limit'] - self.usage_data['api_calls_today']
         return True, f"API call tracked. {remaining} remaining today."
-    
+
     def _save_usage(self):
         """Save usage data to file."""
         with open(self.usage_file, 'w') as f:
             json.dump(self.usage_data, f, indent=2)
-    
+
     def upgrade_to_premium(self):
         """
         Upgrade to premium tier.
@@ -118,7 +117,7 @@ class MonetizationModule:
         self.usage_data['tier'] = 'premium'
         self._save_usage()
         return "🎉 Upgraded to Premium! Enjoy unlimited features."
-    
+
     def get_usage_stats(self):
         """
         Get current usage statistics.
@@ -129,14 +128,14 @@ class MonetizationModule:
         tier = self.usage_data['tier']
         calls_today = self.usage_data['api_calls_today']
         limit = self.limits[tier]['api_calls_per_day']
-        
+
         stats = f"📊 Usage Stats ({tier.upper()} tier):\n"
         stats += f"API Calls Today: {calls_today}/{limit}\n"
         stats += f"Total API Calls: {self.usage_data['total_api_calls']}\n"
         return stats
-    
+
     # === A/B TESTING FEATURES ===
-    
+
     def assign_variant(self, test_id: str) -> str:
         """
         Assign user to A/B test variant.
@@ -149,10 +148,10 @@ class MonetizationModule:
         """
         if 'ab_tests' not in self.usage_data:
             self.usage_data['ab_tests'] = {}
-        
+
         if test_id in self.usage_data['ab_tests']:
             return self.usage_data['ab_tests'][test_id]['variant']
-        
+
         variant = random.choice(['A', 'B'])
         self.usage_data['ab_tests'][test_id] = {
             'variant': variant,
@@ -161,7 +160,7 @@ class MonetizationModule:
         }
         self._save_usage()
         return variant
-    
+
     def log_metric(self, test_id: str, metric_name: str, value: float) -> str:
         """
         Log metric for A/B test.
@@ -176,17 +175,17 @@ class MonetizationModule:
         """
         if 'ab_tests' not in self.usage_data:
             return "No active tests"
-        
+
         if test_id not in self.usage_data['ab_tests']:
             return f"Test {test_id} not found. Assign variant first."
-        
+
         if 'metrics' not in self.usage_data['ab_tests'][test_id]:
             self.usage_data['ab_tests'][test_id]['metrics'] = {}
-        
+
         self.usage_data['ab_tests'][test_id]['metrics'][metric_name] = value
         self._save_usage()
         return f"✅ Logged {metric_name}={value} for test {test_id}"
-    
+
     def analyze_test(self, test_id: str) -> str:
         """
         Analyze A/B test results.
@@ -199,23 +198,23 @@ class MonetizationModule:
         """
         if 'ab_tests' not in self.usage_data or test_id not in self.usage_data['ab_tests']:
             return f"❌ Test '{test_id}' not found"
-        
+
         test = self.usage_data['ab_tests'][test_id]
         variant = test['variant']
         metrics = test.get('metrics', {})
-        
+
         analysis = f"📊 A/B Test Analysis: {test_id}\n"
         analysis += f"Variant: {variant}\n"
-        analysis += f"Metrics:\n"
-        
+        analysis += "Metrics:\n"
+
         if metrics:
             for metric, value in metrics.items():
                 analysis += f"  • {metric}: {value}\n"
         else:
             analysis += "  No metrics logged yet\n"
-        
+
         return analysis
-    
+
     def list_tests(self) -> str:
         """
         List all active A/B tests.
@@ -225,17 +224,17 @@ class MonetizationModule:
         """
         if 'ab_tests' not in self.usage_data or not self.usage_data['ab_tests']:
             return "No active A/B tests"
-        
+
         output = ["🧪 Active A/B Tests:"]
         for test_id, data in self.usage_data['ab_tests'].items():
             variant = data['variant']
             metrics_count = len(data.get('metrics', {}))
             output.append(f"  • {test_id}: Variant {variant} ({metrics_count} metrics)")
-        
+
         return "\n".join(output)
-    
+
     # === MONETIZATION DASHBOARD ===
-    
+
     def get_dashboard(self) -> dict:
         """
         Get comprehensive monetization dashboard data.
@@ -246,10 +245,10 @@ class MonetizationModule:
         tier = self.usage_data['tier']
         calls_today = self.usage_data['api_calls_today']
         limit = self.limits[tier]['api_calls_per_day']
-        
+
         # Calculate usage percentage
         usage_percent = (calls_today / limit * 100) if limit > 0 else 0
-        
+
         # Billing info based on tier
         if tier == 'free':
             billing = {
@@ -265,7 +264,7 @@ class MonetizationModule:
                 'benefits': ['500 API calls/day', '1GB storage', 'Priority support'],
                 'annual_option': '$48/year (save $12)'
             }
-        
+
         return {
             'tier': tier,
             'usage_today': calls_today,
@@ -276,7 +275,7 @@ class MonetizationModule:
             'billing': billing,
             'features': self.limits[tier]['features']
         }
-    
+
     def get_dashboard_text(self) -> str:
         """
         Get formatted text version of dashboard.
@@ -285,24 +284,24 @@ class MonetizationModule:
             str: Formatted dashboard
         """
         data = self.get_dashboard()
-        
+
         output = ["💰 Monetization Dashboard"]
         output.append("=" * 50)
         output.append(f"\n🎯 Current Tier: {data['tier'].upper()}")
         output.append(f"📊 Usage: {data['usage_today']}/{data['usage_limit']} ({data['usage_percent']}%)")
         output.append(f"📈 Total API Calls: {data['total_calls']}")
         output.append(f"🧪 Active A/B Tests: {data['active_tests']}")
-        
-        output.append(f"\n💵 Billing:")
+
+        output.append("\n💵 Billing:")
         billing = data['billing']
         for key, value in billing.items():
             if isinstance(value, list):
                 output.append(f"  {key}: {', '.join(value)}")
             else:
                 output.append(f"  {key}: {value}")
-        
+
         return "\n".join(output)
-    
+
     def get_tier_status(self):
         """
         Get current tier and usage status.
@@ -311,7 +310,7 @@ class MonetizationModule:
             dict: Tier status information with 'calls' and 'limit' keys
         """
         status = self.check_usage_limit()
-        
+
         # Handle string response (limit exceeded)
         if isinstance(status, str):
             tier = self.usage_data['tier']
@@ -324,7 +323,7 @@ class MonetizationModule:
                 'limit_reached': True,
                 'remaining': 0
             }
-        
+
         # Handle dict response
         return {
             'tier': self.usage_data['tier'],

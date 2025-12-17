@@ -6,12 +6,12 @@ Note: Dyad is optional. If not installed, uses local stubs/mocks.
 See: https://github.com/dyad-sh/dyad
 """
 
-import os
 import json
+import os
 import subprocess
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -20,9 +20,9 @@ class DyadResult:
     success: bool
     code: str = ""
     language: str = "python"
-    files: Dict[str, str] = field(default_factory=dict)
-    errors: List[str] = field(default_factory=list)
-    debug_info: Dict[str, Any] = field(default_factory=dict)
+    files: dict[str, str] = field(default_factory=dict)
+    errors: list[str] = field(default_factory=list)
+    debug_info: dict[str, Any] = field(default_factory=dict)
     explanation: str = ""
 
 
@@ -32,14 +32,14 @@ class DyadBridge:
     Uses subprocess for Python compatibility.
     Falls back to local stubs if Dyad not installed.
     """
-    
+
     DYAD_PATH = os.getenv("DYAD_PATH", "jarvis/ide/dyad")
-    
-    def __init__(self, dyad_path: Optional[str] = None):
+
+    def __init__(self, dyad_path: str | None = None):
         self.dyad_path = Path(dyad_path or self.DYAD_PATH)
         self.available = self._check_dyad_available()
         self.ollama_model = os.getenv("AETHERIUS_OLLAMA_MODEL", "codellama")
-    
+
     def _check_dyad_available(self) -> bool:
         """Check if Dyad is installed and accessible."""
         if not self.dyad_path.exists():
@@ -53,8 +53,8 @@ class DyadBridge:
             return result.returncode == 0
         except Exception:
             return False
-    
-    def generate(self, prompt: str, context: Optional[Dict] = None) -> DyadResult:
+
+    def generate(self, prompt: str, context: dict | None = None) -> DyadResult:
         """
         Generate code from natural language prompt.
         
@@ -67,14 +67,14 @@ class DyadBridge:
         """
         if not self.available:
             return self._local_generate(prompt, context)
-        
+
         try:
             cmd_input = json.dumps({
                 "prompt": prompt,
                 "context": context or {},
                 "model": self.ollama_model
             })
-            
+
             result = subprocess.run(
                 ["node", str(self.dyad_path / "generate.js")],
                 input=cmd_input,
@@ -82,13 +82,13 @@ class DyadBridge:
                 text=True,
                 timeout=120
             )
-            
+
             if result.returncode != 0:
                 return DyadResult(
                     success=False,
                     errors=[result.stderr or "Dyad generation failed"]
                 )
-            
+
             output = json.loads(result.stdout)
             return DyadResult(
                 success=True,
@@ -97,19 +97,19 @@ class DyadBridge:
                 files=output.get("files", {}),
                 explanation=output.get("explanation", "")
             )
-            
+
         except subprocess.TimeoutExpired:
             return DyadResult(success=False, errors=["Dyad generation timed out"])
         except Exception as e:
             return DyadResult(success=False, errors=[str(e)])
-    
-    def _local_generate(self, prompt: str, context: Optional[Dict] = None) -> DyadResult:
+
+    def _local_generate(self, prompt: str, context: dict | None = None) -> DyadResult:
         """
         Local stub for code generation when Dyad is not available.
         Uses simple template-based generation.
         """
         prompt_lower = prompt.lower()
-        
+
         if "login" in prompt_lower or "auth" in prompt_lower:
             code = self._generate_login_stub()
         elif "api" in prompt_lower or "endpoint" in prompt_lower:
@@ -120,7 +120,7 @@ class DyadBridge:
             code = self._generate_test_stub()
         else:
             code = self._generate_generic_stub(prompt)
-        
+
         return DyadResult(
             success=True,
             code=code,
@@ -128,7 +128,7 @@ class DyadBridge:
             explanation=f"Generated stub for: {prompt}",
             debug_info={"mode": "local_stub", "dyad_available": False}
         )
-    
+
     def _generate_login_stub(self) -> str:
         return '''"""Login form implementation."""
 from flask import Blueprint, request, jsonify
@@ -148,7 +148,7 @@ def login():
     # TODO: Implement actual authentication
     return jsonify({"success": True, "token": "stub_token"})
 '''
-    
+
     def _generate_api_stub(self) -> str:
         return '''"""API endpoint implementation."""
 from flask import Blueprint, request, jsonify
@@ -166,7 +166,7 @@ def resource():
     data = request.get_json()
     return jsonify({"created": data}), 201
 '''
-    
+
     def _generate_model_stub(self) -> str:
         return '''"""Database model implementation."""
 from dataclasses import dataclass, field
@@ -188,7 +188,7 @@ class BaseModel:
         # TODO: Implement database query
         return None
 '''
-    
+
     def _generate_test_stub(self) -> str:
         return '''"""Test suite stub."""
 import pytest
@@ -208,7 +208,7 @@ class TestFeature:
         # TODO: Add error handling tests
         pass
 '''
-    
+
     def _generate_generic_stub(self, prompt: str) -> str:
         return f'''"""Generated stub for: {prompt}"""
 
@@ -219,8 +219,8 @@ def main():
 if __name__ == "__main__":
     main()
 '''
-    
-    def debug(self, code: str, error: Optional[str] = None) -> DyadResult:
+
+    def debug(self, code: str, error: str | None = None) -> DyadResult:
         """
         Debug generated code and suggest fixes.
         
@@ -233,7 +233,7 @@ if __name__ == "__main__":
         """
         issues = []
         suggestions = []
-        
+
         lines = code.split("\n")
         for i, line in enumerate(lines, 1):
             if "TODO" in line:
@@ -242,13 +242,13 @@ if __name__ == "__main__":
                 issues.append(f"Line {i}: Empty implementation (pass)")
             if "stub" in line.lower():
                 issues.append(f"Line {i}: Contains stub reference")
-        
+
         if not any(line.strip().startswith('"""') or line.strip().startswith("'''") for line in lines[:5]):
             suggestions.append("Add module docstring at top of file")
-        
+
         if "def " in code and "def test_" not in code:
             suggestions.append("Consider adding unit tests")
-        
+
         return DyadResult(
             success=True,
             code=code,
@@ -259,7 +259,7 @@ if __name__ == "__main__":
             },
             explanation=f"Found {len(issues)} issues and {len(suggestions)} suggestions"
         )
-    
+
     def explain(self, code: str) -> str:
         """
         Generate explanation of code.
@@ -272,11 +272,11 @@ if __name__ == "__main__":
         """
         lines = code.split("\n")
         non_empty = [l for l in lines if l.strip() and not l.strip().startswith("#")]
-        
+
         imports = [l for l in lines if l.strip().startswith(("import ", "from "))]
         functions = [l for l in lines if l.strip().startswith("def ")]
         classes = [l for l in lines if l.strip().startswith("class ")]
-        
+
         explanation = f"""Code Analysis:
 - Total lines: {len(lines)}
 - Non-empty lines: {len(non_empty)}
@@ -286,13 +286,13 @@ if __name__ == "__main__":
 
 Structure:
 """
-        
+
         for cls in classes:
             name = cls.split("class ")[1].split("(")[0].split(":")[0]
             explanation += f"- Class: {name}\n"
-        
+
         for func in functions:
             name = func.split("def ")[1].split("(")[0]
             explanation += f"- Function: {name}\n"
-        
+
         return explanation

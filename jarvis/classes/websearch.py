@@ -2,16 +2,17 @@
 Web Searcher - DuckDuckGo search with top results (no API key required).
 """
 
-import requests
 from functools import lru_cache
 from urllib.parse import quote_plus
+
+import requests
 
 
 class WebSearcher:
     """
     Web search using DuckDuckGo Instant Answer API (free, no key required).
     """
-    
+
     def __init__(self, offline_mode=False):
         """Initialize web searcher."""
         self.offline_mode = offline_mode
@@ -20,7 +21,7 @@ class WebSearcher:
         self._cache = {}
         self._cache_hits = 0
         self._cache_misses = 0
-    
+
     def search(self, query, num_results=3):
         """
         Search the web using DuckDuckGo.
@@ -34,7 +35,7 @@ class WebSearcher:
         """
         if self.offline_mode:
             return "🔍 Offline Mode: Web search unavailable"
-        
+
         try:
             # Use DuckDuckGo Instant Answer API
             params = {
@@ -43,21 +44,21 @@ class WebSearcher:
                 "no_html": 1,
                 "skip_disambig": 1
             }
-            
+
             response = requests.get(self.api_url, params=params, timeout=10)
             if response.status_code != 200:
                 return f"❌ Search error: HTTP {response.status_code}"
-            
+
             data = response.json()
-            
+
             result = f"🔍 **Search Results for:** {query}\n" + "=" * 50 + "\n"
-            
+
             # Try Abstract (main result)
             if data.get("Abstract"):
                 result += f"\n📌 **Top Result:**\n{data['Abstract']}\n"
                 if data.get("AbstractURL"):
                     result += f"🔗 {data['AbstractURL']}\n"
-            
+
             # Try Related Topics
             if data.get("RelatedTopics"):
                 result += "\n📚 **Related Topics:**\n"
@@ -70,21 +71,21 @@ class WebSearcher:
                         count += 1
                         if count >= num_results:
                             break
-            
+
             # If no results found
             if not data.get("Abstract") and not data.get("RelatedTopics"):
                 result += f"\n💡 No instant results found for '{query}'"
                 result += f"\n🌐 Try: https://duckduckgo.com/?q={quote_plus(query)}"
-            
+
             return result
-            
+
         except requests.exceptions.Timeout:
             return "⏱️ Search timed out. Please try again."
         except requests.exceptions.RequestException as e:
             return f"❌ Network error: {str(e)}"
         except Exception as e:
             return f"❌ Search error: {str(e)}"
-    
+
     def quick_search(self, query):
         """
         Quick search with concise results.
@@ -97,12 +98,12 @@ class WebSearcher:
         """
         if self.offline_mode:
             return "🔍 Offline Mode: Web search unavailable"
-        
+
         try:
             params = {"q": query, "format": "json"}
             response = requests.get(self.api_url, params=params, timeout=10)
             data = response.json()
-            
+
             if data.get("AbstractText"):
                 result = f"🔍 {query}:\n{data['AbstractText']}"
                 if data.get("AbstractURL"):
@@ -112,8 +113,8 @@ class WebSearcher:
                 topic = data["RelatedTopics"][0]
                 if isinstance(topic, dict) and "Text" in topic:
                     return f"🔍 {topic['Text']}"
-            
+
             return f"💡 No quick answer found. Try: https://duckduckgo.com/?q={quote_plus(query)}"
-            
+
         except Exception as e:
             return f"❌ Error: {str(e)}"

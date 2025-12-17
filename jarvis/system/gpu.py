@@ -4,12 +4,13 @@ Provides safe GPU detection with CPU fallback.
 """
 
 import os
-from typing import Tuple, Optional
+from typing import Optional, Tuple
+
 from ..logger import get_logger
 
 logger = get_logger(__name__)
 
-_device_cache: Optional[str] = None
+_device_cache: str | None = None
 
 
 def get_compute_device() -> str:
@@ -21,12 +22,12 @@ def get_compute_device() -> str:
         str: 'cuda', 'mps' (Apple Silicon), or 'cpu'
     """
     global _device_cache
-    
+
     if _device_cache is not None:
         return _device_cache
-    
+
     device = "cpu"
-    
+
     try:
         import torch
         if torch.cuda.is_available():
@@ -42,7 +43,7 @@ def get_compute_device() -> str:
         logger.debug("[GPU] PyTorch not installed, using CPU")
     except Exception as e:
         logger.warning(f"[GPU] Detection failed: {e}, using CPU")
-    
+
     _device_cache = device
     return device
 
@@ -65,10 +66,10 @@ def get_gpu_info() -> dict:
         "name": None,
         "memory_gb": None,
     }
-    
+
     if not is_gpu_available():
         return info
-    
+
     try:
         import torch
         if info["device"] == "cuda":
@@ -76,7 +77,7 @@ def get_gpu_info() -> dict:
             info["memory_gb"] = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     except Exception:
         pass
-    
+
     return info
 
 
@@ -87,9 +88,8 @@ def get_optimal_workers() -> int:
     Returns:
         int: Recommended number of parallel workers
     """
-    import os
     cpu_count = os.cpu_count() or 4
-    
+
     if is_gpu_available():
         return min(cpu_count, 8)
     return min(cpu_count, 4)

@@ -6,11 +6,12 @@ intelligent refinements to responses based on conversation history.
 Now with persistent SQLite storage for cross-session memory.
 """
 
-import os
 import json
+import os
 import random
-from .philosophy import PhilosophyCorner
+
 from ..logger import get_logger
+from .philosophy import PhilosophyCorner
 
 logger = get_logger(__name__)
 
@@ -33,7 +34,7 @@ class AURA:
     intelligent refinements to responses based on conversation history.
     Now with persistent SQLite storage for cross-session memory.
     """
-    
+
     def __init__(self, persist: bool = True):
         """
         Initialize AURA with empty context and default preferences.
@@ -44,7 +45,7 @@ class AURA:
         self.context_history = []  # Tracks last 10 user inputs for context
         self.persist = persist
         self._storage = None
-        
+
         # Load persisted preferences or use defaults
         self.user_preferences = self._load_preferences()
 
@@ -57,10 +58,10 @@ class AURA:
             'formality': os.getenv("AETHERIUS_FORMALITY", "balanced"),
             'location': os.getenv("AETHERIUS_LOCATION", "")
         }
-        
+
         if not self.persist:
             return defaults
-        
+
         try:
             storage = _get_storage_manager()
             if storage:
@@ -70,14 +71,14 @@ class AURA:
                     defaults.update(stored)
         except Exception as e:
             logger.debug(f"[AURA] Failed to load preferences: {e}")
-        
+
         return defaults
-    
+
     def _save_preference(self, key: str, value: str):
         """Persist a preference to SQLite."""
         if not self.persist:
             return
-        
+
         try:
             if self._storage is None:
                 self._storage = _get_storage_manager()
@@ -85,7 +86,7 @@ class AURA:
                 self._storage.set_preference(key, value)
         except Exception as e:
             logger.debug(f"[AURA] Failed to save preference {key}: {e}")
-    
+
     def set_username(self, name: str) -> str:
         """
         Set the user's name for personalized addressing.
@@ -99,11 +100,11 @@ class AURA:
         self.user_preferences['username'] = name
         self._save_preference('username', name)
         return f"Got it—I'll call you {name} from now on."
-    
+
     def get_username(self) -> str:
         """Get the user's configured name."""
         return self.user_preferences.get('username', 'User')
-    
+
     def set_formality(self, level: str) -> str:
         """
         Set conversation formality level.
@@ -118,17 +119,17 @@ class AURA:
         level = level.lower()
         if level not in valid:
             return f"Choose from: {', '.join(valid)}"
-        
+
         self.user_preferences['formality'] = level
         self._save_preference('formality', level)
-        
+
         responses = {
             'casual': "Alright, keeping it casual!",
             'balanced': "Understood. Balanced tone it is.",
             'formal': "Very well. I shall maintain appropriate formality."
         }
         return responses[level]
-    
+
     def add_context(self, user_input):
         """
         Add user input to context history and learn preferences.
@@ -142,7 +143,7 @@ class AURA:
         self.context_history.append(user_input)
         if len(self.context_history) > 10:
             self.context_history.pop(0)
-        
+
         # Learn preferences dynamically
         lower_input = user_input.lower()
         if 'music' in lower_input:
@@ -171,7 +172,7 @@ class AURA:
             str: Enhanced output with refinement appended
         """
         refinement = ""
-        
+
         # Context-based refinements
         if "philosophy" in task_type.lower() or "stoic" in self.user_preferences['theme']:
             pc = PhilosophyCorner()  # Integrate with PhilosophyCorner
@@ -181,21 +182,21 @@ class AURA:
                 refinement = f"\nAURA's insight: {quote['quote']} — {quote['author']}"
             else:
                 refinement = "\nAURA's insight: Reflect on what you can control today."
-        
+
         elif "code" in task_type.lower() or any("code" in hist.lower() for hist in self.context_history):
             refinement = "\nAURA suggests: Optimize with list comprehensions if looping over data."
-        
+
         elif self.user_preferences.get('music'):
             refinement = f"\nAURA tip: Enhance your focus with {self.user_preferences['music']} tracks."
-        
+
         # General fallback based on history
         if not refinement and self.context_history:
             last_input = self.context_history[-1].lower()
             if 'daily' in last_input:
                 refinement = "\nAURA nudge: Tie this into your memento mori ritual for balance."
-        
+
         return base_output + refinement if refinement else base_output
-    
+
     def add_message(self, role, content):
         """
         Add message to conversation history.
@@ -211,7 +212,7 @@ class AURA:
         if len(self.context_history) > 20:
             self.context_history.pop(0)
         return "Message added to conversation thread"
-    
+
     def set_personality(self, personality_type):
         """
         Set AURA personality mode.
@@ -227,7 +228,7 @@ class AURA:
             self.user_preferences['personality'] = personality_type.lower()
             return f"AURA personality set to {personality_type}"
         return f"Invalid personality. Choose from: {', '.join(valid_types)}"
-    
+
     def quick_action(self, action_name):
         """
         Execute a saved quick action.
@@ -241,7 +242,7 @@ class AURA:
         if action_name in self.context_history:
             return f"Executing quick action: {action_name}"
         return f"Quick action '{action_name}' not found. Save it first with 'save quick action'."
-    
+
     def get_current_context(self):
         """
         Get current context summary.
@@ -254,7 +255,7 @@ class AURA:
             'preferences': self.user_preferences,
             'task_type': 'general'
         }
-    
+
     def get_insight(self):
         """
         Get a Stoic insight or wisdom quote.
@@ -266,10 +267,10 @@ class AURA:
         themes = ['control', 'reaction', 'anxiety', 'death', 'virtue']
         theme = random.choice(themes)
         quote = pc.get_quote(theme=theme)
-        
+
         if quote and quote.get('quote') != "No quotes found for this theme.":
             return f"💭 {quote['quote']} — {quote['author']}"
-        
+
         # Fallback Stoic wisdom
         fallback_quotes = [
             "The obstacle is the way. — Marcus Aurelius",
@@ -279,7 +280,7 @@ class AURA:
             "The best revenge is not to be like your enemy. — Marcus Aurelius"
         ]
         return "💭 " + random.choice(fallback_quotes)
-    
+
     def get_layout_suggestions(self, tasks=None, habits=None, user_history=None):
         """
         Suggest UI layout based on user behavior patterns (Phase 3: UI Enhancement).
@@ -296,7 +297,7 @@ class AURA:
             list: Layout suggestions for frontend
         """
         suggestions = []
-        
+
         # Analyze tasks - pin high priority incomplete tasks
         if tasks:
             high_priority = [t for t in tasks if t.get('priority') == 'high' and not t.get('completed')]
@@ -307,7 +308,7 @@ class AURA:
                     'priority': 1,
                     'reason': f'{len(high_priority)} high-priority tasks need attention'
                 })
-        
+
         # Analyze habits - highlight habits with active streaks
         if habits:
             active_streaks = [h for h in habits if h.get('streak', 0) > 3]
@@ -318,11 +319,11 @@ class AURA:
                     'priority': 2,
                     'reason': 'Keep your streaks going!'
                 })
-        
+
         # Analyze context history for patterns
         if self.context_history:
             recent = ' '.join(self.context_history[-5:]).lower()
-            
+
             # If user frequently asks about weather
             if recent.count('weather') > 1:
                 suggestions.append({
@@ -331,7 +332,7 @@ class AURA:
                     'priority': 3,
                     'reason': 'Weather seems important to you'
                 })
-            
+
             # If user focuses on productivity
             if any(word in recent for word in ['task', 'todo', 'work', 'deadline']):
                 suggestions.append({
@@ -340,7 +341,7 @@ class AURA:
                     'priority': 4,
                     'reason': 'Stay focused with Pomodoro'
                 })
-            
+
             # If user is philosophical
             if any(word in recent for word in ['stoic', 'philosophy', 'quote', 'wisdom']):
                 suggestions.append({
@@ -349,7 +350,7 @@ class AURA:
                     'priority': 5,
                     'reason': 'Daily wisdom awaits'
                 })
-        
+
         # Default suggestion if none triggered
         if not suggestions:
             suggestions.append({
@@ -358,15 +359,15 @@ class AURA:
                 'priority': 0,
                 'reason': 'Explore Aetherius features!'
             })
-        
+
         # Sort by priority
         suggestions.sort(key=lambda x: x.get('priority', 99))
-        
+
         return suggestions
 
 
     # === CHAIN TESTING FOR STABILITY ===
-    
+
     def run_chain(self, steps: list, mock_mode: bool = True) -> dict:
         """
         Execute multi-step workflow with error recovery.
@@ -379,26 +380,26 @@ class AURA:
             dict: Chain execution results with status per step
         """
         results = {"steps": [], "success": True, "recovered": []}
-        
+
         for i, step in enumerate(steps):
             try:
                 action = step.get("action", "unknown")
                 params = step.get("params", {})
-                
+
                 if mock_mode:
                     result = self._mock_step(action, params)
                 else:
                     result = self._execute_step(action, params)
-                
+
                 results["steps"].append({"step": i, "action": action, "status": "ok", "result": result})
             except Exception as e:
                 results["steps"].append({"step": i, "action": action, "status": "error", "error": str(e)})
                 recovery = self._recover_step(action, str(e))
                 results["recovered"].append({"step": i, "recovery": recovery})
                 results["success"] = False
-        
+
         return results
-    
+
     def _mock_step(self, action: str, params: dict) -> str:
         """Mock step execution for offline testing."""
         mocks = {
@@ -408,7 +409,7 @@ class AURA:
             "suggest": self.suggest_refinement("test", "general")
         }
         return mocks.get(action, f"Mock executed: {action}")
-    
+
     def _execute_step(self, action: str, params: dict) -> str:
         """Execute real step (online mode)."""
         actions = {
@@ -416,7 +417,7 @@ class AURA:
             "add_context": lambda: self.add_context(params.get("input", "")),
         }
         return actions.get(action, lambda: "Unknown action")()
-    
+
     def _recover_step(self, action: str, error: str) -> str:
         """Attempt recovery from failed step."""
         return f"Recovered from {action}: using fallback"

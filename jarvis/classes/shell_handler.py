@@ -5,15 +5,15 @@ Provides sandboxed command execution with whitelist enforcement,
 encrypted history logging, and AI output analysis integration.
 """
 
-import subprocess
-import shlex
+import hashlib
+import json
 import os
 import re
-import json
-import hashlib
+import shlex
+import subprocess
 from datetime import datetime
-from typing import Optional, Tuple, List, Dict, Any
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 try:
     from cryptography.fernet import Fernet
@@ -24,7 +24,7 @@ except ImportError:
 
 class AetherShell:
     """Secure sandboxed shell for Aetherius with command whitelisting."""
-    
+
     WHITELISTED_COMMANDS = {
         'ls', 'dir', 'pwd', 'cd', 'cat', 'head', 'tail', 'less', 'more',
         'echo', 'grep', 'find', 'wc', 'sort', 'uniq', 'cut', 'awk', 'sed',
@@ -38,7 +38,7 @@ class AetherShell:
         'history', 'clear', 'reset',
         'pytest', 'black', 'flake8', 'mypy', 'ruff',
     }
-    
+
     BLOCKED_PATTERNS = [
         r'\bsudo\b', r'\bsu\b', r'\bdoas\b',
         r'\brm\s+-rf\s+/', r'\brm\s+-rf\s+~', r'\brm\s+-rf\s+\*',
@@ -58,85 +58,85 @@ class AetherShell:
         r'&&\s*\w+\s+.*\brm\b', r'\|\|\s*\brm\b',
         r'`[^`]*`', r'\$\([^)]*\)', r'\$\{[^}]*\}',
     ]
-    
+
     SENSITIVE_COMMANDS = {
         'rm', 'rmdir', 'mv', 'cp',
         'git push', 'git reset', 'git checkout',
         'pip install', 'pip uninstall', 'npm install', 'npm uninstall',
     }
-    
-    def __init__(self, data_dir: str = "data", encryption_key: Optional[bytes] = None):
+
+    def __init__(self, data_dir: str = "data", encryption_key: bytes | None = None):
         self.data_dir = Path(data_dir)
         self.history_file = self.data_dir / "shell_history.enc"
         self.audit_log_file = self.data_dir / "shell_audit.log"
         self.working_dir = Path.cwd()
-        self.history: List[Dict[str, Any]] = []
+        self.history: list[dict[str, Any]] = []
         self.max_history = 1000
         self.timeout_seconds = 30
         self.max_output_bytes = 1024 * 1024  # 1MB
-        
+
         self.data_dir.mkdir(parents=True, exist_ok=True)
-        
+
         self.cipher = None
         if encryption_key and CRYPTO_AVAILABLE:
             try:
                 self.cipher = Fernet(encryption_key)
             except Exception:
                 self.cipher = None
-        
+
         self._load_history()
-    
+
     def _load_history(self) -> None:
         """Load encrypted command history."""
         if not self.history_file.exists():
             return
-        
+
         try:
             with open(self.history_file, 'rb') as f:
                 data = f.read()
-            
+
             if self.cipher:
                 data = self.cipher.decrypt(data)
-            
+
             self.history = json.loads(data.decode('utf-8'))
         except Exception:
             self.history = []
-    
+
     def _save_history(self) -> None:
         """Save encrypted command history."""
         try:
             data = json.dumps(self.history[-self.max_history:]).encode('utf-8')
-            
+
             if self.cipher:
                 data = self.cipher.encrypt(data)
-            
+
             with open(self.history_file, 'wb') as f:
                 f.write(data)
         except Exception:
             pass
-    
+
     def _audit_log(self, command: str, status: str, output_hash: str = "") -> None:
         """Write to audit log for security tracking."""
         try:
             timestamp = datetime.now().isoformat()
             entry = f"{timestamp} | {status} | {command[:200]} | {output_hash}\n"
-            
+
             with open(self.audit_log_file, 'a') as f:
                 f.write(entry)
         except Exception:
             pass
-    
-    def is_command_safe(self, command: str) -> Tuple[bool, str]:
+
+    def is_command_safe(self, command: str) -> tuple[bool, str]:
         """Check if command passes security whitelist and blocklist."""
         if not command or not command.strip():
             return False, "Empty command"
-        
+
         command_lower = command.lower().strip()
-        
+
         for pattern in self.BLOCKED_PATTERNS:
             if re.search(pattern, command_lower, re.IGNORECASE):
                 return False, f"Blocked pattern detected: {pattern}"
-        
+
         try:
             parts = shlex.split(command)
             if not parts:
@@ -144,27 +144,27 @@ class AetherShell:
             base_cmd = parts[0].split('/')[-1]
         except ValueError as e:
             return False, f"Parse error: {e}"
-        
+
         if base_cmd not in self.WHITELISTED_COMMANDS:
             return False, f"Command '{base_cmd}' not in whitelist. Allowed: {', '.join(sorted(self.WHITELISTED_COMMANDS)[:20])}..."
-        
+
         return True, "Command is safe"
-    
+
     def requires_confirmation(self, command: str) -> bool:
         """Check if command requires user confirmation."""
         command_lower = command.lower()
-        
+
         for sensitive in self.SENSITIVE_COMMANDS:
             if sensitive in command_lower:
                 return True
-        
+
         return False
-    
+
     def _is_callable(self, obj) -> bool:
         """Check if object is callable."""
         return hasattr(obj, '__call__')
-    
-    def execute(self, command: str, confirm_callback: Optional[callable] = None, 
+
+    def execute(self, command: str, confirm_callback: Optional[Callable] = None,
                 timeout: Optional[int] = None) -> Dict[str, Any]:
         """Execute a sandboxed command and return results."""
         result = {
@@ -178,13 +178,13 @@ class AetherShell:
             'execution_time_ms': 0,
             'working_dir': str(self.working_dir),
         }
-        
+
         is_safe, reason = self.is_command_safe(command)
         if not is_safe:
             result['error'] = f"Security block: {reason}"
             self._audit_log(command, "BLOCKED", "")
             return result
-        
+
         if self.requires_confirmation(command):
             if confirm_callback and self._is_callable(confirm_callback):
                 if not confirm_callback(command):
@@ -195,18 +195,18 @@ class AetherShell:
                 result['error'] = "Sensitive command requires confirmation"
                 result['requires_confirmation'] = True
                 return result
-        
+
         if command.strip().startswith('cd '):
             return self._handle_cd(command, result)
-        
+
         timeout = timeout or self.timeout_seconds
         start_time = datetime.now()
-        
+
         try:
             env = os.environ.copy()
             env['TERM'] = 'dumb'
             env['NO_COLOR'] = '1'
-            
+
             process = subprocess.Popen(
                 command,
                 shell=True,  # nosec B602 - shell=True is intentional for sandboxed shell handler with command validation
@@ -216,43 +216,43 @@ class AetherShell:
                 env=env,
                 text=True,
             )
-            
+
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
-                
+
                 if len(stdout) > self.max_output_bytes:
                     stdout = stdout[:self.max_output_bytes] + "\n[Output truncated]"
                 if len(stderr) > self.max_output_bytes:
                     stderr = stderr[:self.max_output_bytes] + "\n[Output truncated]"
-                
+
                 result['stdout'] = stdout
                 result['stderr'] = stderr
                 result['returncode'] = process.returncode
                 result['success'] = process.returncode == 0
-                
+
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
                 result['error'] = f"Command timed out after {timeout}s"
                 result['stderr'] = "Process killed due to timeout"
-                
+
         except Exception as e:
             result['error'] = str(e)
-        
+
         end_time = datetime.now()
         result['execution_time_ms'] = int((end_time - start_time).total_seconds() * 1000)
-        
+
         output_hash = hashlib.sha256(
             (result['stdout'] + result['stderr']).encode()
         ).hexdigest()[:16]
-        
+
         self._add_to_history(result)
         status = "SUCCESS" if result['success'] else "FAILED"
         self._audit_log(command, status, output_hash)
-        
+
         return result
-    
-    def _handle_cd(self, command: str, result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _handle_cd(self, command: str, result: dict[str, Any]) -> dict[str, Any]:
         """Handle cd command to change working directory."""
         try:
             parts = shlex.split(command)
@@ -267,26 +267,26 @@ class AetherShell:
                     return result
                 else:
                     new_dir = (self.working_dir / target).resolve()
-            
+
             if not new_dir.exists():
                 result['error'] = f"Directory not found: {new_dir}"
                 return result
-            
+
             if not new_dir.is_dir():
                 result['error'] = f"Not a directory: {new_dir}"
                 return result
-            
+
             self.working_dir = new_dir
             result['stdout'] = str(self.working_dir)
             result['success'] = True
             result['returncode'] = 0
-            
+
         except Exception as e:
             result['error'] = str(e)
-        
+
         return result
-    
-    def _add_to_history(self, result: Dict[str, Any]) -> None:
+
+    def _add_to_history(self, result: dict[str, Any]) -> None:
         """Add command result to history."""
         entry = {
             'command': result['command'],
@@ -295,16 +295,16 @@ class AetherShell:
             'returncode': result['returncode'],
         }
         self.history.append(entry)
-        
+
         if len(self.history) > self.max_history:
             self.history = self.history[-self.max_history:]
-        
+
         self._save_history()
-    
-    def get_history(self, limit: int = 50) -> List[Dict[str, Any]]:
+
+    def get_history(self, limit: int = 50) -> list[dict[str, Any]]:
         """Get recent command history."""
         return self.history[-limit:]
-    
+
     def clear_history(self) -> bool:
         """Clear command history."""
         self.history = []
@@ -314,12 +314,12 @@ class AetherShell:
             return True
         except Exception:
             return False
-    
+
     def get_working_dir(self) -> str:
         """Get current working directory."""
         return str(self.working_dir)
-    
-    def set_working_dir(self, path: str) -> Tuple[bool, str]:
+
+    def set_working_dir(self, path: str) -> tuple[bool, str]:
         """Set working directory."""
         try:
             new_dir = Path(path).resolve()
@@ -331,7 +331,7 @@ class AetherShell:
             return True, str(self.working_dir)
         except Exception as e:
             return False, str(e)
-    
+
     def get_prompt(self) -> str:
         """Get shell prompt string."""
         try:
@@ -339,10 +339,10 @@ class AetherShell:
             cwd_str = f"~/{cwd}"
         except ValueError:
             cwd_str = str(self.working_dir)
-        
+
         return f"aether:{cwd_str}$ "
-    
-    def analyze_output(self, result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def analyze_output(self, result: dict[str, Any]) -> dict[str, Any]:
         """Prepare output for AI analysis/summarization."""
         analysis = {
             'command': result['command'],
@@ -352,10 +352,10 @@ class AetherShell:
             'execution_time_ms': result.get('execution_time_ms', 0),
             'summary': '',
         }
-        
+
         stdout = result.get('stdout', '')
         stderr = result.get('stderr', '')
-        
+
         if result['success']:
             if 'ls' in result['command']:
                 items = [l for l in stdout.split('\n') if l.strip()]
@@ -375,13 +375,13 @@ class AetherShell:
                 analysis['summary'] = f"Error: {first_error}"
             else:
                 analysis['summary'] = f"Command failed with code {result.get('returncode', -1)}"
-        
+
         return analysis
-    
-    def get_whitelist(self) -> List[str]:
+
+    def get_whitelist(self) -> list[str]:
         """Get list of whitelisted commands."""
         return sorted(self.WHITELISTED_COMMANDS)
-    
+
     def _add_to_whitelist_testing(self, command: str) -> bool:
         """PRIVATE: Add command to whitelist for testing only.
         
@@ -392,7 +392,7 @@ class AetherShell:
             self.WHITELISTED_COMMANDS.add(command)
             return True
         return False
-    
+
     def add_to_whitelist(self, command: str, _internal: bool = False) -> bool:
         """Deprecated: Whitelist modification is not allowed at runtime.
         
@@ -400,26 +400,26 @@ class AetherShell:
         Use static WHITELISTED_COMMANDS for production.
         """
         return False
-    
-    def get_audit_log(self, limit: int = 100) -> List[str]:
+
+    def get_audit_log(self, limit: int = 100) -> list[str]:
         """Get recent audit log entries."""
         try:
             if not self.audit_log_file.exists():
                 return []
-            
-            with open(self.audit_log_file, 'r') as f:
+
+            with open(self.audit_log_file) as f:
                 lines = f.readlines()
-            
+
             return lines[-limit:]
         except Exception:
             return []
 
 
     # === DATASETTE-LIKE QUERIES ===
-    
+
     ALLOWED_TABLES = {"tasks", "notes", "habits", "preferences", "conversations"}
     ALLOWED_OPS = {"=", ">", "<", ">=", "<=", "!=", "LIKE"}
-    
+
     def query_db(self, query_str: str) -> str:
         """
         Datasette-like DB query with zero-trust parsing.
@@ -433,35 +433,35 @@ class AetherShell:
             str: Query results or error message
         """
         import re
-        
+
         match = re.match(r'(\w+)(?:\s+WHERE\s+(.+))?', query_str.strip(), re.I)
         if not match:
             return "⚠️ Invalid query format. Use: query <table> [WHERE field=value]"
-        
+
         table = match.group(1).lower()
         where_clause = match.group(2)
-        
+
         if table not in self.ALLOWED_TABLES:
             return f"⚠️ Table '{table}' not allowed. Use: {', '.join(self.ALLOWED_TABLES)}"
-        
+
         if where_clause:
             if not self._validate_where(where_clause):
                 return "⚠️ Invalid WHERE clause. Use simple conditions like: priority=\"high\""
-        
+
         return self._execute_query(table, where_clause)
-    
+
     def _validate_where(self, clause: str) -> bool:
         """Validate WHERE clause for security (zero-trust strict parsing)."""
         import re
-        dangerous = ["DROP", "DELETE", "UPDATE", "INSERT", "UNION", "OR", "AND", 
+        dangerous = ["DROP", "DELETE", "UPDATE", "INSERT", "UNION", "OR", "AND",
                      ";", "--", "/*", "*/", "@@", "EXEC", "EXECUTE", "XP_"]
         upper = clause.upper()
         if any(d in upper for d in dangerous):
             return False
-        
+
         pattern = r'^(\w+)\s*(=|>|<|>=|<=|!=|LIKE)\s*("[^"]*"|\d+)$'
         return bool(re.match(pattern, clause.strip(), re.I))
-    
+
     def _execute_query(self, table: str, where_clause: str = None) -> str:
         """Execute validated query (mock for offline)."""
         result = f"📊 Query: SELECT * FROM {table}"
@@ -496,6 +496,6 @@ class AetherShell:
             return f"⚠️ Knowledge search error: {str(e)}"
 
 
-def create_shell(encryption_key: Optional[bytes] = None) -> AetherShell:
+def create_shell(encryption_key: bytes | None = None) -> AetherShell:
     """Factory function to create AetherShell instance."""
     return AetherShell(encryption_key=encryption_key)

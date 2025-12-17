@@ -13,7 +13,7 @@ class ConfigManager:
     Manage Atherius configuration with YAML/JSON support.
     Note: Using JSON instead of YAML to avoid extra dependency.
     """
-    
+
     def __init__(self, config_file: str = "atherius_config.json"):
         """
         Initialize configuration manager.
@@ -23,16 +23,16 @@ class ConfigManager:
         """
         self.config_file = config_file
         self.settings = self.load()
-    
-    def load(self) -> Dict[str, Any]:
+
+    def load(self) -> dict[str, Any]:
         """Load configuration from file or create defaults"""
         if os.path.exists(self.config_file):
             try:
-                with open(self.config_file, 'r') as f:
+                with open(self.config_file) as f:
                     return json.load(f)
             except:
                 pass
-        
+
         # Default configuration
         defaults = {
             "llm": {
@@ -62,11 +62,11 @@ class ConfigManager:
                 "plugin_dir": "plugins/"
             }
         }
-        
+
         self.save(defaults)
         return defaults
-    
-    def save(self, settings: Optional[Dict[str, Any]] = None) -> None:
+
+    def save(self, settings: dict[str, Any] | None = None) -> None:
         """
         Save configuration to file.
         
@@ -76,7 +76,7 @@ class ConfigManager:
         data = settings if settings is not None else self.settings
         with open(self.config_file, 'w') as f:
             json.dump(data, f, indent=2)
-    
+
     def get(self, key: str, default: Any = None) -> Any:
         """
         Get configuration value by dot-notation key.
@@ -90,15 +90,15 @@ class ConfigManager:
         """
         keys = key.split('.')
         value = self.settings
-        
+
         for k in keys:
             if isinstance(value, dict) and k in value:
                 value = value[k]
             else:
                 return default
-        
+
         return value
-    
+
     def set(self, key: str, value: Any) -> str:
         """
         Set configuration value by dot-notation key.
@@ -112,24 +112,24 @@ class ConfigManager:
         """
         keys = key.split('.')
         settings = self.settings
-        
+
         # Navigate to parent dict
         for k in keys[:-1]:
             if k not in settings:
                 settings[k] = {}
             settings = settings[k]
-        
+
         # Set value
         old_value = settings.get(keys[-1])
         settings[keys[-1]] = value
         self.save()
-        
+
         return f"✅ Updated {key}: {old_value} → {value}"
-    
-    def get_llm_config(self) -> Dict[str, Any]:
+
+    def get_llm_config(self) -> dict[str, Any]:
         """Get LLM configuration for easy swapping"""
         return self.settings.get('llm', {})
-    
+
     def update_llm_provider(self, provider: str, model: str) -> str:
         """
         Switch LLM provider.
@@ -144,9 +144,9 @@ class ConfigManager:
         self.settings['llm']['provider'] = provider
         self.settings['llm']['model'] = model
         self.save()
-        
+
         return f"🔄 Switched LLM to {provider} ({model})"
-    
+
     def enable_plugin(self, plugin_name: str) -> str:
         """
         Enable a plugin.
@@ -158,7 +158,7 @@ class ConfigManager:
             str: Status message
         """
         enabled = self.settings.get('plugins', {}).get('enabled', [])
-        
+
         if plugin_name not in enabled:
             enabled.append(plugin_name)
             self.settings.setdefault('plugins', {})['enabled'] = enabled
@@ -166,7 +166,7 @@ class ConfigManager:
             return f"✅ Enabled plugin: {plugin_name}"
         else:
             return f"⚠️ Plugin already enabled: {plugin_name}"
-    
+
     def disable_plugin(self, plugin_name: str) -> str:
         """
         Disable a plugin.
@@ -178,19 +178,19 @@ class ConfigManager:
             str: Status message
         """
         enabled = self.settings.get('plugins', {}).get('enabled', [])
-        
+
         if plugin_name in enabled:
             enabled.remove(plugin_name)
             self.save()
             return f"✅ Disabled plugin: {plugin_name}"
         else:
             return f"⚠️ Plugin not enabled: {plugin_name}"
-    
+
     def export_config(self) -> str:
         """Export configuration as formatted string"""
         output = ["⚙️  Atherius Configuration\n"]
         output.append("=" * 50)
-        
+
         def format_dict(d, indent=0):
             lines = []
             for key, value in d.items():
@@ -200,6 +200,6 @@ class ConfigManager:
                 else:
                     lines.append(f"{'  ' * indent}{key}: {value}")
             return lines
-        
+
         output.extend(format_dict(self.settings))
         return "\n".join(output)

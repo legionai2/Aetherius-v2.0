@@ -3,13 +3,13 @@ AI Knowledge Management with Block-Based Databases.
 Modular linked entries with RAG/tactics integration and offline SQLite.
 """
 
-import os
 import json
+import os
 import sqlite3
-from typing import Dict, Any, List, Optional
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
-from collections import Counter
+from typing import Any, Dict, List, Optional
 
 KB_PATH = "data/knowledge.db"
 TACTICS_PATH = "data/tactics_dataset.json"
@@ -21,8 +21,8 @@ class KnowledgeBlock:
     block_id: str
     title: str
     content: str
-    tags: List[str]
-    links: List[str]
+    tags: list[str]
+    links: list[str]
     created: str
     block_type: str = "note"
 
@@ -55,16 +55,16 @@ class KnowledgeManager:
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tags ON blocks(tags)")
 
-    def _load_tactics(self) -> List[Dict]:
+    def _load_tactics(self) -> list[dict]:
         """Load tactics for semantic matching."""
         try:
-            with open(TACTICS_PATH, 'r') as f:
+            with open(TACTICS_PATH) as f:
                 return json.load(f).get('tactics', [])
         except Exception:
             return []
 
-    def add_block(self, title: str, content: str, tags: List[str] = None,
-                  links: List[str] = None, block_type: str = "note") -> str:
+    def add_block(self, title: str, content: str, tags: list[str] = None,
+                  links: list[str] = None, block_type: str = "note") -> str:
         """Add a knowledge block."""
         block_id = f"kb_{datetime.now().timestamp()}"
         with sqlite3.connect(self.db_path) as conn:
@@ -75,7 +75,7 @@ class KnowledgeManager:
             )
         return block_id
 
-    def get_block(self, block_id: str) -> Optional[KnowledgeBlock]:
+    def get_block(self, block_id: str) -> KnowledgeBlock | None:
         """Retrieve a block by ID."""
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
@@ -86,7 +86,7 @@ class KnowledgeManager:
                                   json.loads(row[4]), row[6], row[5])
         return None
 
-    def knowledge_block(self, query: str, limit: int = 5) -> List[Dict]:
+    def knowledge_block(self, query: str, limit: int = 5) -> list[dict]:
         """
         Search knowledge blocks with semantic matching.
         Integrates RAG and tactics for enhanced results.
@@ -116,7 +116,7 @@ class KnowledgeManager:
             for r in scored[:limit]
         ]
 
-    def _find_tactical_match(self, query: str) -> Optional[str]:
+    def _find_tactical_match(self, query: str) -> str | None:
         """Find matching tactical guidance."""
         query_lower = query.lower()
         for t in self.tactics:
@@ -141,14 +141,14 @@ class KnowledgeManager:
                 )
         return True
 
-    def get_linked_blocks(self, block_id: str) -> List[KnowledgeBlock]:
+    def get_linked_blocks(self, block_id: str) -> list[KnowledgeBlock]:
         """Get all blocks linked from a block."""
         block = self.get_block(block_id)
         if not block:
             return []
         return [self.get_block(lid) for lid in block.links if self.get_block(lid)]
 
-    def search_by_tag(self, tag: str) -> List[KnowledgeBlock]:
+    def search_by_tag(self, tag: str) -> list[KnowledgeBlock]:
         """Search blocks by tag."""
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(

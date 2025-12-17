@@ -16,7 +16,7 @@ class CodingQuiz:
     Tests knowledge of decorators, generators, context managers,
     lambda functions, list comprehensions, and more.
     """
-    
+
     def __init__(self):
         """Initialize quiz with Python questions."""
         self.questions = [
@@ -60,18 +60,18 @@ class CodingQuiz:
         """
         self.score = 0  # Reset score
         random.shuffle(self.questions)
-        
+
         result = "🎓 Coding Quiz Started!\n\n"
-        
+
         for i, q in enumerate(self.questions[:num_questions], 1):
             result += f"Question {i}: {q['question']}\n"
             for opt in q['options']:
                 result += f"  {opt}\n"
             result += "\n"
-        
+
         result += "💡 To answer, type: quiz answer A (or B/C/D)\n"
         result += f"Quiz loaded with {num_questions} questions. Answer them one by one!"
-        
+
         return result
 
     def check_answer(self, question_num, user_answer):
@@ -87,10 +87,10 @@ class CodingQuiz:
         """
         if question_num < 1 or question_num > len(self.questions):
             return "Invalid question number."
-        
+
         q = self.questions[question_num - 1]
         user_answer = user_answer.upper()
-        
+
         if user_answer == q['answer']:
             self.score += 1
             return f"✅ Correct! Score: {self.score}"

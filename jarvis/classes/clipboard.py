@@ -7,8 +7,8 @@ import json
 import os
 import re
 from datetime import datetime, timedelta
-from cryptography.fernet import Fernet
 
+from cryptography.fernet import Fernet
 
 CLIPBOARD_FILE = "clipboard.enc"
 EXPIRY_HOURS = 24
@@ -30,7 +30,7 @@ class ClipboardManager:
     """
     Encrypted clipboard history with automatic 24-hour expiration.
     """
-    
+
     def __init__(self, cipher):
         """Initialize clipboard manager with encryption cipher."""
         self.cipher = cipher
@@ -38,7 +38,7 @@ class ClipboardManager:
         self._cleanup_expired()
         # Persistent counter for unique clip IDs
         self.next_id = max([c['id'] for c in self.clips], default=0) + 1
-    
+
     def _load_clips(self):
         """Load and decrypt clipboard history."""
         if os.path.exists(CLIPBOARD_FILE):
@@ -49,27 +49,27 @@ class ClipboardManager:
             except Exception:
                 return []
         return []
-    
+
     def _save_clips(self):
         """Encrypt and save clipboard history."""
         encrypted = self.cipher.encrypt(json.dumps(self.clips).encode())
         with open(CLIPBOARD_FILE, "wb") as f:
             f.write(encrypted)
         os.chmod(CLIPBOARD_FILE, 0o600)  # Secure permissions
-    
+
     def _cleanup_expired(self):
         """Remove clips older than 24 hours."""
         cutoff = datetime.now() - timedelta(hours=EXPIRY_HOURS)
         original_count = len(self.clips)
-        
+
         self.clips = [
-            clip for clip in self.clips 
+            clip for clip in self.clips
             if datetime.strptime(clip['timestamp'], "%Y-%m-%d %H:%M:%S") > cutoff
         ]
-        
+
         if len(self.clips) < original_count:
             self._save_clips()
-    
+
     def add_clip(self, content):
         """
         Save content to clipboard history.
@@ -83,7 +83,7 @@ class ClipboardManager:
         # Avoid duplicates of the last clip
         if self.clips and self.clips[-1]['content'] == content:
             return "ℹ️ Already in clipboard history"
-        
+
         clip = {
             "id": self.next_id,
             "content": content,
@@ -92,10 +92,10 @@ class ClipboardManager:
         self.clips.append(clip)
         self.next_id += 1
         self._save_clips()
-        
+
         preview = content[:50] + "..." if len(content) > 50 else content
         return f"📋 Clipboard saved: {preview}"
-    
+
     def search_history(self, keyword):
         """
         Search clipboard history.
@@ -108,17 +108,17 @@ class ClipboardManager:
         """
         self._cleanup_expired()
         matches = [c for c in self.clips if keyword.lower() in c['content'].lower()]
-        
+
         if not matches:
             return f"🔍 No clipboard entries matching '{keyword}'"
-        
+
         result = f"🔍 Found {len(matches)} clipboard entry(ies):\n" + "=" * 50 + "\n"
         for clip in matches[-10:]:  # Show last 10 matches
             preview = clip['content'][:100] + "..." if len(clip['content']) > 100 else clip['content']
             result += f"\n#{clip['id']} ({clip['timestamp']})\n{preview}\n"
-        
+
         return result
-    
+
     def list_history(self, limit=10):
         """
         List recent clipboard history.
@@ -130,20 +130,20 @@ class ClipboardManager:
             str: Recent clips
         """
         self._cleanup_expired()
-        
+
         if not self.clips:
             return "📋 Clipboard history is empty"
-        
+
         recent = self.clips[-limit:][::-1]  # Last N clips, reversed
-        
+
         result = f"📋 **Clipboard History** (showing {len(recent)} of {len(self.clips)})\n" + "=" * 50 + "\n"
         for clip in recent:
             preview = clip['content'][:80] + "..." if len(clip['content']) > 80 else clip['content']
             result += f"\n#{clip['id']} ({clip['timestamp']})\n{preview}\n"
-        
+
         result += f"\n⏰ Clips auto-expire after {EXPIRY_HOURS} hours"
         return result
-    
+
     def get_clip(self, clip_id):
         """
         Retrieve a specific clip by ID.
@@ -157,16 +157,16 @@ class ClipboardManager:
         for clip in self.clips:
             if clip['id'] == clip_id:
                 return f"📋 Clip #{clip_id} ({clip['timestamp']}):\n{clip['content']}"
-        
+
         return f"❌ Clip #{clip_id} not found"
-    
+
     def clear_history(self):
         """Clear all clipboard history."""
         count = len(self.clips)
         self.clips = []
         self._save_clips()
         return f"🗑️ Cleared {count} clipboard entry(ies)"
-    
+
     def detect_sensitivity(self, content):
         """
         Detect sensitive data in clipboard content (Phase 1 quick win).
@@ -179,25 +179,25 @@ class ClipboardManager:
             dict: {"sensitive": bool, "types": list, "warning": str}
         """
         detected_types = []
-        
+
         for data_type, pattern in SENSITIVITY_PATTERNS.items():
             if re.search(pattern, content):
                 detected_types.append(data_type)
-        
+
         is_sensitive = len(detected_types) > 0
-        
+
         result = {
             "sensitive": is_sensitive,
             "types": detected_types,
             "warning": ""
         }
-        
+
         if is_sensitive:
             types_str = ", ".join(detected_types)
             result["warning"] = f"⚠️ SENSITIVE DATA DETECTED: {types_str.upper()}. Auto-expires in {EXPIRY_HOURS}h."
-        
+
         return result
-    
+
     def audit_clipboard(self):
         """
         Audit clipboard history for sensitive data (Phase 1 quick win).
@@ -206,16 +206,16 @@ class ClipboardManager:
             str: Audit report with sensitivity warnings
         """
         self._cleanup_expired()
-        
+
         if not self.clips:
             return "📋 Clipboard history is empty"
-        
+
         sensitive_count = 0
         audit_results = []
-        
+
         for clip in self.clips:
             detection = self.detect_sensitivity(clip['content'])
-            
+
             if detection['sensitive']:
                 sensitive_count += 1
                 types = ", ".join(detection['types'])
@@ -224,7 +224,7 @@ class ClipboardManager:
             else:
                 preview = clip['content'][:50] + "..." if len(clip['content']) > 50 else clip['content']
                 audit_results.append(f"🟢 Clip #{clip['id']}: No sensitive data detected\n   Preview: {preview}")
-        
+
         # Build report
         result = "📋 **Clipboard Sensitivity Audit**\n" + "=" * 50 + "\n"
         result += f"Total clips: {len(self.clips)}\n"
@@ -233,8 +233,8 @@ class ClipboardManager:
         result += f"Auto-expiry: {EXPIRY_HOURS} hours\n"
         result += "\n" + "=" * 50 + "\n"
         result += "\n".join(audit_results)
-        
+
         if sensitive_count > 0:
             result += f"\n\n⚠️ {sensitive_count} clip(s) contain sensitive data (encrypted & auto-expire in {EXPIRY_HOURS}h)"
-        
+
         return result

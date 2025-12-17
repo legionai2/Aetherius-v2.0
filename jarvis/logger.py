@@ -8,12 +8,15 @@ import logging
 import logging.handlers
 import os
 import re
-import traceback
-import time
 import tempfile
-from pathlib import Path
+import time
+import traceback
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, Tuple, Any, List, Pattern
+from pathlib import Path
+from re import Pattern
+from typing import Any, List, Tuple
+
 from cryptography.fernet import Fernet
 
 _DEFAULT_LOGS_DIR = os.path.join(tempfile.gettempdir(), "aetherius_logs")
@@ -22,7 +25,7 @@ LOGS_DIR.mkdir(exist_ok=True)
 LOG_LEVEL = os.getenv("AETHERIUS_LOG_LEVEL", "ERROR").upper()
 LEVEL_MAP = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR, "CRITICAL": logging.CRITICAL}
 
-DEFAULT_REDACT_PATTERNS: List[Pattern] = [
+DEFAULT_REDACT_PATTERNS: list[Pattern] = [
     re.compile(r'password["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
     re.compile(r'api[_-]?key["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
     re.compile(r'secret["\']?\s*[:=]\s*["\']?[^"\'\s,}]+', re.IGNORECASE),
@@ -38,15 +41,15 @@ DEFAULT_REDACT_PATTERNS: List[Pattern] = [
 
 class RedactingFormatter(logging.Formatter):
     """Formatter that redacts sensitive information from log messages."""
-    
-    def __init__(self, fmt=None, datefmt=None, patterns: List[Pattern] = None):
+
+    def __init__(self, fmt=None, datefmt=None, patterns: list[Pattern] = None):
         super().__init__(fmt, datefmt)
         self.patterns = patterns or DEFAULT_REDACT_PATTERNS
-    
+
     def format(self, record: logging.LogRecord) -> str:
         message = super().format(record)
         return self._redact(message)
-    
+
     def _redact(self, text: str) -> str:
         """Apply all redaction patterns to text."""
         for pattern in self.patterns:
@@ -102,15 +105,15 @@ def setup_logger(name="aetherius", level=None, use_redacting=True):
     if logger.handlers:
         return logger
     logger.setLevel(logging.DEBUG)
-    
+
     fmt_str = '%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s'
     datefmt = '%Y-%m-%d %H:%M:%S'
-    
+
     if use_redacting:
         fmt = RedactingFormatter(fmt_str, datefmt)
     else:
         fmt = logging.Formatter(fmt_str, datefmt)
-    
+
     console = logging.StreamHandler()
     console.setLevel(level)
     console.setFormatter(fmt)
@@ -164,7 +167,7 @@ def ooda_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0, 
         return wrapper
     return decorator
 
-def safe_execute(func: Callable, *args, default=None, log_errors=True, **kwargs) -> Tuple[bool, Any]:
+def safe_execute(func: Callable, *args, default=None, log_errors=True, **kwargs) -> tuple[bool, Any]:
     """Execute function safely with error capture. Returns (success, result_or_error)."""
     try:
         return True, func(*args, **kwargs)

@@ -5,12 +5,14 @@ Aether is the shorthand alias for Aetherius core functions.
 
 import json
 import os
-import requests
 import time
 import warnings
 from datetime import datetime
-from cryptography.fernet import Fernet
 from functools import wraps
+
+import requests
+from cryptography.fernet import Fernet
+
 from .logger import get_logger
 
 COMPAT_MODE = os.getenv("AETHERIUS_COMPAT_MODE", "0") == "1"
@@ -61,7 +63,7 @@ def retry_with_exponential_backoff(
         @wraps(func)
         def wrapper(*args, **kwargs):
             delay = initial_delay
-            
+
             for attempt in range(max_retries + 1):
                 try:
                     return func(*args, **kwargs)
@@ -78,7 +80,7 @@ def retry_with_exponential_backoff(
                             f"{func.__name__} failed after {max_retries} retries: {str(e)}"
                         )
                         raise
-        
+
         return wrapper
     return decorator
 
@@ -96,17 +98,17 @@ def get_key():
     """
     key_file_new = "aetherius.key"
     key_file_legacy = "jarvis_key.key"
-    
+
     # Check for new key file first
     if os.path.exists(key_file_new):
         with open(key_file_new, "rb") as f:
             return f.read()
-    
+
     # Fallback to legacy key file for backwards compatibility
     if os.path.exists(key_file_legacy):
         with open(key_file_legacy, "rb") as f:
             return f.read()
-    
+
     # First run: generate new key with new naming
     key = Fernet.generate_key()
     with open(key_file_new, "wb") as f:
@@ -140,7 +142,7 @@ def load_memory():
         with open(MEMORY_FILE, "rb") as f:
             data = cipher.decrypt(f.read())
         return json.loads(data.decode())
-    
+
     # First run: initialize with dynamic profile from env vars or defaults
     default_name = AETHERIUS_USERNAME if AETHERIUS_USERNAME else "User"
     default_location = AETHERIUS_LOCATION if AETHERIUS_LOCATION else "Unknown"
@@ -193,10 +195,10 @@ def call_llm(system_prompt, user_message):
         # Use local Ollama (official Python API)
         try:
             from ollama import Client
-            
+
             # Use configured host (important for Docker deployments)
             client = Client(host=OLLAMA_HOST)
-            
+
             response = client.chat(
                 model=OLLAMA_MODEL,
                 messages=[
@@ -206,7 +208,7 @@ def call_llm(system_prompt, user_message):
             )
             # Access response content
             return response['message']['content']
-        
+
         except ImportError:
             logger.error("Ollama package not installed")
             return "Error: Ollama not installed. Run: pip install ollama"
@@ -221,13 +223,13 @@ def call_llm(system_prompt, user_message):
                 return f"Ollama Error: Model '{OLLAMA_MODEL}' not found.\nPull it first: ollama pull {OLLAMA_MODEL}"
             logger.error(f"Ollama error: {e}")
             return f"Ollama Error: {str(e)}\nCheck Ollama status with: ollama list"
-    
+
     else:
         # Use Grok API (Grok 4 by default)
         if not XAI_API_KEY:
             logger.error("XAI_API_KEY not configured")
             return "Error: XAI_API_KEY not set. Set USE_OLLAMA=true to use local LLM instead."
-        
+
         try:
             response = requests.post(
                 "https://api.x.ai/v1/chat/completions",
@@ -245,7 +247,7 @@ def call_llm(system_prompt, user_message):
                 },
                 timeout=30
             )
-            
+
             # Handle rate limiting and transient errors
             if response.status_code == 429:
                 logger.warning("Grok API rate limit hit")
@@ -256,9 +258,9 @@ def call_llm(system_prompt, user_message):
             elif response.status_code != 200:
                 logger.error(f"Grok API error {response.status_code}: {response.text}")
                 return f"API Error {response.status_code}: {response.text}"
-            
+
             return response.json()["choices"][0]["message"]["content"]
-        
+
         except requests.exceptions.Timeout as e:
             logger.warning(f"Grok API timeout: {e}")
             raise  # Let retry decorator handle it
@@ -289,21 +291,21 @@ def ask_grok(message, offline_mode=False):
     # Check offline mode
     if offline_mode:
         return "Offline Mode: AI disabled. Use local commands (quote, prompt, help, etc.)"
-    
+
     # Verify configuration (API key for Grok, or Ollama setup)
     if not USE_OLLAMA and not XAI_API_KEY:
         return "Error: No LLM configured. Set XAI_API_KEY or USE_OLLAMA=true."
-    
+
     # Load memory and build personalized Aetherius context
     memory = load_memory()
     p = memory["profile"]
-    
+
     # Always use current username from environment (not stored profile)
     current_username = AETHERIUS_USERNAME if AETHERIUS_USERNAME else p.get('name', 'User')
-    
+
     # Aetherius persona: Marcus Aurelius-Musashi fusion (Stoic warrior-sage)
     formality = AETHERIUS_FORMALITY.lower()
-    
+
     # Warrior-sage style instructions
     formality_styles = {
         "casual": "Direct and minimal. Example: 'The path is clear. Act.'",
@@ -311,10 +313,10 @@ def ask_grok(message, offline_mode=False):
         "formal": "Measured insight. Example: 'In stillness, clarity emerges. Proceed with intention.'"
     }
     style_instruction = formality_styles.get(formality, formality_styles["balanced"])
-    
+
     # Build hobbies string only if non-empty
     hobbies_str = ', '.join(p['hobbies']) if p.get('hobbies') else "Not specified"
-    
+
     context = f"""You are Aetherius—warrior-sage AI (Marcus Aurelius + Miyamoto Musashi).
 
 CORE: Direct speech, no fluff. Obstacles become the way. Every word has purpose.
@@ -326,11 +328,11 @@ Keep responses concise (2-4 sentences unless detail requested). Lead with insigh
     try:
         # Use LLM abstraction layer (Grok or Ollama)
         reply = call_llm(context, message)
-        
+
         # Check if call_llm returned an error message
         if reply.startswith("Error:") or reply.startswith("Ollama Error:") or reply.startswith("Grok API Error:"):
             return reply
-        
+
         # Save conversation to encrypted memory
         timestamp = str(datetime.now())
         memory["history"].append({
@@ -339,7 +341,7 @@ Keep responses concise (2-4 sentences unless detail requested). Lead with insigh
             "reply": reply
         })
         save_memory(memory)
-        
+
         # Also add to vector database for semantic search (optional)
         try:
             from jarvis.classes.vector_search import VectorSearch
@@ -348,9 +350,9 @@ Keep responses concise (2-4 sentences unless detail requested). Lead with insigh
         except:
             # Vector search is optional - silently fail if not available
             pass
-        
+
         return reply
-        
+
     except Exception as e:
         return f"Error: {e}"
 
@@ -367,18 +369,18 @@ def verify_response_for_hallucinations(response_text):
     """
     uncertain_phrases = ['i think', 'maybe', 'possibly', 'might be', 'could be', 'not sure']
     confidence = 'high'
-    
+
     response_lower = response_text.lower()
     if any(phrase in response_lower for phrase in uncertain_phrases):
         confidence = 'medium'
-    
+
     if len(response_text) < 50 and '?' in response_text:
         confidence = 'low'
-    
+
     warning = ""
     if confidence == 'low':
         warning = "\n⚠️ Note: This response may be uncertain. Please verify important information independently."
     elif confidence == 'medium':
         warning = "\n💭 Note: Consider verifying this information from authoritative sources."
-    
+
     return response_text + warning, confidence

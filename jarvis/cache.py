@@ -4,16 +4,17 @@ Provides in-memory and disk-based caching with TTL support.
 All disk cache data is encrypted for privacy-first design.
 """
 
-import os
-import time
-import sqlite3
+import base64
 import hashlib
 import json
+import os
+import sqlite3
 import threading
-import base64
-from functools import wraps, lru_cache
-from typing import Any, Callable, Optional
+import time
+from collections.abc import Callable
+from functools import lru_cache, wraps
 from pathlib import Path
+from typing import Any, Optional
 
 try:
     from cryptography.fernet import Fernet
@@ -29,7 +30,7 @@ CACHE_DIR = Path("data/cache")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 DISK_CACHE_DB = CACHE_DIR / "disk_cache.db"
 
-def _get_cache_key() -> Optional[bytes]:
+def _get_cache_key() -> bytes | None:
     """Get or generate encryption key for cache."""
     key_file = CACHE_DIR / ".cache_key"
     if key_file.exists():
@@ -50,7 +51,7 @@ def _hash_key(*args, **kwargs) -> str:
     return hashlib.sha256(key_str.encode()).hexdigest()[:32]
 
 
-def memoize(maxsize: int = 128, ttl_seconds: Optional[int] = None):
+def memoize(maxsize: int = 128, ttl_seconds: int | None = None):
     """
     In-memory cache decorator with optional TTL.
     Uses functools.lru_cache with TTL expiration.
@@ -62,12 +63,12 @@ def memoize(maxsize: int = 128, ttl_seconds: Optional[int] = None):
     def decorator(func: Callable) -> Callable:
         cache = {}
         timestamps = {}
-        
+
         @wraps(func)
         def wrapper(*args, **kwargs):
             key = _hash_key(*args, **kwargs)
             now = time.time()
-            
+
             with _cache_lock:
                 if key in cache:
                     if ttl_seconds is None or (now - timestamps[key]) < ttl_seconds:
@@ -76,9 +77,9 @@ def memoize(maxsize: int = 128, ttl_seconds: Optional[int] = None):
                     else:
                         del cache[key]
                         del timestamps[key]
-            
+
             result = func(*args, **kwargs)
-            
+
             with _cache_lock:
                 if len(cache) >= maxsize:
                     oldest = min(timestamps, key=timestamps.get)
@@ -87,9 +88,9 @@ def memoize(maxsize: int = 128, ttl_seconds: Optional[int] = None):
                 cache[key] = result
                 timestamps[key] = now
                 logger.debug(f"[CACHE:MISS] {func.__name__} key={key[:8]} stored")
-            
+
             return result
-        
+
         wrapper.cache_clear = lambda: (cache.clear(), timestamps.clear())
         wrapper.cache_info = lambda: {"size": len(cache), "maxsize": maxsize}
         return wrapper
@@ -114,14 +115,14 @@ class DiskCache:
     Privacy-first: all values are encrypted at rest using Fernet.
     Requires cryptography package - will not store data without encryption.
     """
-    
+
     def __init__(self, db_path: Path = DISK_CACHE_DB, default_ttl: int = 3600):
         if not CRYPTO_AVAILABLE:
             raise RuntimeError(
                 "DiskCache requires 'cryptography' package for encrypted storage. "
                 "Install with: pip install cryptography"
             )
-        
+
         self.db_path = db_path
         self.default_ttl = default_ttl
         key = _get_cache_key()
@@ -129,7 +130,7 @@ class DiskCache:
             raise RuntimeError("Failed to generate encryption key for disk cache")
         self.cipher = Fernet(key)
         self._init_db()
-    
+
     def _init_db(self):
         """Initialize SQLite database."""
         with sqlite3.connect(self.db_path) as conn:
@@ -142,20 +143,20 @@ class DiskCache:
                 )
             """)
             conn.commit()
-    
+
     def _encrypt(self, data: str) -> bytes:
         """Encrypt data for storage."""
         if self.cipher:
             return self.cipher.encrypt(data.encode())
         return data.encode()
-    
+
     def _decrypt(self, data: bytes) -> str:
         """Decrypt data from storage."""
         if self.cipher:
             return self.cipher.decrypt(data).decode()
         return data.decode()
-    
-    def get(self, key: str) -> Optional[Any]:
+
+    def get(self, key: str) -> Any | None:
         """Get value from cache if not expired."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
@@ -177,8 +178,8 @@ class DiskCache:
                     conn.execute("DELETE FROM cache WHERE key = ?", (key,))
                     conn.commit()
         return None
-    
-    def set(self, key: str, value: Any, ttl: Optional[int] = None):
+
+    def set(self, key: str, value: Any, ttl: int | None = None):
         """Set encrypted value in cache with TTL."""
         ttl = ttl or self.default_ttl
         expires_at = time.time() + ttl
@@ -191,20 +192,20 @@ class DiskCache:
             )
             conn.commit()
         logger.debug(f"[DISK_CACHE:SET] key={key[:8]} ttl={ttl}s encrypted=True")
-    
+
     def delete(self, key: str):
         """Delete entry from cache."""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM cache WHERE key = ?", (key,))
             conn.commit()
-    
+
     def clear(self):
         """Clear all cache entries."""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM cache")
             conn.commit()
         logger.info("[DISK_CACHE] Cleared all entries")
-    
+
     def cleanup_expired(self):
         """Remove all expired entries."""
         with sqlite3.connect(self.db_path) as conn:
@@ -224,20 +225,20 @@ def disk_cached(ttl: int = 3600, key_prefix: str = ""):
         key_prefix: Prefix for cache keys
     """
     cache = DiskCache()
-    
+
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapper(*args, **kwargs):
             key = f"{key_prefix}{func.__name__}:{_hash_key(*args, **kwargs)}"
-            
+
             cached_value = cache.get(key)
             if cached_value is not None:
                 return cached_value
-            
+
             result = func(*args, **kwargs)
             cache.set(key, result, ttl)
             return result
-        
+
         wrapper.cache = cache
         return wrapper
     return decorator

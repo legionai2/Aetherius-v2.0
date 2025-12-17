@@ -8,9 +8,9 @@ import hashlib
 import json
 import os
 import random
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any, Dict, List, Optional
 
 TACTICS_DATASET = "data/tactics_dataset.json"
 
@@ -30,7 +30,7 @@ class FederatedLearning:
     Federated Learning manager with differential privacy.
     Zero-trust data handling - raw data never leaves device.
     """
-    
+
     def __init__(self, epsilon: float = 1.0, delta: float = 1e-5):
         """
         Initialize with privacy budget.
@@ -41,11 +41,11 @@ class FederatedLearning:
         """
         self.epsilon = epsilon
         self.delta = delta
-        self.local_updates: List[LearningUpdate] = []
+        self.local_updates: list[LearningUpdate] = []
         self.privacy_budget_used = 0.0
         self.partners = {"openmined": False}  # Simulated partnerships
-    
-    def add_noise(self, gradients: List[float], sensitivity: float = 1.0) -> List[float]:
+
+    def add_noise(self, gradients: list[float], sensitivity: float = 1.0) -> list[float]:
         """
         Apply differential privacy noise to gradients.
         Uses Laplace mechanism for epsilon-differential privacy.
@@ -56,19 +56,19 @@ class FederatedLearning:
         ]
         self.privacy_budget_used += self.epsilon
         return noisy_gradients
-    
-    def compute_local_update(self, data_hash: str, model_delta: Dict[str, float]) -> LearningUpdate:
+
+    def compute_local_update(self, data_hash: str, model_delta: dict[str, float]) -> LearningUpdate:
         """
         Compute privacy-preserving local model update.
         Only hashes and noisy gradients leave the device.
         """
         gradients = list(model_delta.values())
         noisy_gradients = self.add_noise(gradients)
-        
+
         gradients_hash = hashlib.sha256(
             str(noisy_gradients).encode()
         ).hexdigest()[:16]
-        
+
         update = LearningUpdate(
             update_id=f"upd_{datetime.now().timestamp()}",
             gradients_hash=gradients_hash,
@@ -76,8 +76,8 @@ class FederatedLearning:
         )
         self.local_updates.append(update)
         return update
-    
-    def verify_privacy_guarantee(self) -> Dict[str, Any]:
+
+    def verify_privacy_guarantee(self) -> dict[str, Any]:
         """Verify differential privacy guarantees are maintained."""
         return {
             "epsilon_used": self.privacy_budget_used,
@@ -86,8 +86,8 @@ class FederatedLearning:
             "updates_count": len(self.local_updates),
             "privacy_preserved": self.privacy_budget_used < self.epsilon * 100
         }
-    
-    def simulate_federation(self, num_peers: int = 5) -> Dict[str, Any]:
+
+    def simulate_federation(self, num_peers: int = 5) -> dict[str, Any]:
         """Simulate federated aggregation (offline mock)."""
         return {
             "peers_participated": num_peers,
@@ -95,11 +95,11 @@ class FederatedLearning:
             "model_improved": True,
             "raw_data_shared": False  # Zero-trust guarantee
         }
-    
+
     # === OLLAMA FINE-TUNING HOOKS ===
-    
-    def ollama_finetune(self, model_name: str, training_data: List[Dict], 
-                        zero_trust: bool = True) -> Dict[str, Any]:
+
+    def ollama_finetune(self, model_name: str, training_data: list[dict],
+                        zero_trust: bool = True) -> dict[str, Any]:
         """
         Fine-tune local Ollama model with zero-trust data handling.
         
@@ -113,13 +113,13 @@ class FederatedLearning:
         """
         if not training_data:
             return {"status": "error", "message": "No training data provided"}
-        
+
         if zero_trust:
             training_data = [
                 {"hash": hashlib.sha256(d.get("prompt", "").encode()).hexdigest()[:8]}
                 for d in training_data
             ]
-        
+
         return {
             "status": "queued",
             "model": model_name,
@@ -128,8 +128,8 @@ class FederatedLearning:
             "privacy_preserved": True,
             "message": f"Fine-tune job queued for {model_name} with {len(training_data)} samples"
         }
-    
-    def get_finetune_status(self) -> Dict[str, Any]:
+
+    def get_finetune_status(self) -> dict[str, Any]:
         """Get status of fine-tuning jobs (mock for offline)."""
         return {
             "active_jobs": 0,
@@ -137,15 +137,15 @@ class FederatedLearning:
             "privacy_budget_remaining": self.epsilon * 100 - self.privacy_budget_used
         }
 
-    def load_tactics_dataset(self) -> List[Dict]:
+    def load_tactics_dataset(self) -> list[dict]:
         """Load small unit tactics dataset for fine-tuning."""
         if os.path.exists(TACTICS_DATASET):
-            with open(TACTICS_DATASET, 'r') as f:
+            with open(TACTICS_DATASET) as f:
                 data = json.load(f)
                 return data.get('tactics', [])
         return []
 
-    def finetune_with_tactics(self, model_name: str = "llama2") -> Dict[str, Any]:
+    def finetune_with_tactics(self, model_name: str = "llama2") -> dict[str, Any]:
         """Fine-tune model with tactical training data."""
         tactics = self.load_tactics_dataset()
         if not tactics:

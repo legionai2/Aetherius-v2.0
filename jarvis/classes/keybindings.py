@@ -3,13 +3,15 @@ Key Bindings Manager with encrypted storage and conflict detection.
 Provides customizable keyboard shortcuts for Aetherius actions.
 """
 
-import os
 import json
+import os
 import re
-import bleach
-from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
+
+import bleach
 from cryptography.fernet import Fernet
+
 from ..logger import get_logger
 
 logger = get_logger(__name__)
@@ -144,18 +146,18 @@ CATEGORIES = {
 
 class KeyBindingsManager:
     """Manages keyboard shortcuts with encrypted storage and conflict detection."""
-    
-    def __init__(self, storage_path: Optional[str] = None):
+
+    def __init__(self, storage_path: str | None = None):
         self.storage_path = storage_path or KEYBINDS_FILE
-        self._bindings: Dict[str, Dict[str, Any]] = {}
+        self._bindings: dict[str, dict[str, Any]] = {}
         self._key = self._get_or_create_key()
         self._load()
-    
+
     def _get_or_create_key(self) -> bytes:
         """Get or create encryption key."""
         key_file = os.path.join("data", ".keybindings_key")
         os.makedirs("data", exist_ok=True)
-        
+
         if os.path.exists(key_file):
             with open(key_file, 'rb') as f:
                 return f.read()
@@ -165,17 +167,17 @@ class KeyBindingsManager:
                 f.write(key)
             os.chmod(key_file, 0o600)
             return key
-    
+
     def _encrypt(self, data: str) -> bytes:
         """Encrypt data."""
         f = Fernet(self._key)
         return f.encrypt(data.encode('utf-8'))
-    
+
     def _decrypt(self, data: bytes) -> str:
         """Decrypt data."""
         f = Fernet(self._key)
         return f.decrypt(data).decode('utf-8')
-    
+
     def _load(self):
         """Load bindings from encrypted storage."""
         if os.path.exists(self.storage_path):
@@ -191,7 +193,7 @@ class KeyBindingsManager:
         else:
             self._bindings = DEFAULT_BINDINGS.copy()
             self._save()
-    
+
     def _save(self):
         """Save bindings to encrypted storage."""
         try:
@@ -204,64 +206,64 @@ class KeyBindingsManager:
         except Exception as e:
             logger.error(f"Failed to save keybindings: {e}")
             return False
-    
+
     @staticmethod
     def normalize_bind(bind: str) -> str:
         """Normalize a key binding string (lowercase, sorted modifiers)."""
         if not bind:
             return ""
-        
+
         parts = [p.strip().lower() for p in bind.split('+')]
         modifiers = sorted([p for p in parts if p in MODIFIERS])
         keys = [p for p in parts if p not in MODIFIERS]
-        
+
         return '+'.join(modifiers + keys)
-    
+
     @staticmethod
-    def validate_bind(bind: str) -> Tuple[bool, str]:
+    def validate_bind(bind: str) -> tuple[bool, str]:
         """
         Validate a key binding string.
         Returns (is_valid, error_message).
         """
         if not bind or not isinstance(bind, str):
             return False, "Binding cannot be empty"
-        
+
         normalized = KeyBindingsManager.normalize_bind(bind)
         parts = normalized.split('+')
-        
+
         if len(parts) > 4:
             return False, "Too many keys in combination (max 4)"
-        
+
         mods = [p for p in parts if p in MODIFIERS]
         keys = [p for p in parts if p not in MODIFIERS]
-        
+
         if len(keys) == 0:
             return False, "Must include at least one non-modifier key"
-        
+
         if len(keys) > 1:
             return False, "Only one non-modifier key allowed per binding"
-        
+
         key = keys[0]
         if key not in SAFE_KEYS:
             return False, f"Key '{key}' is not allowed"
-        
+
         if normalized in RESERVED_BROWSER_SHORTCUTS:
             return False, f"'{bind}' conflicts with browser shortcut"
-        
+
         return True, ""
-    
-    def check_conflicts(self, bind: str, exclude_action: Optional[str] = None) -> List[Dict[str, str]]:
+
+    def check_conflicts(self, bind: str, exclude_action: str | None = None) -> list[dict[str, str]]:
         """
         Check for conflicting bindings.
         Returns list of conflicting bindings.
         """
         normalized = self.normalize_bind(bind)
         conflicts = []
-        
+
         for action_id, binding in self._bindings.items():
             if exclude_action and action_id == exclude_action:
                 continue
-            
+
             existing_normalized = self.normalize_bind(binding.get('bind', ''))
             if existing_normalized == normalized:
                 conflicts.append({
@@ -269,26 +271,26 @@ class KeyBindingsManager:
                     "bind": binding.get('bind', ''),
                     "description": binding.get('description', '')
                 })
-        
+
         return conflicts
-    
-    def get_all(self) -> Dict[str, Dict[str, Any]]:
+
+    def get_all(self) -> dict[str, dict[str, Any]]:
         """Get all bindings."""
         return self._bindings.copy()
-    
-    def get(self, action_id: str) -> Optional[Dict[str, Any]]:
+
+    def get(self, action_id: str) -> dict[str, Any] | None:
         """Get a specific binding by action ID."""
         return self._bindings.get(action_id)
-    
-    def get_by_category(self, category: str) -> Dict[str, Dict[str, Any]]:
+
+    def get_by_category(self, category: str) -> dict[str, dict[str, Any]]:
         """Get bindings filtered by category."""
         return {
             k: v for k, v in self._bindings.items()
             if v.get('category') == category
         }
-    
-    def set(self, action_id: str, bind: str, description: str = "", 
-            category: str = "custom", force: bool = False) -> Tuple[bool, str]:
+
+    def set(self, action_id: str, bind: str, description: str = "",
+            category: str = "custom", force: bool = False) -> tuple[bool, str]:
         """
         Set or update a key binding.
         Returns (success, message).
@@ -296,22 +298,22 @@ class KeyBindingsManager:
         is_valid, error = self.validate_bind(bind)
         if not is_valid:
             return False, error
-        
+
         normalized = self.normalize_bind(bind)
-        
+
         conflicts = self.check_conflicts(normalized, exclude_action=action_id)
         if conflicts and not force:
             conflict_desc = ", ".join([c['action'] for c in conflicts])
             return False, f"Conflicts with: {conflict_desc}. Use force=true to override."
-        
+
         if conflicts and force:
             for conflict in conflicts:
                 if conflict['action'] in self._bindings:
                     self._bindings[conflict['action']]['bind'] = ""
-        
+
         action_id = bleach.clean(action_id)[:50]
         description = bleach.clean(description)[:200]
-        
+
         if action_id in self._bindings:
             self._bindings[action_id]['bind'] = normalized
             self._bindings[action_id]['description'] = description or self._bindings[action_id].get('description', '')
@@ -325,15 +327,15 @@ class KeyBindingsManager:
                 "created_at": datetime.now().isoformat(),
                 "custom": True
             }
-        
+
         self._save()
         return True, f"Binding set: {action_id} -> {normalized}"
-    
-    def delete(self, action_id: str) -> Tuple[bool, str]:
+
+    def delete(self, action_id: str) -> tuple[bool, str]:
         """Delete a custom binding (or reset to default if it's a default action)."""
         if action_id not in self._bindings:
             return False, f"Binding '{action_id}' not found"
-        
+
         if action_id in DEFAULT_BINDINGS:
             self._bindings[action_id] = DEFAULT_BINDINGS[action_id].copy()
             self._save()
@@ -342,13 +344,13 @@ class KeyBindingsManager:
             del self._bindings[action_id]
             self._save()
             return True, f"Binding '{action_id}' deleted"
-    
-    def reset_all(self) -> Tuple[bool, str]:
+
+    def reset_all(self) -> tuple[bool, str]:
         """Reset all bindings to defaults."""
         self._bindings = DEFAULT_BINDINGS.copy()
         self._save()
         return True, "All bindings reset to defaults"
-    
+
     def export_json(self) -> str:
         """Export bindings as JSON string."""
         export_data = {
@@ -357,36 +359,36 @@ class KeyBindingsManager:
             "bindings": self._bindings
         }
         return json.dumps(export_data, indent=2)
-    
-    def import_json(self, json_str: str, merge: bool = False) -> Tuple[bool, str]:
+
+    def import_json(self, json_str: str, merge: bool = False) -> tuple[bool, str]:
         """
         Import bindings from JSON string.
         If merge=True, merges with existing; otherwise replaces all.
         """
         try:
             data = json.loads(json_str)
-            
+
             if "bindings" not in data:
                 return False, "Invalid format: missing 'bindings' key"
-            
+
             bindings = data["bindings"]
             if not isinstance(bindings, dict):
                 return False, "Invalid format: 'bindings' must be an object"
-            
+
             validated_bindings = {}
             errors = []
-            
+
             for action_id, binding in bindings.items():
                 if not isinstance(binding, dict):
                     continue
-                
+
                 bind = binding.get('bind', '')
                 if bind:
                     is_valid, error = self.validate_bind(bind)
                     if not is_valid:
                         errors.append(f"{action_id}: {error}")
                         continue
-                
+
                 validated_bindings[bleach.clean(action_id)[:50]] = {
                     "action": bleach.clean(action_id)[:50],
                     "bind": self.normalize_bind(bind) if bind else "",
@@ -394,42 +396,42 @@ class KeyBindingsManager:
                     "category": binding.get('category', 'custom') if binding.get('category') in CATEGORIES else 'custom',
                     "imported_at": datetime.now().isoformat()
                 }
-            
+
             if merge:
                 self._bindings.update(validated_bindings)
             else:
                 self._bindings = validated_bindings
-            
+
             self._save()
-            
+
             msg = f"Imported {len(validated_bindings)} bindings"
             if errors:
                 msg += f" ({len(errors)} skipped due to errors)"
-            
+
             return True, msg
-            
+
         except json.JSONDecodeError:
             return False, "Invalid JSON format"
         except Exception as e:
             return False, f"Import failed: {str(e)}"
-    
-    def get_bind_for_action(self, action: str) -> Optional[str]:
+
+    def get_bind_for_action(self, action: str) -> str | None:
         """Get the key binding for a specific action."""
         binding = self._bindings.get(action)
         return binding.get('bind') if binding else None
-    
-    def get_action_for_bind(self, bind: str) -> Optional[str]:
+
+    def get_action_for_bind(self, bind: str) -> str | None:
         """Get the action ID for a specific key binding."""
         normalized = self.normalize_bind(bind)
         for action_id, binding in self._bindings.items():
             if self.normalize_bind(binding.get('bind', '')) == normalized:
                 return action_id
         return None
-    
-    def get_categories(self) -> Dict[str, str]:
+
+    def get_categories(self) -> dict[str, str]:
         """Get all available categories."""
         return CATEGORIES.copy()
-    
+
     def is_enabled(self) -> bool:
         """Check if keybindings feature is enabled."""
         return KEYBINDS_ENABLED

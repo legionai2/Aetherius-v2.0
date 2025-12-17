@@ -3,6 +3,16 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework designed for developers, emphasizing data ownership, transparency, and production-grade security. It provides encrypted local storage, supports x.ai Grok API and local Ollama models, and includes a suite of 9 productivity tools. The project aims to offer a cost-effective and secure AI solution, integrating PWA support and comprehensive hallucination detection to lead in privacy-conscious AI development.
 
+## Recent Changes (v2.3 CI/CD Pipeline - December 2025)
+- **GitHub Actions Workflow** - `.github/workflows/ci.yml` with lint, test, benchmark jobs
+- **Ruff Linter** - Python linting via `ruff.toml` config
+- **Coverage Enforcement** - `--cov-fail-under=60` threshold in CI
+- **Codecov Integration** - Automatic coverage reporting on PRs
+- **60% Test Coverage** - 1708+ tests, 11058 statements covered
+- **Run Commands**:
+  - Lint: `ruff check . --fix && ruff format .`
+  - Test: `pytest tests/ --cov=jarvis --cov-fail-under=60 -q`
+
 ## User Preferences
 - Presentation-ready: Code and documentation prepared for developer pitches
 - Privacy-focused: All sensitive data encrypted and gitignored

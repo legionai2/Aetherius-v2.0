@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 
 class SamplesManager:
     """Manages sample commands and conversation starters"""
-    
+
     def __init__(self, samples_file: str = "samples.json"):
         """
         Initialize samples manager.
@@ -20,11 +20,11 @@ class SamplesManager:
         """
         self.samples_file = samples_file
         self.samples = self.load_samples()
-    
-    def load_samples(self) -> Dict[str, List[str]]:
+
+    def load_samples(self) -> dict[str, list[str]]:
         """Load samples from file or use defaults"""
         try:
-            with open(self.samples_file, 'r') as f:
+            with open(self.samples_file) as f:
                 return json.load(f)
         except FileNotFoundError:
             # Default samples organized by category
@@ -71,13 +71,13 @@ class SamplesManager:
             }
             self.save_samples(defaults)
             return defaults
-    
-    def save_samples(self, samples: Dict[str, List[str]]) -> None:
+
+    def save_samples(self, samples: dict[str, list[str]]) -> None:
         """Save samples to file"""
         with open(self.samples_file, 'w') as f:
             json.dump(samples, f, indent=2)
-    
-    def get_random(self, category: Optional[str] = None) -> str:
+
+    def get_random(self, category: str | None = None) -> str:
         """
         Get random sample command.
         
@@ -89,15 +89,15 @@ class SamplesManager:
         """
         if category and category in self.samples:
             return random.choice(self.samples[category])
-        
+
         # Random from all categories
         all_samples = []
         for cmds in self.samples.values():
             all_samples.extend(cmds)
-        
+
         return random.choice(all_samples) if all_samples else "quote"
-    
-    def get_category_samples(self, category: str, limit: int = 5) -> List[str]:
+
+    def get_category_samples(self, category: str, limit: int = 5) -> list[str]:
         """
         Get multiple samples from a category.
         
@@ -110,15 +110,15 @@ class SamplesManager:
         """
         if category not in self.samples:
             return []
-        
+
         samples = self.samples[category]
         return random.sample(samples, min(limit, len(samples)))
-    
-    def get_all_categories(self) -> List[str]:
+
+    def get_all_categories(self) -> list[str]:
         """Get list of all available categories"""
         return list(self.samples.keys())
-    
-    def get_onboarding_tour(self) -> List[Dict[str, str]]:
+
+    def get_onboarding_tour(self) -> list[dict[str, str]]:
         """
         Get structured onboarding tour steps.
         
@@ -164,7 +164,7 @@ class SamplesManager:
             }
         ]
         return tour
-    
+
     def add_custom_sample(self, category: str, command: str) -> str:
         """
         Add custom sample command.
@@ -178,7 +178,7 @@ class SamplesManager:
         """
         if category not in self.samples:
             self.samples[category] = []
-        
+
         if command not in self.samples[category]:
             self.samples[category].append(command)
             self.save_samples(self.samples)

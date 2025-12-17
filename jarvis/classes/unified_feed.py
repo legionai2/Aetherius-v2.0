@@ -2,15 +2,15 @@
 Unified Feed Aggregator - Combine updates from all modules into timeline.
 """
 
-from datetime import datetime
 import json
+from datetime import datetime
 
 
 class UnifiedFeedAggregator:
     """
     Aggregates updates from all Atherius modules into a unified timeline.
     """
-    
+
     def __init__(self):
         """Initialize feed aggregator."""
         self.feed_items = []
@@ -19,7 +19,7 @@ class UnifiedFeedAggregator:
             'priority': None,
             'date_from': None
         }
-    
+
     def add_item(self, category, title, description, priority="normal", metadata=None):
         """
         Add item to unified feed.
@@ -45,13 +45,13 @@ class UnifiedFeedAggregator:
             'metadata': metadata or {}
         }
         self.feed_items.insert(0, item)  # Newest first
-        
+
         # Keep only last 100 items
         if len(self.feed_items) > 100:
             self.feed_items = self.feed_items[:100]
-        
+
         return f"Added {category} item to feed"
-    
+
     def filter_feed(self, category=None, priority=None, limit=20):
         """
         Filter and retrieve feed items.
@@ -65,15 +65,15 @@ class UnifiedFeedAggregator:
             list: Filtered feed items
         """
         filtered = self.feed_items
-        
+
         if category:
             filtered = [item for item in filtered if item['category'] == category]
-        
+
         if priority:
             filtered = [item for item in filtered if item['priority'] == priority]
-        
+
         return filtered[:limit]
-    
+
     def get_recent_feed(self, limit=20):
         """
         Get most recent feed items.
@@ -85,7 +85,7 @@ class UnifiedFeedAggregator:
             list: Recent feed items
         """
         return self.feed_items[:limit]
-    
+
     def clear_feed(self):
         """
         Clear all feed items.
@@ -96,7 +96,7 @@ class UnifiedFeedAggregator:
         count = len(self.feed_items)
         self.feed_items = []
         return f"Cleared {count} items from feed"
-    
+
     def export_feed(self, filename="feed_export.json"):
         """
         Export feed to JSON file.
@@ -110,7 +110,7 @@ class UnifiedFeedAggregator:
         with open(filename, 'w') as f:
             json.dump(self.feed_items, f, indent=2)
         return f"Feed exported to {filename}"
-    
+
     def filter_by_source(self, source):
         """
         Filter feed by source (alias for category filter).
@@ -122,7 +122,7 @@ class UnifiedFeedAggregator:
             list: Filtered items
         """
         return self.filter_feed(category=source)
-    
+
     def sort_by_time(self, ascending=False):
         """
         Sort feed by timestamp.
@@ -139,7 +139,7 @@ class UnifiedFeedAggregator:
             reverse=not ascending
         )
         return sorted_items
-    
+
     def get_items(self):
         """
         Get all feed items.
@@ -148,7 +148,7 @@ class UnifiedFeedAggregator:
             list: All feed items
         """
         return self.feed_items
-    
+
     def get_feed(self, source=None, priority=None, limit=20):
         """
         Alias for filter_feed() - get filtered feed.

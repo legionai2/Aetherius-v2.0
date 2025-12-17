@@ -1,11 +1,13 @@
 """LLM Pooler - Multi-LLM feedback aggregation for Aetherius v2.0 with OODA error handling."""
 
-import os
 import asyncio
+import os
 from concurrent.futures import ThreadPoolExecutor
-import requests
 from datetime import datetime
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
+
+import requests
+
 from ..logger import get_logger, ooda_retry
 
 logger = get_logger(__name__)
@@ -26,7 +28,7 @@ def get_guardrails():
     return _guardrails_manager
 
 
-def apply_guardrails(response_text: str, query: str = "", user_id: str = "default") -> Dict:
+def apply_guardrails(response_text: str, query: str = "", user_id: str = "default") -> dict:
     """
     Apply guardrails to an LLM response.
     
@@ -41,7 +43,7 @@ def apply_guardrails(response_text: str, query: str = "", user_id: str = "defaul
     mgr = get_guardrails()
     if mgr is None:
         return {"text": response_text, "passed": True, "blocked": False, "flagged": []}
-    
+
     result = mgr.check(response_text, query=query, user_id=user_id)
     return {
         "text": result.modified_response,
@@ -120,7 +122,7 @@ def _score_response(response: dict) -> int:
 
 
 @ooda_retry(max_attempts=2, delay=0.5, fallback={"error": "Pool failed after retries", "responses": []})
-def pool_llms(prompt: str, providers: Optional[list] = None) -> dict:
+def pool_llms(prompt: str, providers: list | None = None) -> dict:
     """Send prompt to multiple LLMs and return ranked aggregated responses."""
     if providers is None:
         providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
@@ -146,7 +148,7 @@ async def _call_llm_async(name: str, prompt: str) -> dict:
     return await loop.run_in_executor(None, _call_llm, name, prompt)
 
 
-async def pool_llms_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
+async def pool_llms_async(prompt: str, providers: list[str] | None = None) -> dict:
     """
     Async version of pool_llms using asyncio.gather for concurrent requests.
     Falls back to sync version if event loop issues.
@@ -160,33 +162,33 @@ async def pool_llms_async(prompt: str, providers: Optional[List[str]] = None) ->
     """
     if providers is None:
         providers = [k for k in LLM_CONFIGS if os.getenv(LLM_CONFIGS[k]["key_env"])]
-    
+
     if not providers:
         logger.info("[OODA:OBSERVE] No LLM API keys configured - operating offline")
         return {"error": "No LLM API keys configured", "responses": [], "offline": True}
-    
+
     start = datetime.now()
-    
+
     try:
         tasks = [_call_llm_async(p, prompt) for p in providers]
         results = await asyncio.gather(*tasks, return_exceptions=True)
-        
+
         processed = []
         for i, r in enumerate(results):
             if isinstance(r, Exception):
                 processed.append({"provider": providers[i], "error": str(r), "response": None})
             else:
                 processed.append(r)
-        
+
         for r in processed:
             r["score"] = _score_response(r)
-        
+
         ranked = sorted(processed, key=lambda x: x["score"], reverse=True)
-        
+
     except Exception as e:
         logger.warning(f"[ASYNC] Falling back to sync: {e}")
         return pool_llms(prompt, providers)
-    
+
     metrics = {
         "total_time_ms": (datetime.now() - start).total_seconds() * 1000,
         "successful": sum(1 for r in processed if r.get("response")),
@@ -194,12 +196,12 @@ async def pool_llms_async(prompt: str, providers: Optional[List[str]] = None) ->
         "timestamp": datetime.now().isoformat(),
         "async": True
     }
-    
+
     logger.info(f"LLM Pooler (async): {metrics['successful']}/{len(providers)} successful in {metrics['total_time_ms']:.0f}ms")
     return {"responses": ranked, "metrics": metrics, "top_response": ranked[0] if ranked else None}
 
 
-def run_pool_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
+def run_pool_async(prompt: str, providers: list[str] | None = None) -> dict:
     """
     Helper to run async pool from sync code.
     
@@ -219,7 +221,7 @@ def run_pool_async(prompt: str, providers: Optional[List[str]] = None) -> dict:
         return asyncio.run(pool_llms_async(prompt, providers))
 
 
-def pool_llms_with_guardrails(prompt: str, providers: Optional[List[str]] = None, 
+def pool_llms_with_guardrails(prompt: str, providers: list[str] | None = None,
                                user_id: str = "default", apply_to_all: bool = True) -> dict:
     """
     Pool LLMs with guardrails applied to responses.
@@ -234,10 +236,10 @@ def pool_llms_with_guardrails(prompt: str, providers: Optional[List[str]] = None
         dict: Aggregated responses with guardrail results
     """
     result = pool_llms(prompt, providers)
-    
+
     if result.get("error") or not result.get("responses"):
         return result
-    
+
     for resp in result["responses"]:
         if resp.get("response") and (apply_to_all or resp == result["responses"][0]):
             gr_result = apply_guardrails(resp["response"], query=prompt, user_id=user_id)
@@ -247,13 +249,13 @@ def pool_llms_with_guardrails(prompt: str, providers: Optional[List[str]] = None
                 "flagged": gr_result["flagged"]
             }
             resp["response"] = gr_result["text"]
-    
+
     blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
     result["guardrails_summary"] = {
         "blocked_count": blocked_count,
         "total_checked": len([r for r in result["responses"] if r.get("guardrails")])
     }
-    
+
     if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
         for resp in result["responses"]:
             if resp.get("response") and resp != result["top_response"]:
@@ -268,11 +270,11 @@ def pool_llms_with_guardrails(prompt: str, providers: Optional[List[str]] = None
                 if not resp.get("guardrails", {}).get("blocked"):
                     result["top_response"] = resp
                     break
-    
+
     return result
 
 
-async def pool_llms_async_with_guardrails(prompt: str, providers: Optional[List[str]] = None,
+async def pool_llms_async_with_guardrails(prompt: str, providers: list[str] | None = None,
                                            user_id: str = "default") -> dict:
     """
     Async version of pool_llms with guardrails.
@@ -286,10 +288,10 @@ async def pool_llms_async_with_guardrails(prompt: str, providers: Optional[List[
         dict: Aggregated responses with guardrail results
     """
     result = await pool_llms_async(prompt, providers)
-    
+
     if result.get("error") or not result.get("responses"):
         return result
-    
+
     for resp in result["responses"]:
         if resp.get("response"):
             gr_result = apply_guardrails(resp["response"], query=prompt, user_id=user_id)
@@ -299,18 +301,18 @@ async def pool_llms_async_with_guardrails(prompt: str, providers: Optional[List[
                 "flagged": gr_result["flagged"]
             }
             resp["response"] = gr_result["text"]
-    
+
     blocked_count = sum(1 for r in result["responses"] if r.get("guardrails", {}).get("blocked"))
     result["guardrails_summary"] = {
         "blocked_count": blocked_count,
         "total_checked": len(result["responses"])
     }
-    
+
     if result.get("top_response", {}).get("guardrails", {}).get("blocked"):
         for resp in result["responses"]:
             if resp.get("response") and resp != result["top_response"]:
                 if not resp.get("guardrails", {}).get("blocked"):
                     result["top_response"] = resp
                     break
-    
+
     return result

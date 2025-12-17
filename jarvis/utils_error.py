@@ -3,6 +3,7 @@ Error handling utilities for safe tool execution and error tracking.
 """
 
 from functools import wraps
+
 from .logger import get_logger
 
 logger = get_logger(__name__)
@@ -44,7 +45,7 @@ def safe_tool_call(tool_name: str, default_error_msg: str = "Tool execution fail
             except Exception as e:
                 logger.error(f"{tool_name} unexpected error: {type(e).__name__}: {e}", exc_info=True)
                 return f"❌ {default_error_msg}: {str(e)}"
-        
+
         return wrapper
     return decorator
 
@@ -81,7 +82,7 @@ def log_tool_error(tool_name: str, error: Exception, context: dict = None):
         "error_message": str(error),
         "context": context or {}
     }
-    
+
     logger.error(f"Tool execution failed: {error_data}", exc_info=True)
 
 
@@ -115,11 +116,12 @@ VOID_PUP_PHRASES = {
 
 import random
 
+
 def get_meme_error(severity: str = "minor", include_pup: bool = True) -> str:
     """Get a Void Pup themed error message based on severity."""
     phrases = VOID_PUP_PHRASES.get(severity, VOID_PUP_PHRASES["minor"])
     phrase = random.choice(phrases)
-    
+
     if include_pup and severity == "minor":
         return f"{VOID_PUP_ASCII}\n{phrase}"
     return phrase

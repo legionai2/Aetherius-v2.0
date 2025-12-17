@@ -11,9 +11,9 @@ Themes:
 """
 
 import os
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from ..logger import get_logger
 
@@ -60,7 +60,7 @@ class Theme:
     custom_css: str = ""
 
 
-BUILTIN_THEMES: Dict[str, Theme] = {
+BUILTIN_THEMES: dict[str, Theme] = {
     "retro-terminal": Theme(
         name="retro-terminal",
         display_name="Retro Terminal",
@@ -81,7 +81,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         scanlines=True,
         crt_effect=True
     ),
-    
+
     "neon-purple": Theme(
         name="neon-purple",
         display_name="Neon Purple (Amethyst)",
@@ -100,7 +100,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         glow_enabled=True,
         glow_intensity=0.8
     ),
-    
+
     "cyber": Theme(
         name="cyber",
         display_name="Cyber",
@@ -119,7 +119,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         glow_enabled=True,
         glow_intensity=0.7
     ),
-    
+
     "classic-green": Theme(
         name="classic-green",
         display_name="Classic Green",
@@ -138,7 +138,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         glow_enabled=True,
         glow_intensity=0.4
     ),
-    
+
     "matrix": Theme(
         name="matrix",
         display_name="Matrix",
@@ -157,7 +157,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         glow_enabled=True,
         glow_intensity=0.9
     ),
-    
+
     "synthwave": Theme(
         name="synthwave",
         display_name="Synthwave",
@@ -176,7 +176,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         glow_enabled=True,
         glow_intensity=0.6
     ),
-    
+
     "high-contrast": Theme(
         name="high-contrast",
         display_name="High Contrast",
@@ -195,7 +195,7 @@ BUILTIN_THEMES: Dict[str, Theme] = {
         font_size=16,
         glow_enabled=False
     ),
-    
+
     "light-mode": Theme(
         name="light-mode",
         display_name="Light Mode",
@@ -226,23 +226,23 @@ class ThemeManager:
     - CSS generation for web interfaces
     - Terminal color codes for CLI
     """
-    
+
     def __init__(self):
         self._current_theme: str = os.getenv("AETHERIUS_THEME", "retro-terminal")
-        self._custom_themes: Dict[str, Theme] = {}
+        self._custom_themes: dict[str, Theme] = {}
         self._rotation_index: int = 0
-    
-    def get_theme(self, name: str = None) -> Optional[Theme]:
+
+    def get_theme(self, name: str = None) -> Theme | None:
         """Get theme by name or return current theme."""
         name = name or self._current_theme
-        
+
         if name in BUILTIN_THEMES:
             return BUILTIN_THEMES[name]
         if name in self._custom_themes:
             return self._custom_themes[name]
-        
+
         return BUILTIN_THEMES.get("retro-terminal")
-    
+
     def set_theme(self, name: str) -> bool:
         """Set current theme by name."""
         if name in BUILTIN_THEMES or name in self._custom_themes:
@@ -250,11 +250,11 @@ class ThemeManager:
             logger.info(f"[THEME] Switched to: {name}")
             return True
         return False
-    
-    def list_themes(self, include_custom: bool = True) -> List[Dict[str, str]]:
+
+    def list_themes(self, include_custom: bool = True) -> list[dict[str, str]]:
         """List all available themes."""
         themes = []
-        
+
         for name, theme in BUILTIN_THEMES.items():
             themes.append({
                 "name": name,
@@ -263,7 +263,7 @@ class ThemeManager:
                 "mode": theme.mode.value,
                 "builtin": True
             })
-        
+
         if include_custom:
             for name, theme in self._custom_themes.items():
                 themes.append({
@@ -273,18 +273,18 @@ class ThemeManager:
                     "mode": theme.mode.value,
                     "builtin": False
                 })
-        
+
         return themes
-    
+
     def create_custom_theme(self, name: str, base_theme: str = "retro-terminal",
-                           overrides: Dict[str, Any] = None) -> bool:
+                           overrides: dict[str, Any] = None) -> bool:
         """Create a custom theme based on a builtin theme."""
         base = BUILTIN_THEMES.get(base_theme)
         if not base:
             return False
-        
+
         overrides = overrides or {}
-        
+
         color_overrides = overrides.get("colors", {})
         new_colors = ColorPalette(
             primary=color_overrides.get("primary", base.colors.primary),
@@ -295,7 +295,7 @@ class ThemeManager:
             text=color_overrides.get("text", base.colors.text),
             text_muted=color_overrides.get("text_muted", base.colors.text_muted),
         )
-        
+
         new_theme = Theme(
             name=name,
             display_name=overrides.get("display_name", f"Custom: {name}"),
@@ -309,11 +309,11 @@ class ThemeManager:
             scanlines=overrides.get("scanlines", base.scanlines),
             crt_effect=overrides.get("crt_effect", base.crt_effect),
         )
-        
+
         self._custom_themes[name] = new_theme
         logger.info(f"[THEME] Created custom theme: {name}")
         return True
-    
+
     def delete_custom_theme(self, name: str) -> bool:
         """Delete a custom theme."""
         if name in self._custom_themes:
@@ -322,7 +322,7 @@ class ThemeManager:
                 self._current_theme = "retro-terminal"
             return True
         return False
-    
+
     def rotate_theme(self) -> str:
         """Rotate to next theme in the list."""
         theme_names = list(BUILTIN_THEMES.keys())
@@ -330,13 +330,13 @@ class ThemeManager:
         new_theme = theme_names[self._rotation_index]
         self.set_theme(new_theme)
         return new_theme
-    
+
     def generate_css(self, theme_name: str = None) -> str:
         """Generate CSS for the theme."""
         theme = self.get_theme(theme_name)
         if not theme:
             return ""
-        
+
         css = f"""
 :root {{
     --primary: {theme.colors.primary};
@@ -362,7 +362,7 @@ body {{
     font-size: var(--font-size);
 }}
 """
-        
+
         if theme.glow_enabled:
             css += f"""
 .glow {{
@@ -370,7 +370,7 @@ body {{
                  0 0 {int(20 * theme.glow_intensity)}px var(--primary);
 }}
 """
-        
+
         if theme.scanlines:
             css += """
 .scanlines::before {
@@ -390,7 +390,7 @@ body {{
     pointer-events: none;
 }
 """
-        
+
         if theme.crt_effect:
             css += """
 .crt {
@@ -400,18 +400,18 @@ body {{
         0 0 30px rgba(255, 170, 0, 0.2);
 }
 """
-        
+
         if theme.custom_css:
             css += f"\n/* Custom CSS */\n{theme.custom_css}\n"
-        
+
         return css
-    
-    def get_terminal_colors(self, theme_name: str = None) -> Dict[str, str]:
+
+    def get_terminal_colors(self, theme_name: str = None) -> dict[str, str]:
         """Get ANSI color codes for terminal output."""
         theme = self.get_theme(theme_name)
         if not theme:
             return {}
-        
+
         return {
             "primary": self._hex_to_ansi(theme.colors.primary),
             "secondary": self._hex_to_ansi(theme.colors.secondary),
@@ -422,19 +422,19 @@ body {{
             "success": self._hex_to_ansi(theme.colors.success),
             "reset": "\033[0m"
         }
-    
+
     def _hex_to_ansi(self, hex_color: str) -> str:
         """Convert hex color to ANSI escape code."""
         hex_color = hex_color.lstrip('#')
         r, g, b = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
         return f"\033[38;2;{r};{g};{b}m"
-    
+
     def get_current_theme_name(self) -> str:
         """Get current theme name."""
         return self._current_theme
 
 
-GLOBAL_THEME_MANAGER: Optional[ThemeManager] = None
+GLOBAL_THEME_MANAGER: ThemeManager | None = None
 
 
 def get_theme_manager() -> ThemeManager:

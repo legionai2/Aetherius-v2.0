@@ -3,11 +3,11 @@ AI Coding Assistance with Context-Aware Auto-Complete.
 Uses Ollama for local completions with tactical strategy integration.
 """
 
-import os
 import json
-from typing import Dict, Any, Optional, List
+import os
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 TACTICS_PATH = "data/tactics_dataset.json"
 
@@ -27,13 +27,13 @@ class CodeAssistant:
 
     def __init__(self, model: str = "llama2"):
         self.model = model
-        self.history: List[Dict] = []
+        self.history: list[dict] = []
         self.tactics = self._load_tactics()
 
-    def _load_tactics(self) -> List[Dict]:
+    def _load_tactics(self) -> list[dict]:
         """Load tactics for strategic code suggestions."""
         try:
-            with open(TACTICS_PATH, 'r') as f:
+            with open(TACTICS_PATH) as f:
                 return json.load(f).get('tactics', [])
         except Exception:
             return []
@@ -42,7 +42,7 @@ class CodeAssistant:
         """Get tactical strategy for task type."""
         return self.STRATEGIES.get(task_type, self.STRATEGIES["bug_fix"])
 
-    def _ollama_complete(self, prompt: str) -> Optional[str]:
+    def _ollama_complete(self, prompt: str) -> str | None:
         """Query Ollama for code completion (offline-capable)."""
         try:
             import ollama
@@ -51,7 +51,7 @@ class CodeAssistant:
         except Exception:
             return None
 
-    def code_assist(self, query: str, context: str = "", task_type: str = "bug_fix") -> Dict[str, Any]:
+    def code_assist(self, query: str, context: str = "", task_type: str = "bug_fix") -> dict[str, Any]:
         """
         Generate code suggestions with tactical strategy.
 
@@ -107,14 +107,14 @@ Provide:
                 return t.get('response', '')[:150]
         return "Observe → Orient → Decide → Act"
 
-    def get_history(self) -> List[Dict]:
+    def get_history(self) -> list[dict]:
         """Return assistance history for context."""
         return self.history[-10:]
 
 
 import cProfile
-import pstats
 import io
+import pstats
 from functools import wraps
 
 PROFILE_DIR = Path("logs")
@@ -130,25 +130,25 @@ def profilable(func):
     def wrapper(*args, **kwargs):
         if not os.getenv("AETHERIUS_PROFILE", "").lower() == "true":
             return func(*args, **kwargs)
-        
+
         profiler = cProfile.Profile()
         profiler.enable()
-        
+
         try:
             result = func(*args, **kwargs)
         finally:
             profiler.disable()
-            
+
             stats_stream = io.StringIO()
             stats = pstats.Stats(profiler, stream=stats_stream)
             stats.sort_stats('cumulative')
             stats.print_stats(20)
-            
+
             profile_file = PROFILE_DIR / f"profile_{func.__name__}.prof"
             profiler.dump_stats(str(profile_file))
-            
+
             print(f"[PROFILE] {func.__name__}: saved to {profile_file}")
-        
+
         return result
     return wrapper
 
@@ -161,18 +161,18 @@ class ProfileContext:
         with ProfileContext("my_operation"):
             # code to profile
     """
-    
+
     def __init__(self, name: str, enabled: bool = None):
         self.name = name
         self.enabled = enabled if enabled is not None else os.getenv("AETHERIUS_PROFILE", "").lower() == "true"
         self.profiler = None
-    
+
     def __enter__(self):
         if self.enabled:
             self.profiler = cProfile.Profile()
             self.profiler.enable()
         return self
-    
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.profiler:
             self.profiler.disable()

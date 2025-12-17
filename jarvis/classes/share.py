@@ -2,20 +2,20 @@
 Quick Share Module - Generate shareable content and exports.
 """
 
+import base64
 import json
 from datetime import datetime
-import base64
 
 
 class QuickShareModule:
     """
     Generate shareable content, exports, and quick links.
     """
-    
+
     def __init__(self):
         """Initialize quick share module."""
         self.shares = []
-    
+
     def generate_share_link(self, content_type, content_data):
         """
         Generate a shareable link/code for content.
@@ -32,18 +32,18 @@ class QuickShareModule:
             'data': content_data,
             'created_at': datetime.now().isoformat()
         }
-        
+
         # Create a simple base64-encoded share code
         json_str = json.dumps(share_data)
         share_code = base64.b64encode(json_str.encode()).decode()[:12]
-        
+
         self.shares.append({
             'code': share_code,
             'data': share_data
         })
-        
+
         return f"🔗 Share Code: {share_code}\nShare this code to export your {content_type}"
-    
+
     def decode_share_link(self, share_code):
         """
         Decode a share code.
@@ -58,7 +58,7 @@ class QuickShareModule:
             if share['code'] == share_code:
                 return share['data']
         return None
-    
+
     def export_to_markdown(self, content_type, content_data, filename=None):
         """
         Export content to Markdown format.
@@ -74,18 +74,18 @@ class QuickShareModule:
         if not filename:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filename = f"{content_type}_{timestamp}.md"
-        
+
         md_content = f"# {content_type.capitalize()}\n\n"
         md_content += f"*Exported from Atherius - {datetime.now().strftime('%Y-%m-%d %H:%M')}*\n\n"
-        
+
         for key, value in content_data.items():
             md_content += f"## {key.replace('_', ' ').title()}\n{value}\n\n"
-        
+
         with open(filename, 'w') as f:
             f.write(md_content)
-        
+
         return f"📄 Exported to {filename}"
-    
+
     def generate_image_card(self, title, subtitle, content):
         """
         Generate ASCII art card for sharing.

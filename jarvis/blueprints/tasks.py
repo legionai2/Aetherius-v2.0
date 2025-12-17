@@ -1,8 +1,8 @@
 """
 Tasks Blueprint - Task management routes.
 """
-from flask import Blueprint, request, jsonify, session
 import bleach
+from flask import Blueprint, jsonify, request, session
 
 tasks_bp = Blueprint('tasks', __name__, url_prefix='/api/tasks')
 
@@ -40,10 +40,10 @@ def add_task():
     data = request.get_json() or {}
     title = bleach.clean(data.get('title', ''))
     priority = data.get('priority', 'medium')
-    
+
     if not title:
         return jsonify({'error': 'Title required'}), 400
-    
+
     task = task_manager.add_task(title, priority=priority)
     return jsonify({'task': task, 'success': True})
 

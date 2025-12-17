@@ -5,9 +5,10 @@ Privacy-first, offline-capable, no external dependencies.
 """
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Callable
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class RiskLevel(Enum):
@@ -21,10 +22,10 @@ class RiskLevel(Enum):
 class ReasoningContext:
     """Context for reasoning operations."""
     query: str
-    tools: List[str] = field(default_factory=list)
-    constraints: List[str] = field(default_factory=list)
-    history: List[Dict] = field(default_factory=list)
-    hypotheses: List[str] = field(default_factory=list)
+    tools: list[str] = field(default_factory=list)
+    constraints: list[str] = field(default_factory=list)
+    history: list[dict] = field(default_factory=list)
+    hypotheses: list[str] = field(default_factory=list)
     risk_level: RiskLevel = RiskLevel.LOW
 
 
@@ -32,9 +33,9 @@ class ReasoningContext:
 class OODAResult:
     """Result of OODA loop execution."""
     observation: str
-    orientation: Dict[str, Any]
+    orientation: dict[str, Any]
     decision: str
-    action: Optional[str] = None
+    action: str | None = None
     success: bool = True
     retries: int = 0
     timestamp: float = field(default_factory=time.time)
@@ -45,7 +46,7 @@ def assess_risk(action: str, context: ReasoningContext) -> RiskLevel:
     critical_patterns = ['drop database', 'rm -rf', 'format disk', 'shutdown system', 'wipe system']
     high_risk_keywords = ['delete', 'drop', 'remove', 'wipe', 'destroy']
     medium_risk_keywords = ['modify', 'update', 'change', 'overwrite']
-    
+
     action_lower = action.lower()
     for pattern in critical_patterns:
         if pattern in action_lower:
@@ -59,7 +60,7 @@ def assess_risk(action: str, context: ReasoningContext) -> RiskLevel:
     return RiskLevel.LOW
 
 
-def generate_hypotheses(observation: str, context: ReasoningContext) -> List[str]:
+def generate_hypotheses(observation: str, context: ReasoningContext) -> list[str]:
     """Generate hypotheses for abductive reasoning (Rule 3)."""
     hypotheses = []
     if 'error' in observation.lower():
@@ -84,10 +85,10 @@ def check_dependencies(action: str, context: ReasoningContext) -> tuple[bool, st
 
 def OODA_loop(
     query: str,
-    tools: Optional[List[str]] = None,
-    context: Optional[ReasoningContext] = None,
+    tools: list[str] | None = None,
+    context: ReasoningContext | None = None,
     max_retries: int = 3,
-    action_fn: Optional[Callable] = None
+    action_fn: Callable | None = None
 ) -> OODAResult:
     """
     Execute OODA (Observe-Orient-Decide-Act) reasoning loop.
@@ -104,15 +105,15 @@ def OODA_loop(
     """
     ctx = context or ReasoningContext(query=query, tools=tools or [])
     retries = 0
-    
+
     observation = f"Query received: {query}"
     if ctx.history:
         observation += f" | History: {len(ctx.history)} items"
-    
+
     hypotheses = generate_hypotheses(observation, ctx)
     risk = assess_risk(query, ctx)
     deps_ok, deps_msg = check_dependencies(query, ctx)
-    
+
     orientation = {
         "hypotheses": hypotheses,
         "risk_level": risk.value,
@@ -120,7 +121,7 @@ def OODA_loop(
         "tools_available": ctx.tools,
         "constraints": ctx.constraints
     }
-    
+
     if not deps_ok:
         return OODAResult(
             observation=observation,
@@ -129,14 +130,14 @@ def OODA_loop(
             action=None,
             success=False
         )
-    
+
     if risk == RiskLevel.CRITICAL:
         decision = "DEFER - Critical risk, requires user confirmation"
     elif risk == RiskLevel.HIGH:
         decision = "CAUTION - High risk, proceed with validation"
     else:
         decision = "PROCEED - Low/medium risk, execute action"
-    
+
     action_result = None
     if action_fn and "PROCEED" in decision:
         while retries < max_retries:
@@ -149,7 +150,7 @@ def OODA_loop(
                     continue
                 action_result = f"Error after {retries} retries: {e}"
                 break
-    
+
     return OODAResult(
         observation=observation,
         orientation=orientation,
@@ -160,34 +161,34 @@ def OODA_loop(
     )
 
 
-def meta_prompt_refine(prompt: str, context: Optional[Dict] = None) -> str:
+def meta_prompt_refine(prompt: str, context: dict | None = None) -> str:
     """
     Refine a prompt using meta-prompting techniques (Rule 6, 7).
     Adds precision, grounding, and completeness checks.
     """
     refinements = []
-    
+
     if len(prompt) < 20:
         refinements.append("Be more specific about the task")
-    
+
     keywords = ['analyze', 'create', 'find', 'explain', 'compare']
     has_action = any(kw in prompt.lower() for kw in keywords)
     if not has_action:
         refinements.append("Clarify the desired action")
-    
+
     if context:
         if context.get('constraints'):
             refinements.append(f"Consider constraints: {context['constraints']}")
         if context.get('preferences'):
             refinements.append(f"Apply preferences: {context['preferences']}")
-    
+
     if refinements:
         refined = f"{prompt}\n\n[Meta-refinements: {'; '.join(refinements)}]"
         return refined
     return prompt
 
 
-def validate_completeness(result: OODAResult, requirements: List[str]) -> tuple[bool, List[str]]:
+def validate_completeness(result: OODAResult, requirements: list[str]) -> tuple[bool, list[str]]:
     """Check if result meets all requirements (Rule 7)."""
     missing = []
     for req in requirements:

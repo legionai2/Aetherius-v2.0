@@ -4,14 +4,17 @@ Saves notes, workflows, and code progress at configurable intervals.
 Supports crash recovery via backup rotation and lock file detection.
 """
 
-import os
-import json
-import threading
 import atexit
-from pathlib import Path
+import json
+import os
+import threading
+from collections.abc import Callable
 from datetime import datetime
-from typing import Dict, Any, Optional, Callable, Tuple
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
 from cryptography.fernet import Fernet
+
 from ..logger import get_logger, ooda_retry
 
 logger = get_logger(__name__)
@@ -40,20 +43,20 @@ def _get_save_key(existing_data: bytes = None) -> bytes:
 
 class SaveManager:
     """Thread-safe auto-save manager with encrypted storage."""
-    
+
     def __init__(self, interval: int = AUTO_SAVE_INTERVAL, enabled: bool = AUTO_SAVE_ENABLED):
         self.interval = interval
         self.enabled = enabled
-        self._data: Dict[str, Any] = {}
+        self._data: dict[str, Any] = {}
         self._dirty = False
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
         existing = SAVE_FILE.read_bytes() if SAVE_FILE.exists() else None
         self._fernet = Fernet(_get_save_key(existing))
         self._callbacks: list[Callable] = []
         self._load_existing()
-    
+
     def _load_existing(self):
         """Load existing save file if present."""
         if SAVE_FILE.exists():
@@ -65,7 +68,7 @@ class SaveManager:
             except Exception as e:
                 logger.warning(f"Could not load save file: {e}")
                 self._data = {}
-    
+
     def start(self):
         """Start background auto-save thread."""
         if not self.enabled or self._thread and self._thread.is_alive():
@@ -74,7 +77,7 @@ class SaveManager:
         self._thread = threading.Thread(target=self._run_loop, daemon=True, name="AutoSave")
         self._thread.start()
         logger.info(f"Auto-save started (interval: {self.interval}s)")
-    
+
     def stop(self):
         """Stop auto-save thread and perform final save."""
         self._stop_event.set()
@@ -83,13 +86,13 @@ class SaveManager:
         self._save_now()
         self._release_lock()
         logger.info("Auto-save stopped")
-    
+
     def _run_loop(self):
         """Background loop - saves every interval seconds."""
         while not self._stop_event.wait(timeout=self.interval):
             if self._dirty:
                 self._save_now()
-    
+
     @ooda_retry(max_attempts=3, delay=1.0, fallback=False)
     def _save_now(self) -> bool:
         """Encrypt and write data to disk with backup rotation."""
@@ -114,43 +117,43 @@ class SaveManager:
             except Exception as e:
                 logger.error(f"Save failed: {e}")
                 return False
-    
+
     def set(self, key: str, value: Any):
         """Set a value (marks dirty for next save)."""
         with self._lock:
             self._data[key] = value
             self._dirty = True
-    
+
     def get(self, key: str, default: Any = None) -> Any:
         """Get a saved value."""
         with self._lock:
             return self._data.get(key, default)
-    
+
     def delete(self, key: str):
         """Delete a saved key."""
         with self._lock:
             if key in self._data:
                 del self._data[key]
                 self._dirty = True
-    
-    def get_all(self) -> Dict[str, Any]:
+
+    def get_all(self) -> dict[str, Any]:
         """Get all saved data (copy)."""
         with self._lock:
             return dict(self._data)
-    
+
     def force_save(self) -> bool:
         """Force immediate save (OODA: Decide→Act)."""
         self._dirty = True
         return self._save_now()
-    
+
     def on_save(self, callback: Callable):
         """Register callback to run after each save."""
         self._callbacks.append(callback)
-    
+
     def is_running(self) -> bool:
         """Check if auto-save thread is running."""
         return self._thread is not None and self._thread.is_alive()
-    
+
     def _create_backup(self):
         """Rotate backups and create new one (OODA: Orient→Decide)."""
         if not SAVE_FILE.exists():
@@ -168,19 +171,19 @@ class SaveManager:
             logger.debug("Backup created")
         except Exception as e:
             logger.warning(f"Backup creation failed: {e}")
-    
+
     def _acquire_lock(self):
         """Create lock file to detect crashes."""
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         LOCK_FILE.write_text(datetime.now().isoformat())
         atexit.register(self._release_lock)
-    
+
     def _release_lock(self):
         """Remove lock file on clean shutdown."""
         if LOCK_FILE.exists():
             LOCK_FILE.unlink()
-    
-    def check_recovery(self) -> Tuple[bool, Optional[Dict[str, Any]]]:
+
+    def check_recovery(self) -> tuple[bool, dict[str, Any] | None]:
         """Check if recovery is needed (OODA: Observe)."""
         if LOCK_FILE.exists():
             lock_time = LOCK_FILE.read_text().strip()
@@ -196,8 +199,8 @@ class SaveManager:
                     except Exception:
                         continue
         return False, None
-    
-    def recover(self, data: Dict[str, Any]) -> bool:
+
+    def recover(self, data: dict[str, Any]) -> bool:
         """Recover from backup data (OODA: Act)."""
         with self._lock:
             self._data = data
@@ -206,7 +209,7 @@ class SaveManager:
         self._cleanup_backups()
         logger.info(f"Recovered {len(data)} items from backup")
         return self.force_save()
-    
+
     def _cleanup_backups(self):
         """Remove old backups after successful recovery."""
         for i in range(1, BACKUP_COUNT + 1):
@@ -214,8 +217,8 @@ class SaveManager:
             if backup.exists():
                 backup.unlink()
         logger.debug("Old backups cleaned up")
-    
-    def start_with_recovery(self, confirm_callback: Optional[Callable[[Dict], bool]] = None) -> bool:
+
+    def start_with_recovery(self, confirm_callback: Callable[[dict], bool] | None = None) -> bool:
         """Start auto-save with optional recovery (OODA full cycle)."""
         needs_recovery, backup_data = self.check_recovery()
         if needs_recovery and backup_data:
@@ -231,7 +234,7 @@ class SaveManager:
         return needs_recovery
 
 
-_manager: Optional[SaveManager] = None
+_manager: SaveManager | None = None
 
 
 def get_save_manager() -> SaveManager:

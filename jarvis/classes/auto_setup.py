@@ -1,11 +1,15 @@
 """Aetherius Auto-Setup Module - Zero-trust dependency checker with OODA resolution."""
-import subprocess, sys, os, hashlib, platform
-from typing import Tuple, Dict, Optional
+import hashlib
+import os
+import platform
+import subprocess
+import sys
+from typing import Dict, Optional, Tuple
 
 REQUIRED_TOOLS = ["python", "pip", "git"]
 REQUIRED_PACKAGES = ["cryptography"]
 
-def check_cryptography() -> Tuple[bool, str]:
+def check_cryptography() -> tuple[bool, str]:
     """Check if cryptography package is installed (required for encrypted features)."""
     try:
         import cryptography
@@ -19,7 +23,7 @@ PLATFORM_INSTALL_HINTS = {
     "win32": {"python": "winget install Python.Python.3.11", "pip": "py -m ensurepip", "git": "winget install Git.Git"},
 }
 
-def detect_os() -> Dict[str, str]:
+def detect_os() -> dict[str, str]:
     """Detect OS platform with offline-first approach using sys.platform."""
     plat = sys.platform.lower()
     if plat == "darwin":
@@ -47,17 +51,17 @@ class AutoSetup:
     def __init__(self, offline_mode: bool = False, auto_confirm: bool = False):
         self.offline_mode = offline_mode
         self.auto_confirm = auto_confirm
-        self.results: Dict[str, bool] = {}
+        self.results: dict[str, bool] = {}
         self.os_info = detect_os()
         self.platform = os.environ.get("AETHERIUS_PLATFORM", self.os_info["platform"])
-    
-    def check_python_version(self, min_version: Tuple[int, int] = (3, 11)) -> Tuple[bool, str]:
+
+    def check_python_version(self, min_version: tuple[int, int] = (3, 11)) -> tuple[bool, str]:
         current = sys.version_info[:2]
         if current >= min_version:
             return True, f"Python {current[0]}.{current[1]} OK"
         return False, f"Python {min_version[0]}.{min_version[1]}+ required"
-    
-    def check_tool_installed(self, tool: str) -> Tuple[bool, str]:
+
+    def check_tool_installed(self, tool: str) -> tuple[bool, str]:
         try:
             cmd = [tool, "--version"] if tool != "pip" else [sys.executable, "-m", "pip", "--version"]
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
@@ -66,7 +70,7 @@ class AutoSetup:
             return False, f"{tool} not found"
         except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
             return False, f"{tool} not available"
-    
+
     def verify_hash(self, filepath: str, expected_hash: str) -> bool:
         if not os.path.exists(filepath):
             return False
@@ -75,7 +79,7 @@ class AutoSetup:
             for chunk in iter(lambda: f.read(8192), b''):
                 sha256.update(chunk)
         return sha256.hexdigest() == expected_hash
-    
+
     def prompt_user(self, action: str) -> bool:
         if self.auto_confirm: return True
         if self.offline_mode: return False
@@ -83,16 +87,16 @@ class AutoSetup:
             return input(f"[AUTO-SETUP] {action} (y/N): ").strip().lower() == 'y'
         except (EOFError, KeyboardInterrupt):
             return False
-    
-    def add_to_path(self, directory: str) -> Tuple[bool, str]:
+
+    def add_to_path(self, directory: str) -> tuple[bool, str]:
         if not os.path.isdir(directory):
             return False, f"Directory not found: {directory}"
         current_path = os.environ.get("PATH", "")
         if directory not in current_path:
             os.environ["PATH"] = f"{directory}{os.pathsep}{current_path}"
         return True, f"{directory} in PATH"
-    
-    def install_pip_package(self, package: str) -> Tuple[bool, str]:
+
+    def install_pip_package(self, package: str) -> tuple[bool, str]:
         if self.offline_mode:
             return False, f"Offline mode: skipped {package}"
         if not self.prompt_user(f"Install {package} via pip?"):
@@ -100,25 +104,25 @@ class AutoSetup:
         try:
             result = subprocess.run([sys.executable, "-m", "pip", "install", package, "-q"],
                 capture_output=True, text=True, timeout=120)
-            return (True, f"Installed {package}") if result.returncode == 0 else (False, f"Failed")
+            return (True, f"Installed {package}") if result.returncode == 0 else (False, "Failed")
         except subprocess.TimeoutExpired:
             return False, f"Timeout installing {package}"
-    
-    def check_required_packages(self) -> Dict[str, Tuple[bool, str]]:
+
+    def check_required_packages(self) -> dict[str, tuple[bool, str]]:
         """Check all required Python packages."""
         results = {}
         results["cryptography"] = check_cryptography()
         return results
-    
-    def run_checks(self) -> Dict[str, Tuple[bool, str]]:
+
+    def run_checks(self) -> dict[str, tuple[bool, str]]:
         results = {"python_version": self.check_python_version()}
         for tool in REQUIRED_TOOLS:
             results[tool] = self.check_tool_installed(tool)
         results.update(self.check_required_packages())
         self.results = {k: v[0] for k, v in results.items()}
         return results
-    
-    def ooda_resolve_package(self, package: str) -> Tuple[bool, str]:
+
+    def ooda_resolve_package(self, package: str) -> tuple[bool, str]:
         """OODA-based resolution for Python packages."""
         if package == "cryptography":
             ok, msg = check_cryptography()
@@ -131,7 +135,7 @@ class AutoSetup:
         if not self.prompt_user(f"Install {package} for encrypted features?"):
             return False, f"[ACT] Declined. Run: pip install {package}"
         return self.install_pip_package(package)
-    
+
     def get_install_hint(self, tool: str) -> str:
         """Get platform-specific install hint for a missing tool or package."""
         if tool in REQUIRED_PACKAGES:
@@ -139,16 +143,16 @@ class AutoSetup:
         plat_key = "darwin" if self.platform == "darwin" else "linux" if "linux" in self.platform else "win32"
         hints = PLATFORM_INSTALL_HINTS.get(plat_key, {})
         return hints.get(tool, f"Install {tool} manually for your platform")
-    
-    def get_platform_warning(self) -> Optional[str]:
+
+    def get_platform_warning(self) -> str | None:
         """Return platform-specific security warnings."""
         if "linux" in self.platform:
             return "NOTE: Some installs require sudo. Verify commands before confirming."
         if self.platform == "darwin":
             return "NOTE: Homebrew required for some tools. Install from brew.sh"
         return None
-    
-    def ooda_resolve(self, tool: str) -> Tuple[bool, str]:
+
+    def ooda_resolve(self, tool: str) -> tuple[bool, str]:
         """OODA-based resolution: Observe, Orient, Decide, Act."""
         ok, msg = self.check_tool_installed(tool)
         if ok: return True, f"[OBSERVE] {msg}"
@@ -160,7 +164,7 @@ class AutoSetup:
         if not self.prompt_user(f"Run: {hint}?"):
             return False, f"[ACT] Declined. Manual: {hint}"
         return False, f"[ACT] Manual install required: {hint}"
-    
+
     def get_tactical_status(self) -> str:
         checks = self.run_checks()
         passed = sum(1 for ok, _ in checks.values() if ok)

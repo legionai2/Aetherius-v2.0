@@ -8,13 +8,13 @@ Features:
 - Long-term memory via vector storage
 """
 
-import os
 import base64
 import hashlib
-from typing import Dict, Any, Optional, List, Tuple
-from pathlib import Path
+import os
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..logger import get_logger
 
@@ -39,8 +39,8 @@ class MediaAsset:
     mime_type: str = ""
     size_bytes: int = 0
     checksum: str = ""
-    metadata: Dict[str, Any] = None
-    
+    metadata: dict[str, Any] = None
+
     def __post_init__(self):
         if self.metadata is None:
             self.metadata = {}
@@ -58,13 +58,13 @@ class ImageAnalyzer:
     - Scene description (via LLM vision API)
     - Object detection (placeholder for future integration)
     """
-    
+
     SUPPORTED_FORMATS = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"]
-    
+
     def __init__(self):
         self._ocr_available = self._check_ocr()
-        self._cache: Dict[str, Dict] = {}
-    
+        self._cache: dict[str, dict] = {}
+
     def _check_ocr(self) -> bool:
         """Check if OCR dependencies are available."""
         try:
@@ -74,12 +74,12 @@ class ImageAnalyzer:
         except ImportError:
             logger.debug("[MULTIMODAL] OCR not available (missing pytesseract/PIL)")
             return False
-    
+
     def is_supported(self, file_path: str) -> bool:
         """Check if file format is supported."""
         ext = Path(file_path).suffix.lower()
         return ext in self.SUPPORTED_FORMATS
-    
+
     def extract_text(self, image_path: str) -> str:
         """
         Extract text from image using OCR.
@@ -92,29 +92,29 @@ class ImageAnalyzer:
         """
         if not self._ocr_available:
             return ""
-        
+
         cache_key = f"ocr:{image_path}"
         if cache_key in self._cache:
             return self._cache[cache_key].get("text", "")
-        
+
         try:
-            from PIL import Image
             import pytesseract
-            
+            from PIL import Image
+
             img = Image.open(image_path)
             text = pytesseract.image_to_string(img)
-            
+
             self._cache[cache_key] = {"text": text.strip()}
             return text.strip()
         except Exception as e:
             logger.error(f"[OCR] Failed: {e}")
             return ""
-    
-    def get_image_info(self, image_path: str) -> Dict[str, Any]:
+
+    def get_image_info(self, image_path: str) -> dict[str, Any]:
         """Get image metadata and dimensions."""
         try:
             from PIL import Image
-            
+
             img = Image.open(image_path)
             return {
                 "width": img.width,
@@ -125,7 +125,7 @@ class ImageAnalyzer:
             }
         except Exception as e:
             return {"error": str(e)}
-    
+
     def encode_base64(self, image_path: str) -> str:
         """Encode image to base64 for API transmission."""
         try:
@@ -134,7 +134,7 @@ class ImageAnalyzer:
         except Exception as e:
             logger.error(f"[IMAGE] Base64 encode failed: {e}")
             return ""
-    
+
     def analyze_with_llm(self, image_path: str, query: str = "Describe this image") -> str:
         """
         Analyze image using LLM vision capabilities.
@@ -142,16 +142,16 @@ class ImageAnalyzer:
         """
         if not os.path.exists(image_path):
             return "Image not found"
-        
+
         text = self.extract_text(image_path)
         info = self.get_image_info(image_path)
-        
+
         description = f"Image: {info.get('width', '?')}x{info.get('height', '?')} {info.get('format', 'unknown')}"
         if text:
             description += f"\nExtracted text: {text[:500]}"
-        
+
         return description
-    
+
     def clear_cache(self):
         """Clear analysis cache."""
         self._cache.clear()
@@ -166,13 +166,13 @@ class AudioProcessor:
     - Audio metadata extraction
     - Voice activity detection (placeholder)
     """
-    
+
     SUPPORTED_FORMATS = [".wav", ".mp3", ".flac", ".ogg", ".m4a", ".webm"]
-    
+
     def __init__(self):
         self._whisper_available = self._check_whisper()
         self._sr_available = self._check_speech_recognition()
-    
+
     def _check_whisper(self) -> bool:
         """Check if Whisper is available."""
         try:
@@ -180,7 +180,7 @@ class AudioProcessor:
             return True
         except ImportError:
             return False
-    
+
     def _check_speech_recognition(self) -> bool:
         """Check if SpeechRecognition is available."""
         try:
@@ -188,12 +188,12 @@ class AudioProcessor:
             return True
         except ImportError:
             return False
-    
+
     def is_supported(self, file_path: str) -> bool:
         """Check if audio format is supported."""
         ext = Path(file_path).suffix.lower()
         return ext in self.SUPPORTED_FORMATS
-    
+
     def transcribe(self, audio_path: str, language: str = "en") -> str:
         """
         Transcribe audio to text.
@@ -211,7 +211,7 @@ class AudioProcessor:
             return self._transcribe_sr(audio_path)
         else:
             return "[Audio transcription unavailable - install whisper or speech_recognition]"
-    
+
     def _transcribe_whisper(self, audio_path: str, language: str) -> str:
         """Transcribe using OpenAI Whisper."""
         try:
@@ -222,26 +222,26 @@ class AudioProcessor:
         except Exception as e:
             logger.error(f"[WHISPER] Transcription failed: {e}")
             return f"[Whisper error: {e}]"
-    
+
     def _transcribe_sr(self, audio_path: str) -> str:
         """Transcribe using SpeechRecognition."""
         try:
             import speech_recognition as sr
             recognizer = sr.Recognizer()
-            
+
             with sr.AudioFile(audio_path) as source:
                 audio = recognizer.record(source)
-            
+
             return recognizer.recognize_google(audio)
         except Exception as e:
             logger.error(f"[SR] Transcription failed: {e}")
             return f"[SpeechRecognition error: {e}]"
-    
-    def get_audio_info(self, audio_path: str) -> Dict[str, Any]:
+
+    def get_audio_info(self, audio_path: str) -> dict[str, Any]:
         """Get audio metadata."""
         try:
             import wave
-            
+
             with wave.open(audio_path, 'rb') as w:
                 return {
                     "channels": w.getnchannels(),
@@ -261,20 +261,20 @@ class MultimodalContext:
     Manages multimodal context for LLM queries.
     Combines text, images, and audio into unified context.
     """
-    
+
     def __init__(self):
         self.image_analyzer = ImageAnalyzer()
         self.audio_processor = AudioProcessor()
-        self._context_items: List[Dict] = []
-    
+        self._context_items: list[dict] = []
+
     def add_image(self, image_path: str, description: str = "") -> bool:
         """Add image to context."""
         if not self.image_analyzer.is_supported(image_path):
             return False
-        
+
         extracted = self.image_analyzer.extract_text(image_path)
         info = self.image_analyzer.get_image_info(image_path)
-        
+
         self._context_items.append({
             "type": "image",
             "path": image_path,
@@ -283,16 +283,16 @@ class MultimodalContext:
             "metadata": info
         })
         return True
-    
+
     def add_audio(self, audio_path: str, transcribe: bool = True) -> bool:
         """Add audio to context."""
         if not self.audio_processor.is_supported(audio_path):
             return False
-        
+
         transcript = ""
         if transcribe:
             transcript = self.audio_processor.transcribe(audio_path)
-        
+
         self._context_items.append({
             "type": "audio",
             "path": audio_path,
@@ -300,7 +300,7 @@ class MultimodalContext:
             "metadata": self.audio_processor.get_audio_info(audio_path)
         })
         return True
-    
+
     def add_text(self, text: str, label: str = "text") -> bool:
         """Add text to context."""
         self._context_items.append({
@@ -309,11 +309,11 @@ class MultimodalContext:
             "label": label
         })
         return True
-    
+
     def build_prompt(self, base_query: str) -> str:
         """Build LLM prompt incorporating multimodal context."""
         parts = [base_query, "\n\n--- Context ---\n"]
-        
+
         for item in self._context_items:
             if item["type"] == "text":
                 parts.append(f"[{item['label']}]: {item['content']}\n")
@@ -324,14 +324,14 @@ class MultimodalContext:
                 parts.append("\n")
             elif item["type"] == "audio":
                 parts.append(f"[Audio transcript]: {item.get('transcript', '[not transcribed]')}\n")
-        
+
         return "".join(parts)
-    
+
     def clear(self):
         """Clear context."""
         self._context_items.clear()
-    
-    def get_summary(self) -> Dict[str, int]:
+
+    def get_summary(self) -> dict[str, int]:
         """Get context summary."""
         counts = {"images": 0, "audio": 0, "text": 0}
         for item in self._context_items:
@@ -349,13 +349,13 @@ class LongTermMemory:
     Long-term memory storage for multimodal content.
     Uses vector storage for semantic search.
     """
-    
+
     def __init__(self, db_path: str = "data/memory.db"):
         self.db_path = db_path
-        self._memories: List[Dict] = []
-    
+        self._memories: list[dict] = []
+
     def store(self, content: str, content_type: str = "text",
-              metadata: Dict = None, embedding: List[float] = None) -> str:
+              metadata: dict = None, embedding: list[float] = None) -> str:
         """
         Store content in long-term memory.
         
@@ -364,9 +364,9 @@ class LongTermMemory:
         """
         import uuid
         from datetime import datetime
-        
+
         memory_id = str(uuid.uuid4())[:8]
-        
+
         self._memories.append({
             "id": memory_id,
             "content": content,
@@ -375,33 +375,33 @@ class LongTermMemory:
             "embedding": embedding,
             "created_at": datetime.now().isoformat()
         })
-        
+
         return memory_id
-    
-    def search(self, query: str, top_k: int = 5) -> List[Dict]:
+
+    def search(self, query: str, top_k: int = 5) -> list[dict]:
         """
         Search memories by content.
         Simple keyword matching (vector search requires ChromaDB).
         """
         query_lower = query.lower()
         scored = []
-        
+
         for mem in self._memories:
             content = mem.get("content", "").lower()
             score = sum(1 for word in query_lower.split() if word in content)
             if score > 0:
                 scored.append((mem, score))
-        
+
         scored.sort(key=lambda x: x[1], reverse=True)
         return [m for m, s in scored[:top_k]]
-    
-    def get(self, memory_id: str) -> Optional[Dict]:
+
+    def get(self, memory_id: str) -> dict | None:
         """Get memory by ID."""
         for mem in self._memories:
             if mem.get("id") == memory_id:
                 return mem
         return None
-    
+
     def delete(self, memory_id: str) -> bool:
         """Delete memory by ID."""
         for i, mem in enumerate(self._memories):
@@ -409,27 +409,27 @@ class LongTermMemory:
                 del self._memories[i]
                 return True
         return False
-    
+
     def clear(self):
         """Clear all memories."""
         self._memories.clear()
-    
-    def get_stats(self) -> Dict[str, Any]:
+
+    def get_stats(self) -> dict[str, Any]:
         """Get memory statistics."""
         types = {}
         for mem in self._memories:
             t = mem.get("type", "unknown")
             types[t] = types.get(t, 0) + 1
-        
+
         return {
             "total_memories": len(self._memories),
             "types": types
         }
 
 
-GLOBAL_IMAGE_ANALYZER: Optional[ImageAnalyzer] = None
-GLOBAL_AUDIO_PROCESSOR: Optional[AudioProcessor] = None
-GLOBAL_MULTIMODAL_CONTEXT: Optional[MultimodalContext] = None
+GLOBAL_IMAGE_ANALYZER: ImageAnalyzer | None = None
+GLOBAL_AUDIO_PROCESSOR: AudioProcessor | None = None
+GLOBAL_MULTIMODAL_CONTEXT: MultimodalContext | None = None
 
 
 def get_image_analyzer() -> ImageAnalyzer:

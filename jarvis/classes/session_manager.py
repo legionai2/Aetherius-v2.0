@@ -3,12 +3,13 @@ Session Manager for Aetherius v2.0 - Persistent encrypted memory.
 Stores chat history, projects, and state across sessions.
 """
 
-import os
 import json
-from pathlib import Path
-from typing import Dict, Any, Optional
+import os
 from datetime import datetime
-from ..encryption_lib import encrypt, decrypt, refresh_key
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+from ..encryption_lib import decrypt, encrypt, refresh_key
 
 PERSIST_ENABLED = os.getenv("AETHERIUS_PERSIST", "1") == "1"
 SESSION_DIR = Path(os.getenv("AETHERIUS_SESSION_DIR", ".aetherius/sessions"))
@@ -21,7 +22,7 @@ def get_session_path(session_id: str = "default") -> Path:
 
 
 def save_session(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     session_id: str = "default",
     force: bool = False
 ) -> bool:
@@ -38,7 +39,7 @@ def save_session(
     """
     if not PERSIST_ENABLED and not force:
         return False
-    
+
     try:
         refresh_key()
         data["_saved_at"] = datetime.now().isoformat()
@@ -50,7 +51,7 @@ def save_session(
         return False
 
 
-def load_session(session_id: str = "default") -> Optional[Dict[str, Any]]:
+def load_session(session_id: str = "default") -> dict[str, Any] | None:
     """
     Load session state with decryption.
     
@@ -63,7 +64,7 @@ def load_session(session_id: str = "default") -> Optional[Dict[str, Any]]:
     path = get_session_path(session_id)
     if not path.exists():
         return None
-    
+
     try:
         refresh_key()
         enc_data = path.read_bytes()

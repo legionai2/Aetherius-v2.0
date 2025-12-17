@@ -1,11 +1,12 @@
 """
 Chat Blueprint - Main chat and AI interaction routes with SSE streaming support.
 """
-from flask import Blueprint, request, jsonify, session, Response
-import bleach
 import json
 import time
 from functools import lru_cache
+
+import bleach
+from flask import Blueprint, Response, jsonify, request, session
 
 chat_bp = Blueprint('chat', __name__, url_prefix='/api')
 
@@ -46,10 +47,10 @@ def chat():
     """Process chat message and return AI response."""
     data = request.get_json() or {}
     message = bleach.clean(data.get('message', ''))
-    
+
     if not message:
         return jsonify({'error': 'Message required'}), 400
-    
+
     try:
         response = ask_grok_fn(message, offline_mode=False) if ask_grok_fn else "AI not configured"
         return jsonify({'response': response, 'success': True})
@@ -70,43 +71,43 @@ def chat_stream():
     data = request.get_json() or {}
     message = bleach.clean(data.get('message', ''))
     verbose = data.get('verbose', False)
-    
+
     if not message:
         return jsonify({'error': 'Message required'}), 400
-    
+
     def generate():
         try:
             if verbose:
                 yield stream_thought('observe', 'Analyzing query...', 'processing')
                 time.sleep(0.1)
-                
+
                 yield stream_thought('orient', 'Assessing context and risk level...', 'processing')
                 time.sleep(0.1)
-                
+
                 if guardrails_fn:
                     yield stream_thought('guardrails', 'Checking for PII...', 'processing')
                     time.sleep(0.05)
                     yield stream_thought('guardrails', 'PII check passed', 'complete')
-                    
+
                     yield stream_thought('guardrails', 'Validating input safety...', 'processing')
                     time.sleep(0.05)
                     yield stream_thought('guardrails', 'Safety check passed', 'complete')
-                
+
                 yield stream_thought('decide', 'Formulating response strategy...', 'processing')
                 time.sleep(0.1)
-                
+
                 yield stream_thought('act', 'Generating response...', 'processing')
-            
+
             response = ask_grok_fn(message, offline_mode=False) if ask_grok_fn else "AI not configured"
-            
+
             if verbose:
                 yield stream_thought('complete', 'Response ready', 'complete')
-            
+
             yield f"data: {json.dumps({'phase': 'response', 'message': response, 'status': 'complete'})}\n\n"
-            
+
         except Exception as e:
             yield f"data: {json.dumps({'phase': 'error', 'message': str(e), 'status': 'error'})}\n\n"
-    
+
     return Response(
         generate(),
         mimetype='text/event-stream',

@@ -1,8 +1,8 @@
 """
 Projects Blueprint - Project management routes.
 """
-from flask import Blueprint, request, jsonify, session
 import bleach
+from flask import Blueprint, jsonify, request, session
 
 projects_bp = Blueprint('projects', __name__, url_prefix='/api/projects')
 
@@ -42,10 +42,10 @@ def create_project():
     data = request.get_json() or {}
     name = bleach.clean(data.get('name', ''))
     description = bleach.clean(data.get('description', ''))
-    
+
     if not name:
         return jsonify({'error': 'Name required'}), 400
-    
+
     project = project_manager.create_project(name, description=description)
     return jsonify({'project': project, 'success': True})
 

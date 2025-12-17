@@ -2,9 +2,9 @@
 Command handlers for JARVIS: routing and processing user commands.
 """
 
-from .logger import get_logger
 from .classes.philosophy import PhilosophyCorner
-from .classes.shortcuts import expand_alias, handle_shortcut, log_usage, is_simple_mode, check_first_run
+from .classes.shortcuts import check_first_run, expand_alias, handle_shortcut, is_simple_mode, log_usage
+from .logger import get_logger
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -28,14 +28,14 @@ def handle_philosophy_command(msg, pc):
         str or None: Response if philosophy command, None otherwise
     """
     msg_lower = msg.lower()
-    
+
     # Check for philosophy keywords
     if any(keyword in msg_lower for keyword in ['quote', 'stoic', 'prompt', 'ritual', 'reflect', 'philosophy']):
         # Get Stoic quote
         if 'quote' in msg_lower or 'stoic' in msg_lower:
             quote = pc.get_quote()
             return f"📜 {quote['author']}: \"{quote['quote']}\""
-        
+
         # Get daily ritual prompt
         elif 'prompt' in msg_lower or 'ritual' in msg_lower:
             # Extract ritual type if specified
@@ -50,11 +50,11 @@ def handle_philosophy_command(msg, pc):
                 ritual_type = 'voluntary_discomfort'
             elif 'memento' in msg_lower or 'mortality' in msg_lower:
                 ritual_type = 'memento_mori'
-            
+
             prompt = pc.get_daily_prompt(ritual_type)
             ritual_name = ritual_type.replace('_', ' ').title() if ritual_type else "Daily Reflection"
             return f"🧘 {ritual_name}:\n{prompt}"
-        
+
         # Log reflection
         elif 'reflect' in msg_lower or ('log' in msg_lower and 'reflection' not in msg_lower):
             # Extract reflection text after keyword
@@ -62,16 +62,16 @@ def handle_philosophy_command(msg, pc):
                 reflection = msg.split('reflect', 1)[-1].strip()
             else:
                 reflection = msg.split('log', 1)[-1].strip()
-            
+
             if reflection:
                 return pc.log_reflection(reflection)
             else:
                 return "Please provide your reflection after 'log' or 'reflect'."
-        
+
         # General philosophy request
         elif 'philosophy' in msg_lower:
             return "🏛️ Philosophy Corner Commands:\n- 'quote' - Get Stoic wisdom\n- 'prompt' - Daily reflection question\n- 'log <text>' - Save a reflection\n- 'ritual morning/evening' - Specific ritual prompts"
-    
+
     return None  # Not a philosophy command
 
 
@@ -108,7 +108,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
     summarizer = kwargs.get('summarizer')
     memory_search = kwargs.get('memory_search')
     briefing = kwargs.get('briefing')
-    
+
     # Extract v2.0 modules from kwargs
     vpn = kwargs.get('vpn')
     feed = kwargs.get('feed')
@@ -124,27 +124,27 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
     first_run_msg = check_first_run()
     if first_run_msg:
         return first_run_msg
-    
+
     # Expand aliases and log usage
     command = expand_alias(command)
     log_usage(command)
     lower_cmd = command.lower()
     base_response = ""
     task_type = "general"
-    
+
     logger.debug(f"Processing command: {lower_cmd[:50]}...")
-    
+
     # Handle shortcuts first (help, walkthrough, pool, sim)
     shortcut_response = handle_shortcut(command)
     if shortcut_response:
         return shortcut_response
-    
+
     # Simple mode guard - block all advanced commands (comprehensive list)
     if is_simple_mode():
         advanced_keywords = ['github', 'password', 'pass ', 'backup', 'briefing', 'iot', 'vision', 'proactive', 'dashboard', 'monitor', 'vpn', 'email', 'mail', 'share', 'analytics', 'shell', 'monetize', 'webhook', 'invoice', 'summarize', 'convert', 'clip', 'ui ', 'feed', 'music', 'profile', 'aura', 'feedback', 'habit', 'file', 'find ', 'remember', 'search', 'quiz', 'lights', 'temperature', 'scene', 'screenshot', 'analyze', 'voice', 'unified', 'prioritize', 'saas', 'research', 'vector', 'websearch', 'multitask', 'smart home', 'alerts', 'system status', 'timer', 'pomodoro']
         if any(kw in lower_cmd for kw in advanced_keywords):
             return "Advanced feature. Set AETHERIUS_SIMPLE_MODE=false to unlock."
-    
+
     # Quiz command (with score logging and Stoic support)
     if 'quiz' in lower_cmd or 'code terms' in lower_cmd:
         logger.info("Quiz command executed")
@@ -156,26 +156,26 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         if quiz.score < 3:
             stoic_quote = pc.get_quote(theme="anxiety")
             base_response += f"\n\n💭 {stoic_quote['quote']} — {stoic_quote['author']}"
-    
+
     # Philosophy commands
     elif any(keyword in lower_cmd for keyword in ['quote', 'stoic', 'prompt', 'ritual', 'reflect', 'philosophy', 'log']):
         philosophy_response = handle_philosophy_command(command, pc)
         if philosophy_response:
             base_response = philosophy_response
             task_type = "philosophy"
-    
+
     # Help command - handled by shortcuts module now
     elif lower_cmd in ['commands']:
         from jarvis.classes.shortcuts import get_quick_help
         base_response = get_quick_help()
         task_type = "help"
-    
+
     # === DAILY BRIEFING ===
     elif lower_cmd in ['briefing', 'morning', 'good morning'] or 'briefing' in lower_cmd:
         if briefing:
             base_response = briefing.quick_briefing() if 'quick' in lower_cmd else briefing.generate_morning_briefing()
             task_type = "productivity"
-    
+
     # === TASK MANAGEMENT ===
     elif lower_cmd.startswith('todo ') or lower_cmd.startswith('task ') or lower_cmd in ['todo', 'tasks']:
         if tasks:
@@ -198,7 +198,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             else:
                 base_response = tasks.list_tasks()
             task_type = "productivity"
-    
+
     # === NOTES ===
     elif lower_cmd.startswith('note ') or lower_cmd == 'notes':
         if notes:
@@ -211,7 +211,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 content = command.split('note', 1)[-1].strip()
                 base_response = notes.add_note(content)
             task_type = "notes"
-    
+
     # === TIMER/POMODORO ===
     elif 'timer' in lower_cmd or 'pomodoro' in lower_cmd:
         if timer:
@@ -228,13 +228,13 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 except ValueError:
                     base_response = "Usage: timer <minutes> OR pomodoro"
             task_type = "productivity"
-    
+
     # === WEATHER ===
     elif 'weather' in lower_cmd:
         if weather:
             base_response = weather.get_forecast() if 'forecast' in lower_cmd else weather.get_weather()
             task_type = "information"
-    
+
     # === HABITS ===
     elif 'habit' in lower_cmd:
         if habits:
@@ -249,21 +249,21 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             else:
                 base_response = habits.list_habits()
             task_type = "productivity"
-    
+
     # === FILE SEARCH ===
     elif 'find' in lower_cmd or 'locate' in lower_cmd:
         if filesearch:
             keyword = command.split('find' if 'find' in lower_cmd else 'locate', 1)[-1].strip()
             base_response = filesearch.search_by_name(keyword) if keyword else "Usage: find <filename>"
             task_type = "search"
-    
+
     # === WEB SEARCH ===
     elif lower_cmd.startswith('search '):
         if websearch:
             query = command.split('search', 1)[-1].strip()
             base_response = websearch.search(query)
             task_type = "search"
-    
+
     # === PASSWORD MANAGER ===
     elif lower_cmd.startswith('pass '):
         if passwords:
@@ -278,20 +278,20 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             elif 'list' in lower_cmd:
                 base_response = passwords.list_services()
             task_type = "security"
-    
+
     # === CLIPBOARD ===
     elif 'clip' in lower_cmd:
         if clipboard:
             base_response = clipboard.list_history() if 'history' in lower_cmd or 'list' in lower_cmd else clipboard.clear_history() if 'clear' in lower_cmd else "Usage: clip history | clip clear"
             task_type = "utility"
-    
+
     # === MEMORY SEARCH ===
     elif 'remember' in lower_cmd:
         if memory_search:
             keyword = command.split('remember', 1)[-1].strip()
             base_response = memory_search.search_conversations(keyword)
             task_type = "search"
-    
+
     # === SUMMARIZE ===
     elif 'summarize' in lower_cmd:
         if summarizer:
@@ -302,21 +302,21 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 filepath = command.split('summarize', 1)[-1].strip()
                 base_response = summarizer.summarize_file(filepath)
             task_type = "ai"
-    
+
     # === EMAIL ===
     elif 'email' in lower_cmd or 'mail' in lower_cmd:
         if email:
             base_response = email.check_mail() if 'check' in lower_cmd else email.summarize_inbox() if 'summar' in lower_cmd else email.get_setup_instructions()
             task_type = "communication"
-    
+
     # === GITHUB ===
     elif 'github' in lower_cmd or lower_cmd == 'gh':
         if github:
             base_response = github.get_pull_requests() if 'pr' in lower_cmd else github.get_issues() if 'issue' in lower_cmd else github.get_status()
             task_type = "development"
-    
+
     # === NEW MARVEL-STYLE FEATURES ===
-    
+
     # === PROACTIVE MONITORING ===
     elif 'proactive' in lower_cmd:
         proactive = kwargs.get('proactive')
@@ -333,7 +333,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             else:
                 base_response = "Usage: proactive on/off | proactive suggest | proactive time 08:00"
             task_type = "system"
-    
+
     # === DASHBOARD ===
     elif 'dashboard' in lower_cmd:
         dashboard = kwargs.get('dashboard')
@@ -343,7 +343,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             elif 'off' in lower_cmd or 'stop' in lower_cmd:
                 base_response = dashboard.stop()
             task_type = "system"
-    
+
     # === IOT / SMART HOME ===
     elif 'lights' in lower_cmd or 'temperature' in lower_cmd or 'scene' in lower_cmd:
         iot = kwargs.get('iot')
@@ -361,7 +361,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 scene = command.split('scene', 1)[-1].strip()
                 base_response = iot.execute_scene(scene)
             task_type = "iot"
-    
+
     # === VISION/SCREENSHOTS ===
     elif 'screenshot' in lower_cmd or 'analyze' in lower_cmd and 'image' in lower_cmd:
         vision = kwargs.get('vision')
@@ -375,7 +375,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 filepath = command.split('analyze', 1)[-1].strip()
                 base_response = vision.analyze_image(filepath)
             task_type = "vision"
-    
+
     # === SYSTEM MONITORING ===
     elif 'monitor' in lower_cmd or 'system' in lower_cmd and 'status' in lower_cmd:
         monitor = kwargs.get('monitor')
@@ -389,7 +389,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             elif 'alerts' in lower_cmd:
                 base_response = monitor.get_recent_alerts()
             task_type = "system"
-    
+
     # === MULTI-TASKING UI ===
     elif 'ui' in lower_cmd or 'multitask' in lower_cmd or 'holographic' in lower_cmd:
         multitask_ui = kwargs.get('multitask_ui')
@@ -403,7 +403,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
             else:
                 base_response = "Usage: ui start | ui stop | ui status\nLaunches Marvel-style split-pane dashboard"
             task_type = "system"
-    
+
     # === VPN COMMANDS (v2.0) ===
     elif 'vpn' in lower_cmd and vpn:
         if 'connect' in lower_cmd:
@@ -421,7 +421,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "VPN Commands:\n- vpn connect [server] (e.g., vpn connect US-East)\n- vpn disconnect\n- vpn status"
         task_type = "vpn"
-    
+
     # === UNIFIED FEED (v2.0) ===
     elif 'feed' in lower_cmd and feed:
         if 'recent' in lower_cmd or 'show' in lower_cmd:
@@ -434,7 +434,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Feed Commands:\n- feed recent\n- feed filter <category>"
         task_type = "feed"
-    
+
     # === PROFILE (v2.0) ===
     elif 'profile' in lower_cmd and profile:
         if 'update' in lower_cmd:
@@ -449,11 +449,11 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 base_response = "Usage: profile update <field> <value>"
         elif 'show' in lower_cmd or lower_cmd == 'profile':
             prof = profile.get_profile()
-            base_response = f"👤 Profile:\n" + "\n".join([f"- {k}: {v}" for k, v in prof.items()])
+            base_response = "👤 Profile:\n" + "\n".join([f"- {k}: {v}" for k, v in prof.items()])
         else:
             base_response = "Profile Commands:\n- profile show\n- profile update <field> <value>"
         task_type = "profile"
-    
+
     # === MUSIC MODULE (v2.0) ===
     elif 'music' in lower_cmd and music:
         if 'generate' in lower_cmd or 'riff' in lower_cmd:
@@ -471,7 +471,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Music Commands:\n- music generate [mood] (calm/energetic/focus/creative/relaxed)\n- music recommend"
         task_type = "music"
-    
+
     # === FEEDBACK (v2.0) ===
     elif 'feedback' in lower_cmd and feedback_module:
         if 'submit' in lower_cmd or 'add' in lower_cmd:
@@ -490,7 +490,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Feedback Commands:\n- feedback submit <text>\n- feedback analyze\n- feedback recent"
         task_type = "feedback"
-    
+
     # === ANALYTICS (v2.0) ===
     elif 'analytics' in lower_cmd and analytics:
         if 'stats' in lower_cmd:
@@ -500,7 +500,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Analytics Commands:\n- analytics stats\n- analytics insights"
         task_type = "analytics"
-    
+
     # === MONETIZATION (v2.0) ===
     elif monetize and ('premium' in lower_cmd or 'upgrade' in lower_cmd):
         if 'upgrade' in lower_cmd:
@@ -512,7 +512,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Premium Commands:\n- premium upgrade\n- premium usage"
         task_type = "monetization"
-    
+
     # === QUICK SHARE (v2.0) ===
     elif 'share' in lower_cmd and share:
         if 'export' in lower_cmd:
@@ -522,7 +522,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Share Commands: Available in web UI\n- Export notes/tasks to Markdown\n- Generate shareable codes"
         task_type = "share"
-    
+
     # === AUTO-BACKUP & SYNC (v2.0) ===
     elif 'backup' in lower_cmd or 'sync' in lower_cmd:
         backup_module = kwargs.get('backup')
@@ -554,7 +554,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Backup module not initialized"
             task_type = "error"
-    
+
     # === PRIORITIZATION FRAMEWORK ===
     elif 'dev' in lower_cmd or 'roadmap' in lower_cmd:
         prioritize = kwargs.get('prioritize')
@@ -586,7 +586,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Prioritization module not initialized"
             task_type = "error"
-    
+
     # === GAMIFICATION & CHALLENGES ===
     elif 'challenge' in lower_cmd:
         if habits:
@@ -600,7 +600,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Habit tracker not initialized"
             task_type = "error"
-    
+
     elif 'achievements' in lower_cmd:
         if habits:
             base_response = habits.get_achievements()
@@ -608,7 +608,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Habit tracker not initialized"
             task_type = "error"
-    
+
     # === A/B TESTING ===
     elif 'test' in lower_cmd and monetize:
         if 'assign' in lower_cmd:
@@ -627,7 +627,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Test Commands:\n- test assign <id>\n- test analyze <id>\n- test list"
         task_type = "ab_testing"
-    
+
     # === AI INSIGHTS ===
     elif 'insights' in lower_cmd and 'generate' in lower_cmd:
         if analytics:
@@ -638,7 +638,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Analytics not initialized"
             task_type = "error"
-    
+
     # === MONETIZATION DASHBOARD ===
     elif 'monetize' in lower_cmd and 'dashboard' in lower_cmd:
         if monetize:
@@ -647,7 +647,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Monetization module not initialized"
             task_type = "error"
-    
+
     # === CURIOSITY ENGINE ===
     elif 'curiosity' in lower_cmd:
         curiosity = kwargs.get('curiosity')
@@ -674,7 +674,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Curiosity Engine not initialized"
             task_type = "error"
-    
+
     # === SAMPLES & ONBOARDING ===
     elif 'sample' in lower_cmd:
         samples = kwargs.get('samples')
@@ -699,7 +699,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Samples not initialized"
             task_type = "error"
-    
+
     # === CONFIGURATION MANAGEMENT ===
     elif 'config' in lower_cmd:
         config_mgr = kwargs.get('config')
@@ -734,7 +734,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Config not initialized"
             task_type = "error"
-    
+
     # === PRIVACY CONTROLS ===
     elif 'privacy' in lower_cmd:
         privacy = kwargs.get('privacy')
@@ -780,7 +780,7 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Privacy controls not initialized"
             task_type = "error"
-    
+
     # Accounting commands
     elif 'invoice' in lower_cmd:
         # Parse: invoice 100 USD or invoice 50 EUR
@@ -797,40 +797,40 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
         else:
             base_response = "Usage: invoice <amount> [currency]\nExample: invoice 100 USD"
             task_type = "help"
-    
+
     elif 'convert' in lower_cmd and 'to' in lower_cmd:
         # Parse: convert 100 USD to EUR
         try:
             parts = command.split()
             amount_idx = parts.index('convert') + 1
             to_idx = parts.index('to')
-            
+
             amount = float(parts[amount_idx])
             from_currency = parts[amount_idx + 1].upper() if len(parts) > amount_idx + 1 else 'USD'
             to_currency = parts[to_idx + 1].upper() if len(parts) > to_idx + 1 else 'USD'
-            
+
             converted = accounting.convert_currency(amount, from_currency, to_currency)
             base_response = f"💱 {amount} {from_currency} = {converted} {to_currency}"
             task_type = "accounting"
         except (ValueError, IndexError):
             base_response = "Usage: convert <amount> <from> to <to>\nExample: convert 100 USD to EUR"
             task_type = "help"
-    
+
     elif 'currencies' in lower_cmd or 'rates' in lower_cmd:
         base_response = accounting.list_currencies()
         task_type = "accounting"
-    
+
     # Detect other task types from command content
     elif 'code' in lower_cmd or 'programming' in lower_cmd:
         task_type = "code"
     elif 'music' in lower_cmd:
         task_type = "music"
-    
+
     # Apply AURA enhancement to all responses
     if base_response:
         aura.add_context(command)
         enhanced_response = aura.suggest_refinement(base_response, task_type)
-        
+
         # Secure notification handling
         if 'notify' in lower_cmd:
             if not offline_mode and sc:
@@ -839,9 +839,9 @@ def handle_command(command, aura, pc, sc, quiz, accounting, offline_mode=False, 
                 enhanced_response += f"\n{notify_response}"
             else:
                 enhanced_response += "\n📝 Offline: Notification logged locally instead."
-        
+
         return enhanced_response
-    
+
     # Command not recognized - will be sent to Grok API (with AURA context tracking)
     aura.add_context(command)
     return None

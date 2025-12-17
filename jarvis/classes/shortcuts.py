@@ -1,8 +1,8 @@
 """Shortcuts module - Simplified commands, aliases, and quick-start for Aetherius v2.0."""
 
-import os
 import json
 import logging
+import os
 import tempfile
 from datetime import datetime
 
@@ -71,7 +71,7 @@ def log_usage(command: str):
     try:
         data = {}
         if os.path.exists(USAGE_LOG):
-            with open(USAGE_LOG, 'r') as f:
+            with open(USAGE_LOG) as f:
                 data = json.load(f)
         cmd = command.split()[0].lower() if command else "empty"
         data[cmd] = data.get(cmd, 0) + 1
@@ -137,13 +137,13 @@ def handle_shortcut(command: str) -> str | None:
     """Handle shortcut commands. Returns response or None to pass through."""
     cmd = command.strip().lower()
     log_usage(cmd)
-    
+
     if cmd in ["help", "h", "?"]:
         return get_quick_help()
-    
+
     if cmd in ["walk", "walkthrough", "tutorial"]:
         return "\n".join([f"{i+1}. {s[0]}: {s[1]}" for i, s in enumerate(WALKTHROUGH_STEPS)])
-    
+
     if cmd.startswith("pool "):
         if SIMPLE_MODE:
             return "Pool is an advanced feature. Set AETHERIUS_SIMPLE_MODE=false to enable."
@@ -158,7 +158,7 @@ def handle_shortcut(command: str) -> str | None:
             except Exception as e:
                 return f"[Pool] Error: {e}"
         return "[Pool] Usage: pool <your prompt>"
-    
+
     if cmd.startswith("sim "):
         if SIMPLE_MODE:
             return "Sim is an advanced feature. Set AETHERIUS_SIMPLE_MODE=false to enable."
@@ -186,17 +186,17 @@ def handle_shortcut(command: str) -> str | None:
             return f"🎯 {q['quote']}"
         except Exception:
             return "🎯 OODA: Observe, Orient, Decide, Act."
-    
+
     if cmd.startswith("guide "):
         topic = cmd[6:].strip()
         guide = get_beginner_guide(topic)
         if guide:
             return guide
         return f"No guide for '{topic}'. Try: guide tasks, guide notes, guide weather, guide quote"
-    
+
     if cmd == "guide":
         return "Available guides: tasks, notes, weather, quote\nUsage: guide <topic>"
-    
+
     return None
 
 
@@ -208,4 +208,4 @@ def graceful_error(error: str) -> str:
         return "Service unavailable. Try offline commands or check configuration."
     if "not found" in error.lower():
         return "Command not recognized. Type 'help' for available commands."
-    return f"Something went wrong. Try 'help' for guidance."
+    return "Something went wrong. Try 'help' for guidance."

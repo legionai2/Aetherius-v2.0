@@ -3,10 +3,13 @@ CPU Pool - Shared ProcessPoolExecutor for CPU-bound tasks.
 Used for OCR processing, TF-IDF scoring, and similarity computations.
 """
 
-import os
 import atexit
-from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeout
-from typing import Callable, Any, List, Optional
+import os
+from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeout
+from typing import Any, List, Optional
+
 from ..logger import get_logger
 
 logger = get_logger(__name__)
@@ -14,7 +17,7 @@ logger = get_logger(__name__)
 MAX_WORKERS = min(4, os.cpu_count() or 2)
 TASK_TIMEOUT = int(os.getenv("AETHERIUS_CPU_TIMEOUT", "30"))
 
-_pool: Optional[ProcessPoolExecutor] = None
+_pool: ProcessPoolExecutor | None = None
 
 
 def get_cpu_pool() -> ProcessPoolExecutor:
@@ -66,7 +69,7 @@ class PoolError(Exception):
     pass
 
 
-def map_in_processes(func: Callable, items: List[Any], timeout: int = TASK_TIMEOUT) -> List[Any]:
+def map_in_processes(func: Callable, items: list[Any], timeout: int = TASK_TIMEOUT) -> list[Any]:
     """
     Map a function over items using multiple processes.
     Raises PoolError if any task fails, allowing caller to fallback.
@@ -92,14 +95,14 @@ def map_in_processes(func: Callable, items: List[Any], timeout: int = TASK_TIMEO
         try:
             results.append(future.result(timeout=timeout))
         except FuturesTimeout:
-            logger.warning(f"CPU map task timed out")
+            logger.warning("CPU map task timed out")
             had_errors = True
             results.append(None)
         except Exception as e:
             logger.error(f"CPU map task failed: {e}")
             had_errors = True
             results.append(None)
-    
+
     if had_errors:
         raise PoolError("One or more pool tasks failed")
     return results
@@ -107,31 +110,31 @@ def map_in_processes(func: Callable, items: List[Any], timeout: int = TASK_TIMEO
 
 def _ocr_image(image_path: str) -> str:
     """OCR worker function (runs in separate process)."""
-    from PIL import Image
     import pytesseract
+    from PIL import Image
     img = Image.open(image_path)
     return pytesseract.image_to_string(img)
 
 
-def _score_note_chunk(args: tuple) -> List[tuple]:
+def _score_note_chunk(args: tuple) -> list[tuple]:
     """Score a chunk of notes against a query vector (runs in separate process)."""
-    import re
     import math
+    import re
     from collections import Counter
-    
+
     notes_chunk, query_tokens = args
     query_vec = Counter(query_tokens)
-    
+
     def tokenize(text):
         return re.findall(r'\b[a-z]+\b', text.lower())
-    
+
     def cosine_sim(vec1, vec2):
         intersection = set(vec1.keys()) & set(vec2.keys())
         dot = sum(vec1[k] * vec2[k] for k in intersection)
         mag1 = math.sqrt(sum(v**2 for v in vec1.values()))
         mag2 = math.sqrt(sum(v**2 for v in vec2.values()))
         return dot / (mag1 * mag2) if mag1 and mag2 else 0.0
-    
+
     scored = []
     for note in notes_chunk:
         note_vec = Counter(tokenize(note['content']))
@@ -141,21 +144,21 @@ def _score_note_chunk(args: tuple) -> List[tuple]:
     return scored
 
 
-def _batch_similarity(args: tuple) -> List[tuple]:
+def _batch_similarity(args: tuple) -> list[tuple]:
     """Compute similarity for a batch of vectors (runs in separate process)."""
     import math
     from collections import Counter
-    
+
     batch, query_vec_items = args
     query_vec = Counter(dict(query_vec_items))
-    
+
     def cosine_sim(vec1, vec2):
         intersection = set(vec1.keys()) & set(vec2.keys())
         dot = sum(vec1[k] * vec2[k] for k in intersection)
         mag1 = math.sqrt(sum(v**2 for v in vec1.values()))
         mag2 = math.sqrt(sum(v**2 for v in vec2.values()))
         return dot / (mag1 * mag2) if mag1 and mag2 else 0.0
-    
+
     results = []
     for item, vec_items in batch:
         vec = Counter(dict(vec_items))

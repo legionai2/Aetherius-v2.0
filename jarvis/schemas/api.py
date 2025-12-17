@@ -2,16 +2,17 @@
 Pydantic models for API input validation.
 Security-first: Strict validation for all endpoints.
 """
-from pydantic import BaseModel, Field, field_validator
-from typing import Optional, Literal, List, Dict, Any
 import re
+from typing import Any, Dict, List, Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator
 
 
 class LoginRequest(BaseModel):
     """Login endpoint validation."""
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=8, max_length=128)
-    
+
     @field_validator('username')
     @classmethod
     def username_alphanumeric(cls, v):
@@ -22,13 +23,13 @@ class LoginRequest(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     """Refresh token endpoint validation."""
-    refresh_token: Optional[str] = None
+    refresh_token: str | None = None
 
 
 class TOTPRequest(BaseModel):
     """TOTP verification endpoint validation."""
     code: str = Field(..., min_length=6, max_length=6)
-    
+
     @field_validator('code')
     @classmethod
     def code_numeric(cls, v):
@@ -40,7 +41,7 @@ class TOTPRequest(BaseModel):
 class TOTPSetupRequest(BaseModel):
     """TOTP setup verification."""
     code: str = Field(..., min_length=6, max_length=6)
-    
+
     @field_validator('code')
     @classmethod
     def code_numeric(cls, v):
@@ -64,8 +65,8 @@ class TwoFactorLoginRequest(BaseModel):
 class ChatRequest(BaseModel):
     """Chat endpoint validation."""
     message: str = Field(..., min_length=1, max_length=4000)
-    context: Optional[Dict[str, Any]] = None
-    offline_mode: Optional[bool] = False
+    context: dict[str, Any] | None = None
+    offline_mode: bool | None = False
 
 
 class ChatHistoryRequest(BaseModel):
@@ -78,16 +79,16 @@ class TaskRequest(BaseModel):
     """Task creation validation."""
     task: str = Field(..., min_length=1, max_length=500)
     priority: Literal['low', 'medium', 'high'] = 'medium'
-    due_date: Optional[str] = None
-    recurrence: Optional[str] = None
+    due_date: str | None = None
+    recurrence: str | None = None
 
 
 class TaskUpdateRequest(BaseModel):
     """Task update validation."""
-    task: Optional[str] = Field(None, min_length=1, max_length=500)
-    priority: Optional[Literal['low', 'medium', 'high']] = None
-    completed: Optional[bool] = None
-    due_date: Optional[str] = None
+    task: str | None = Field(None, min_length=1, max_length=500)
+    priority: Literal['low', 'medium', 'high'] | None = None
+    completed: bool | None = None
+    due_date: str | None = None
 
 
 class TaskDeleteRequest(BaseModel):
@@ -98,20 +99,20 @@ class TaskDeleteRequest(BaseModel):
 class NoteRequest(BaseModel):
     """Note creation validation."""
     content: str = Field(..., min_length=1, max_length=10000)
-    tags: Optional[str] = Field(None, max_length=500)
+    tags: str | None = Field(None, max_length=500)
 
 
 class NoteUpdateRequest(BaseModel):
     """Note update validation."""
-    content: Optional[str] = Field(None, min_length=1, max_length=10000)
-    tags: Optional[str] = Field(None, max_length=500)
+    content: str | None = Field(None, min_length=1, max_length=10000)
+    tags: str | None = Field(None, max_length=500)
 
 
 class ProjectCreateRequest(BaseModel):
     """Project creation validation."""
     name: str = Field(..., min_length=1, max_length=100)
-    description: Optional[str] = Field(None, max_length=1000)
-    
+    description: str | None = Field(None, max_length=1000)
+
     @field_validator('name')
     @classmethod
     def safe_project_name(cls, v):
@@ -131,7 +132,7 @@ class FileUploadRequest(BaseModel):
     """File upload validation."""
     project_id: str = Field(..., min_length=1, max_length=100)
     filename: str = Field(..., min_length=1, max_length=255)
-    
+
     @field_validator('filename')
     @classmethod
     def safe_filename(cls, v):
@@ -145,7 +146,7 @@ class SettingsUpdateRequest(BaseModel):
     """Settings update validation."""
     key: str = Field(..., min_length=1, max_length=100)
     value: str = Field(..., max_length=5000)
-    
+
     @field_validator('key')
     @classmethod
     def safe_key(cls, v):
@@ -158,7 +159,7 @@ class KeybindingRequest(BaseModel):
     """Keybinding update validation."""
     action: str = Field(..., min_length=1, max_length=50)
     keys: str = Field(..., min_length=1, max_length=50)
-    
+
     @field_validator('keys')
     @classmethod
     def valid_keys(cls, v):
@@ -172,7 +173,7 @@ class ShellCommandRequest(BaseModel):
     """Shell command validation."""
     command: str = Field(..., min_length=1, max_length=1000)
     timeout: int = Field(default=30, ge=1, le=300)
-    
+
     @field_validator('command')
     @classmethod
     def block_dangerous_commands(cls, v):
@@ -187,7 +188,7 @@ class ShellCommandRequest(BaseModel):
 class HabitRequest(BaseModel):
     """Habit creation validation."""
     name: str = Field(..., min_length=1, max_length=100)
-    frequency: Optional[Literal['daily', 'weekly', 'monthly']] = 'daily'
+    frequency: Literal['daily', 'weekly', 'monthly'] | None = 'daily'
 
 
 class HabitLogRequest(BaseModel):
@@ -203,15 +204,15 @@ class WeatherRequest(BaseModel):
 class WorkflowRunRequest(BaseModel):
     """Workflow execution validation."""
     chain_name: str = Field(..., min_length=1, max_length=100)
-    input_data: Optional[Dict[str, Any]] = None
+    input_data: dict[str, Any] | None = None
 
 
 class EscalationApprovalRequest(BaseModel):
     """Escalation approval validation."""
     escalation_id: str = Field(..., min_length=1, max_length=100)
     approved: bool
-    reason: Optional[str] = Field(None, max_length=500)
-    override_input: Optional[Dict[str, Any]] = None
+    reason: str | None = Field(None, max_length=500)
+    override_input: dict[str, Any] | None = None
 
 
 def validate_request(model_class, data: dict):

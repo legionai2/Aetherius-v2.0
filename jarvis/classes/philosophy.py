@@ -166,15 +166,15 @@ class PhilosophyCorner:
     Provides random Stoic quotes, daily ritual prompts, and reflection logging
     to help build a mindful, intentional practice.
     """
-    
+
     def __init__(self, db_file=PHILOSOPHY_DB_FILE):
         """Load philosophy database from JSON file."""
         try:
-            with open(db_file, 'r') as f:
+            with open(db_file) as f:
                 self.db = json.load(f)
         except FileNotFoundError:
             self.db = philosophy_db  # Fallback to default
-        
+
         self.books = self.db.get('philosophy_books', philosophy_db['philosophy_books'])
         self.book_blurbs = self.db.get('book_blurbs', philosophy_db.get('book_blurbs', {}))
 
@@ -209,7 +209,7 @@ class PhilosophyCorner:
         if not quotes:
             return {"author": "Unknown", "quote": "No quotes found for this theme.", "theme": "none"}
         return random.choice(quotes)
-    
+
     def get_random_quote(self):
         """
         Get a random Stoic quote (alias for get_quote with no theme filter).
@@ -218,7 +218,7 @@ class PhilosophyCorner:
             dict: Quote with author, text, and theme
         """
         return self.get_quote()
-    
+
     def get_fusion_quote(self, theme=None):
         """
         Get Aurelius-Musashi fusion quote (warrior-sage wisdom).
@@ -242,7 +242,7 @@ class PhilosophyCorner:
         if not tactics:
             return {"quote": "OODA: Observe, Orient, Decide, Act.", "theme": "tactics"}
         return random.choice(tactics)
-    
+
     def search_quotes(self, keyword):
         """
         Search quotes by keyword in quote text or author name.
@@ -255,19 +255,19 @@ class PhilosophyCorner:
         """
         if not keyword:
             return []
-        
+
         keyword_lower = keyword.lower()
         quotes = self.db.get('stoic_quotes', [])
-        
+
         results = []
         for quote in quotes:
             # Search in quote text and author name
-            if (keyword_lower in quote.get('quote', '').lower() or 
+            if (keyword_lower in quote.get('quote', '').lower() or
                 keyword_lower in quote.get('author', '').lower()):
                 results.append(quote)
-        
+
         return results
-    
+
     def get_ritual(self):
         """
         Get a random daily ritual prompt (alias for get_daily_prompt).
@@ -292,7 +292,7 @@ class PhilosophyCorner:
         with open(REFLECTIONS_LOG, 'a') as f:
             f.write(log_entry)
         return "Reflection logged successfully."
-    
+
     def search_books(self, query):
         """
         Search philosophy books by title or author.
@@ -305,19 +305,19 @@ class PhilosophyCorner:
         """
         if not query:
             return []
-        
+
         query_lower = query.lower()
         results = []
-        
+
         for book in self.books:
             if query_lower in book.lower():
                 results.append({
                     'title': book,
                     'blurb': self.book_blurbs.get(book, 'A classic work of philosophy.')
                 })
-        
+
         return results
-    
+
     def filter_by_author(self, author):
         """
         Filter books by author name.
@@ -330,19 +330,19 @@ class PhilosophyCorner:
         """
         if not author:
             return []
-        
+
         author_lower = author.lower()
         results = []
-        
+
         for book in self.books:
             if author_lower in book.lower():
                 results.append({
                     'title': book,
                     'blurb': self.book_blurbs.get(book, 'A classic work of philosophy.')
                 })
-        
+
         return results
-    
+
     def get_all_books(self):
         """
         Get all philosophy books with blurbs.
