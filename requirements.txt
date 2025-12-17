@@ -20,7 +20,9 @@ pytest
 pytest-asyncio
 pytest-cov
 pytest-mock
+pytest-benchmark
 requests-mock
+locust
 
 # New integrations (v1.4)
 ollama>=0.1.0
@@ -29,3 +31,5 @@ chromadb>=0.4.0
 
 # Task recurrence support (v1.4.1)
 python-dateutil>=2.8.0
+locust
+pytest-benchmark

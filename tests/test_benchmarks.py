@@ -1,0 +1,289 @@
+"""
+Benchmark Suite for Aetherius v2.3
+Run with: pytest tests/test_benchmarks.py --benchmark-only --benchmark-autosave --benchmark-json=benchmark_results.json
+HTML report: pytest tests/test_benchmarks.py --benchmark-only --benchmark-histogram=benchmark_histogram
+"""
+
+import pytest
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from unittest.mock import Mock, patch, MagicMock
+from jarvis.classes.reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
+
+
+class TestOODALoopBenchmark:
+    """Benchmark tests for OODA_loop function."""
+    
+    @pytest.fixture
+    def reasoning_context(self):
+        """Create a test reasoning context."""
+        return ReasoningContext(
+            query="What is the capital of France?",
+            tools=["search", "calculate"],
+            constraints=[],
+            history=[],
+            risk_level=RiskLevel.LOW
+        )
+    
+    def test_ooda_loop_benchmark(self, benchmark, reasoning_context):
+        """Benchmark OODA_loop execution time over 100 runs."""
+        def run_ooda():
+            return OODA_loop(
+                query=reasoning_context.query,
+                tools=reasoning_context.tools,
+                context=reasoning_context
+            )
+        
+        result = benchmark.pedantic(run_ooda, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestVectorSearchBenchmark:
+    """Benchmark tests for vector search operations."""
+    
+    @pytest.fixture
+    def mock_vector_search(self):
+        """Create a mock vector search instance."""
+        with patch('jarvis.classes.vector_search.chromadb', MagicMock()):
+            try:
+                from jarvis.classes.vector_search import VectorSearch
+                vs = VectorSearch.__new__(VectorSearch)
+                vs.collection = MagicMock()
+                vs.collection.query.return_value = {
+                    'documents': [['test doc 1', 'test doc 2']],
+                    'metadatas': [[{'source': 'test'}, {'source': 'test2'}]],
+                    'distances': [[0.1, 0.2]]
+                }
+                vs.fallback = None
+                return vs
+            except Exception:
+                return None
+    
+    def test_vector_search_benchmark(self, benchmark, mock_vector_search):
+        """Benchmark vector search over 100 runs."""
+        if mock_vector_search is None:
+            pytest.skip("VectorSearch not available")
+        
+        def run_search():
+            return mock_vector_search.collection.query(
+                query_texts=["test query"],
+                n_results=5
+            )
+        
+        result = benchmark.pedantic(run_search, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestGuardrailsBenchmark:
+    """Benchmark tests for guardrails check function."""
+    
+    @pytest.fixture
+    def guardrails_manager(self):
+        """Create a guardrails manager instance."""
+        try:
+            from jarvis.classes.guardrails import GuardrailsManager
+            return GuardrailsManager()
+        except Exception:
+            return None
+    
+    def test_guardrails_check_benchmark(self, benchmark, guardrails_manager):
+        """Benchmark guardrails check over 100 runs."""
+        if guardrails_manager is None:
+            pytest.skip("GuardrailsManager not available")
+        
+        test_response = "This is a safe response about programming."
+        test_query = "How do I write Python code?"
+        
+        def run_check():
+            return guardrails_manager.check(
+                response=test_response,
+                query=test_query,
+                user_id="benchmark_user"
+            )
+        
+        result = benchmark.pedantic(run_check, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestWorkflowBenchmark:
+    """Benchmark tests for workflow operations."""
+    
+    @pytest.fixture
+    def chain_node(self):
+        """Create a test chain node."""
+        from jarvis.classes.workflow import ChainNode
+        
+        def simple_action(data):
+            return {"processed": True, "data": data}
+        
+        return ChainNode(
+            name="benchmark_node",
+            func=simple_action,
+            retry_on_fail=False
+        )
+    
+    def test_chain_node_execute_benchmark(self, benchmark, chain_node):
+        """Benchmark ChainNode execution over 100 runs."""
+        import asyncio
+        
+        async def run_node():
+            chain_node.reset()
+            return await chain_node.execute({"test": "data"})
+        
+        def sync_run():
+            return asyncio.get_event_loop().run_until_complete(run_node())
+        
+        try:
+            loop = asyncio.get_event_loop()
+        except RuntimeError:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+        
+        result = benchmark.pedantic(sync_run, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestChatHandlerBenchmark:
+    """Benchmark tests for chat handling operations."""
+    
+    @pytest.fixture
+    def mock_handlers(self):
+        """Create mock handlers for chat processing."""
+        with patch('jarvis.handlers.query_grok') as mock_query:
+            mock_query.return_value = "This is a mock AI response."
+            yield mock_query
+    
+    def test_chat_message_processing_benchmark(self, benchmark, mock_handlers):
+        """Benchmark chat message processing over 100 runs."""
+        def process_message():
+            message = "Hello, how are you today?"
+            context = []
+            return mock_handlers(
+                message=message,
+                context=context,
+                model="grok-3-mini-fast-latest"
+            )
+        
+        result = benchmark.pedantic(process_message, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestContextEngineeringBenchmark:
+    """Benchmark tests for context engineering functions."""
+    
+    def test_compress_context_benchmark(self, benchmark):
+        """Benchmark context compression over 100 runs."""
+        try:
+            from jarvis.classes.vector_search import compress_context
+            
+            chunks = [
+                f"This is sentence number {i} with some important context."
+                for i in range(100)
+            ]
+            
+            def run_compress():
+                return compress_context(chunks, max_tokens=500)
+            
+            result = benchmark.pedantic(run_compress, iterations=100, rounds=1)
+            assert result is not None
+        except ImportError:
+            pytest.skip("compress_context not available")
+    
+    def test_query_complexity_benchmark(self, benchmark):
+        """Benchmark query complexity computation over 100 runs."""
+        try:
+            from jarvis.classes.vector_search import compute_query_complexity
+            
+            test_queries = [
+                "simple query",
+                "more complex query with multiple technical terms and specifications",
+                "What is the best approach to implement async/await patterns in Python for concurrent API calls?"
+            ]
+            
+            def run_complexity():
+                return [compute_query_complexity(q) for q in test_queries]
+            
+            result = benchmark.pedantic(run_complexity, iterations=100, rounds=1)
+            assert result is not None
+        except ImportError:
+            pytest.skip("compute_query_complexity not available")
+
+
+class TestEncryptionBenchmark:
+    """Benchmark tests for encryption operations."""
+    
+    @pytest.fixture
+    def key_manager(self):
+        """Create a key manager instance."""
+        try:
+            from jarvis.classes.encryption import KeyManager
+            km = KeyManager()
+            km.generate_key()
+            return km
+        except Exception:
+            return None
+    
+    def test_encryption_benchmark(self, benchmark, key_manager):
+        """Benchmark encryption over 100 runs."""
+        if key_manager is None:
+            pytest.skip("KeyManager not available")
+        
+        test_data = "This is sensitive data that needs encryption." * 10
+        
+        def run_encrypt():
+            return key_manager.encrypt(test_data)
+        
+        result = benchmark.pedantic(run_encrypt, iterations=100, rounds=1)
+        assert result is not None
+    
+    def test_decryption_benchmark(self, benchmark, key_manager):
+        """Benchmark decryption over 100 runs."""
+        if key_manager is None:
+            pytest.skip("KeyManager not available")
+        
+        test_data = "This is sensitive data that needs encryption." * 10
+        encrypted = key_manager.encrypt(test_data)
+        
+        def run_decrypt():
+            return key_manager.decrypt(encrypted)
+        
+        result = benchmark.pedantic(run_decrypt, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestMemoryBenchmarks:
+    """Memory-focused benchmarks using tracemalloc."""
+    
+    def test_ooda_memory_usage(self, benchmark):
+        """Measure memory usage of OODA operations."""
+        import tracemalloc
+        
+        context = ReasoningContext(
+            query="Test query",
+            tools=["search"],
+            constraints=[],
+            history=[],
+            risk_level=RiskLevel.LOW
+        )
+        
+        def measure_memory():
+            tracemalloc.start()
+            OODA_loop("Test", context=context)
+            current, peak = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+            return peak
+        
+        result = benchmark.pedantic(measure_memory, iterations=10, rounds=1)
+        assert result is not None
+
+
+if __name__ == "__main__":
+    pytest.main([
+        __file__,
+        "--benchmark-only",
+        "--benchmark-autosave",
+        "-v"
+    ])
