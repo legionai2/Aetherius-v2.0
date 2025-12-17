@@ -31,5 +31,3 @@ chromadb>=0.4.0
 
 # Task recurrence support (v1.4.1)
 python-dateutil>=2.8.0
-locust
-pytest-benchmark
