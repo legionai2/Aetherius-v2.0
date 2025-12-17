@@ -8,6 +8,7 @@ omit =
     */.venv/*
 parallel = True
 concurrency = multiprocessing
+data_file = .coverage
 
 [report]
 exclude_lines =
@@ -19,9 +20,13 @@ exclude_lines =
     if TYPE_CHECKING:
 show_missing = True
 precision = 2
+skip_empty = True
 
 [html]
 directory = htmlcov
+
+[xml]
+output = coverage.xml
 
 [paths]
 source =

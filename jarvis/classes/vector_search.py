@@ -146,10 +146,17 @@ def dynamic_threshold(query: str, base_threshold: float = DEFAULT_MIN_SCORE) -> 
     return max(0.10, min(0.30, threshold))
 
 
+_SENTENCE_SPLIT_PATTERN = re.compile(r'(?<=[.!?])\s+')
+_WORD_PATTERN = re.compile(r'\b\w+\b')
+_KEYWORDS = frozenset(['important', 'critical', 'key', 'essential', 'must', 'should', 
+                       'always', 'never', 'step', 'phase', 'stage', 'first', 'then', 
+                       'finally', 'procedure', 'enemy', 'target', 'objective', 
+                       'position', 'flank', 'cover'])
+
 def compress_context(chunks: List[str], max_tokens: int = 2000) -> str:
     """
     Compress retrieved chunks to fit LLM context windows.
-    Summarizes by extracting key sentences.
+    Optimized: Pre-compiled regex, set-based keyword matching.
     
     Args:
         chunks: List of text chunks
@@ -163,33 +170,29 @@ def compress_context(chunks: List[str], max_tokens: int = 2000) -> str:
     
     max_chars = max_tokens * 4
     combined = "\n---\n".join(chunks)
+    combined_len = len(combined)
     
-    if len(combined) <= max_chars:
+    if combined_len <= max_chars:
         return combined
     
-    sentences = re.split(r'(?<=[.!?])\s+', combined)
-    key_patterns = [
-        r'\b(important|critical|key|essential|must|should|always|never)\b',
-        r'\b(step|phase|stage|first|then|finally|procedure)\b',
-        r'\b(enemy|target|objective|position|flank|cover)\b'
-    ]
+    sentences = _SENTENCE_SPLIT_PATTERN.split(combined)
     
-    scored_sentences = []
+    scored = []
     for sent in sentences:
-        score = len(sent.split()) / 20
-        for pattern in key_patterns:
-            if re.search(pattern, sent, re.IGNORECASE):
-                score += 0.5
-        scored_sentences.append((sent, score))
+        words = _WORD_PATTERN.findall(sent.lower())
+        keyword_count = sum(1 for w in words if w in _KEYWORDS)
+        score = len(words) * 0.05 + keyword_count * 0.5
+        scored.append((sent, score, len(sent)))
     
-    scored_sentences.sort(key=lambda x: x[1], reverse=True)
+    scored.sort(key=lambda x: x[1], reverse=True)
     
     result = []
     char_count = 0
-    for sent, _ in scored_sentences:
-        if char_count + len(sent) <= max_chars:
+    for sent, _, sent_len in scored:
+        new_count = char_count + sent_len
+        if new_count <= max_chars:
             result.append(sent)
-            char_count += len(sent) + 1
+            char_count = new_count + 1
     
     return " ".join(result)
 

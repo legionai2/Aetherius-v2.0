@@ -3,14 +3,18 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Benchmark Suite - December 2025)
-- **pytest-benchmark Integration** - 7 benchmark tests for key functions
+## Recent Changes (v2.3 Performance Optimization - December 2025)
+- **Context Compression Optimization** - Refactored compress_context() for 69% speedup
+  - Changed from runtime regex compilation to pre-compiled patterns
+  - Frozenset keyword matching with proper word boundary detection
+  - Results: 1.17ms → 365μs avg (well under 500μs target)
+- **pytest-benchmark Integration** - 11 benchmark tests for key functions
   - OODA_loop: 4.4μs avg (227K ops/sec)
   - Query complexity: 13.8μs avg
   - Chat processing: 19.2μs avg
   - Guardrails check: 38.9μs avg
   - Workflow ChainNode: 248μs avg
-  - Context compression: 1.17ms avg
+  - Context compression: 365μs avg (optimized)
 - **Locust Load Testing** - API stress testing with 50 users
   - Endpoints: /api/chat, /api/shell/execute, /api/settings/workflow/run
   - Metrics: RPS, latency (avg/95th), error rate

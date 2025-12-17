@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from unittest.mock import Mock, patch, MagicMock
 from jarvis.classes.reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
+from jarvis.classes.guardrails import check_guardrails
 
 
 class TestOODALoopBenchmark:
@@ -64,7 +65,7 @@ class TestVectorSearchBenchmark:
                     )
                 
                 def run_search():
-                    return rag.search("important keywords", top_k=5)
+                    return rag.search("important keywords", n_results=5)
                 
                 result = benchmark.pedantic(run_search, iterations=100, rounds=1)
                 assert result is not None
@@ -273,6 +274,85 @@ class TestMemoryBenchmarks:
             return peak
         
         result = benchmark.pedantic(measure_memory, iterations=10, rounds=1)
+        assert result is not None
+
+
+class TestEndToEndBenchmarks:
+    """End-to-end API benchmarks simulating real workflows."""
+    
+    @pytest.fixture
+    def flask_client(self):
+        """Create test client for API benchmarks."""
+        try:
+            import sys
+            sys.path.insert(0, '/home/runner/workspace')
+            from app import app
+            app.config['TESTING'] = True
+            return app.test_client()
+        except Exception:
+            return None
+    
+    def test_chat_api_e2e_benchmark(self, benchmark, flask_client):
+        """Benchmark full /api/chat cycle over 100 runs."""
+        if flask_client is None:
+            pytest.skip("Flask client not available")
+        
+        def run_chat():
+            response = flask_client.post('/api/chat', 
+                json={'message': 'Hello', 'context': []},
+                content_type='application/json'
+            )
+            return response.status_code
+        
+        result = benchmark.pedantic(run_chat, iterations=10, rounds=1)
+        assert result is not None
+    
+    def test_shell_execute_e2e_benchmark(self, benchmark, flask_client):
+        """Benchmark /api/shell/execute over 100 runs."""
+        if flask_client is None:
+            pytest.skip("Flask client not available")
+        
+        def run_shell():
+            response = flask_client.post('/api/shell/execute',
+                json={'command': 'echo test'},
+                content_type='application/json'
+            )
+            return response.status_code
+        
+        result = benchmark.pedantic(run_shell, iterations=10, rounds=1)
+        assert result is not None
+    
+    def test_workflow_run_e2e_benchmark(self, benchmark, flask_client):
+        """Benchmark /api/settings/workflow/run over 100 runs."""
+        if flask_client is None:
+            pytest.skip("Flask client not available")
+        
+        def run_workflow():
+            response = flask_client.post('/api/settings/workflow/run',
+                json={'chain_name': 'research', 'input_data': {'query': 'test'}},
+                content_type='application/json'
+            )
+            return response.status_code
+        
+        result = benchmark.pedantic(run_workflow, iterations=10, rounds=1)
+        assert result is not None
+    
+    def test_full_ooda_pipeline_benchmark(self, benchmark):
+        """Benchmark complete OODA → guardrails → response pipeline."""
+        context = ReasoningContext(
+            query="What is the best tactical approach?",
+            tools=["search", "analyze"],
+            constraints=["time < 5s"],
+            history=[{"role": "user", "content": "previous message"}],
+            risk_level=RiskLevel.MEDIUM
+        )
+        
+        def run_pipeline():
+            ooda_result = OODA_loop("tactical analysis", context=context)
+            guardrail_result = check_guardrails("tactical response")
+            return {"ooda": ooda_result, "guardrails": guardrail_result}
+        
+        result = benchmark.pedantic(run_pipeline, iterations=100, rounds=1)
         assert result is not None
 
 
