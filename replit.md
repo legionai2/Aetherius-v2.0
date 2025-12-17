@@ -3,7 +3,19 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework for developers, emphasizing data ownership and transparency. It offers encrypted local storage, production-grade security, and a modular architecture. Key features include support for x.ai Grok API and local Ollama models, 9 production-ready productivity tools, PWA support, and comprehensive hallucination detection. The project aims to deliver a cost-effective and secure AI solution, positioning itself as a leader in privacy-conscious AI development.
 
-## Recent Changes (v2.3 Test Coverage Expansion Phase 2 - December 2025)
+## Recent Changes (v2.3 Streaming & Mini-Games - December 2025)
+- **SSE Streaming Verbose Mode** - Real-time streaming of OODA phases and guardrail checks during chat
+  - New `/api/chat/stream` endpoint with Server-Sent Events
+  - Frontend progress div shows: Observe → Orient → Guardrails → Decide → Act phases
+  - Toggleable via Settings > System Settings > Verbose Mode
+- **Mini-Games Timer Fix** - Changed trigger from 10s to 60s for better UX
+  - Added debug logging: `console.log('Buffer elapsed:', time)`
+  - Games: VoidPup, Fishing, Galaga still functional
+- **Coverage Configuration** - Created `.coveragerc` with proper settings
+  - 113 tests passing, 12% baseline coverage
+  - Parallel execution and multiprocessing support
+
+## Previous Changes (v2.3 Test Coverage Expansion Phase 2 - December 2025)
 - **test_vector_search_comprehensive.py** - 55 tests for vector search (SQLiteVectorFallback, TacticalRAG, VectorSearch, context compression)
 - **test_reasoning_manager_comprehensive.py** - 57 tests for OODA reasoning (RiskLevel, ReasoningContext, assess_risk, OODA_loop, meta_prompt_refine)
 - **test_api_endpoints.py** - 47 tests for API blueprints (auth, chat, tasks, security, XSS/SQL injection prevention)

@@ -8,18 +8,22 @@ class LoadingGamesManager {
         this.games = ['voidpup', 'fishing', 'galaga'];
         this.currentGame = null;
         this.gameContainer = null;
-        this.loadingThreshold = 10000; // 10 seconds
+        this.loadingThreshold = 60000; // 60 seconds (1 minute) for better UX
         this.loadingTimer = null;
     }
 
     startLoadingTimer() {
+        const startTime = Date.now();
+        console.log('Loading timer started, threshold:', this.loadingThreshold, 'ms');
         this.loadingTimer = setTimeout(() => {
+            console.log('Buffer elapsed:', Date.now() - startTime, 'ms - showing game');
             this.showRandomGame();
         }, this.loadingThreshold);
     }
 
     stopLoadingTimer() {
         if (this.loadingTimer) {
+            console.log('Loading timer stopped before game could show');
             clearTimeout(this.loadingTimer);
             this.loadingTimer = null;
         }
