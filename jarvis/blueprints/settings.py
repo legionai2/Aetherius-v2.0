@@ -578,3 +578,108 @@ def ide_verify():
         return jsonify({"success": True, "verification": verification})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/test-project/run", methods=["POST"])
+@require_auth
+def test_project_run():
+    """Run the test project workflow with OODA integration."""
+    import asyncio
+
+    data = request.get_json() or {}
+    project_path = data.get("project_path", ".")
+    test_type = data.get("test_type", "unit")
+    include_benchmark = data.get("include_benchmark", False)
+
+    try:
+        from jarvis.classes.workflow import OrchestrationEngine
+
+        engine = OrchestrationEngine()
+        input_data = {
+            "project_path": project_path,
+            "test_type": test_type,
+            "include_benchmark": include_benchmark,
+        }
+
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            result = loop.run_until_complete(engine.run_chain("test_project", input_data))
+        finally:
+            loop.close()
+
+        return jsonify(
+            {
+                "success": result.get("success", False),
+                "ooda_stage": result.get("output", {}).get("ooda_stage", "unknown"),
+                "risks": result.get("output", {}).get("risks", []),
+                "coverage_data": result.get("output", {}).get("coverage_data", {}),
+                "coverage_gaps": result.get("output", {}).get("coverage_gaps", []),
+                "suggestions": result.get("output", {}).get("suggestions", []),
+                "test_results": result.get("output", {}).get("test_results", {}),
+                "history": result.get("history", []),
+            }
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/test-project/history", methods=["GET"])
+@require_auth
+def test_project_history():
+    """Get test run history."""
+    project_path = request.args.get("project_path")
+    limit = int(request.args.get("limit", 50))
+
+    try:
+        from jarvis.classes.storage import get_test_history
+
+        history = get_test_history(project_path, limit)
+        return jsonify({"success": True, "history": history})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/test-project/quick-scan", methods=["POST"])
+@require_auth
+def test_project_quick_scan():
+    """Quick risk scan without running full tests."""
+    import glob
+    import re
+
+    data = request.get_json() or {}
+    project_path = data.get("project_path", ".")
+
+    risks = []
+    code_files = []
+
+    patterns = ["**/*.py", "**/*.js", "**/*.ts"]
+    for pattern in patterns:
+        code_files.extend(glob.glob(f"{project_path}/{pattern}", recursive=True))
+
+    dangerous_patterns = [
+        (r"\beval\s*\(", "eval() usage"),
+        (r"\bexec\s*\(", "exec() usage"),
+        (r"\bos\.system\s*\(", "os.system() usage"),
+        (r"password\s*=\s*['\"]", "hardcoded password"),
+        (r"api_key\s*=\s*['\"]", "hardcoded API key"),
+    ]
+
+    for filepath in code_files[:30]:
+        try:
+            with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+                for pattern, message in dangerous_patterns:
+                    if re.search(pattern, content, re.IGNORECASE):
+                        risks.append({"file": filepath, "risk": message})
+        except Exception:
+            pass
+
+    return jsonify(
+        {
+            "success": True,
+            "files_scanned": len(code_files),
+            "risks": risks,
+            "risk_count": len(risks),
+        }
+    )

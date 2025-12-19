@@ -634,5 +634,91 @@ class TestIDEChainUnit:
         assert chain.confidence_threshold == 0.8
 
 
+class TestProjectChainUnit:
+    """Unit tests for Test Project workflow chain."""
+
+    def test_orchestration_engine_init(self):
+        """Test OrchestrationEngine initialization."""
+        from jarvis.classes.workflow import OrchestrationEngine
+
+        engine = OrchestrationEngine()
+        assert engine is not None
+        assert "test_project" in engine.list_available_chains()
+
+    def test_test_project_chain_creation(self):
+        """Test test_project chain creation."""
+        from jarvis.classes.workflow import OrchestrationEngine
+
+        engine = OrchestrationEngine()
+        chain = engine.create_test_project_chain()
+        assert chain is not None
+        assert chain.name == "test_project"
+        assert len(chain.nodes) == 4
+
+    def test_chain_node_names(self):
+        """Test OODA node names in test_project chain."""
+        from jarvis.classes.workflow import OrchestrationEngine
+
+        engine = OrchestrationEngine()
+        chain = engine.create_test_project_chain()
+        node_names = [n.name for n in chain.nodes]
+        assert "observe" in node_names
+        assert "orient" in node_names
+        assert "decide" in node_names
+        assert "act" in node_names
+
+    def test_storage_save_test_history(self):
+        """Test saving test history to storage."""
+        from jarvis.classes.storage import save_test_history
+
+        result = save_test_history(
+            {
+                "project_path": "/test/path",
+                "test_type": "unit",
+                "coverage": {"line_rate": 75.0, "branch_rate": 60.0},
+                "risks": 2,
+                "success": True,
+                "timestamp": "2025-01-01T00:00:00",
+            }
+        )
+        assert result is True
+
+    def test_storage_get_test_history(self):
+        """Test retrieving test history from storage."""
+        from jarvis.classes.storage import get_test_history
+
+        history = get_test_history(limit=10)
+        assert isinstance(history, list)
+
+
+class TestProjectChainBenchmark:
+    """Benchmark tests for Test Project workflow."""
+
+    @pytest.fixture
+    def engine(self):
+        """Create an OrchestrationEngine instance."""
+        from jarvis.classes.workflow import OrchestrationEngine
+
+        return OrchestrationEngine()
+
+    def test_chain_creation_benchmark(self, benchmark, engine):
+        """Benchmark test_project chain creation."""
+
+        def create_chain():
+            return engine.create_test_project_chain()
+
+        result = benchmark.pedantic(create_chain, iterations=100, rounds=1)
+        assert result is not None
+
+    def test_list_chains_benchmark(self, benchmark, engine):
+        """Benchmark listing available chains."""
+
+        def list_chains():
+            return engine.list_available_chains()
+
+        result = benchmark.pedantic(list_chains, iterations=100, rounds=1)
+        assert "test_project" in result
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "--benchmark-only", "--benchmark-autosave", "-v"])

@@ -475,3 +475,93 @@ class StorageManager:
                 ]
         except Exception:
             return []
+
+    # === TEST HISTORY LOGGING ===
+
+    def save_test_history(self, data: dict[str, Any]) -> bool:
+        """Save test run history for project testing workflow."""
+        try:
+            with self.pool.get_connection() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS test_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        project_path TEXT,
+                        test_type TEXT,
+                        coverage_line_rate REAL,
+                        coverage_branch_rate REAL,
+                        risks_count INTEGER,
+                        success INTEGER,
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                coverage = data.get("coverage", {})
+                conn.execute(
+                    """INSERT INTO test_history 
+                       (project_path, test_type, coverage_line_rate, coverage_branch_rate, risks_count, success, timestamp)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    (
+                        data.get("project_path"),
+                        data.get("test_type"),
+                        coverage.get("line_rate", 0),
+                        coverage.get("branch_rate", 0),
+                        data.get("risks", 0),
+                        1 if data.get("success") else 0,
+                        data.get("timestamp"),
+                    ),
+                )
+                return True
+        except Exception as e:
+            logger.error(f"Save test history failed: {e}")
+            return False
+
+    def get_test_history(self, project_path: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+        """Get test run history, optionally filtered by project path."""
+        try:
+            with self.pool.get_connection() as conn:
+                if project_path:
+                    cursor = conn.execute(
+                        """SELECT id, project_path, test_type, coverage_line_rate, coverage_branch_rate, 
+                           risks_count, success, timestamp 
+                           FROM test_history WHERE project_path = ? ORDER BY timestamp DESC LIMIT ?""",
+                        (project_path, limit),
+                    )
+                else:
+                    cursor = conn.execute(
+                        """SELECT id, project_path, test_type, coverage_line_rate, coverage_branch_rate, 
+                           risks_count, success, timestamp 
+                           FROM test_history ORDER BY timestamp DESC LIMIT ?""",
+                        (limit,),
+                    )
+                return [
+                    {
+                        "id": r[0],
+                        "project_path": r[1],
+                        "test_type": r[2],
+                        "coverage_line_rate": r[3],
+                        "coverage_branch_rate": r[4],
+                        "risks_count": r[5],
+                        "success": bool(r[6]),
+                        "timestamp": r[7],
+                    }
+                    for r in cursor.fetchall()
+                ]
+        except Exception:
+            return []
+
+
+def save_test_history(data: dict[str, Any]) -> bool:
+    """Module-level function to save test history using default storage."""
+    try:
+        storage = StorageManager()
+        return storage.save_test_history(data)
+    except Exception:
+        return False
+
+
+def get_test_history(project_path: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+    """Module-level function to get test history using default storage."""
+    try:
+        storage = StorageManager()
+        return storage.get_test_history(project_path, limit)
+    except Exception:
+        return []

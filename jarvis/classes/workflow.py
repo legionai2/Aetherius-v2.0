@@ -730,6 +730,248 @@ if __name__ == "__main__":
         self.chains["data_export"] = chain
         return chain
 
+    def create_test_project_chain(self) -> WorkflowChain:
+        """
+        Test Project workflow with OODA integration.
+        Chain: Observe (scan risks) → Orient (analyze coverage) → Decide (fix strategy) → Act (run tests/report)
+        Supports unit/integration/e2e tests, benchmarks, and coverage analysis.
+        """
+        chain = WorkflowChain("test_project")
+
+        def observe_scan_risks(request: dict) -> dict:
+            """OODA Observe: Scan code for risks and dangerous patterns."""
+            project_path = request.get("project_path", ".")
+            test_type = request.get("test_type", "unit")
+
+            risks = []
+            code_files = []
+
+            import glob
+
+            patterns = ["**/*.py", "**/*.js", "**/*.ts"]
+            for pattern in patterns:
+                code_files.extend(glob.glob(f"{project_path}/{pattern}", recursive=True))
+
+            dangerous_patterns = [
+                (r"\beval\s*\(", "eval() usage - potential security risk"),
+                (r"\bexec\s*\(", "exec() usage - potential security risk"),
+                (r"\bos\.system\s*\(", "os.system() - use subprocess instead"),
+                (r"__import__\s*\(", "dynamic import - review carefully"),
+                (r"\brm\s+-rf\b", "destructive command in code"),
+                (r"password\s*=\s*['\"]", "hardcoded password detected"),
+                (r"api_key\s*=\s*['\"]", "hardcoded API key detected"),
+            ]
+
+            for filepath in code_files[:50]:
+                try:
+                    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                        content = f.read()
+                        for pattern, message in dangerous_patterns:
+                            import re
+
+                            if re.search(pattern, content, re.IGNORECASE):
+                                risks.append({"file": filepath, "risk": message})
+                except Exception:
+                    pass
+
+            if self.guardrails and code_files:
+                try:
+                    sample_code = ""
+                    for fp in code_files[:5]:
+                        with open(fp, "r", errors="ignore") as f:
+                            sample_code += f.read()[:1000]
+                    result = self.guardrails.check(sample_code)
+                    if not result.passed:
+                        risks.append({"file": "guardrails", "risk": str(result.flagged)})
+                except Exception:
+                    pass
+
+            request["risks"] = risks
+            request["code_files"] = code_files
+            request["ooda_stage"] = "observe"
+            logger.info(f"OODA Observe: Found {len(risks)} risks in {len(code_files)} files")
+            return request
+
+        def orient_analyze_coverage(request: dict) -> dict:
+            """OODA Orient: Analyze test coverage and gaps."""
+            project_path = request.get("project_path", ".")
+            test_files = []
+            coverage_data = {"line_rate": 0.0, "branch_rate": 0.0, "uncovered_lines": []}
+
+            import glob
+
+            test_patterns = ["**/test_*.py", "**/*_test.py", "**/tests/*.py", "**/__tests__/*.js"]
+            for pattern in test_patterns:
+                test_files.extend(glob.glob(f"{project_path}/{pattern}", recursive=True))
+
+            coverage_xml = f"{project_path}/coverage.xml"
+            try:
+                if os.path.exists(coverage_xml):
+                    import xml.etree.ElementTree as ET
+
+                    tree = ET.parse(coverage_xml)
+                    root = tree.getroot()
+                    coverage_data["line_rate"] = float(root.get("line-rate", 0)) * 100
+                    coverage_data["branch_rate"] = float(root.get("branch-rate", 0)) * 100
+            except Exception:
+                pass
+
+            coverage_gaps = []
+            code_files = request.get("code_files", [])
+            tested_modules = set()
+            for tf in test_files:
+                basename = os.path.basename(tf).replace("test_", "").replace("_test", "").replace(".py", "")
+                tested_modules.add(basename)
+
+            for cf in code_files:
+                basename = os.path.basename(cf).replace(".py", "").replace(".js", "").replace(".ts", "")
+                if basename not in tested_modules and not cf.endswith("__init__.py"):
+                    coverage_gaps.append(cf)
+
+            request["test_files"] = test_files
+            request["coverage_data"] = coverage_data
+            request["coverage_gaps"] = coverage_gaps[:20]
+            request["ooda_stage"] = "orient"
+            logger.info(
+                f"OODA Orient: {len(test_files)} test files, {coverage_data['line_rate']:.1f}% coverage, {len(coverage_gaps)} gaps"
+            )
+            return request
+
+        async def decide_fix_strategy(request: dict) -> dict:
+            """OODA Decide: Determine fix strategy if coverage < 60%."""
+            coverage_data = request.get("coverage_data", {})
+            coverage_gaps = request.get("coverage_gaps", [])
+            risks = request.get("risks", [])
+            suggestions = []
+
+            if coverage_data.get("line_rate", 0) < 60:
+                try:
+                    from .llm_pooler import LLMPooler
+
+                    pooler = LLMPooler()
+                    gap_summary = ", ".join([os.path.basename(g) for g in coverage_gaps[:5]])
+                    prompt = f"Coverage is {coverage_data.get('line_rate', 0):.1f}%. Suggest test improvements for: {gap_summary}"
+                    suggestion = await pooler.pool_llms_async(prompt)
+                    if suggestion:
+                        suggestions.append({"type": "coverage", "suggestion": suggestion})
+                except Exception as e:
+                    suggestions.append(
+                        {
+                            "type": "coverage",
+                            "suggestion": f"Add tests for: {', '.join([os.path.basename(g) for g in coverage_gaps[:5]])}",
+                        }
+                    )
+
+            if risks:
+                suggestions.append(
+                    {"type": "security", "suggestion": f"Address {len(risks)} security risks before testing"}
+                )
+
+            for gap in coverage_gaps[:5]:
+                suggestions.append({"type": "missing_test", "file": gap, "suggestion": f"Add tests for {gap}"})
+
+            request["suggestions"] = suggestions
+            request["needs_fix"] = coverage_data.get("line_rate", 0) < 60
+            request["ooda_stage"] = "decide"
+            logger.info(f"OODA Decide: {len(suggestions)} suggestions, needs_fix={request['needs_fix']}")
+            return request
+
+        async def act_run_tests(request: dict) -> dict:
+            """OODA Act: Run tests and generate reports."""
+            project_path = request.get("project_path", ".")
+            test_type = request.get("test_type", "unit")
+            include_benchmark = request.get("include_benchmark", False)
+            results = {"success": False, "output": "", "coverage_html": None, "benchmark": None}
+
+            import subprocess
+
+            pytest_args = ["python", "-m", "pytest"]
+            if test_type == "unit":
+                pytest_args.extend(["-q", "--tb=short"])
+            elif test_type == "integration":
+                pytest_args.extend(["-v", "-m", "integration"])
+            elif test_type == "e2e":
+                pytest_args.extend(["-v", "-m", "e2e"])
+
+            pytest_args.extend(["--cov=.", "--cov-report=html", "--cov-report=xml"])
+
+            if include_benchmark:
+                pytest_args.append("--benchmark-only")
+
+            try:
+                proc = subprocess.run(
+                    pytest_args, cwd=project_path, capture_output=True, text=True, timeout=300, env={**os.environ}
+                )
+                results["output"] = proc.stdout + proc.stderr
+                results["success"] = proc.returncode == 0
+                results["exit_code"] = proc.returncode
+
+                htmlcov_path = os.path.join(project_path, "htmlcov", "index.html")
+                if os.path.exists(htmlcov_path):
+                    results["coverage_html"] = htmlcov_path
+
+            except subprocess.TimeoutExpired:
+                results["output"] = "Test execution timed out (300s limit)"
+                results["success"] = False
+            except FileNotFoundError:
+                results["output"] = "pytest not found - install with: pip install pytest pytest-cov"
+                results["success"] = False
+            except Exception as e:
+                results["output"] = f"Test execution failed: {str(e)}"
+                results["success"] = False
+
+            if include_benchmark and results["success"]:
+                try:
+                    bench_proc = subprocess.run(
+                        ["python", "-m", "pytest", "--benchmark-only", "-v"],
+                        cwd=project_path,
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    results["benchmark"] = {
+                        "output": bench_proc.stdout,
+                        "success": bench_proc.returncode == 0,
+                    }
+                except Exception:
+                    results["benchmark"] = {"output": "Benchmark failed", "success": False}
+
+            request["test_results"] = results
+            request["ooda_stage"] = "act"
+
+            self._save_test_history(request)
+
+            logger.info(f"OODA Act: Tests {'passed' if results['success'] else 'failed'}")
+            return request
+
+        def _save_test_history_func(request: dict) -> None:
+            """Save test run history to storage."""
+            try:
+                from .storage import save_test_history
+
+                save_test_history(
+                    {
+                        "project_path": request.get("project_path"),
+                        "test_type": request.get("test_type"),
+                        "coverage": request.get("coverage_data", {}),
+                        "risks": len(request.get("risks", [])),
+                        "success": request.get("test_results", {}).get("success"),
+                        "timestamp": datetime.now().isoformat(),
+                    }
+                )
+            except Exception:
+                pass
+
+        self._save_test_history = _save_test_history_func
+
+        chain.add_node(ChainNode("observe", observe_scan_risks, retry_on_fail=True, max_retries=2))
+        chain.add_node(ChainNode("orient", orient_analyze_coverage, retry_on_fail=True))
+        chain.add_node(ChainNode("decide", decide_fix_strategy, retry_on_fail=True, max_retries=2))
+        chain.add_node(ChainNode("act", act_run_tests, retry_on_fail=True, escalate_on_fail=True))
+
+        self.chains["test_project"] = chain
+        return chain
+
     async def run_chain(
         self, chain_name: str, input_data: Any, escalation_callback: Callable | None = None
     ) -> dict[str, Any]:
@@ -751,6 +993,8 @@ if __name__ == "__main__":
                 self.create_code_generation_chain()
             elif chain_name == "data_export":
                 self.create_data_export_chain()
+            elif chain_name == "test_project":
+                self.create_test_project_chain()
             else:
                 return {"success": False, "error": f"Unknown chain: {chain_name}"}
 
@@ -828,4 +1072,4 @@ if __name__ == "__main__":
 
     def list_available_chains(self) -> list[str]:
         """List all available pre-built chain names."""
-        return ["research", "code_generation", "data_export"]
+        return ["research", "code_generation", "data_export", "test_project"]

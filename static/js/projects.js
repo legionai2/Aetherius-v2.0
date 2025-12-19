@@ -898,6 +898,201 @@ if (document.readyState === 'loading') {
   ProjectsManager.init();
 }
 
+let lastTestResult = null;
+
+function showTestProjectModal() {
+  const panel = document.getElementById('test-project-panel');
+  if (panel) {
+    panel.classList.remove('hidden');
+    document.getElementById('test-project-path')?.focus();
+  }
+}
+
+function hideTestProjectPanel() {
+  const panel = document.getElementById('test-project-panel');
+  if (panel) {
+    panel.classList.add('hidden');
+  }
+}
+
+async function runTestProject(event) {
+  event.preventDefault();
+  
+  const projectPath = document.getElementById('test-project-path')?.value?.trim() || '.';
+  const testType = document.getElementById('test-project-type')?.value || 'unit';
+  const includeBenchmark = document.getElementById('test-include-benchmark')?.checked || false;
+  
+  const submitBtn = document.getElementById('test-project-submit');
+  const statusDiv = document.getElementById('test-project-status');
+  const originalText = submitBtn?.textContent;
+  
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Running...';
+  }
+  if (statusDiv) {
+    statusDiv.classList.remove('hidden');
+    statusDiv.innerHTML = '<span class="text-amber-400">Running OODA workflow: Observe → Orient → Decide → Act...</span>';
+  }
+  
+  try {
+    const response = await fetch('/api/settings/test-project/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        project_path: projectPath,
+        test_type: testType,
+        include_benchmark: includeBenchmark
+      })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Test run failed');
+    }
+    
+    const data = await response.json();
+    lastTestResult = data;
+    
+    hideTestProjectPanel();
+    showTestResults(data);
+    ProjectsManager.showNotification(data.success ? 'Tests passed!' : 'Tests completed with issues', data.success ? 'success' : 'warning');
+  } catch (error) {
+    console.error('Test run failed:', error);
+    ProjectsManager.showNotification(error.message || 'Test run failed', 'error');
+    if (statusDiv) {
+      statusDiv.innerHTML = `<span class="text-red-400">Error: ${error.message}</span>`;
+    }
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  }
+}
+
+function showTestResults(data) {
+  const panel = document.getElementById('test-results-panel');
+  if (!panel) return;
+  
+  const oodaStage = document.getElementById('test-ooda-stage');
+  const coverageInfo = document.getElementById('test-coverage-info');
+  const risksList = document.getElementById('test-risks-list');
+  const suggestionsList = document.getElementById('test-suggestions-list');
+  const testOutput = document.getElementById('test-output');
+  
+  if (oodaStage) {
+    oodaStage.innerHTML = `<span class="text-amber-400">OODA Stage:</span> ${data.ooda_stage || 'complete'}`;
+  }
+  
+  if (coverageInfo && data.coverage_data) {
+    const lineRate = data.coverage_data.line_rate || 0;
+    const color = lineRate >= 60 ? 'text-green-400' : 'text-red-400';
+    coverageInfo.innerHTML = `<span class="text-blue-400">Coverage:</span> <span class="${color}">${lineRate.toFixed(1)}% line</span>, ${(data.coverage_data.branch_rate || 0).toFixed(1)}% branch`;
+  }
+  
+  if (risksList && data.risks?.length > 0) {
+    risksList.innerHTML = `<span class="text-red-400">Risks (${data.risks.length}):</span> ${data.risks.slice(0, 3).map(r => r.risk).join(', ')}${data.risks.length > 3 ? '...' : ''}`;
+  } else if (risksList) {
+    risksList.innerHTML = '<span class="text-green-400">No security risks detected</span>';
+  }
+  
+  if (suggestionsList && data.suggestions?.length > 0) {
+    suggestionsList.innerHTML = `<span class="text-purple-400">Suggestions:</span><ul class="list-disc list-inside ml-2">${data.suggestions.slice(0, 5).map(s => `<li>${s.suggestion}</li>`).join('')}</ul>`;
+  } else if (suggestionsList) {
+    suggestionsList.innerHTML = '';
+  }
+  
+  if (testOutput && data.test_results) {
+    testOutput.textContent = data.test_results.output || 'No output';
+  }
+  
+  panel.classList.remove('hidden');
+}
+
+function hideTestResults() {
+  const panel = document.getElementById('test-results-panel');
+  if (panel) {
+    panel.classList.add('hidden');
+  }
+  lastTestResult = null;
+}
+
+async function quickScanProject() {
+  const projectPath = document.getElementById('test-project-path')?.value?.trim() || '.';
+  const statusDiv = document.getElementById('test-project-status');
+  
+  if (statusDiv) {
+    statusDiv.classList.remove('hidden');
+    statusDiv.innerHTML = '<span class="text-orange-400">Scanning for risks...</span>';
+  }
+  
+  try {
+    const response = await fetch('/api/settings/test-project/quick-scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ project_path: projectPath })
+    });
+    
+    const data = await response.json();
+    
+    if (statusDiv) {
+      if (data.risk_count > 0) {
+        statusDiv.innerHTML = `<span class="text-red-400">Found ${data.risk_count} risks in ${data.files_scanned} files</span>`;
+      } else {
+        statusDiv.innerHTML = `<span class="text-green-400">No risks found in ${data.files_scanned} files</span>`;
+      }
+    }
+  } catch (error) {
+    if (statusDiv) {
+      statusDiv.innerHTML = `<span class="text-red-400">Scan failed: ${error.message}</span>`;
+    }
+  }
+}
+
+function viewCoverageReport() {
+  if (lastTestResult?.test_results?.coverage_html) {
+    window.open(lastTestResult.test_results.coverage_html, '_blank');
+  } else {
+    ProjectsManager.showNotification('Coverage report not available', 'warning');
+  }
+}
+
+async function viewTestHistory() {
+  try {
+    const response = await fetch('/api/settings/test-project/history', { credentials: 'include' });
+    const data = await response.json();
+    
+    if (data.history?.length > 0) {
+      const historyHtml = data.history.slice(0, 10).map(h => 
+        `<div class="border-b border-gray-700 py-2">
+          <span class="${h.success ? 'text-green-400' : 'text-red-400'}">${h.success ? 'PASS' : 'FAIL'}</span>
+          <span class="text-gray-400 ml-2">${h.test_type}</span>
+          <span class="text-blue-400 ml-2">${h.coverage_line_rate?.toFixed(1) || 0}%</span>
+          <span class="text-gray-500 ml-2 text-xs">${h.timestamp}</span>
+        </div>`
+      ).join('');
+      
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4';
+      modal.innerHTML = `
+        <div class="bg-gray-900 border border-gray-700 rounded-lg p-6 max-w-lg w-full max-h-96 overflow-auto">
+          <h3 class="text-lg font-bold text-purple-400 mb-4">Test History</h3>
+          <div>${historyHtml}</div>
+          <button onclick="this.closest('.fixed').remove()" class="mt-4 bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded">Close</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    } else {
+      ProjectsManager.showNotification('No test history found', 'info');
+    }
+  } catch (error) {
+    ProjectsManager.showNotification('Failed to load history', 'error');
+  }
+}
+
 window.ProjectsManager = ProjectsManager;
 window.showGenerateCodeModal = showGenerateCodeModal;
 window.hideCodeGenPanel = hideCodeGenPanel;
@@ -905,3 +1100,10 @@ window.generateCodeFromPrompt = generateCodeFromPrompt;
 window.hideCodeGenResult = hideCodeGenResult;
 window.exportGeneratedCode = exportGeneratedCode;
 window.saveGeneratedProject = saveGeneratedProject;
+window.showTestProjectModal = showTestProjectModal;
+window.hideTestProjectPanel = hideTestProjectPanel;
+window.runTestProject = runTestProject;
+window.hideTestResults = hideTestResults;
+window.quickScanProject = quickScanProject;
+window.viewCoverageReport = viewCoverageReport;
+window.viewTestHistory = viewTestHistory;
