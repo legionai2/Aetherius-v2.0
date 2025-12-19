@@ -307,3 +307,274 @@ def deny_escalation(escalation_id):
         return jsonify(result), 404
 
     return jsonify({"success": True, "message": "Escalation denied"})
+
+
+ide_chain = None
+
+
+def get_ide_chain():
+    """Lazy load IDEChain singleton with integrations."""
+    global ide_chain
+    if ide_chain is None:
+        from jarvis.ide.ide_chain import CodeGenChainFactory
+
+        ide_chain = CodeGenChainFactory.create_chain(
+            chain_type="full",
+            storage=None,
+            auth_manager=None,
+            monetization=None,
+            dev_mode=False,
+        )
+    return ide_chain
+
+
+@settings_bp.route("/ide/generate", methods=["POST"])
+@require_auth
+def ide_generate():
+    """Generate code from natural language prompt."""
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    prompt = bleach.clean(str(data.get("prompt", "")))
+    if not prompt:
+        return jsonify({"error": "prompt required"}), 400
+
+    context = data.get("context", {})
+    include_tests = data.get("include_tests", True)
+    include_docs = data.get("include_docs", True)
+    full_project = data.get("full_project", False)
+
+    try:
+        if full_project:
+            result = chain.generate_full_project(
+                prompt,
+                context=context,
+                include_tests=include_tests,
+                include_docs=include_docs,
+            )
+        else:
+            result = chain.generate(prompt, context=context)
+
+        return jsonify({
+            "success": result.success,
+            "code": result.code,
+            "language": result.language,
+            "files": result.files,
+            "explanation": result.explanation,
+            "confidence": result.confidence,
+            "violations": result.violations,
+            "risk_decision": result.risk_decision.value,
+            "ooda_trace": result.ooda_trace,
+            "project_id": result.project_id,
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/debug", methods=["POST"])
+@require_auth
+def ide_debug():
+    """Debug code and get suggestions."""
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    code = data.get("code", "")
+    error = data.get("error")
+
+    if not code:
+        return jsonify({"error": "code required"}), 400
+
+    try:
+        result = chain.dyad.debug(code, error)
+        return jsonify({
+            "success": result.success,
+            "debug_info": result.debug_info,
+            "explanation": result.explanation,
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/explain", methods=["POST"])
+@require_auth
+def ide_explain():
+    """Explain code structure and functionality."""
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    code = data.get("code", "")
+    if not code:
+        return jsonify({"error": "code required"}), 400
+
+    try:
+        explanation = chain.dyad.explain(code)
+        return jsonify({"success": True, "explanation": explanation})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/refine", methods=["POST"])
+@require_auth
+def ide_refine():
+    """Refine generated code based on feedback."""
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    code = data.get("code", "")
+    feedback = bleach.clean(str(data.get("feedback", "")))
+    language = data.get("language", "python")
+    violations = data.get("violations", [])
+
+    if not code or not feedback:
+        return jsonify({"error": "code and feedback required"}), 400
+
+    try:
+        from jarvis.ide.ide_chain import ChainStage, CodeGenResult, RiskDecision
+
+        prev_result = CodeGenResult(
+            success=True,
+            code=code,
+            language=language,
+            violations=violations,
+            stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+        )
+        result = chain.refine(prev_result, feedback)
+
+        return jsonify({
+            "success": result.success,
+            "code": result.code,
+            "language": result.language,
+            "files": result.files,
+            "explanation": result.explanation,
+            "confidence": result.confidence,
+            "violations": result.violations,
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/export", methods=["POST"])
+@require_auth
+def ide_export():
+    """Export generated code as ZIP file."""
+    from flask import Response
+
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    code = data.get("code", "")
+    files = data.get("files", {})
+    name = bleach.clean(str(data.get("name", "project")))
+    language = data.get("language", "python")
+
+    try:
+        from jarvis.ide.ide_chain import ChainStage, CodeGenResult, RiskDecision
+
+        result = CodeGenResult(
+            success=True,
+            code=code,
+            language=language,
+            files=files,
+            stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+        )
+        zip_bytes = chain.export_zip(result, name)
+
+        return Response(
+            zip_bytes,
+            mimetype="application/zip",
+            headers={"Content-Disposition": f"attachment; filename={name}.zip"},
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/projects", methods=["GET"])
+@require_auth
+def ide_list_projects():
+    """List saved IDE projects."""
+    chain = get_ide_chain()
+
+    if not chain.dyad.storage:
+        return jsonify({"success": True, "projects": [], "message": "Storage not configured"})
+
+    try:
+        projects = chain.dyad.list_all_projects(limit=50)
+        return jsonify({"success": True, "projects": projects})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/projects/<int:project_id>", methods=["GET"])
+@require_auth
+def ide_get_project(project_id):
+    """Get a specific IDE project."""
+    chain = get_ide_chain()
+
+    if not chain.dyad.storage:
+        return jsonify({"error": "Storage not configured"}), 500
+
+    try:
+        project = chain.dyad.find_project(project_id)
+        if not project:
+            return jsonify({"error": "Project not found"}), 404
+        return jsonify({"success": True, "project": project})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/projects/<int:project_id>/export", methods=["GET"])
+@require_auth
+def ide_export_project(project_id):
+    """Export a saved project as ZIP."""
+    from flask import Response
+
+    chain = get_ide_chain()
+
+    if not chain.dyad.storage:
+        return jsonify({"error": "Storage not configured"}), 500
+
+    try:
+        project = chain.dyad.find_project(project_id)
+        if not project:
+            return jsonify({"error": "Project not found"}), 404
+
+        zip_bytes = chain.dyad.export_project_zip(project_id)
+        if not zip_bytes:
+            return jsonify({"error": "Export failed"}), 500
+
+        name = project.get("name", "project").replace(" ", "_")
+        return Response(
+            zip_bytes,
+            mimetype="application/zip",
+            headers={"Content-Disposition": f"attachment; filename={name}.zip"},
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@settings_bp.route("/ide/verify", methods=["POST"])
+@require_auth
+def ide_verify():
+    """Verify code for hallucinations and issues."""
+    chain = get_ide_chain()
+    data = request.get_json() or {}
+
+    code = data.get("code", "")
+    if not code:
+        return jsonify({"error": "code required"}), 400
+
+    try:
+        from jarvis.ide.ide_chain import ChainStage, CodeGenResult, RiskDecision
+
+        result = CodeGenResult(
+            success=True,
+            code=code,
+            stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+        )
+        verification = chain.verify_hallucinations(result)
+        return jsonify({"success": True, "verification": verification})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

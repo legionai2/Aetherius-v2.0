@@ -309,6 +309,7 @@
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-2xl font-bold text-green-400">📁 Project Manager</h2>
                         <div class="flex gap-2">
+                            <button onclick="showGenerateCodeModal()" class="bg-purple-500 hover:bg-purple-600 px-4 py-2 rounded-lg font-medium text-sm">🤖 Generate Code</button>
                             <button onclick="showCreateProjectModal()" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-medium text-sm">+ New Project</button>
                             <label class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg font-medium text-sm cursor-pointer">
                                 📤 Upload ZIP
@@ -317,6 +318,53 @@
                         </div>
                     </div>
                     <p class="text-gray-400 mb-4">Organize your projects with encrypted storage, docs, and export functionality.</p>
+                    
+                    <!-- AI Code Generation Panel -->
+                    <div id="code-gen-panel" class="hidden mb-4">
+                        <div class="bg-purple-900/30 border border-purple-400/30 rounded-lg p-4">
+                            <h3 class="text-lg font-bold text-purple-400 mb-3">🤖 AI Code Generator</h3>
+                            <p class="text-gray-400 text-sm mb-3">Describe your project in natural language and let AI build it for you.</p>
+                            <form onsubmit="generateCodeFromPrompt(event)">
+                                <textarea id="code-gen-prompt" rows="3" placeholder="e.g., Build a weather app that shows current temperature and 5-day forecast" class="w-full bg-gray-900/50 border border-purple-400/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-purple-400 mb-3 resize-none"></textarea>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <label class="flex items-center gap-2 text-sm text-gray-400">
+                                        <input type="checkbox" id="code-gen-tests" checked class="accent-purple-500" />
+                                        Include Tests
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-gray-400">
+                                        <input type="checkbox" id="code-gen-docs" checked class="accent-purple-500" />
+                                        Include Docs
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-gray-400">
+                                        <input type="checkbox" id="code-gen-full" checked class="accent-purple-500" />
+                                        Full Project
+                                    </label>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="submit" id="code-gen-submit" class="bg-purple-500 hover:bg-purple-600 px-4 py-2 rounded-lg font-medium text-sm">Generate</button>
+                                    <button type="button" onclick="hideCodeGenPanel()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg font-medium text-sm">Cancel</button>
+                                </div>
+                            </form>
+                            <div id="code-gen-status" class="hidden mt-3 text-sm"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Generated Code Result Panel -->
+                    <div id="code-gen-result" class="hidden mb-4">
+                        <div class="bg-green-900/30 border border-green-400/30 rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-lg font-bold text-green-400">Generated Code</h3>
+                                <div class="flex gap-2">
+                                    <button onclick="exportGeneratedCode()" class="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded text-sm">📥 Download ZIP</button>
+                                    <button onclick="saveGeneratedProject()" class="bg-green-500 hover:bg-green-600 px-3 py-1 rounded text-sm">💾 Save Project</button>
+                                    <button onclick="hideCodeGenResult()" class="bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded text-sm">Close</button>
+                                </div>
+                            </div>
+                            <div id="code-gen-confidence" class="text-sm mb-2"></div>
+                            <div id="code-gen-files" class="space-y-2 mb-3"></div>
+                            <div id="code-gen-explanation" class="text-gray-400 text-sm"></div>
+                        </div>
+                    </div>
                     
                     <div class="flex gap-2 mb-4">
                         <input type="text" id="project-search" placeholder="Search projects..." 

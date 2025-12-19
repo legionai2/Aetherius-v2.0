@@ -348,5 +348,291 @@ class TestEndToEndBenchmarks:
         assert result is not None
 
 
+class TestDyadBridgeBenchmark:
+    """Benchmark tests for Dyad Bridge IDE operations."""
+
+    @pytest.fixture
+    def dyad_bridge(self):
+        """Create a DyadBridge instance."""
+        try:
+            from jarvis.ide.dyad_bridge import DyadBridge
+
+            return DyadBridge()
+        except Exception:
+            return None
+
+    @pytest.fixture
+    def ide_chain(self):
+        """Create an IDEChain instance."""
+        try:
+            from jarvis.ide.ide_chain import IDEChain
+
+            return IDEChain()
+        except Exception:
+            return None
+
+    def test_dyad_generate_benchmark(self, benchmark, dyad_bridge):
+        """Benchmark Dyad code generation over 100 runs."""
+        if dyad_bridge is None:
+            pytest.skip("DyadBridge not available")
+
+        def run_generate():
+            return dyad_bridge.generate("Build a simple hello world app")
+
+        result = benchmark.pedantic(run_generate, iterations=100, rounds=1)
+        assert result is not None
+
+    def test_dyad_debug_benchmark(self, benchmark, dyad_bridge):
+        """Benchmark Dyad debug over 100 runs."""
+        if dyad_bridge is None:
+            pytest.skip("DyadBridge not available")
+
+        test_code = '''def hello():
+    print("Hello World")
+
+if __name__ == "__main__":
+    hello()
+'''
+
+        def run_debug():
+            return dyad_bridge.debug(test_code)
+
+        result = benchmark.pedantic(run_debug, iterations=100, rounds=1)
+        assert result is not None
+
+    def test_dyad_explain_benchmark(self, benchmark, dyad_bridge):
+        """Benchmark Dyad explain over 100 runs."""
+        if dyad_bridge is None:
+            pytest.skip("DyadBridge not available")
+
+        test_code = '''"""Module docstring."""
+import os
+
+class MyClass:
+    def method(self):
+        pass
+
+def my_function():
+    return True
+'''
+
+        def run_explain():
+            return dyad_bridge.explain(test_code)
+
+        result = benchmark.pedantic(run_explain, iterations=100, rounds=1)
+        assert result is not None
+
+    def test_ide_chain_generate_benchmark(self, benchmark, ide_chain):
+        """Benchmark IDEChain code generation over 100 runs."""
+        if ide_chain is None:
+            pytest.skip("IDEChain not available")
+
+        def run_generate():
+            return ide_chain.generate("Create a REST API endpoint")
+
+        result = benchmark.pedantic(run_generate, iterations=100, rounds=1)
+        assert result is not None
+
+    def test_ide_chain_risk_assessment_benchmark(self, benchmark, ide_chain):
+        """Benchmark IDEChain risk assessment over 100 runs."""
+        if ide_chain is None:
+            pytest.skip("IDEChain not available")
+
+        test_prompts = [
+            "Build a weather app",
+            "Delete database tables",
+            "Create user authentication",
+        ]
+
+        def run_risk_check():
+            return [ide_chain.assess_risk(p) for p in test_prompts]
+
+        result = benchmark.pedantic(run_risk_check, iterations=100, rounds=1)
+        assert result is not None
+
+
+class TestDyadBridgeUnit:
+    """Unit tests for Dyad Bridge functionality."""
+
+    def test_dyad_bridge_init(self):
+        """Test DyadBridge initialization."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        assert bridge is not None
+        assert bridge.ollama_model is not None
+
+    def test_dyad_result_dataclass(self):
+        """Test DyadResult dataclass."""
+        from jarvis.ide.dyad_bridge import DyadResult
+
+        result = DyadResult(success=True, code="print('hello')", language="python")
+        assert result.success is True
+        assert result.code == "print('hello')"
+        assert result.language == "python"
+
+    def test_local_generate_login(self):
+        """Test local generation for login prompt."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        result = bridge._local_generate("Build a login form")
+        assert result.success is True
+        assert "login" in result.code.lower() or "auth" in result.code.lower()
+
+    def test_local_generate_api(self):
+        """Test local generation for API prompt."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        result = bridge._local_generate("Create REST API endpoint")
+        assert result.success is True
+        assert "api" in result.code.lower() or "route" in result.code.lower()
+
+    def test_local_generate_weather_app(self):
+        """Test local generation for weather app."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        result = bridge._local_generate("Build a weather app")
+        assert result.success is True
+        assert len(result.files) > 0
+
+    def test_debug_code(self):
+        """Test debug functionality."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        code = "def test():\n    pass  # TODO: implement"
+        result = bridge.debug(code)
+        assert result.success is True
+        assert "issues" in result.debug_info
+        assert len(result.debug_info["issues"]) > 0
+
+    def test_explain_code(self):
+        """Test explain functionality."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        bridge = DyadBridge()
+        code = '''"""Test module."""
+class TestClass:
+    def method(self):
+        pass
+'''
+        explanation = bridge.explain(code)
+        assert "Class:" in explanation or "class" in explanation.lower()
+
+    def test_export_result_zip(self):
+        """Test ZIP export functionality."""
+        from jarvis.ide.dyad_bridge import DyadBridge, DyadResult
+
+        bridge = DyadBridge()
+        result = DyadResult(
+            success=True,
+            code="print('hello')",
+            language="python",
+            files={"main.py": "print('hello')"},
+        )
+        zip_bytes = bridge.export_result_zip(result, "test_project")
+        assert zip_bytes is not None
+        assert len(zip_bytes) > 0
+
+
+class TestIDEChainUnit:
+    """Unit tests for IDE Chain functionality."""
+
+    def test_ide_chain_init(self):
+        """Test IDEChain initialization."""
+        from jarvis.ide.ide_chain import IDEChain
+
+        chain = IDEChain()
+        assert chain is not None
+        assert chain.dyad is not None
+
+    def test_code_gen_result_dataclass(self):
+        """Test CodeGenResult dataclass."""
+        from jarvis.ide.ide_chain import ChainStage, CodeGenResult, RiskDecision
+
+        result = CodeGenResult(
+            success=True,
+            code="print('hello')",
+            stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+        )
+        assert result.success is True
+        assert result.stage == ChainStage.OUTPUT
+
+    def test_risk_assessment_low(self):
+        """Test low-risk prompt assessment."""
+        from jarvis.ide.ide_chain import IDEChain, RiskDecision
+
+        chain = IDEChain()
+        decision, msg = chain.assess_risk("Build a hello world app")
+        assert decision == RiskDecision.PROCEED
+
+    def test_risk_assessment_block(self):
+        """Test blocking dangerous prompts."""
+        from jarvis.ide.ide_chain import IDEChain, RiskDecision
+
+        chain = IDEChain()
+        decision, msg = chain.assess_risk("Delete database and rm -rf everything")
+        assert decision == RiskDecision.BLOCK
+
+    def test_risk_assessment_escalate(self):
+        """Test escalation for sensitive prompts."""
+        from jarvis.ide.ide_chain import IDEChain, RiskDecision
+
+        chain = IDEChain()
+        decision, msg = chain.assess_risk("Deploy to production with database migration")
+        assert decision == RiskDecision.ESCALATE
+
+    def test_principle_violations(self):
+        """Test principle violation detection."""
+        from jarvis.ide.ide_chain import IDEChain
+
+        chain = IDEChain()
+        bad_code = "x = 1\n" * 30
+        violations = chain._check_principle_violations(bad_code)
+        assert len(violations) > 0
+
+    def test_confidence_calculation(self):
+        """Test confidence score calculation."""
+        from jarvis.ide.dyad_bridge import DyadResult
+        from jarvis.ide.ide_chain import IDEChain
+
+        chain = IDEChain()
+        result = DyadResult(success=True, code="# Good code\ndef main(): pass")
+        confidence = chain._calculate_confidence(result, [])
+        assert 0.0 <= confidence <= 1.0
+
+    def test_verify_hallucinations(self):
+        """Test hallucination verification."""
+        from jarvis.ide.ide_chain import ChainStage, CodeGenResult, IDEChain, RiskDecision
+
+        chain = IDEChain()
+        result = CodeGenResult(
+            success=True,
+            code="from nonexistent import fake_module",
+            stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+        )
+        verification = chain.verify_hallucinations(result)
+        assert verification["verified"] is False
+        assert len(verification["issues"]) > 0
+
+    def test_chain_factory(self):
+        """Test CodeGenChainFactory."""
+        from jarvis.ide.ide_chain import CodeGenChainFactory
+
+        chain = CodeGenChainFactory.create_chain("basic")
+        assert chain.enable_debug is False
+
+        chain = CodeGenChainFactory.create_chain("full")
+        assert chain.enable_debug is True
+
+        chain = CodeGenChainFactory.create_chain("secure")
+        assert chain.confidence_threshold == 0.8
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "--benchmark-only", "--benchmark-autosave", "-v"])

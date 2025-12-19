@@ -2,23 +2,31 @@
 IDE Chain - Code generation workflow with OODA integration.
 Extends WorkflowEngine for AI IDE features.
 
-Chain: prompt -> generate -> debug -> explain -> output
+Chain: prompt -> risk_assess -> generate -> debug -> explain -> output
 """
 
 import os
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from .dyad_bridge import DyadBridge, DyadResult
 
 
 class ChainStage(Enum):
     PROMPT = "prompt"
+    RISK_ASSESS = "risk_assess"
     GENERATE = "generate"
     DEBUG = "debug"
     EXPLAIN = "explain"
     OUTPUT = "output"
+
+
+class RiskDecision(Enum):
+    PROCEED = "proceed"
+    WARN = "warn"
+    BLOCK = "block"
+    ESCALATE = "escalate"
 
 
 @dataclass
@@ -34,6 +42,9 @@ class CodeGenResult:
     confidence: float = 1.0
     violations: list[str] = field(default_factory=list)
     stage: ChainStage = ChainStage.OUTPUT
+    risk_decision: RiskDecision = RiskDecision.PROCEED
+    ooda_trace: list[dict[str, Any]] = field(default_factory=list)
+    project_id: int | None = None
 
 
 MANIFESTO_PRINCIPLES = """
@@ -57,33 +68,158 @@ class IDEChain:
     """
     Code generation chain with OODA reasoning integration.
     Uses Dyad bridge for AI-powered code generation.
+    Implements full build pipeline with risk assessment.
     """
 
-    def __init__(self, dyad_bridge: DyadBridge | None = None):
+    def __init__(
+        self,
+        dyad_bridge: DyadBridge | None = None,
+        dev_mode: bool = False,
+    ):
         self.dyad = dyad_bridge or DyadBridge()
         self.meta_prompt = MANIFESTO_PRINCIPLES
         self.enable_debug = True
         self.enable_explain = True
         self.confidence_threshold = 0.7
+        self.dev_mode = dev_mode or os.getenv("AETHERIUS_DEV_MODE", "0") == "1"
 
-    def generate(self, prompt: str, context: dict | None = None) -> CodeGenResult:
+    def _ooda_trace(self, stage: str, data: dict[str, Any]) -> dict[str, Any]:
+        """Create OODA trace entry for dev mode debugging."""
+        entry = {"stage": stage, **data}
+        if self.dev_mode:
+            print(f"[OODA] {stage}: {data}")
+        return entry
+
+    def assess_risk(self, prompt: str, context: dict | None = None) -> tuple[RiskDecision, str]:
         """
-        Execute full IDE chain: prompt -> generate -> debug -> explain.
+        Assess risk level for code generation request using OODA.
+
+        Args:
+            prompt: Natural language code request
+            context: Optional context
+
+        Returns:
+            Tuple of (RiskDecision, explanation)
+        """
+        prompt_lower = prompt.lower()
+
+        critical_patterns = [
+            "delete database",
+            "drop table",
+            "rm -rf",
+            "format disk",
+            "wipe system",
+            "remove all",
+            "sudo rm",
+            "destroy",
+        ]
+        for pattern in critical_patterns:
+            if pattern in prompt_lower:
+                return RiskDecision.BLOCK, f"Blocked: Critical pattern detected '{pattern}'"
+
+        high_risk_patterns = [
+            "production",
+            "deploy",
+            "database migration",
+            "password",
+            "credentials",
+            "api key",
+            "secret",
+            "authentication bypass",
+        ]
+        for pattern in high_risk_patterns:
+            if pattern in prompt_lower:
+                return RiskDecision.ESCALATE, f"Escalate: High-risk pattern '{pattern}' requires review"
+
+        medium_risk_patterns = [
+            "payment",
+            "stripe",
+            "credit card",
+            "user data",
+            "personal info",
+            "encryption",
+        ]
+        for pattern in medium_risk_patterns:
+            if pattern in prompt_lower:
+                return RiskDecision.WARN, f"Warning: Sensitive pattern '{pattern}' detected"
+
+        return RiskDecision.PROCEED, "Low risk - proceeding with generation"
+
+    def generate(
+        self,
+        prompt: str,
+        context: dict | None = None,
+        skip_risk_check: bool = False,
+        auto_save: bool = False,
+        project_name: str | None = None,
+    ) -> CodeGenResult:
+        """
+        Execute full IDE chain: prompt -> risk -> generate -> debug -> explain.
 
         Args:
             prompt: Natural language code request
             context: Optional context (project info, existing code)
+            skip_risk_check: Skip OODA risk assessment
+            auto_save: Automatically save project to database
+            project_name: Name for saved project
 
         Returns:
             CodeGenResult with generated code and metadata
         """
-        enhanced_prompt = self._apply_meta_prompt(prompt)
+        ooda_trace = []
 
+        ooda_trace.append(self._ooda_trace("observe", {"prompt": prompt, "context_keys": list((context or {}).keys())}))
+
+        if not skip_risk_check:
+            risk_decision, risk_msg = self.assess_risk(prompt, context)
+            ooda_trace.append(self._ooda_trace("orient", {"risk_decision": risk_decision.value, "reason": risk_msg}))
+
+            if risk_decision == RiskDecision.BLOCK:
+                return CodeGenResult(
+                    success=False,
+                    confidence=0.0,
+                    debug_info={"blocked": True, "reason": risk_msg},
+                    stage=ChainStage.RISK_ASSESS,
+                    risk_decision=risk_decision,
+                    ooda_trace=ooda_trace,
+                )
+
+            if risk_decision == RiskDecision.ESCALATE:
+                return CodeGenResult(
+                    success=False,
+                    confidence=0.0,
+                    debug_info={"escalated": True, "reason": risk_msg, "requires_approval": True},
+                    stage=ChainStage.RISK_ASSESS,
+                    risk_decision=risk_decision,
+                    explanation=f"⚠️ This request requires human approval: {risk_msg}",
+                    ooda_trace=ooda_trace,
+                )
+        else:
+            ooda_trace.append(self._ooda_trace("orient", {"risk_check": "skipped"}))
+
+        ooda_trace.append(self._ooda_trace("decide", {"action": "generate", "model": self.dyad.ollama_model}))
+
+        enhanced_prompt = self._apply_meta_prompt(prompt)
         gen_result = self.dyad.generate(enhanced_prompt, context)
+
+        ooda_trace.append(
+            self._ooda_trace(
+                "act",
+                {
+                    "generation_success": gen_result.success,
+                    "files_count": len(gen_result.files),
+                    "code_lines": len(gen_result.code.split("\n")) if gen_result.code else 0,
+                },
+            )
+        )
 
         if not gen_result.success:
             return CodeGenResult(
-                success=False, confidence=0.0, debug_info={"errors": gen_result.errors}, stage=ChainStage.GENERATE
+                success=False,
+                confidence=0.0,
+                debug_info={"errors": gen_result.errors},
+                stage=ChainStage.GENERATE,
+                ooda_trace=ooda_trace,
             )
 
         violations = self._check_principle_violations(gen_result.code)
@@ -98,6 +234,11 @@ class IDEChain:
         if self.enable_explain:
             explanation = self.dyad.explain(gen_result.code)
 
+        project_id = None
+        if auto_save and self.dyad.storage:
+            name = project_name or f"Generated_{prompt[:30].replace(' ', '_')}"
+            project_id = self.dyad.save_project(name, gen_result, description=prompt)
+
         return CodeGenResult(
             success=True,
             code=gen_result.code,
@@ -108,7 +249,82 @@ class IDEChain:
             confidence=confidence,
             violations=violations,
             stage=ChainStage.OUTPUT,
+            risk_decision=RiskDecision.PROCEED,
+            ooda_trace=ooda_trace,
+            project_id=project_id,
         )
+
+    def generate_full_project(
+        self,
+        prompt: str,
+        context: dict | None = None,
+        include_tests: bool = True,
+        include_docs: bool = True,
+    ) -> CodeGenResult:
+        """
+        Generate a complete project with tests and documentation.
+
+        Args:
+            prompt: Natural language project description
+            context: Optional project context
+            include_tests: Generate test files
+            include_docs: Generate README and docs
+
+        Returns:
+            CodeGenResult with complete project
+        """
+        enhanced_prompt = f"""
+Create a complete, production-ready project for: {prompt}
+
+Requirements:
+1. Main application code with proper structure
+2. Configuration files (requirements.txt, etc.)
+{"3. Unit tests with pytest" if include_tests else ""}
+{"4. README.md with setup instructions" if include_docs else ""}
+5. Error handling and input validation
+6. Clean, documented code following best practices
+
+Generate all necessary files for a deployable application.
+"""
+
+        result = self.generate(enhanced_prompt, context)
+
+        if result.success and include_tests and "test" not in str(result.files).lower():
+            test_prompt = f"Write pytest tests for this code:\n```{result.language}\n{result.code[:2000]}\n```"
+            test_result = self.dyad.generate(test_prompt)
+            if test_result.success:
+                result.files["test_main.py"] = test_result.code
+
+        if result.success and include_docs and "README" not in str(result.files):
+            readme = f"""# {prompt[:50]}
+
+## Description
+
+{prompt}
+
+## Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+
+```bash
+python main.py
+```
+
+## Files
+
+{chr(10).join('- ' + f for f in result.files.keys())}
+
+## Generated by
+
+Aetherius IDE - Privacy-First AI Code Generation
+"""
+            result.files["README.md"] = readme
+
+        return result
 
     def _apply_meta_prompt(self, prompt: str) -> str:
         """Prepend manifesto principles to prompt."""
@@ -194,8 +410,15 @@ Please improve the code addressing the feedback and violations.
         issues = []
         code = result.code
 
-        import_pattern = ["from nonexistent import", "import nonexistent", "from fake_", "import fake_"]
-        for pattern in import_pattern:
+        hallucination_patterns = [
+            "from nonexistent import",
+            "import nonexistent",
+            "from fake_",
+            "import fake_",
+            "from imaginary",
+            "import imaginary",
+        ]
+        for pattern in hallucination_patterns:
             if pattern in code.lower():
                 issues.append(f"Potential hallucinated import: {pattern}")
 
@@ -203,4 +426,79 @@ Please improve the code addressing the feedback and violations.
             if "os.getenv" not in code and "os.environ" not in code:
                 issues.append("Hardcoded secrets detected - should use environment variables")
 
-        return {"verified": len(issues) == 0, "issues": issues, "confidence_adjustment": -0.1 * len(issues)}
+        undefined_patterns = ["undefined_function", "nonexistent_class", "fake_method"]
+        for pattern in undefined_patterns:
+            if pattern in code.lower():
+                issues.append(f"Potential undefined reference: {pattern}")
+
+        return {
+            "verified": len(issues) == 0,
+            "issues": issues,
+            "confidence_adjustment": -0.1 * len(issues),
+        }
+
+    def export_zip(self, result: CodeGenResult, name: str = "project") -> bytes:
+        """
+        Export CodeGenResult as ZIP file.
+
+        Args:
+            result: CodeGenResult to export
+            name: Project name
+
+        Returns:
+            ZIP file bytes
+        """
+        dyad_result = DyadResult(
+            success=result.success,
+            code=result.code,
+            language=result.language,
+            files=result.files,
+            explanation=result.explanation,
+        )
+        return self.dyad.export_result_zip(dyad_result, name)
+
+
+class CodeGenChainFactory:
+    """Factory for creating IDE chain workflows."""
+
+    @staticmethod
+    def create_chain(
+        chain_type: str,
+        storage=None,
+        auth_manager=None,
+        monetization=None,
+        dev_mode: bool = False,
+    ) -> IDEChain:
+        """
+        Create an IDE chain of specified type.
+
+        Args:
+            chain_type: Type of chain ('basic', 'full', 'secure')
+            storage: Optional storage manager
+            auth_manager: Optional auth manager
+            monetization: Optional monetization module
+            dev_mode: Enable dev mode tracing
+
+        Returns:
+            Configured IDEChain instance
+        """
+        dyad = DyadBridge(
+            storage=storage,
+            auth_manager=auth_manager,
+            monetization=monetization,
+        )
+
+        chain = IDEChain(dyad_bridge=dyad, dev_mode=dev_mode)
+
+        if chain_type == "basic":
+            chain.enable_debug = False
+            chain.enable_explain = False
+        elif chain_type == "full":
+            chain.enable_debug = True
+            chain.enable_explain = True
+        elif chain_type == "secure":
+            chain.enable_debug = True
+            chain.enable_explain = True
+            chain.confidence_threshold = 0.8
+
+        return chain

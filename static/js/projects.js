@@ -722,6 +722,176 @@ async function exportProjectJson() {
   }
 }
 
+let lastGeneratedCode = null;
+
+function showGenerateCodeModal() {
+  const panel = document.getElementById('code-gen-panel');
+  if (panel) {
+    panel.classList.remove('hidden');
+    document.getElementById('code-gen-prompt')?.focus();
+  }
+}
+
+function hideCodeGenPanel() {
+  const panel = document.getElementById('code-gen-panel');
+  if (panel) {
+    panel.classList.add('hidden');
+    document.getElementById('code-gen-prompt').value = '';
+  }
+}
+
+async function generateCodeFromPrompt(event) {
+  event.preventDefault();
+  
+  const prompt = document.getElementById('code-gen-prompt')?.value?.trim();
+  if (!prompt) {
+    ProjectsManager.showNotification('Please enter a description', 'error');
+    return;
+  }
+  
+  const includeTests = document.getElementById('code-gen-tests')?.checked || false;
+  const includeDocs = document.getElementById('code-gen-docs')?.checked || false;
+  const fullProject = document.getElementById('code-gen-full')?.checked || false;
+  
+  const submitBtn = event.target.querySelector('button[type="submit"]');
+  const originalText = submitBtn?.textContent;
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Generating...';
+  }
+  
+  try {
+    const response = await fetch('/api/settings/ide/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        prompt,
+        include_tests: includeTests,
+        include_docs: includeDocs,
+        full_project: fullProject
+      })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Generation failed');
+    }
+    
+    const data = await response.json();
+    lastGeneratedCode = data;
+    
+    hideCodeGenPanel();
+    showCodeGenResult(data);
+    ProjectsManager.showNotification('Code generated successfully!', 'success');
+  } catch (error) {
+    console.error('Code generation failed:', error);
+    ProjectsManager.showNotification(error.message || 'Code generation failed', 'error');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  }
+}
+
+function showCodeGenResult(data) {
+  const resultPanel = document.getElementById('code-gen-result');
+  const codeDisplay = document.getElementById('generated-code-display');
+  
+  if (!resultPanel || !codeDisplay) return;
+  
+  let displayContent = '';
+  
+  if (data.files && typeof data.files === 'object') {
+    for (const [filename, content] of Object.entries(data.files)) {
+      displayContent += `// === ${filename} ===\n${content}\n\n`;
+    }
+  } else if (data.code) {
+    displayContent = data.code;
+  } else if (data.result) {
+    displayContent = typeof data.result === 'string' ? data.result : JSON.stringify(data.result, null, 2);
+  }
+  
+  codeDisplay.textContent = displayContent || 'No code generated';
+  resultPanel.classList.remove('hidden');
+}
+
+function hideCodeGenResult() {
+  const resultPanel = document.getElementById('code-gen-result');
+  if (resultPanel) {
+    resultPanel.classList.add('hidden');
+  }
+  lastGeneratedCode = null;
+}
+
+async function exportGeneratedCode() {
+  if (!lastGeneratedCode) {
+    ProjectsManager.showNotification('No code to export', 'error');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/settings/ide/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ result: lastGeneratedCode })
+    });
+    
+    if (!response.ok) throw new Error('Export failed');
+    
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'generated_code.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    
+    ProjectsManager.showNotification('Code exported as ZIP!', 'success');
+  } catch (error) {
+    console.error('Export failed:', error);
+    ProjectsManager.showNotification('Export failed', 'error');
+  }
+}
+
+async function saveGeneratedProject() {
+  if (!lastGeneratedCode) {
+    ProjectsManager.showNotification('No code to save', 'error');
+    return;
+  }
+  
+  const name = prompt('Enter project name:');
+  if (!name?.trim()) return;
+  
+  try {
+    const files = lastGeneratedCode.files || { 'main.py': lastGeneratedCode.code || '' };
+    
+    const response = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        name: name.trim(),
+        description: `Generated from: ${lastGeneratedCode.prompt || 'AI prompt'}`,
+        files
+      })
+    });
+    
+    if (!response.ok) throw new Error('Save failed');
+    
+    hideCodeGenResult();
+    await ProjectsManager.loadProjects();
+    ProjectsManager.showNotification('Project saved!', 'success');
+  } catch (error) {
+    console.error('Save failed:', error);
+    ProjectsManager.showNotification('Save failed', 'error');
+  }
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => ProjectsManager.init());
 } else {
@@ -729,3 +899,9 @@ if (document.readyState === 'loading') {
 }
 
 window.ProjectsManager = ProjectsManager;
+window.showGenerateCodeModal = showGenerateCodeModal;
+window.hideCodeGenPanel = hideCodeGenPanel;
+window.generateCodeFromPrompt = generateCodeFromPrompt;
+window.hideCodeGenResult = hideCodeGenResult;
+window.exportGeneratedCode = exportGeneratedCode;
+window.saveGeneratedProject = saveGeneratedProject;
