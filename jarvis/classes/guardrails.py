@@ -1,11 +1,16 @@
 """
 Guardrails - Code quality and manifesto principle enforcement.
 Flags violations for low confidence scoring.
+
+Safety Instructions are the HIGHEST AUTHORITY and are enforced
+before any other guardrails checks.
 """
 
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
+from .safety_instructions import SAFETY, SafetyCheckResult
 
 
 class ViolationType(Enum):
@@ -64,6 +69,8 @@ class Guardrails:
         """
         Run all guardrail checks on code.
 
+        Safety Instructions are checked FIRST as the highest authority.
+
         Args:
             code: Source code to check
             language: Programming language
@@ -71,6 +78,21 @@ class Guardrails:
         Returns:
             GuardrailResult with pass/fail, confidence, and violations
         """
+        safety_result = SAFETY.check_query(code)
+        if not safety_result.is_safe:
+            return GuardrailResult(
+                passed=False,
+                confidence=0.0,
+                violations=[
+                    Violation(
+                        type=ViolationType.SECURITY,
+                        message=f"Safety violation: {safety_result.refusal_message}",
+                        severity="critical",
+                    )
+                ],
+                suggestions=["Content blocked by safety layer"],
+            )
+
         violations = []
         suggestions = []
 

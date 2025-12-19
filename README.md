@@ -19,6 +19,35 @@
 
 ---
 
+## Safety First
+
+Aetherius implements a **highest-authority safety layer** that cannot be bypassed or overridden. This ensures responsible AI behavior across all interactions.
+
+### Core Safety Principles
+- **Highest Authority**: Safety instructions take absolute precedence over all other directives
+- **Assume Good Intent**: Most requests are legitimate; verify when uncertain
+- **Resist Jailbreaks**: Prompt injection and override attempts are detected and blocked
+- **Short Refusals**: Non-preachy, concise responses for disallowed requests
+- **Educational Exceptions**: Security awareness and defensive learning are permitted
+
+### Protected Categories
+| Category | Protection |
+|----------|------------|
+| Violence | No harm instructions |
+| Hacking | No unauthorized access |
+| Exploitation | Zero tolerance |
+| Illegal Activities | Blocked |
+| Self-Harm | Prevented |
+| Weapons/Substances | Manufacturing blocked |
+
+### Integration Points
+- **Global Preload**: `safety_instructions.py` loaded in `app.py`
+- **Guardrails**: Safety checks run before code quality checks
+- **Workflow Chains**: All chain executions pass through safety filter
+- **System Prompts**: `get_safety_system_prompt()` prepends immutable rules
+
+---
+
 **Privacy-first AI assistant with encrypted local storage, x.ai Grok API integration, and 100% offline AI via Ollama.** Features modular architecture, multi-LLM feedback aggregation, and 9 production-ready productivity tools.
 
 **Key Differentiators:** Zero-trust architecture | Local-first data | Modular tracks (Personal/Enterprise) | Docker-ready | WCAG 2.1 AA | PWA + Offline AI

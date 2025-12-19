@@ -60,6 +60,7 @@ from jarvis.classes.timer import TimerModule
 from jarvis.classes.unified_feed import UnifiedFeedAggregator
 from jarvis.classes.vpn import VPNModule
 from jarvis.classes.weather import WeatherModule
+from jarvis.classes.safety_instructions import SAFETY, get_safety_system_prompt, check_safety
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", secrets.token_hex(32))

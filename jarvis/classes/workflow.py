@@ -17,6 +17,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Union
 
 from .reasoning_manager import OODA_loop, ReasoningContext, RiskLevel
+from .safety_instructions import SAFETY, check_safety
 
 logger = logging.getLogger(__name__)
 
@@ -986,6 +987,31 @@ if __name__ == "__main__":
         Returns:
             Dict with success status, output, and execution history
         """
+        def _extract_text_for_safety(data: Any) -> list[str]:
+            """Recursively extract ALL string content from input for safety checking."""
+            texts = []
+            if isinstance(data, str):
+                texts.append(data)
+            elif isinstance(data, dict):
+                for value in data.values():
+                    texts.extend(_extract_text_for_safety(value))
+            elif isinstance(data, list):
+                for item in data:
+                    texts.extend(_extract_text_for_safety(item))
+            return texts
+
+        texts_to_check = _extract_text_for_safety(input_data)
+        for text in texts_to_check:
+            safety_result = check_safety(text)
+            if not safety_result.is_safe:
+                logger.warning(f"Safety check failed for chain '{chain_name}': {safety_result.category}")
+                return {
+                    "success": False,
+                    "error": safety_result.refusal_message,
+                    "safety_blocked": True,
+                    "category": safety_result.category.value if safety_result.category else None
+                }
+
         if chain_name not in self.chains:
             if chain_name == "research":
                 self.create_research_chain()
