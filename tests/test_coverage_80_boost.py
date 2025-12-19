@@ -126,69 +126,106 @@ class TestWorkflowEngine:
     def test_engine_creation(self):
         from jarvis.classes.workflow import WorkflowEngine
         engine = WorkflowEngine()
+        assert engine.workflows is not None
+        assert engine.actions is not None
+
+    def test_ooda_execute(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        result = engine.ooda_execute("test query")
+        assert "decision" in result
+        assert "success" in result
+
+    def test_register_actions(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        assert "log" in engine.actions
+        assert "notify" in engine.actions
+        assert "transform" in engine.actions
+
+    def test_tactical_advice_action(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        result = engine._get_tactical_advice({"trigger": "low_confidence"})
+        assert "recon" in result
+
+    def test_safe_eval_condition(self):
+        from jarvis.classes.workflow import WorkflowEngine
+        engine = WorkflowEngine()
+        assert engine._safe_eval_condition("", {}) is True
+        assert engine._safe_eval_condition('status == "active"', {"status": "active"}) is True
+        assert engine._safe_eval_condition('status in data', {"status": "test"}) is True
+
+
+class TestOrchestrationEngine:
+    """Tests for OrchestrationEngine class."""
+
+    def test_engine_creation(self):
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         assert engine.chains is not None
 
     def test_create_research_chain(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         chain = engine.create_research_chain()
         assert chain is not None
         assert "research" in engine.chains
 
     def test_create_code_generation_chain(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         chain = engine.create_code_generation_chain()
         assert chain is not None
         assert "code_generation" in engine.chains
 
     def test_create_data_export_chain(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         chain = engine.create_data_export_chain()
         assert chain is not None
         assert "data_export" in engine.chains
 
     def test_create_test_project_chain(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         chain = engine.create_test_project_chain()
         assert chain is not None
         assert "test_project" in engine.chains
 
     @pytest.mark.asyncio
     async def test_run_unknown_chain(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         result = await engine.run_chain("unknown_chain", "data")
         assert result["success"] is False
         assert "Unknown chain" in result.get("error", "")
 
     def test_add_to_escalation_queue(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         esc_id = engine.add_to_escalation_queue({"node": "test", "error": "failed"})
         assert esc_id is not None
         assert len(engine.escalation_queue) == 1
 
     def test_get_pending_escalations(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         engine.add_to_escalation_queue({"node": "test1"})
         engine.add_to_escalation_queue({"node": "test2"})
         pending = engine.get_pending_escalations()
         assert len(pending) == 2
 
     def test_resolve_escalation(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         esc_id = engine.add_to_escalation_queue({"node": "test"})
         result = engine.resolve_escalation(esc_id, approved=True, reason="OK")
         assert result.get("success") is True
 
     def test_resolve_nonexistent_escalation(self):
-        from jarvis.classes.workflow import WorkflowEngine
-        engine = WorkflowEngine()
+        from jarvis.classes.workflow import OrchestrationEngine
+        engine = OrchestrationEngine()
         result = engine.resolve_escalation("fake_id", approved=True)
         assert result.get("success") is False
 

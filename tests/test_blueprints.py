@@ -167,10 +167,10 @@ class TestSettingsBlueprint:
             response = client.get("/api/settings")
             assert response.status_code == 401
 
-    def test_get_keybinds_requires_auth(self, app):
-        """Test get keybinds requires authentication."""
+    def test_get_guardrails_config_requires_auth(self, app):
+        """Test get guardrails config requires authentication."""
         with app.test_client() as client:
-            response = client.get("/api/settings/keybinds")
+            response = client.get("/api/settings/guardrails/config")
             assert response.status_code == 401
 
 

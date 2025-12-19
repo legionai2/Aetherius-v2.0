@@ -644,17 +644,17 @@ class TestLLMPoolerComprehensive:
 
         assert logger is not None
 
-    def test_safe_execute_callable(self):
-        """Test safe_execute is callable."""
-        from jarvis.classes.llm_pooler import safe_execute
+    def test_apply_guardrails_callable(self):
+        """Test apply_guardrails is callable."""
+        from jarvis.classes.llm_pooler import apply_guardrails
 
-        assert callable(safe_execute)
+        assert callable(apply_guardrails)
 
-    def test_ooda_retry_callable(self):
-        """Test ooda_retry is callable."""
-        from jarvis.classes.llm_pooler import ooda_retry
+    def test_pool_llms_with_guardrails_callable(self):
+        """Test pool_llms_with_guardrails is callable."""
+        from jarvis.classes.llm_pooler import pool_llms_with_guardrails
 
-        assert callable(ooda_retry)
+        assert callable(pool_llms_with_guardrails)
 
 
 class TestConfigComprehensive:

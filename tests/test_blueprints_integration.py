@@ -183,17 +183,17 @@ class TestSettingsBlueprint:
         data = json.loads(response.data)
         assert "settings" in data
 
-    def test_keybinds_requires_auth(self, client):
-        """Test keybinds endpoint requires authentication."""
-        response = client.get("/api/settings/keybinds")
+    def test_guardrails_config_requires_auth(self, client):
+        """Test guardrails config endpoint requires authentication."""
+        response = client.get("/api/settings/guardrails/config")
         assert response.status_code == 401
 
-    def test_get_keybinds_with_auth(self, auth_client):
-        """Test get keybinds with authentication."""
-        response = auth_client.get("/api/settings/keybinds")
+    def test_get_guardrails_config_with_auth(self, auth_client):
+        """Test get guardrails config with authentication."""
+        response = auth_client.get("/api/settings/guardrails/config")
         assert response.status_code == 200
         data = json.loads(response.data)
-        assert "keybinds" in data
+        assert "guardrails" in data or "config" in data or "enabled" in data
 
     def test_update_settings(self, auth_client):
         """Test updating settings."""

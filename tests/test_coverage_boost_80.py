@@ -362,12 +362,17 @@ class TestCacheModule:
         assert result2 == 10
         assert call_count[0] == 1
 
-    def test_disk_cache_set_get(self):
+    def test_disk_cache_set_get(self, tmp_path):
+        from unittest.mock import patch
+        from cryptography.fernet import Fernet
         from jarvis.encryption_lib import refresh_key
 
         refresh_key()
         from jarvis.cache import DiskCache
 
-        cache = DiskCache()
-        cache.set("test_key", "test_value")
-        assert cache.get("test_key") == "test_value"
+        db_path = tmp_path / "test_cache.db"
+        mock_key = Fernet.generate_key()
+        with patch("jarvis.cache._get_cache_key", return_value=mock_key):
+            cache = DiskCache(db_path=db_path)
+            cache.set("test_key", "test_value")
+            assert cache.get("test_key") == "test_value"
