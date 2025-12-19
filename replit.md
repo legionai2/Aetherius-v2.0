@@ -4,6 +4,11 @@
 Aetherius is an open-source, privacy-first AI assistant framework designed for developers, emphasizing data ownership, transparency, and production-grade security. It provides encrypted local storage, supports x.ai Grok API and local Ollama models, and includes a suite of 9 productivity tools. The project aims to offer a cost-effective and secure AI solution, integrating PWA support and comprehensive hallucination detection to lead in privacy-conscious AI development.
 
 ## Recent Changes (v2.3 CI/CD Pipeline - December 2025)
+- **Safety Instructions Layer** - Grok-style highest-authority safety enforcement via `jarvis/classes/safety_instructions.py`
+  - Categories: violence, hacking, exploitation, illegal, harmful, weapons, substances
+  - Jailbreak detection with compiled regex patterns
+  - Integrated into `guardrails.py` (first check) and `workflow.py` (recursive text extraction)
+  - Educational context exceptions for security awareness
 - **GitHub Actions Workflow** - `.github/workflows/ci.yml` with lint, test, benchmark jobs
 - **Ruff Linter** - Python linting via `ruff.toml` config
 - **Coverage Enforcement** - `--cov-fail-under=60` threshold in CI
