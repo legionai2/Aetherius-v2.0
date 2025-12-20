@@ -1,6 +1,7 @@
 """
 Dyad Bridge - Subprocess interface to Dyad AI IDE.
-Provides Python compatibility layer for Dyad's natural language app building.
+Provides multi-language compatibility layer for Dyad's natural language app building.
+Supports Python, JavaScript, and Java with functional/imperative coding styles.
 
 Note: Dyad is optional. If not installed, uses local stubs/mocks.
 See: https://github.com/dyad-sh/dyad
@@ -9,12 +10,40 @@ See: https://github.com/dyad-sh/dyad
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
 from pathlib import Path
 from typing import Any
+
+
+class SupportedLanguage(Enum):
+    """Supported programming languages for code generation."""
+    PYTHON = "python"
+    JAVASCRIPT = "javascript"
+    JAVA = "java"
+    TYPESCRIPT = "typescript"
+
+
+class CodingStyle(Enum):
+    """Coding style options for OODA decisions."""
+    FUNCTIONAL = "functional"
+    IMPERATIVE = "imperative"
+    MIXED = "mixed"
+
+
+@dataclass
+class RuntimeInfo:
+    """Information about available local runtimes."""
+    language: SupportedLanguage
+    available: bool
+    version: str = ""
+    path: str = ""
+    offline_capable: bool = False
 
 
 @dataclass
@@ -24,22 +53,54 @@ class DyadResult:
     success: bool
     code: str = ""
     language: str = "python"
+    coding_style: str = "imperative"
     files: dict[str, str] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
     debug_info: dict[str, Any] = field(default_factory=dict)
     explanation: str = ""
     project_id: str | None = None
+    runtime_info: dict[str, Any] = field(default_factory=dict)
 
 
 class DyadBridge:
     """
-    Bridge to Dyad AI IDE for natural language code generation.
-    Uses subprocess for Python compatibility.
+    Bridge to Dyad AI IDE for multi-language natural language code generation.
+    Supports Python, JavaScript, and Java with functional/imperative styles.
     Falls back to local stubs if Dyad not installed.
     Integrates with auth, monetization, and storage systems.
     """
 
     DYAD_PATH = os.getenv("DYAD_PATH", "jarvis/ide/dyad")
+
+    LANGUAGE_PATTERNS = {
+        SupportedLanguage.JAVASCRIPT: [
+            r"\bjavascript\b", r"\bjs\b", r"\bnode\.?js\b", r"\breact\b",
+            r"\bvue\b", r"\bangular\b", r"\bexpress\b", r"\bnpm\b",
+        ],
+        SupportedLanguage.JAVA: [
+            r"\bjava\b", r"\bspring\b", r"\bmaven\b", r"\bgradle\b",
+            r"\bjunit\b", r"\bandroid\b", r"\bjvm\b",
+        ],
+        SupportedLanguage.TYPESCRIPT: [
+            r"\btypescript\b", r"\bts\b", r"\b\.tsx?\b",
+        ],
+        SupportedLanguage.PYTHON: [
+            r"\bpython\b", r"\bpy\b", r"\bflask\b", r"\bdjango\b",
+            r"\bfastapi\b", r"\bpip\b", r"\bpytest\b",
+        ],
+    }
+
+    STYLE_PATTERNS = {
+        CodingStyle.FUNCTIONAL: [
+            r"\bfunctional\b", r"\bimmutable\b", r"\bpure function\b",
+            r"\blambda\b", r"\bmap\b.*\bfilter\b", r"\breduce\b",
+            r"\bno side effects\b", r"\bdeclarative\b",
+        ],
+        CodingStyle.IMPERATIVE: [
+            r"\bimperative\b", r"\bprocedural\b", r"\bloop\b",
+            r"\bmutable\b", r"\bstateful\b", r"\bclass\b",
+        ],
+    }
 
     def __init__(
         self,
@@ -55,6 +116,7 @@ class DyadBridge:
         self.auth_manager = auth_manager
         self.monetization = monetization
         self._projects_table_created = False
+        self._runtime_cache: dict[str, RuntimeInfo] = {}
 
     def _check_dyad_available(self) -> bool:
         """Check if Dyad is installed and accessible."""
@@ -65,6 +127,202 @@ class DyadBridge:
             return result.returncode == 0
         except Exception:
             return False
+
+    def detect_language(self, prompt: str) -> SupportedLanguage:
+        """
+        Detect target programming language from natural language prompt.
+
+        Args:
+            prompt: Natural language description
+
+        Returns:
+            Detected SupportedLanguage (defaults to Python)
+        """
+        prompt_lower = prompt.lower()
+
+        for lang, patterns in self.LANGUAGE_PATTERNS.items():
+            for pattern in patterns:
+                if re.search(pattern, prompt_lower, re.IGNORECASE):
+                    return lang
+
+        return SupportedLanguage.PYTHON
+
+    def detect_coding_style(self, prompt: str) -> CodingStyle:
+        """
+        Detect preferred coding style from prompt.
+
+        Args:
+            prompt: Natural language description
+
+        Returns:
+            Detected CodingStyle (defaults to Mixed)
+        """
+        prompt_lower = prompt.lower()
+
+        functional_score = 0
+        imperative_score = 0
+
+        for pattern in self.STYLE_PATTERNS[CodingStyle.FUNCTIONAL]:
+            if re.search(pattern, prompt_lower, re.IGNORECASE):
+                functional_score += 1
+
+        for pattern in self.STYLE_PATTERNS[CodingStyle.IMPERATIVE]:
+            if re.search(pattern, prompt_lower, re.IGNORECASE):
+                imperative_score += 1
+
+        if functional_score > imperative_score:
+            return CodingStyle.FUNCTIONAL
+        elif imperative_score > functional_score:
+            return CodingStyle.IMPERATIVE
+        return CodingStyle.MIXED
+
+    def check_runtime(self, language: SupportedLanguage) -> RuntimeInfo:
+        """
+        Check if local runtime is available for offline execution.
+
+        Args:
+            language: Target language
+
+        Returns:
+            RuntimeInfo with availability and version
+        """
+        cache_key = language.value
+        if cache_key in self._runtime_cache:
+            return self._runtime_cache[cache_key]
+
+        runtime_checks = {
+            SupportedLanguage.PYTHON: ("python3", ["python3", "--version"]),
+            SupportedLanguage.JAVASCRIPT: ("node", ["node", "--version"]),
+            SupportedLanguage.JAVA: ("java", ["java", "-version"]),
+            SupportedLanguage.TYPESCRIPT: ("npx", ["npx", "tsc", "--version"]),
+        }
+
+        cmd_name, version_cmd = runtime_checks.get(language, ("", []))
+
+        if not cmd_name:
+            info = RuntimeInfo(language=language, available=False)
+            self._runtime_cache[cache_key] = info
+            return info
+
+        path = shutil.which(cmd_name)
+        if not path:
+            info = RuntimeInfo(language=language, available=False)
+            self._runtime_cache[cache_key] = info
+            return info
+
+        try:
+            result = subprocess.run(
+                version_cmd,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            version = result.stdout.strip() or result.stderr.strip()
+            version = version.split("\n")[0] if version else "unknown"
+
+            info = RuntimeInfo(
+                language=language,
+                available=True,
+                version=version,
+                path=path,
+                offline_capable=True,
+            )
+        except Exception:
+            info = RuntimeInfo(language=language, available=False)
+
+        self._runtime_cache[cache_key] = info
+        return info
+
+    def get_all_runtimes(self) -> dict[str, RuntimeInfo]:
+        """Get availability status for all supported languages."""
+        return {
+            lang.value: self.check_runtime(lang)
+            for lang in SupportedLanguage
+        }
+
+    def run_code(
+        self,
+        code: str,
+        language: SupportedLanguage,
+        timeout: int = 30,
+    ) -> tuple[bool, str, str]:
+        """
+        Execute code locally using available runtime.
+
+        Args:
+            code: Code to execute
+            language: Target language
+            timeout: Execution timeout in seconds
+
+        Returns:
+            Tuple of (success, stdout, stderr)
+        """
+        runtime = self.check_runtime(language)
+        if not runtime.available:
+            return False, "", f"No {language.value} runtime available"
+
+        try:
+            if language == SupportedLanguage.PYTHON:
+                result = subprocess.run(
+                    ["python3", "-c", code],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                )
+            elif language == SupportedLanguage.JAVASCRIPT:
+                result = subprocess.run(
+                    ["node", "-e", code],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                )
+            elif language == SupportedLanguage.JAVA:
+                return self._run_java_code(code, timeout)
+            else:
+                return False, "", f"Execution not supported for {language.value}"
+
+            return result.returncode == 0, result.stdout, result.stderr
+
+        except subprocess.TimeoutExpired:
+            return False, "", "Execution timed out"
+        except Exception as e:
+            return False, "", str(e)
+
+    def _run_java_code(self, code: str, timeout: int) -> tuple[bool, str, str]:
+        """Execute Java code by compiling and running."""
+        import tempfile
+
+        class_match = re.search(r"public\s+class\s+(\w+)", code)
+        class_name = class_match.group(1) if class_match else "Main"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            java_file = Path(tmpdir) / f"{class_name}.java"
+            java_file.write_text(code)
+
+            try:
+                compile_result = subprocess.run(
+                    ["javac", str(java_file)],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    cwd=tmpdir,
+                )
+                if compile_result.returncode != 0:
+                    return False, "", compile_result.stderr
+
+                run_result = subprocess.run(
+                    ["java", class_name],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    cwd=tmpdir,
+                )
+                return run_result.returncode == 0, run_result.stdout, run_result.stderr
+
+            except subprocess.TimeoutExpired:
+                return False, "", "Java execution timed out"
+            except Exception as e:
+                return False, "", str(e)
 
     def authenticate(self, token: str) -> tuple[bool, str]:
         """
@@ -116,6 +374,8 @@ class DyadBridge:
         prompt: str,
         context: dict | None = None,
         token: str | None = None,
+        language: SupportedLanguage | str | None = None,
+        style: CodingStyle | str | None = None,
     ) -> DyadResult:
         """
         Generate code from natural language prompt.
@@ -124,6 +384,8 @@ class DyadBridge:
             prompt: Natural language description (e.g., "build login form")
             context: Optional context dict with project info
             token: Optional auth token for premium features
+            language: Target language (auto-detected if None)
+            style: Coding style - functional/imperative (auto-detected if None)
 
         Returns:
             DyadResult with generated code/files
@@ -138,7 +400,7 @@ class DyadBridge:
             return DyadResult(success=False, errors=[limit_msg])
 
         if not self.available:
-            return self._local_generate(prompt, context)
+            return self._local_generate(prompt, context, language, style)
 
         try:
             cmd_input = json.dumps({
@@ -172,44 +434,299 @@ class DyadBridge:
         except Exception as e:
             return DyadResult(success=False, errors=[str(e)])
 
-    def _local_generate(self, prompt: str, context: dict | None = None) -> DyadResult:
+    def _local_generate(
+        self,
+        prompt: str,
+        context: dict | None = None,
+        language: SupportedLanguage | str | None = None,
+        style: CodingStyle | str | None = None,
+    ) -> DyadResult:
         """
         Local stub for code generation when Dyad is not available.
-        Uses simple template-based generation with enhanced patterns.
+        Supports Python, JavaScript, and Java with functional/imperative styles.
         """
         prompt_lower = prompt.lower()
         files = {}
 
-        if "weather" in prompt_lower and "app" in prompt_lower:
+        if isinstance(language, str):
+            try:
+                detected_lang = SupportedLanguage(language)
+            except ValueError:
+                detected_lang = self.detect_language(prompt)
+        elif language is None:
+            detected_lang = self.detect_language(prompt)
+        else:
+            detected_lang = language
+
+        if isinstance(style, str):
+            try:
+                detected_style = CodingStyle(style)
+            except ValueError:
+                detected_style = self.detect_coding_style(prompt)
+        elif style is None:
+            detected_style = self.detect_coding_style(prompt)
+        else:
+            detected_style = style
+
+        runtime_info = self.check_runtime(detected_lang)
+
+        if detected_lang == SupportedLanguage.JAVASCRIPT:
+            code, files = self._generate_js_code(prompt, detected_style)
+            language_str = "javascript"
+        elif detected_lang == SupportedLanguage.JAVA:
+            code, files = self._generate_java_code(prompt, detected_style)
+            language_str = "java"
+        elif "weather" in prompt_lower and "app" in prompt_lower:
             code, files = self._generate_weather_app()
-            language = "python"
+            language_str = "python"
         elif "login" in prompt_lower or "auth" in prompt_lower:
             code = self._generate_login_stub()
-            language = "python"
+            language_str = "python"
         elif "api" in prompt_lower or "endpoint" in prompt_lower:
             code = self._generate_api_stub()
-            language = "python"
+            language_str = "python"
         elif "database" in prompt_lower or "model" in prompt_lower:
             code = self._generate_model_stub()
-            language = "python"
+            language_str = "python"
         elif "test" in prompt_lower:
             code = self._generate_test_stub()
-            language = "python"
+            language_str = "python"
         elif "flask" in prompt_lower or "web" in prompt_lower:
             code, files = self._generate_flask_app(prompt)
-            language = "python"
+            language_str = "python"
         else:
             code = self._generate_generic_stub(prompt)
-            language = "python"
+            language_str = "python"
 
         return DyadResult(
             success=True,
             code=code,
-            language=language,
+            language=language_str,
+            coding_style=detected_style.value,
             files=files,
-            explanation=f"Generated stub for: {prompt}",
+            explanation=f"Generated {language_str} code ({detected_style.value} style) for: {prompt}",
             debug_info={"mode": "local_stub", "dyad_available": False},
+            runtime_info={
+                "available": runtime_info.available,
+                "version": runtime_info.version,
+                "offline_capable": runtime_info.offline_capable,
+            },
         )
+
+    def _generate_js_code(self, prompt: str, style: CodingStyle) -> tuple[str, dict[str, str]]:
+        """Generate JavaScript code with specified style."""
+        prompt_lower = prompt.lower()
+
+        if style == CodingStyle.FUNCTIONAL:
+            if "api" in prompt_lower or "server" in prompt_lower:
+                code = '''// Functional Express API Server
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+const createHandler = (fn) => async (req, res) => {
+    try {
+        const result = await fn(req);
+        res.json(result);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+const getItems = () => ({ items: [], count: 0 });
+const createItem = (req) => ({ created: { id: Date.now(), ...req.body } });
+
+app.get('/api/items', createHandler(getItems));
+app.post('/api/items', createHandler(createItem));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+'''
+            else:
+                code = '''// Functional JavaScript Module
+const compose = (...fns) => x => fns.reduceRight((acc, fn) => fn(acc), x);
+const pipe = (...fns) => x => fns.reduce((acc, fn) => fn(acc), x);
+
+const map = fn => arr => arr.map(fn);
+const filter = pred => arr => arr.filter(pred);
+const reduce = (fn, init) => arr => arr.reduce(fn, init);
+
+const processData = pipe(
+    filter(x => x > 0),
+    map(x => x * 2),
+    reduce((sum, x) => sum + x, 0)
+);
+
+console.log('Result:', processData([1, -2, 3, -4, 5]));
+'''
+        else:
+            if "api" in prompt_lower or "server" in prompt_lower:
+                code = '''// Express API Server
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+let items = [];
+let nextId = 1;
+
+app.get('/api/items', (req, res) => {
+    res.json({ items, count: items.length });
+});
+
+app.post('/api/items', (req, res) => {
+    const item = { id: nextId++, ...req.body };
+    items.push(item);
+    res.status(201).json({ created: item });
+});
+
+app.delete('/api/items/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    items = items.filter(item => item.id !== id);
+    res.json({ deleted: id });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+'''
+            else:
+                code = f'''// JavaScript Application - {prompt[:50]}
+class Application {{
+    constructor() {{
+        this.data = [];
+    }}
+
+    run() {{
+        console.log('Application started');
+        this.processData();
+    }}
+
+    processData() {{
+        for (let i = 0; i < 10; i++) {{
+            this.data.push(i * 2);
+        }}
+        console.log('Processed:', this.data);
+    }}
+}}
+
+const app = new Application();
+app.run();
+'''
+
+        files = {
+            "index.js": code,
+            "package.json": '{"name": "generated-app", "version": "1.0.0", "main": "index.js", "dependencies": {"express": "^4.18.0"}}',
+        }
+        return code, files
+
+    def _generate_java_code(self, prompt: str, style: CodingStyle) -> tuple[str, dict[str, str]]:
+        """Generate Java code with specified style."""
+        prompt_lower = prompt.lower()
+
+        if style == CodingStyle.FUNCTIONAL:
+            code = '''import java.util.*;
+import java.util.stream.*;
+import java.util.function.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numbers = Arrays.asList(1, -2, 3, -4, 5, 6, -7, 8);
+
+        // Functional pipeline
+        int result = numbers.stream()
+            .filter(n -> n > 0)
+            .map(n -> n * 2)
+            .reduce(0, Integer::sum);
+
+        System.out.println("Sum of doubled positives: " + result);
+
+        // Functional data transformation
+        List<String> transformed = numbers.stream()
+            .filter(n -> n > 0)
+            .map(n -> "Value: " + n)
+            .collect(Collectors.toList());
+
+        transformed.forEach(System.out::println);
+    }
+}
+'''
+        else:
+            if "api" in prompt_lower or "server" in prompt_lower:
+                code = '''import com.sun.net.httpserver.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+public class Main {
+    private static List<Map<String, Object>> items = new ArrayList<>();
+    private static int nextId = 1;
+
+    public static void main(String[] args) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+
+        server.createContext("/api/items", exchange -> {
+            String method = exchange.getRequestMethod();
+            String response;
+
+            if ("GET".equals(method)) {
+                response = "{\\"items\\": " + items.size() + "}";
+            } else if ("POST".equals(method)) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("id", nextId++);
+                items.add(item);
+                response = "{\\"created\\": " + item.get("id") + "}";
+            } else {
+                response = "{\\"error\\": \\"Method not allowed\\"}";
+            }
+
+            exchange.sendResponseHeaders(200, response.length());
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(response.getBytes());
+            }
+        });
+
+        server.start();
+        System.out.println("Server running on port 8080");
+    }
+}
+'''
+            else:
+                code = f'''/**
+ * Generated Java Application
+ * Prompt: {prompt[:50]}
+ */
+public class Main {{
+    private List<Integer> data = new ArrayList<>();
+
+    public static void main(String[] args) {{
+        Main app = new Main();
+        app.run();
+    }}
+
+    public void run() {{
+        System.out.println("Application started");
+        processData();
+        displayResults();
+    }}
+
+    private void processData() {{
+        for (int i = 0; i < 10; i++) {{
+            data.add(i * 2);
+        }}
+    }}
+
+    private void displayResults() {{
+        System.out.println("Processed data: " + data);
+    }}
+}}
+'''
+
+        files = {
+            "Main.java": code,
+            "README.md": f"# Generated Java Project\n\nCompile: `javac Main.java`\nRun: `java Main`\n",
+        }
+        return code, files
 
     def _generate_weather_app(self) -> tuple[str, dict[str, str]]:
         """Generate a complete weather app."""

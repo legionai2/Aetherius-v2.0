@@ -720,5 +720,131 @@ class TestProjectChainBenchmark:
         assert "test_project" in result
 
 
+class TestIDELanguageDetectionBenchmark:
+    """Benchmark tests for IDE language detection."""
+
+    @pytest.fixture
+    def bridge(self):
+        """Create a DyadBridge instance."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        return DyadBridge()
+
+    def test_language_detection_benchmark(self, benchmark, bridge):
+        """Benchmark language detection over 100 runs."""
+        prompts = [
+            "create a python script",
+            "build a nodejs express server",
+            "write java spring boot app",
+            "make a typescript react app",
+            "simple calculator app",
+        ]
+
+        def run_detection():
+            results = []
+            for prompt in prompts:
+                results.append(bridge.detect_language(prompt))
+            return results
+
+        result = benchmark.pedantic(run_detection, iterations=100, rounds=1)
+        assert len(result) == 5
+
+    def test_style_detection_benchmark(self, benchmark, bridge):
+        """Benchmark coding style detection over 100 runs."""
+        prompts = [
+            "use functional programming",
+            "create imperative loop based code",
+            "use map filter reduce",
+            "build a class with methods",
+            "simple hello world",
+        ]
+
+        def run_detection():
+            results = []
+            for prompt in prompts:
+                results.append(bridge.detect_coding_style(prompt))
+            return results
+
+        result = benchmark.pedantic(run_detection, iterations=100, rounds=1)
+        assert len(result) == 5
+
+
+class TestIDECodeGenerationBenchmark:
+    """Benchmark tests for IDE code generation."""
+
+    @pytest.fixture
+    def bridge(self):
+        """Create a DyadBridge instance."""
+        from jarvis.ide.dyad_bridge import DyadBridge
+
+        return DyadBridge()
+
+    def test_python_code_generation_benchmark(self, benchmark, bridge):
+        """Benchmark Python code generation."""
+
+        def generate():
+            return bridge.generate("hello world", language="python")
+
+        result = benchmark.pedantic(generate, iterations=50, rounds=1)
+        assert result.success is True
+
+    def test_javascript_code_generation_benchmark(self, benchmark, bridge):
+        """Benchmark JavaScript code generation."""
+
+        def generate():
+            return bridge.generate("hello world", language="javascript")
+
+        result = benchmark.pedantic(generate, iterations=50, rounds=1)
+        assert result.success is True
+
+    def test_java_code_generation_benchmark(self, benchmark, bridge):
+        """Benchmark Java code generation."""
+
+        def generate():
+            return bridge.generate("hello world", language="java")
+
+        result = benchmark.pedantic(generate, iterations=50, rounds=1)
+        assert result.success is True
+
+
+class TestIDEChainBenchmark:
+    """Benchmark tests for IDEChain operations."""
+
+    @pytest.fixture
+    def chain(self):
+        """Create an IDEChain instance."""
+        from jarvis.ide.ide_chain import IDEChain
+
+        return IDEChain(dev_mode=False)
+
+    def test_ide_chain_generate_benchmark(self, benchmark, chain):
+        """Benchmark full IDE chain generation."""
+
+        def generate():
+            return chain.generate("hello world", language="python", style="functional")
+
+        result = benchmark.pedantic(generate, iterations=25, rounds=1)
+        assert result.success is True
+
+    def test_ide_chain_risk_assessment_benchmark(self, benchmark, chain):
+        """Benchmark risk assessment in IDE chain."""
+        prompts = [
+            "create a calculator",
+            "delete database records",
+            "payment processing",
+            "user authentication",
+            "simple hello world",
+        ]
+
+        def assess_risk():
+            results = []
+            for prompt in prompts:
+                results.append(chain.assess_risk(prompt))
+            return results
+
+        result = benchmark.pedantic(assess_risk, iterations=100, rounds=1)
+        assert len(result) == 5
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "--benchmark-only", "--benchmark-autosave", "-v"])

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from .dyad_bridge import DyadBridge, DyadResult
+from .dyad_bridge import CodingStyle, DyadBridge, DyadResult, SupportedLanguage
 
 
 class ChainStage(Enum):
@@ -36,6 +36,7 @@ class CodeGenResult:
     success: bool
     code: str = ""
     language: str = "python"
+    coding_style: str = "imperative"
     files: dict[str, str] = field(default_factory=dict)
     explanation: str = ""
     debug_info: dict[str, Any] = field(default_factory=dict)
@@ -152,6 +153,8 @@ class IDEChain:
         skip_risk_check: bool = False,
         auto_save: bool = False,
         project_name: str | None = None,
+        language: SupportedLanguage | str | None = None,
+        style: CodingStyle | str | None = None,
     ) -> CodeGenResult:
         """
         Execute full IDE chain: prompt -> risk -> generate -> debug -> explain.
@@ -162,13 +165,22 @@ class IDEChain:
             skip_risk_check: Skip OODA risk assessment
             auto_save: Automatically save project to database
             project_name: Name for saved project
+            language: Target language (auto-detected if None)
+            style: Coding style - functional/imperative (auto-detected if None)
 
         Returns:
             CodeGenResult with generated code and metadata
         """
         ooda_trace = []
 
-        ooda_trace.append(self._ooda_trace("observe", {"prompt": prompt, "context_keys": list((context or {}).keys())}))
+        lang_str = language.value if isinstance(language, SupportedLanguage) else language
+        style_str = style.value if isinstance(style, CodingStyle) else style
+        ooda_trace.append(self._ooda_trace("observe", {
+            "prompt": prompt,
+            "context_keys": list((context or {}).keys()),
+            "requested_language": lang_str,
+            "requested_style": style_str,
+        }))
 
         if not skip_risk_check:
             risk_decision, risk_msg = self.assess_risk(prompt, context)
@@ -197,10 +209,15 @@ class IDEChain:
         else:
             ooda_trace.append(self._ooda_trace("orient", {"risk_check": "skipped"}))
 
-        ooda_trace.append(self._ooda_trace("decide", {"action": "generate", "model": self.dyad.ollama_model}))
+        ooda_trace.append(self._ooda_trace("decide", {
+            "action": "generate",
+            "model": self.dyad.ollama_model,
+            "target_language": lang_str or "auto-detect",
+            "target_style": style_str or "auto-detect",
+        }))
 
         enhanced_prompt = self._apply_meta_prompt(prompt)
-        gen_result = self.dyad.generate(enhanced_prompt, context)
+        gen_result = self.dyad.generate(enhanced_prompt, context, language=language, style=style)
 
         ooda_trace.append(
             self._ooda_trace(
@@ -243,6 +260,7 @@ class IDEChain:
             success=True,
             code=gen_result.code,
             language=gen_result.language,
+            coding_style=gen_result.coding_style,
             files=gen_result.files,
             explanation=explanation or gen_result.explanation,
             debug_info=debug_info,
@@ -260,6 +278,8 @@ class IDEChain:
         context: dict | None = None,
         include_tests: bool = True,
         include_docs: bool = True,
+        language: SupportedLanguage | str | None = None,
+        style: CodingStyle | str | None = None,
     ) -> CodeGenResult:
         """
         Generate a complete project with tests and documentation.
@@ -269,6 +289,8 @@ class IDEChain:
             context: Optional project context
             include_tests: Generate test files
             include_docs: Generate README and docs
+            language: Target language (auto-detected if None)
+            style: Coding style - functional/imperative (auto-detected if None)
 
         Returns:
             CodeGenResult with complete project
@@ -287,7 +309,7 @@ Requirements:
 Generate all necessary files for a deployable application.
 """
 
-        result = self.generate(enhanced_prompt, context)
+        result = self.generate(enhanced_prompt, context, language=language, style=style)
 
         if result.success and include_tests and "test" not in str(result.files).lower():
             test_prompt = f"Write pytest tests for this code:\n```{result.language}\n{result.code[:2000]}\n```"
