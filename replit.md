@@ -3,7 +3,15 @@
 ## Overview
 Aetherius is an open-source, privacy-first AI assistant framework designed for developers, emphasizing data ownership, transparency, and production-grade security. It provides encrypted local storage, supports x.ai Grok API and local Ollama models, and includes a suite of 9 productivity tools. The project aims to offer a cost-effective and secure AI solution, integrating PWA support and comprehensive hallucination detection to lead in privacy-conscious AI development.
 
-## Recent Changes (v2.3 CI/CD Pipeline - December 2025)
+## Recent Changes (v2.3 Multi-Language IDE - December 2025)
+- **Multi-Language IDE Support** - Dyad IDE now supports Python, JavaScript, Java, TypeScript
+  - Language auto-detection from prompts (flask→Python, nodejs→JS, spring→Java)
+  - Coding style options: functional, imperative, mixed
+  - OODA trace includes language/style in observe and decide stages
+  - API endpoints: GET /api/projects/languages, /styles, POST /generate
+  - Offline runtime detection for local code execution
+  - New tests in `tests/test_ide_multilang.py`
+  - New benchmarks for language detection and code generation
 - **Safety Instructions Layer** - Grok-style highest-authority safety enforcement via `jarvis/classes/safety_instructions.py`
   - Categories: violence, hacking, exploitation, illegal, harmful, weapons, substances
   - Jailbreak detection with compiled regex patterns
@@ -21,6 +29,8 @@ Aetherius is an open-source, privacy-first AI assistant framework designed for d
   - Encryption: 79.4μs avg
   - Decryption: 19.5μs avg
   - Context compression: 531μs avg
+  - Language detection: ~20μs avg (new)
+  - Code generation: ~100μs avg (new)
 - **Run Commands**:
   - Lint: `ruff check . --fix && ruff format .`
   - Test: `pytest tests/ --cov=jarvis --cov-fail-under=60 -q`
