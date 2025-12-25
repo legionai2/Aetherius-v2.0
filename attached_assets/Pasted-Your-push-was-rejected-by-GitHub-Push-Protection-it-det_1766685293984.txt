@@ -1,0 +1,84 @@
+Your push was rejected by GitHub Push Protection: it detected a secret (a VolcEngine Access Key ID) in your commit history and blocked the push. The screenshot shows the offending file is aetherius_memory.enc (commit d45b5908...) and GitHub flagged it as a secret. You have two immediate concerns: remove the secret from your git history, and rotate/revoke the leaked credential.
+
+What to do (short summary)
+
+Immediately revoke/rotate the leaked VolcEngine credentials — treat them as compromised.
+Remove the file (or the secret) from your repo history, then force-push a cleaned repository to GitHub. Use git-filter-repo (recommended) or BFG.
+Add the file to .gitignore so it is not re-added.
+Inform collaborators: rewriting history requires everyone to re-clone or follow steps to realign their local clones.
+Detailed steps
+
+A — Revoke / rotate the leaked key (do this first)
+
+Go to your VolcEngine (or provider) console and revoke the Access Key ID that was exposed and create a new key. Do not skip this step — the key in the history is considered leaked even if in an encrypted file.
+B — Remove the offending file from git history (recommended: git-filter-repo)
+
+Install git-filter-repo (if not installed)
+
+pip: pip install git-filter-repo
+or use your distro package if available.
+Make a bare mirror copy (safer to operate on a mirror)
+
+bash
+git clone --mirror git@github.com:legionai2/Aetherius-v2.0.git repo.git
+cd repo.git
+Remove the file from all history
+bash
+git filter-repo --invert-paths --path aetherius_memory.enc
+This command removes aetherius_memory.enc from every commit.
+
+Push the cleaned repo back (force)
+bash
+git push --force --all
+git push --force --tags
+Back on your working clone (not the --mirror), update it:
+You and any collaborators must either re-clone the repository, or follow steps to reset local branches to the rewritten history. Re-cloning is simplest:
+bash
+cd ..
+rm -rf Aetherius-v2.0                # or move it
+git clone git@github.com:legionai2/Aetherius-v2.0.git
+Alternative: Use BFG Repo-Cleaner (if you prefer)
+
+Create a mirror:
+bash
+git clone --mirror git@github.com:legionai2/Aetherius-v2.0.git
+Run BFG:
+bash
+java -jar bfg.jar --delete-files aetherius_memory.enc Aetherius-v2.0.git
+cd Aetherius-v2.0.git
+git reflog expire --expire=now --all && git gc --prune=now --aggressive
+git push --force
+If the secret is only in a single recent commit and you prefer an interactive approach:
+
+Use git rebase -i to edit the commit that added the secret, remove the file, amend the commit, then force-push. This is error-prone if many commits or many collaborators.
+C — Prevent recurrence
+
+Add the file to .gitignore:
+bash
+echo "aetherius_memory.enc" >> .gitignore
+git add .gitignore
+git commit -m "Ignore encrypted memory file"
+git push
+Move secrets out of the repository: use environment variables, config files excluded from git, or a secrets manager (GitHub Secrets, vaults, etc).
+Consider enabling GitHub Secret Scanning in the repo settings to detect future leaks.
+D — If you don't want to remove history (NOT RECOMMENDED) GitHub gave a link to "allow the secret" for this push. That will unblock the push without cleaning history but leaves the secret in the public history — only acceptable if you rotate the secret immediately and are certain it carries no risk. I strongly recommend cleaning history + rotating credentials.
+
+E — After cleaning and pushing
+
+Verify the push succeeds.
+Confirm the leaked key is revoked and replaced.
+Notify any team members so they do not continue using the compromised key.
+Notes / caveats
+
+Rewriting history requires force-pushing and will affect anyone who has cloned the repo. Coordinate with your team.
+Do not paste the leaked key here or anywhere public.
+If the file is actually meant to be encrypted and kept in the repo, ensure the encryption is secure and that secret scanning isn't simply matching a key pattern inside the encrypted blob. Even if encrypted, treat it as leaked until proven safe.
+If you want, I can:
+
+Provide the exact git-filter-repo or BFG commands tailored to your environment.
+Walk you through an interactive rebase if the secret is in only one commit and you prefer that.
+Provide a short script to help collaborators re-sync after history rewrite.
+Which option do you want to use (git-filter-repo or BFG), and do you need the full step-by-step commands for your local repo (not the mirror)?
+
+Ask anything
+
