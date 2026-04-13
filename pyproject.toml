@@ -17,6 +17,6 @@ dependencies = [
     "pytesseract>=0.3.13",
     "requests>=2.32.5",
     "rich>=14.2.0",
-    "speechrecognition>=3.14.3",
+    "speechrecognition>=3.16.0",
     "textual>=6.6.0",
 ]
